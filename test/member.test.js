@@ -963,10 +963,12 @@ describe('the page of plans', () => {
       [{ ...paying('over', { name: 'Big', price: '£4', reels: big.reels, until: Date.now() - 1000 }), plans: [] }, 'child', null, false],
       // a plan that is sold no longer: a seat nobody is in, and never the first, where the way to their account is
       [{ ...paying('on', { name: 'Old', price: '£3', reels: 77 }), plans: [big] }, 'adult', '£3 a month', false]
-    ]) await open(now, async ({ $ }) => {
+    ]) for (const read of ['in English', 'in Polish']) await open(now, async ({ $, document }) => {
+      // the browser's own translator changes the words on every key before the plans have come
+      if (read === 'in Polish') for (const key of document.querySelectorAll('[data-choose]')) key.textContent = key.textContent.replace('Get', 'Pobierz');
       startPlans(doorWith(JO));
       await settle();
-      assert.deepEqual([$('plans-now').dataset.seat, $('plans-pick').dataset.mine, $('plans-pick').hasAttribute('data-late')], [seat, seat, late]);
+      assert.deepEqual([$('plans-now').dataset.seat, $('plans-pick').dataset.mine, $('plans-pick').hasAttribute('data-late')], [seat, seat, late], read);
       assert.equal($('plans-pick').hasAttribute('data-alone'), !price, 'and so for the way to the account of somebody whose biggest is over');
       if (price) assert.equal(`${$('plans-now-price').textContent} ${$('plans-now-each').textContent}`.trim(), price);
     });

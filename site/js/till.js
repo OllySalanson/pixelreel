@@ -395,8 +395,8 @@ export function startPlans(door) {
     $('plans-now').hidden = Boolean(pay) && pay.state !== 'on' && !lasts;
     delete $('plans-now').dataset.styled;   // the script says now, and not the styles: with this left on it, hidden hides nothing
     // whose seat on the sofa what they have is: the one it is sold from, or, of a plan that is sold no longer, one nobody is in, as the first has the way to their account; and the first for the
-    // free ones. A month not paid has the whole front to itself
-    pick.dataset.mine = $('plans-now').dataset.seat = cards.find((one) => pay && one.querySelector('[data-choose]').textContent === `Get ${pay.reels}`)?.dataset.seat ?? (pay && cards.find((one) => one.hidden)?.dataset.seat) ?? 'cat';
+    // free ones. A month not paid has the whole front to itself. (By its number, never by the words on its key: read in Polish, they had the first seat, under the way to their account)
+    pick.dataset.mine = $('plans-now').dataset.seat = cards.find((one) => pay && Number(one.dataset.reels) === pay.reels)?.dataset.seat ?? (pay && cards.find((one) => one.hidden)?.dataset.seat) ?? 'cat';
     pick.toggleAttribute('data-late', late);
     // with nothing to buy and no plan going on, the keys left have the middle of the sofa: by itself in the cat's seat, the way to their account looked lost
     pick.toggleAttribute('data-alone', late || (Boolean(pay) && $('plans-now').hidden && cards.every((one) => one.hidden)));
