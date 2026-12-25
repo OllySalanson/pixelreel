@@ -2918,8 +2918,6 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .reel-keys { padding: var(--u) calc(0.9rem + var(--u)) calc(0.9rem + var(--u)); }
   .reel-keys button { padding: 0.3rem 0.25rem; font-size: 0.9375rem; min-height: 2.75rem; white-space: nowrap; }
   .reel-keys .reel-play { min-width: 3.75rem; }
-  /* and before the player's script has measured them (setKeys, player.js), as it will find them on most phones: they stood on two rows, and all that is under a reel jumped up 55 pixels as it woke (25 Dec 2026) */
-  .reel-keys.at-first .reel-sound > span > span { display: block; }
   .reel-big { font-size: 1.375rem; --big-h: 3.5rem; padding: 0.5rem 1.25rem 0.5rem 1.1rem; }
   .reel-end { padding: 0.5rem 0.75rem; }
   .reel-end p { margin-bottom: 0.15rem; font-size: 1.625rem; }
@@ -2940,6 +2938,9 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .faq summary { font-size: 1.1875rem; padding: 1rem 1.1rem; }
   .faq details p { padding: 0 1.1rem 1.1rem; }
 }
+/* a reel's keys before the player's script has measured them (setKeys, player.js), at the widths where it finds they share a row only with Turn over sound off:
+   the four of the home page's first reel stood on two rows, and all that is under it jumped up 56 pixels as it woke (25 Dec 2026) */
+@media (min-width: 22.5rem) and (max-width: 26.8rem) { .reel-keys.at-first .reel-sound > span > span { display: block; } }
 
 /* on the narrowest phones the player's buttons are a touch smaller, to stay on one row */
 @media (max-width: 23.5rem) {
