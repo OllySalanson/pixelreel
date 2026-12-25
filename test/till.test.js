@@ -1326,6 +1326,7 @@ describe('the pages, with the till off and on', () => {
     assert.match(terms, /<a href="mailto:help@example\.org">help@<wbr>example\.org<\/a> within\s+14\s+days\s+of\s+pressing\s+Pay,\s+and\s+you\s+get\s+that\s+money\s+back/);
     assert.match(terms, /14 days[\s\S]*<\/ul>\s*<h2>Questions<\/h2>\s*<p>Write to <a href="mailto:hello@pixelreel\.pro">/, 'and whom to write to comes after them');
     assert.match(privacyDoor(on).doorwho, /Stripe/);
+    assert.match(privacyDoor(on).nobody, /If you pay: which plan, until when, what you\s+paid and when, Stripe's numbers for you, and your time zone/);
     assert.match(page('how', on), /From £1 or \$2 a month/);
     assert.ok(page('home', on).includes('data-till'));
   });

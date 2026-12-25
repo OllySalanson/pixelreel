@@ -26,10 +26,11 @@ const isReelId = (name) => typeof name === 'string' && /^[A-Za-z0-9_-]{22}$/.tes
 
 /**
  * Where Google may be told cookies are not to be used for counting without asking first
- * (the EU, the rest of the EEA and Switzerland): there only cookieless pings are sent. The
+ * (the EU, the rest of the EEA and Switzerland: the privacy page names them): there only cookieless pings are sent. The
  * site asks nobody, so visitors there are counted without cookies, as Google's consent mode does.
  */
-export const ASK_FIRST = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO', 'CH'];
+export const ASK_FIRST = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO', 'CH',
+  'AX', 'GP', 'MQ', 'GF', 'RE', 'YT', 'MF'];   // and what the EU has a long way off, or by itself: a country's own code to Google
 
 /**
  * The parts of Google's script that may not run here, by its own names for them. They count by themselves what nobody here asked for, as

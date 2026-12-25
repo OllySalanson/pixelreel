@@ -83,10 +83,13 @@ export function currentPlace(storage = deviceStorage()) {
   return chosenPlace(storage) ?? guessPlace({ zone: ownZone(), languages: globalThis.navigator?.languages ?? [] }) ?? ANYWHERE;
 }
 
+/** Whether the law wants whoever has this device asked before they are counted: by where they are, or by where they say they are. */
+export const askFirst = (storage = deviceStorage()) => [chosenPlace(storage), guessPlace({ zone: ownZone(), languages: globalThis.navigator?.languages ?? [] })].some((place) => ASK_FIRST.includes(place));
+
 /** Whether whoever has this device is not to be counted (came.js): they said so, their browser asks every site not to, or the law where they are wants them asked first. */
 export function uncounted(storage = deviceStorage()) {
   const { globalPrivacyControl: gpc, doNotTrack: dnt } = globalThis.navigator ?? {};
-  return countedOff() || !mayCount({ gpc, dnt }) || ASK_FIRST.includes(currentPlace(storage));
+  return countedOff() || !mayCount({ gpc, dnt }) || askFirst(storage);
 }
 
 /**

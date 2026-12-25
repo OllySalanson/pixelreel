@@ -8,7 +8,7 @@ import { measurementOf, SITE_POLICY, sitePage, sitePolicy, watchPage } from '../
 import { DiskStore } from '../service/store.mjs';
 import { aboutReel, COUNT_OFF, googles, GOOGLE_NOT, gtagSource, isMeasurement, mayCount, placeOf, pressOf, reelName, referrerOf, startCounting, titleOf } from '../site/js/count.js';
 import { googleNote } from '../scripts/live-check.mjs';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { onPage } from './small-page.js';
@@ -94,13 +94,14 @@ describe('a page that counts', () => {
     assert.match(googleNote(script('gct', 'ccd_em_shopping', 'ccd_em_shopping')), /a part nobody here has looked at, ccd_em_shopping:/);
   });
 
-  it('tells Google what it may do before it does it: count, but in Europe outside the UK with no cookie, and never for adverts', async () => {
+  it('tells Google what it may do before it does it: count, but where the law wants somebody asked first with no cookie, and never for adverts', async () => {
     await counting({}, ({ told }) => {
       const [europe, everywhere, ...more] = told().slice(1).filter(([what]) => what === 'consent').map(([, kind, says]) => { assert.equal(kind, 'default'); return says; });
       assert.equal(more.length, 0);
       for (const one of [europe, everywhere]) assert.deepEqual([one.ad_storage, one.ad_user_data, one.ad_personalization], ['denied', 'denied', 'denied']);
       assert.deepEqual([europe.analytics_storage, everywhere.analytics_storage, everywhere.region], ['denied', 'granted', undefined]);
-      assert.ok(europe.region.includes('DE') && !europe.region.includes('GB'));
+      for (const place of ['DE', 'IS', 'LI', 'NO', 'CH', 'AX', 'RE']) assert.ok(europe.region.includes(place), place);
+      for (const place of ['GB', 'UA', 'TR', 'RS']) assert.ok(!europe.region.includes(place), `${place}: the page says the EU and four more, by their names`);
     });
   });
 
@@ -128,6 +129,12 @@ describe('a page that counts', () => {
     assert.match(sitePage('reel', AT, { counting: ID, values: { reelid: REEL, reeltitle: 'Tea' } }), /data-count=/);
   });
 
+  it('counts these things and no others: before one more, look at what the privacy page says is counted (QUIET, service/site.mjs)', () => {
+    const scripts = readdirSync(new URL('../site/js/', import.meta.url)).filter((file) => file.endsWith('.js')).map((file) => readFileSync(new URL(`../site/js/${file}`, import.meta.url), 'utf8')).join('\n');
+    assert.deepEqual([...new Set([...scripts.matchAll(/\bcount\(\s*'([a-z_]+)'/g)].map(([, name]) => name))].sort(), ['cartoon_changed', 'cartoon_sent', 'letter_fed', 'letter_yours', 'letter_yours_fed', 'letter_yours_out', 'letter_yours_watched', 'make_step', 'purchase',
+      'reel_completed', 'reel_made', 'reel_played', 'reel_shared', 'sign_up', 'site_step', 'why_stopped']);
+  });
+
   it('says so, at its foot, on the home page and in the privacy page, and offers to stop', () => {
     const plain = sitePage('home', AT), counted = sitePage('home', AT, { counting: ID });
     assert.match(plain, /No cookies\. No trackers\. Nothing loaded from anywhere else\./);
@@ -137,6 +144,8 @@ describe('a page that counts', () => {
     const privacy = sitePage('privacy', AT, { counting: ID });
     assert.match(privacy, /It counts its visits with Google Analytics/);
     assert.match(privacy, /never\s+sent anything you wrote or said/);
+    assert.match(privacy, /which pages are opened, which of our buttons are pressed, which reels are played, sent and made,\s+and why one could not be made\./);
+    assert.match(privacy, /In the EU, Iceland, Liechtenstein, Norway and Switzerland, there is no cookie\./);
     assert.match(privacy, /choose Off under Count my visits, in Easier reading\. That takes\s+its cookie off your device too\./);
     assert.match(sitePage('privacy', AT), /It uses no cookies, no trackers and no adverts/);
   });

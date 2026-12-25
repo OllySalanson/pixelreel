@@ -19,14 +19,25 @@ describe('the privacy page', () => {
     assert.match(all, /data-read-page/);
     assert.equal(all.match(/<h1/g).length, 1);
     assert.doesNotMatch(all, /\{\{/);
-    assert.match(words(markdownHtml(privacyDoor(door).nobody)), /the address and the list go at once/, 'as the shelf says of an account');
+    assert.match(words(markdownHtml(privacyDoor(door).nobody)), /the address and the list go at once\. Two counts stay, with no name on them\./, 'as the shelf says of an account, and /account/delete of the counts');
   });
 
   it('says beside the shredder who reads a letter first, and how long they keep it', () => {
-    assert.match(words(page()), /Anthropic runs that AI, and deletes its copy within 30 days\./);
+    assert.match(words(page()), /Anthropic runs that AI\. Its copy goes within 30 days, unless its safety checks flag it\./);
     assert.doesNotMatch(words(page()), /Anthropic or Google runs/);
-    assert.match(words(page({ other: EMBER })), /Anthropic or Google runs that AI, and deletes its copy within 30 days\./);
+    assert.match(words(page({ other: EMBER })), /Anthropic or Google runs that AI\. Its copy goes within 30 days, unless its safety checks flag it\./);
     assert.match(page(), /within 30 days<\/a>, unless it breaks Anthropic(?:'|&#39;)s rules or the law says to keep it\./, 'with where they say so, and that it is not every letter');
+  });
+
+  it('says of a photo what it says of a photo: the start of a letter that is pasted is kept', () => {
+    for (const file of ['js/shred.js', 'pages/privacy.html']) {
+      const said = readFileSync(new URL(`../site/${file}`, import.meta.url), 'utf8');
+      assert.ok(said.includes('Your photo: never kept') && !said.includes('Your letter: never kept'), file);
+    }
+  });
+
+  it('says that some reels are on no list, and how those are deleted, the same to everybody', () => {
+    for (const html of [page({ door }), page(), sitePage('delete', AT, { door, values: { here: 'on' } })]) assert.match(words(html), /Some reels are on no list\. Delete those on their own page, on the device they were made on\./);
   });
 
   it('says first of all to black out a name, and How it works says where the pen is', () => {
