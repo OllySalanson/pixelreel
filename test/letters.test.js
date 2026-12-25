@@ -274,6 +274,46 @@ describe('who is sent which', () => {
     assert.deepEqual(await db.having('waiting', 'at'), []);
   });
 
+  // somebody who stopped, started again and stopped again within a day was never told of the last: it said the very words of the first (25 Dec 2026)
+  it('about money goes each time it is so, though it says what one said that day, and once however often it is tried', async () => {
+    const jo = await enter(), seen = new Set(), went = [];
+    let lost = false;
+    // Resend's own rule: one key is one email for a day
+    const resend = async (url, { headers, body }) => {
+      if (!seen.has(headers['idempotency-key'])) went.push(JSON.parse(body).subject);
+      seen.add(headers['idempotency-key']);
+      if (lost) throw new TypeError('fetch failed');
+      return Response.json({ id: 'one' });
+    };
+    post.mail = signInSender({ key: 're_key', from: 'a@reels.example', fetch: resend });
+    const until = now + 86_400_000, stands = (state) => db.put(`accounts/${jo.id}`, { ...jo, pay: { state } });
+    await post.money(jo, 'stopped', { until });
+    await post.kept(jo, { price: '£1', count: 10, next: until });
+    await stands('ends');
+    lost = true;   // it had it, and the line dropped before it said so
+    assert.equal(await post.money(jo, 'stopped', { until }), false);
+    lost = false;
+    now += 11 * 60_000;
+    await post.look();
+    assert.deepEqual([went, await db.having('waiting', 'at')], [['You have stopped paying', 'You have started paying again', 'You have stopped paying'], []]);
+    // done three times while none could go, only the last is told once they can: two of the same came together
+    const { mail } = post;
+    went.length = 0;
+    post.mail = async () => { throw new Error('Resend did not answer in 10 s'); };
+    await post.money(jo, 'paid', { plan: 'Small', taken: '£1', price: '£1', count: 10, next: until });
+    await post.money(jo, 'stopped', { until });
+    await post.kept(jo, { price: '£1', count: 10, next: until });
+    await post.money(jo, 'stopped', { until });
+    post.mail = mail;
+    now += 11 * 60_000;
+    await post.look();
+    assert.deepEqual(went.sort(), ['Thank you. You paid £1', 'You have stopped paying']);
+    // and what the owner is told is the same however many copies say it
+    went.length = 0;
+    for (let copy = 0; copy < 2; copy++) await post.owner('owner@example.org', { title: 'A plan was ended', lines: ['Look in Stripe.'] }, { now: true });
+    assert.deepEqual(went, ['A plan was ended']);
+  });
+
   it('about money that Resend would not take is tried again in ten minutes, and never says what is so no longer', async () => {
     const jo = await enter(), stands = (state) => db.put(`accounts/${jo.id}`, { ...jo, pay: { state } });
     fail = Object.assign(new Error('Resend would not send it: 500'), { unsent: true });

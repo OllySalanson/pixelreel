@@ -32,6 +32,24 @@ export const BANK_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'ban
 /** The fewest letters across and down a picture may have: smaller than this nobody knows what it is. */
 export const PICTURE_MIN = { cols: 6, rows: 6 };
 
+/**
+ * The bank's pictures for a page that shows a few of them, each found by its own name: { find }. The files are looked through for those lines alone. createBank reads all
+ * 6,800 and sorts their names, and everybody else on the site waits for it, a second or more as the service wakes (calm.mjs).
+ */
+export function aFewOf(dir = BANK_DIR) {
+  const at = join(dir, 'pictures'), files = readdirSync(at).filter((file) => file.endsWith('.jsonl') && file !== 'places.jsonl').map((file) => readFileSync(join(at, file), 'utf8'));
+  return {
+    find(name) {
+      const starts = `{"name":"${name.replace(/ /g, '-')}"`;
+      for (const file of files) {
+        const from = file.indexOf(starts);
+        if (from >= 0) return JSON.parse(file.slice(from, file.indexOf('\n', from)));
+      }
+      return null;
+    }
+  };
+}
+
 /** The most other words a picture is found by. */
 export const WORDS_MAX = 8;
 

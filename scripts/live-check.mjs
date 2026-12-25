@@ -70,9 +70,9 @@ export async function callTool(site, name, args, { fetch = globalThis.fetch } = 
   return json.result;
 }
 
-/** Lines in the service's log since `since` that are errors, or say so (the service logs to stdout, so its own failures are not marked ERROR). */
+/** Lines in the service's log since `since` that are errors, or say so (the service logs to stdout, so its own failures are not marked ERROR), or that a part of it stays off because its setting is wrong: the front door did, and the check passed. */
 export function logErrors({ since, run = (args) => execFileSync('gcloud', args, { encoding: 'utf8', cwd: tmpdir(), stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 16 * 1024 * 1024 }) }) {
-  const filter = `resource.type="cloud_run_revision" AND resource.labels.service_name="pixelreel" AND timestamp>="${since}" AND (severity>=ERROR OR textPayload=~"(?i)error|failed|crash|unhandled")`;
+  const filter = `resource.type="cloud_run_revision" AND resource.labels.service_name="pixelreel" AND timestamp>="${since}" AND (severity>=ERROR OR textPayload=~"(?i)error|failed|crash|unhandled|stays off:")`;
   const entries = JSON.parse(run(['logging', 'read', filter, `--project=${PROJECT}`, '--limit=50', '--format=json']) || '[]');
   return entries.map((entry) => `${entry.timestamp} ${entry.severity ?? ''} ${entry.resource?.labels?.revision_name ?? ''}: ${(entry.textPayload ?? JSON.stringify(entry.jsonPayload ?? entry.protoPayload ?? '')).trim().slice(0, 300)}`);
 }
