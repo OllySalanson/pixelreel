@@ -131,6 +131,7 @@ describe('Send it', () => {
       startSendIt(holder);
       const settle = () => new Promise((done) => setImmediate(done));
       return {
+        filmed: () => 'filmed' in holder.dataset,   // whether the page knows that its video has gone to somebody (line.js)
         film: (now) => { film = now; },   // where the film is, or null while it is made again with a line changed
         wanted: () => asked.filter((url) => url === 'POST /r/AbCd/video').length,
         asked: () => asked.filter((url) => url.endsWith('play.json')).length,
@@ -191,7 +192,9 @@ describe('Send it', () => {
       try {
         await page.tell('reelplay');
         await page.tell('reelready');
+        assert.equal(page.filmed(), false);
         assert.equal((await page.sendIt()).files?.length, 1);
+        assert.equal(page.filmed(), true);
         await page.hide(true);
         await page.hide(false);
         assert.deepEqual([page.asked(), (await page.sendIt()).files?.length, page.every().length], [2, 1, 1], 'the same film is asked about, and not had again');

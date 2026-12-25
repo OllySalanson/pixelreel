@@ -116,7 +116,8 @@ export function tidyMine(reel) {
     seen: Number.isFinite(reel.seen) ? reel.seen : 0,
     ...(Number.isFinite(reel.named) && reel.named > 0 ? { named: reel.named } : {}),
     ...(reel.kept === true ? { kept: true } : {}),
-    ...(reel.saved === true ? { saved: true } : {})   // kept to play with no internet (kept.js): never dropped off the end of the list
+    ...(reel.saved === true ? { saved: true } : {}),   // kept to play with no internet (kept.js): never dropped off the end of the list
+    ...(reel.filmed === true ? { filmed: true } : {})   // its video has been sent, or saved (sendit.js), so a line changed since is not in what somebody else has (line.js)
   };
 }
 

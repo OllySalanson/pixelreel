@@ -5,7 +5,7 @@
 // pictures, and Put it on my website. A phone opens the panel too, where its own way cannot be had. The top half touches no page, so Node can test it.
 import { count, reelName } from './count.js';
 import { lineUnderHead, lineUpRows } from './menu.js';
-import { unreached } from './mine.js';
+import { mineStorage, unreached, updateMine } from './mine.js';
 import { asker, FRESH, whileItComes } from './older.js';
 import { copyText, countSent, phoneShare, sendWords } from './send.js';
 import { askForVideo, filmHere, madeVideo, onThisPage, sharesFiles, videoName, videoWords } from './video.js';
@@ -60,6 +60,8 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
   const title = () => ('care' in holder.dataset ? '' : buttons[0].dataset.send) || 'Pixel Reel';   // not what somebody's own trouble is, in a message anybody may see come in
   const fileName = () => videoName('ours' in holder.dataset ? title() : '');   // a file is seen by anybody who has the phone or the computer: only the site's own are named
   const url = () => location.origin + location.pathname;   // the reel's own address, never the key after it
+  /** Its video has gone to somebody, or is on their device, and does not change with a line of the reel as its link does: kept with the reel, for the page to say so then (line.js). */
+  const filmed = () => { holder.dataset.filmed = ''; updateMine(mineStorage(), id, { filmed: true }); };
   const counted = (method) => count('reel_shared', { method, reel: reelName(id) });
   const share = phoneShare();
   let ready = holder.dataset.state === 'ready', file = null, busy = false, waits = null;   // waits: which of its films is in line to be made, with nobody known to want it
@@ -143,8 +145,7 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
         // the link goes this time: its video is made sooner, for whoever opens that link, and for the next press
         if (waits && !file) { askForVideo(id, { kind: waits }).catch(() => {}); waits = null; }
         const how = await shareReel(title(), url(), { share, file });
-        if (how === 'video') counted('video');
-        else countSent(how, location.pathname);
+        if (how === 'video') { filmed(); counted('video'); } else countSent(how, location.pathname);
         if (how !== 'failed') return;
       }
       const how = (await copyText(url())) ? 'copied' : 'failed';
@@ -182,6 +183,7 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
       link.click();
       link.remove();
       says.textContent = videoWords('saved');
+      filmed();
       counted('video_saved');
     } catch (err) {
       says.textContent = err instanceof TypeError ? unreached(navigator.onLine) : err.message;

@@ -4,7 +4,7 @@
 // so what everybody will see is seen before anything is asked. Only whoever made it has any of this: their device has the key.
 import { tidyLine, withLine } from '../../src/line.js';
 import { calm } from './calm.js';
-import { unreached } from './mine.js';
+import { madeHere, mineStorage, unreached } from './mine.js';
 import { clearOfKeyboard, KEYBOARD_LEAST } from './notes.js';
 import { ANSWER_MS, FRESH, reach, submit, within } from './older.js';
 import { readReel } from './reels.js';
@@ -109,6 +109,8 @@ function pencil() {
  * send it again. Of four ways of saying so, this left nobody wondering in twelve goes, and each of the others five (23 Dec 2026).
  */
 export const DONE_SAYS = 'Done. Your link has it. Nothing to send again.';
+/** Which is not so of a video, as a phone sends (sendit.js): a friend had the wrong day in theirs, and whoever put it right was told there was nothing to send (25 Dec 2026). */
+export const VIDEO_SAYS = 'Done. Your link has it. The video you sent has the old words, so send it again.';
 export const BACK_SAYS = 'Back as it was, on your link too.';
 /** And where they leave a line whose answer never came, though the change had gone through. */
 export const LOST_SAYS = 'Your link has the new words. Undo puts the old ones back.';
@@ -152,7 +154,7 @@ export function startLines({ player, id, key, raw, local, were = {}, onSay = () 
   };
 
   /** Sends `say` for scene `at`, and plays it once it is so. Throws an Error with words for the page. */
-  async function change(at, say, words = DONE_SAYS) {
+  async function change(at, say, words = 'filmed' in (root.closest('#watch')?.dataset ?? {}) || madeHere(mineStorage(), id)?.filmed ? VIDEO_SAYS : DONE_SAYS) {
     const before = lineOf(reel.scenes[at]);
     player.unlock();   // in the press itself, or a phone would not let the new line be heard when it comes
     onSay(say);   // what it may say of whoever wrote it, though it be turned away, or never get there (watch.js)

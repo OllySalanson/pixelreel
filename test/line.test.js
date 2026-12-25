@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, beforeEach, describe, it } from 'node:test';
 import { reelFromData } from '../src/format.js';
-import { BACK_SAYS, DONE_SAYS, LATE_MS, LOST_SAYS, lineOf, meantBy, pressedIn, sceneWith, sendLine, staleSays, startLines, wordAt, wordsOf } from '../site/js/line.js';
+import { BACK_SAYS, DONE_SAYS, LATE_MS, LOST_SAYS, lineOf, meantBy, pressedIn, sceneWith, sendLine, staleSays, startLines, VIDEO_SAYS, wordAt, wordsOf } from '../site/js/line.js';
 import { TAB_WORDS_AT } from '../site/js/unsent.js';
 import { captionOf, createLineCheck, NOT_NOW, TURNED_AWAY } from '../service/line.mjs';
 import { RateLimit } from '../service/limits.mjs';
@@ -677,8 +677,8 @@ describe('the page a line is changed on, as somebody uses it', () => {
   const ID = 'abcdefghijklmnopqrstuv', wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
   const says = (say) => ({ ...CAFE, scenes: CAFE.scenes.map((scene, i) => (i === 1 ? { ...scene, say, caption: say } : scene)) });
   /** The cafe reel open at its second scene, `were` and `session` as the service and the tab have them; `answer` answers what the page asks. */
-  const open = ({ raw = CAFE, were, onSay, session = {}, started = true, intro = false, answer = () => { throw new TypeError('no signal'); } }, work) => onPage('<html><body><main><div class="reel"><div class="reel-screen"></div><div class="reel-cap"><div class="reel-words"></div></div></div></main></body></html>',
-    { address: `/r/${ID}`, session, answer }, async (page) => {
+  const open = ({ raw = CAFE, were, onSay, session = {}, stored = {}, started = true, intro = false, answer = () => { throw new TypeError('no signal'); } }, work) => onPage('<html><body><main><div class="reel"><div class="reel-screen"></div><div class="reel-cap"><div class="reel-words"></div></div></div></main></body></html>',
+    { address: `/r/${ID}`, session, stored, answer }, async (page) => {
       const { document } = page, make = document.createElement, root = document.querySelector('.reel'), told = [];
       const part = (tag) => Object.assign(make(tag), { setSelectionRange() {}, dispatchEvent() { return true; } });
       Object.assign(document, { createElement: part, createElementNS: (_, tag) => part(tag) });
@@ -732,6 +732,17 @@ describe('the page a line is changed on, as somebody uses it', () => {
     session[`${TAB_WORDS_AT.line}${ID}`] = JSON.stringify({ at: Date.now(), words: ['1', TUESDAY] });
     await open({ raw: says(TUESDAY), session }, async ({ box }) => { assert.equal(box(), null); });
     assert.equal(kept(), undefined);
+  });
+
+  // from another reader of the site, 25 Dec 2026: a phone sends the video itself, which has the old words for good
+  it('says that a video sent before has the old words, whichever day it was sent', async () => {
+    for (const [filmed, words] of [[true, VIDEO_SAYS], [false, DONE_SAYS]]) {
+      const stored = { 'pixelreel-mine': JSON.stringify([{ id: ID, title: 'Cafe', key: 'the key', made: Date.now(), ...(filmed ? { filmed } : {}) }]) };
+      await open({ stored, answer: () => answers(says(TUESDAY)) }, async ({ into, type, form, says: status }) => {
+        await into.press(); await type(TUESDAY); await form().tell('submit');
+        assert.equal(status.textContent, words);
+      });
+    }
   });
 
   it('says so where a screen reader hears it: in a line that never goes, not in the row that is away while a line is typed', async () => {
