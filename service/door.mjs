@@ -135,8 +135,11 @@ class ByConnection {
   remove(counted) { this.counter.remove(counted); }
 }
 
-/** How many reels a day go back to a connection because what was given could not be read: enough for a dark room and a class of bad photos. */
-export const UNREAD_A_DAY = 10;
+/**
+ * How many reels a day go back because what was given could not be read: to an account, and to all without one on a connection, together. A class that
+ * each pastes one link its teacher gave, to a page that wants signing in, has every one back.
+ */
+export const UNREAD_A_DAY = 10, UNREAD_PER_CONNECTION = PER_CONNECTION;
 
 const json = (res, status, value, headers = {}) => res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-robots-tag': 'noindex, nofollow', ...headers }).end(JSON.stringify(value));
 
@@ -402,13 +405,13 @@ export class Door {
 
   /**
    * Whether the reel `admitted` was counted for goes back, where the page, the photo or the paper given could not be read: UNREAD_A_DAY for
-   * each connection, with an account or without, and any more count as every reel does. Counts it if so.
+   * an account, wherever it is, and UNREAD_PER_CONNECTION for whoever has none. Any more count as every reel does. Counts it if so.
    */
   mayGoBack(admitted) {
-    const caller = admitted?.caller;
-    if (!caller) return true;
-    if (this.unreadBy.count(caller) >= UNREAD_A_DAY) return false;
-    this.unreadBy.add(caller);
+    const who = admitted?.account ? `account ${admitted.account}` : admitted?.caller;
+    if (!who) return true;
+    if (this.unreadBy.count(who) >= (admitted.account ? UNREAD_A_DAY : UNREAD_PER_CONNECTION)) return false;
+    this.unreadBy.add(who);
     return true;
   }
 
