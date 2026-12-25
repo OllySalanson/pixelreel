@@ -102,17 +102,17 @@ export function createLetters({ baseUrl, free = null, seller = null, who = false
     /** Something new, to whoever ticked New things: `title`, a few `lines` and one `button`. */
     news: ({ title, lines, button, stops }) => letter(baseUrl, { subject: title, before: lines[0], picture: 'news', title, lines, button, why: 'You asked for emails about new things.', stops, tag: 'news' }),
     /** Money taken: `taken` now, for `plan` of `count` reels a month, and `price` again on `next`. Where they pressed Pay for it, with until when they may have it back (`refund`). */
-    paid: ({ plan, taken, price, count, next, first = true, refund = null, zone = null }) => letter(baseUrl, {
+    paid: ({ plan, taken, price, count, next, first = true, own = false, refund = null, too = {}, zone = null }) => letter(baseUrl, {
       subject: `Thank you. You paid ${taken}`, before: `${plan}: ${reels(count)} a month.`, picture: 'paid', title: 'Thank you.', mark: `${taken} paid.`,
-      lines: [`${plan}: ${reels(count)} a month.`, ...(next ? [`The next ${price} is on ${kept(dayOf(next, zone))}.`] : [])], button: { words: 'Make a reel', to: make },
-      after: ['Stop any time, in one press, in your account.', ...(refund ? [`Changed your mind? Reply to this email by ${kept(dayOf(refund, zone))} and you get your ${taken} back.${first ? '' : ' Your plan then ends at once.'}`] : [])], why: pays, who, tag: 'money'
+      lines: [`${plan}: ${reels(count)} a month.`, ...(next ? [`The next ${price} is on ${kept(dayOf(next, zone))}.`] : []), ...(own ? ['Your reels can end with your own name and logo. Add them in your account.'] : [])], button: { words: 'Make a reel', to: make },
+      after: ['Stop any time, in one press, in your account.', ...(refund ? [`Changed your mind? Reply to this email by ${kept(dayOf(refund, zone))} and you get your ${taken} back${too.refund ? `, and by ${kept(dayOf(too.refund, zone))} your first ${too.back} too` : ''}.${first ? '' : ' Your plan then ends at once.'}`] : [])], why: pays, who, tag: 'money'
     }),
     /** A card that did not pay for the next month, whose payer has `left` of the last one's reels to make until `holds`, and `count` once it pays; or a bank that `asks` first whether it is them, when there is no card to change.
      * It says which `card` that was (its last four numbers), and that they can go there themselves: with neither, nobody of eight took it for real, nor any that began with
      * "Your bank wants to check it is you", as tricks do (24 Dec 2026). */
     failed: ({ plan, price, left, holds = null, count, asks = false, card = null, zone = null }) => letter(baseUrl, {
       ...(asks ? { subject: `Your ${price} for Pixel Reel has not gone through`, before: 'Say yes to your bank to keep your plan.', picture: 'asks', title: `Your ${price} has not gone through.` } : { subject: 'Your card did not pay', before: 'Change it to keep your plan.', picture: 'failed', title: 'Your card did not pay.' }),
-      lines: [asks ? `Your bank wants to check it is you before we take ${price} for ${plan}${from(card)}.` : `We could not take ${price} for ${plan}${from(card)}.`, left ? `You can still make ${reels(left)}${holds ? ` until ${kept(dayOf(holds, zone))}` : ''}, unless you stop.` : `${asks ? 'Say yes' : 'Change it'}, and you have ${count} more to make.`],
+      lines: [asks ? `Your bank wants to check it is you before we take ${price} for ${plan}${from(card)}.` : `We could not take ${price} for ${plan}${from(card)}.`, left ? `You can still make ${reels(left)}${holds ? ` until ${untilOf(holds, zone)}` : ''}, unless you stop.` : `${asks ? 'Say yes' : 'Change it'}, and you have ${count} more to make.`],
       button: { words: asks ? 'Go to the check' : 'Change card', to: account },
       after: [`Or go to ${new URL(baseUrl).host} yourself, and open Your account.`, 'If you do nothing, your plan ends and you go back to free.'], why: pays, who, tag: 'money'
     }),

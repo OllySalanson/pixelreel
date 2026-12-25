@@ -30,8 +30,10 @@ export const TILL_SAYS = {
   lost: 'Sorry, that did not work. Try again in a minute.'
 };
 
+/** Back with a new card for a dearer plan: the plan is chosen still, but for whoever was gone for long, who has no box to tick. */
+const FRESH_SAYS = 'Your new card is in. Nothing is taken yet.';
 /** What it says on the way back from Stripe's page (#paid=...), by how that went (Till.back, service/till.mjs). */
-export const PAID_SAYS = { yes: 'Thank you. That is paid.', wait: 'Your payment is on its way. Look again in a minute.', no: 'Nothing was taken.', card: TILL_SAYS.refused, bank: TILL_SAYS.bank, fresh: 'Your new card is in. Nothing is taken yet. Tick the box, then press Pay.', lost: 'No answer came about your card. If this month is still not paid in a minute, press Change card again.', seen: '' };
+export const PAID_SAYS = { yes: 'Thank you. That is paid.', wait: 'Your payment is on its way. Look again in a minute.', no: 'Nothing was taken.', card: TILL_SAYS.refused, bank: TILL_SAYS.bank, fresh: `${FRESH_SAYS} Tick the box, then press Pay.`, lost: 'No answer came about your card. If this month is still not paid in a minute, press Change card again.', seen: '' };
 
 /** What the account page says to somebody who pays where how it stands could not be asked: with no plan on it and no Stop paying, nothing said that anything was missing. */
 export const UNSHOWN_SAYS = 'Your plan did not load. Open this page again to see it, or to stop paying.';
@@ -96,12 +98,12 @@ export function mindEnds(at, zone) {
   return ends - 1;
 }
 
-const PLAN_ENDS = ' Your plan then ends at once.';   // but for an account that is deleted, which has none
+const PLAN_ENDS = ' Your plan then ends at once.';   // but as an account is deleted (`closing`), which ends it itself
 /** Until when somebody may have what they paid back (`back`, the sum), and whom to ask: said wherever they stop, as long as they still may (`refund`), with what it does to what they have: beside "until 5 February", it read as both (25 Dec 2026). */
-export const backSays = ({ refund = null, back = 'money', seller, zone }, now = Date.now()) => (refund > now ? ` Want your ${back} back? Email ${seller} by ${daySays(refund, zone)}.${PLAN_ENDS}` : '');
+export const backSays = ({ refund = null, back = 'money', seller, zone }, now = Date.now(), { closing = false } = {}) => (refund > now ? ` Want your ${back} back? Email ${seller} by ${daySays(refund, zone)}.${closing ? '' : PLAN_ENDS}` : '');
 
 /** What is said once somebody who paid has deleted their account, with what Till.close gave, and until when they may have the money back: they can look no more, so all of it is said here, and by email. */
-export const closedSays = (ended, now) => ({ said: 'Nothing more will be taken. Your email address and the list of your reels are deleted.', back: backSays(ended, now).replace(PLAN_ENDS, '').trim() });
+export const closedSays = (ended, now) => ({ said: 'Nothing more will be taken. Your email address and the list of your reels are deleted.', back: backSays(ended, now, { closing: true }).trim() });
 
 /** What leads to who sells, at the end of the terms, the one place that says their name and address (whoSells, service/site.mjs). */
 export const WHO_SAYS = 'Who you buy from';
@@ -130,7 +132,7 @@ export function payingSays(plan, pay = null, { now = Date.now(), zone = pay?.zon
       `It is ${plan.price} a month until you do, and you keep the month you paid for.`,
       'Unused reels do not carry over.',   // two in three made-up customers asked, and only the terms said (24 Dec 2026)
       ...(plan.own ? OWN_FACTS : []),
-      `Changed your mind? Email ${seller} by ${daySays(now + MIND_MS, zone).replace(' ', '\u00a0')} and you get ${today || !pay ? `your ${today ?? plan.price}` : 'what you pay today'} back.${pay ? PLAN_ENDS : ''}`
+      `Changed your mind? Email ${seller} by ${daySays(now + MIND_MS, zone).replace(' ', '\u00a0')} and you get ${today || !pay ? `your ${today ?? plan.price}` : 'what you pay today'} back${pay?.refund > now ? `, and by ${daySays(pay.refund, zone).replace(' ', '\u00a0')} your first ${pay.back} too` : ''}.${pay ? PLAN_ENDS : ''}`
     ]
   };
 }
@@ -203,7 +205,8 @@ export function thanksSays(pay, { zone = pay.zone } = {}) {
   return {
     days: pay.state === 'on' && day ? [{ on: 'Today', big: `${pay.left} ${pay.left === 1 ? 'reel' : 'reels'}`, small: pay.taken ? `${pay.taken} paid` : 'Paid' }, { on: day, big: pay.taken === pay.price ? `${pay.price} again` : pay.price, small: 'unless you stop' }] : [],
     has: `${pay.taken ? `You paid ${pay.taken}. ` : ''}You have ${reelsSay(pay.left)}${day ? `, to use any time until ${day}` : ''}.`,
-    next: pay.state === 'on' && day ? `It is ${pay.price} a month for ${pay.reels} fresh reels. Your ${pay.left} ${pay.left === 1 ? 'lasts' : 'last'} until ${day}.` : ''
+    // a shop that pays for its own name and logo made its first reels without them, and nobody had said where they go (25 Dec 2026)
+    next: pay.state === 'on' && day ? `It is ${pay.price} a month for ${pay.reels} fresh reels. Your ${pay.left} ${pay.left === 1 ? 'lasts' : 'last'} until ${day}.${pay.own ? ' Add your own name and logo in your account, before your first one.' : ''}` : ''
   };
 }
 
@@ -612,5 +615,5 @@ export function startPlans(door) {
   $('till-back').addEventListener('click', () => { keep(null); choose(null); });
   const back = paidNow();
   if (back === PAID_SAYS.no) mention('shop', { step: 'unpaid' });
-  if (back) loaded.then(() => { (chosen ? $('till-says') : says).textContent = chosen ? [back, noneSays(shown.none)].filter(Boolean).join(' ') : back; });
+  if (back) loaded.then(() => { (chosen ? $('till-says') : says).textContent = chosen ? [back, noneSays(shown.none)].filter(Boolean).join(' ') : back === PAID_SAYS.fresh ? FRESH_SAYS : back; });
 }

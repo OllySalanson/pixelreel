@@ -266,6 +266,18 @@ describe('a reel that showed who to ring', () => {
       await done();
       assert.equal(await dad.left(), 2, first);
     }
+    // stopped before Claude's word that it is an ordinary one: "Your reel" stood on their list, and led nowhere (25 Dec 2026)
+    {
+      let say;
+      says = { asked: new Promise((ok) => { say = () => ok('ordinary'); }) };
+      writes = hold;
+      const had = await dad.listed(), reel = await ask(VAGUE, dad.headers);
+      await fetch(`${local}/r/${reel.id}`, { method: 'DELETE', headers: { origin: BASE, cookie: dad.cookie, 'x-reel-key': reel.key } });
+      say();
+      letGo();
+      await done();
+      assert.deepEqual(await dad.listed(), had);
+    }
     // and one that fails
     now = JAN + DAY;
     says = { asked: 'child' };

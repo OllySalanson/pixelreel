@@ -1129,6 +1129,12 @@ describe('the page of plans', () => {
       assert.deepEqual([$('till-pay').hidden, $('till-says').textContent, $('till-change').hidden], [false, PAID_SAYS.fresh, true]);
     }, { address: '/plans#paid=fresh', session });
     assert.match(PAID_SAYS.fresh, /Nothing is taken yet\. Tick the box, then press Pay\./);
+    // gone for longer than the plan is remembered, or from a page of before: there is no box to tick, nor Pay
+    await open(now, async ({ $ }) => {
+      startPlans(doorWith(JO));
+      await settle();
+      assert.deepEqual([$('till-pay').hidden, $('plans-says').textContent], [true, 'Your new card is in. Nothing is taken yet.']);
+    }, { address: '/plans#paid=fresh' });
   });
 });
 
@@ -1216,6 +1222,7 @@ describe('the home page straight after paying', () => {
     const day = '23\u00a0January';
     assert.deepEqual(thanksSays(pay), { days: [{ on: 'Today', big: '17 reels', small: '£3.10 paid' }, { on: day, big: '£4', small: 'unless you stop' }], has: `You paid £3.10. You have 17 new reels, to use any time until ${day}.`, next: `It is £4 a month for 20 fresh reels. Your 17 last until ${day}.` });
     assert.equal(thanksSays({ ...pay, left: 1 }).next, `It is £4 a month for 20 fresh reels. Your 1 lasts until ${day}.`);
+    assert.match(thanksSays({ ...pay, own: true }).next, /\. Add your own name and logo in your account, before your first one\.$/);
     assert.deepEqual(thanksSays({ ...pay, taken: undefined, left: 1, state: 'ends' }), { days: [], has: `You have 1 new reel, to use any time until ${day}.`, next: '' });
     assert.deepEqual(thanksSays({ ...pay, until: null }), { days: [], has: 'You paid £3.10. You have 17 new reels.', next: '' });
   });

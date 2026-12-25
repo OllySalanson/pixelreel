@@ -653,7 +653,7 @@ describe('the till, as a visitor pays at it', () => {
     await stripe.monthEnds(sub); await stripe.monthPaid(sub); await stripe.tell('customer.subscription.updated', sub); await settled();
     assert.deepEqual(sentTo(jo).slice(2), ['Your card did not pay']);
     assert.match(mails.at(-1).text, /We could not take £1 for Small from your card ending 0002\..*\n\nChange card:\nhttps:\/\/reels\.example\/you\?mail=money\n/s);
-    assert.match(mails.at(-1).text, /You can still make \d+ new reels? until 25\u00a0February, unless you stop\./);
+    assert.match(mails.at(-1).text, /You can still make \d+ new reels? until 12\u00a0pm on 25\u00a0February, unless you stop\./);
     assert.match(paySays((await jo.plans()).pay, { now }), /until 25 February, unless you stop\.$/, 'and their account says the same day');
     Object.assign(sub, { status: 'canceled', ended_at: now / 1000, cancellation_details: { reason: null } });   // whatever Stripe says of why, but that they asked
     await stripe.tell('customer.subscription.deleted', sub); await settled();
@@ -757,7 +757,8 @@ describe('the till, as a visitor pays at it', () => {
     const { today, at } = await jo.sum();
     await jo.big({ sure: true, at }); await settled();
     const pence = Math.round(Number(today.slice(1)) * 100), both = `£${((100 + pence) / 100).toFixed(2)}`, second = now;
-    assert.match(mails.at(-1).text, new RegExp(`you get your ${today} back`), 'its email is of its own payment');
+    const [by, sooner] = [second, first].map((at) => daySays(at + MIND_MS, 'Europe/London'));
+    assert.ok(mails.at(-1).text.replaceAll('\u00a0', ' ').includes(`by ${by} and you get your ${today} back, and by ${sooner} your first £1 too. Your plan then ends at once.`), mails.at(-1).text);
     let { pay } = await jo.plans();
     assert.deepEqual([pay.back, pay.refund - first < 15 * DAY], [both, true]);
     now = first + 15 * DAY;
@@ -840,7 +841,7 @@ describe('the till, as a visitor pays at it', () => {
     assert.deepEqual([pay.state, pay.left, sub.cancel_at_period_end], ['ends', 3, true]);
     await settled();
     assert.deepEqual(sentTo(jo), ['Thank you. You paid £1', 'You have stopped paying'], 'each once, though Stripe says so too');
-    assert.match(mails.at(-1).text, /Nothing more will be taken\.\n\nYou keep what you paid for until 18\u00a0January\. Then you have 2 free reels every month\./);
+    assert.match(mails.at(-1).text, /Nothing more will be taken\.\n\nYou keep what you paid for until 12\u00a0pm on 18\u00a0January\. Then you have 2 free reels every month\./);
     assert.equal((await jo.post('keep')).pay.state, 'on');
     assert.equal(sub.cancel_at_period_end, false);
     await settled();
@@ -889,7 +890,7 @@ describe('the till, as a visitor pays at it', () => {
       await paid;
       await settled();
       assert.deepEqual([pay.state, pay.left, sub.cancel_at_period_end, stripe.charges.length], ['ends', 3, true, 2]);
-      assert.match(mails.findLast((mail) => mail.subject === 'You have stopped paying').text, /You keep what you paid for until 18\u00a0February\./);
+      assert.match(mails.findLast((mail) => mail.subject === 'You have stopped paying').text, /You keep what you paid for until 12\u00a0pm on 18\u00a0February\./);
     });
 
     it('leaves the month they paid for to whoever stops while their bank is asked about a dearer plan, whose bill is unpaid too', async () => {
@@ -947,7 +948,7 @@ describe('the till, as a visitor pays at it', () => {
       stripe.fail = () => null;
       assert.equal(await later(sub), 2, 'it paid');
       assert.deepEqual([(await jo.post('stop')).pay.state, sub.status], ['ends', 'active'], 'and they have the month they paid for');
-      assert.match(mails.slice(about).findLast((mail) => mail.subject === 'You have stopped paying').text, /You keep what you paid for until 18\u00a0February\./);
+      assert.match(mails.slice(about).findLast((mail) => mail.subject === 'You have stopped paying').text, /You keep what you paid for until 12\u00a0pm on 18\u00a0February\./);
 
       const refused = await asked();
       assert.equal((await refused.jo.post('stop')).status, 409);
@@ -1388,8 +1389,10 @@ describe('the till\'s words', () => {
     assert.equal(moving.title, 'From 3 to 20 reels a month');
     assert.deepEqual(moving.days, [{ on: 'Today', price: '£2', gets: 'less what is left of your £1' }, { on: '28 February', price: '£2', gets: '20 more', was: '£1' }], 'the old price is crossed out: it is not taken as well');
     assert.equal(payingSays({ name: 'Big', reels: 20, price: '£2' }, { price: '£1', reels: 3, state: 'ends' }, when).days[1].was, undefined, 'one they have stopped was not going to be');
-    assert.equal(moving.lines.at(-1), 'Changed your mind? Email us by 14\u00a0February and you get what you pay today back.');
-    assert.equal(payingSays({ name: 'Big', reels: 20, price: '£2' }, { price: '£1' }, { ...when, today: '£1.65' }).lines.at(-1), 'Changed your mind? Email us by 14\u00a0February and you get your £1.65 back.', 'from this payment, however long they have paid');
+    assert.equal(moving.lines.at(-1), 'Changed your mind? Email us by 14\u00a0February and you get what you pay today back. Your plan then ends at once.');
+    assert.equal(payingSays({ name: 'Big', reels: 20, price: '£2' }, { price: '£1' }, { ...when, today: '£1.65' }).lines.at(-1), 'Changed your mind? Email us by 14\u00a0February and you get your £1.65 back. Your plan then ends at once.', 'from this payment, however long they have paid');
+    // moving up within the first days: what they paid before comes back too, till its own day, as their account says (25 Dec 2026)
+    assert.equal(payingSays({ name: 'Big', reels: 20, price: '£2' }, { price: '£1', refund: at + 4 * 86_400_000, back: '£1' }, { ...when, today: '£1.65' }).lines.at(-1), `Changed your mind? Email us by 14\u00a0February and you get your £1.65 back, and by ${daySays(at + 4 * 86_400_000, 'Europe/London').replace(' ', '\u00a0')} your first £1 too. Your plan then ends at once.`);
     assert.deepEqual(payingSays({ name: 'Big', reels: 20, price: '£2' }, { price: '£1' }, { ...when, today: '£1.40' }).days[0], { on: 'Today', price: '£1.40', gets: '£2, less what is left of your £1' }, 'the sum itself, once it is known');
     assert.equal(daySays(monthOn(Date.parse('2026-12-18T12:00:00Z')), 'UTC'), '18 January');
     for (const [from, to] of [['2027-01-31T01:30:05.250Z', '2027-02-28T01:30:05.250Z'], ['2028-01-31T23:59:59.000Z', '2028-02-29T23:59:59.000Z'], ['2026-12-31T00:00:00.000Z', '2027-01-31T00:00:00.000Z']]) assert.equal(new Date(monthOn(Date.parse(from))).toISOString(), to, 'the very moment Stripe takes it');

@@ -275,7 +275,7 @@ export class Owner {
    */
   stopped({ some = false } = {}) {
     const at = hourSays(this.now(), ZONE);
-    return this.#tell('trouble', async () => () => ({ title: some ? 'Some new reels cannot be made' : 'No new reels can be made', body: `Claude turned the website away at ${at}. Its credit may have run out.` }), { once: some ? 'some' : 'none' });
+    return this.#tell('trouble', async () => () => ({ title: some ? 'Some new reels could not be made' : 'New reels could not be made', body: `Claude turned the website away at ${at}. Its credit may have run out.` }), { once: some ? 'some' : 'none' });
   }
 
   /** `store`, for createBottle, which tells of each new note as it is kept: not one that `me` left, the owner by their id there, nor a change to one. */

@@ -97,12 +97,14 @@ describe('what each email says', () => {
   });
 
   it('says what was paid, when next, how to stop and how to have it back, and who to ask', () => {
+    assert.doesNotMatch(all.paid.text, /logo/);
+    assert.match(letters.paid({ plan: 'Shop', taken: '£8', price: '£8', count: 100, next: JAN, own: true }).text, /Your reels can end with your own name and logo\. Add them in your account\./);
     assert.match(all.paid.text, /£1 paid\.\n\nSmall: 10 new reels a month\.\n\nThe next £1 is on 20\u00a0February\./);
     assert.match(all.paid.text, /Changed your mind\? Reply to this email by 3\u00a0February and you get your £1 back\./);
     assert.doesNotMatch(letters.paid({ plan: 'Small', taken: '£1', price: '£1', count: 10, next: JAN }).text, /Changed your mind/, 'the first time only');
     for (const name of ['paid', 'failed', 'stopped', 'returned', 'again', 'ended']) assert.ok(all[name].text.includes('Sold by A Seller. Questions? help@example.org'), name);
     assert.deepEqual(['paid', 'failed', 'asks', 'stopped', 'again', 'ended'].map((name) => /You (pay|paid) for Pixel Reel by the month/.exec(all[name].text)[1]), ['pay', 'pay', 'pay', 'paid', 'pay', 'paid'], 'never that they pay, under "You have stopped" (24 Dec 2026)');
-    assert.match(all.failed.text, /You can still make 1 new reel until 20\u00a0January, unless you stop\./);
+    assert.match(all.failed.text, /You can still make 1 new reel until 10\u00a0am on 20\u00a0January, unless you stop\./);
     assert.match(all.asks.text, /You can still make 1 new reel, unless you stop\.\n/, 'and one that has waited since before the day was kept with it says none');
     for (const name of ['failed', 'asks']) assert.match(all[name].text, /\n\nOr go to reels\.example yourself, and open Your account\.\n/, 'for whoever presses nothing in an email about money, as all eight said they would not (24 Dec 2026)');
     const asked = letters.failed({ plan: 'Small', price: '£1', left: 0, count: 10, asks: true });

@@ -6,3 +6,7 @@
 - **A new card for a bigger plan leads back to that plan,** with "Your new card is in. Nothing is taken yet. Tick the box, then press Pay." It led to their account, with not a word said.
 - **Somebody whose card did not pay** is told that their reels last until that day "unless you stop", and no email offers them a bigger plan until it has paid.
 - "From 4 pm tomorrow" is no longer drawn from the day before on the next morning.
+- **Moving up within the first days,** the step before Pay and its email say that the first payment comes back too, and until when. Read quickly, it seemed to be lost.
+- **A plan for a shop's own name and logo** says where to add them, by email and over the box, before the first reel. The first ones ended with neither.
+- **A logo drawn in lines is as sharp as it can be,** whatever size its file says it is.
+- **A reel stopped before it was made is never listed** as "Your reel", and one taken off the list a moment after it was made does not come back.
