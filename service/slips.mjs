@@ -121,6 +121,11 @@ function rowsOf(lines) {
     }
     from = to;
   }
+  // a row on two lines or more, "Penalty charge for Mill Lane / 9 November £65.00 Cancelled", has nothing alike in the line next to it: the figures come round again further down, and each time something new begins
+  for (const [end, anew] of [['last', (i) => /^[\p{Lu}\d]/u.test(lines[i + 1] ?? 'A')], ['first', (i) => i === 0 || !(RUNS_ON.test(lines[i - 1]) || /day$/i.test(lines[i - 1]))]]) for (const kind of ['£', 'day']) {
+    const those = shapes.flatMap((shape, i) => (shape[end] === kind && !kinds[i] && anew(i) ? [i] : []));
+    if (those.length > 1) for (let i = those[0]; i <= those.at(-1); i++) kinds[i] ||= 'doubt';
+  }
   return kinds;
 }
 /** How much of the end of a line is looked at for how it ends: a line put together from ten thousand is not read again for each. */
