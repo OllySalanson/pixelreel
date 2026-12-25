@@ -135,6 +135,9 @@ class ByConnection {
   remove(counted) { this.counter.remove(counted); }
 }
 
+/** How many reels a day go back to a connection because what was given could not be read: enough for a dark room and a class of bad photos. */
+export const UNREAD_A_DAY = 10;
+
 const json = (res, status, value, headers = {}) => res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-robots-tag': 'noindex, nofollow', ...headers }).end(JSON.stringify(value));
 
 /** Whether `req` is somebody opening an address, and not a page's script asking for it: a browser says so, and an older one asks for a page. */
@@ -181,6 +184,7 @@ export class Door {
     this.pending = createPending({ sessions: this.sessions, secure, now });   // whoever came from one with an address to prove
     this.connections = new ByConnection(counterOf(tally, 'door-reels', DAY, now), now);    // new reels without an account, for the day
     this.quietBy = new ByConnection(counterOf(tally, 'door-quiet', DAY, now), now);        // those that showed who to ring, and so are not counted (unlisted)
+    this.unreadBy = new ByConnection(counterOf(tally, 'door-unread', DAY, now), now);      // those given back as nobody could read what was given (mayGoBack)
     this.emailsBy = new ByConnection(counterOf(tally, 'door-emails', DAY, now), now);      // sign-in emails asked for
     this.joinedBy = new ByConnection(counterOf(tally, 'door-accounts', DAY, now), now);    // accounts made
   }
@@ -394,6 +398,18 @@ export class Door {
   /** Whether one more reel that showed who to ring, made without an account from `caller` today, may go uncounted. */
   #mayBeQuiet(caller) {
     return this.quietBy.count(caller) < QUIET_A_DAY;
+  }
+
+  /**
+   * Whether the reel `admitted` was counted for goes back, where the page, the photo or the paper given could not be read: UNREAD_A_DAY for
+   * each connection, with an account or without, and any more count as every reel does. Counts it if so.
+   */
+  mayGoBack(admitted) {
+    const caller = admitted?.caller;
+    if (!caller) return true;
+    if (this.unreadBy.count(caller) >= UNREAD_A_DAY) return false;
+    this.unreadBy.add(caller);
+    return true;
   }
 
   /** Lets go of everything `admitted` counted: its reel was never begun. */

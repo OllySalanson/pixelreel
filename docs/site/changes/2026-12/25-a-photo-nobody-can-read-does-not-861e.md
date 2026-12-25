@@ -1,5 +1,5 @@
 # A photo nobody can read does not use up a reel
 
-- **Where nothing could be made of a photo or a paper, as it is too dark, half of it is missing, or it is a scan nobody can read, it no longer counts as one of the reels somebody may make.** They had no reel, and it used one up: somebody's one free reel went on it, and they were asked to sign in. A link that will not open was already given back so. Trying it still counts towards the hour, as a link does.
+- **Where nothing could be made of a photo or a paper, as it is too dark, half of it is missing, or it is a scan nobody can read, it no longer counts as one of the reels somebody may make.** They had no reel, and it used one up: somebody's one free reel went on it, and they were asked to sign in. A link that will not open was already given back so. Ten a day go back so from one connection, links, photos and papers together; any more count as every reel does.
 
 Nothing looks different.
