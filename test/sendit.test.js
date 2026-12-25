@@ -54,6 +54,9 @@ describe('Send it', () => {
 
   it('is at the reel\'s end and under it, its panel on the page with the other ways on', () => {
     assert.equal((page.match(/<button class="btn btn-gold" type="button" data-send-it data-send="Tea">Send it<\/button>/g) ?? []).length, 2);
+    // by "Pay £84.10", "Send it" read as sending the money, or the letter: eight made-up readers of eight (25 Dec 2026)
+    const ofPaper = sitePage('reel', 'https://reels.example', { values: { reelid: 'AbCdEfGhIjKlMnOpQrStUv', reeltitle: 'Tea', reelstate: 'ready', here: 'on', ownpaper: true } });
+    assert.deepEqual([...ofPaper.matchAll(/data-send-it data-send="Tea">([^<]*)</g)].map(([, says]) => says), ['Send this reel', 'Send this reel'], 'of somebody\'s own paper, what is sent is said');
     assert.doesNotMatch(/<section class="watch sky"[\s\S]*?<\/section>/.exec(page)[0], />Copy link</, 'Copy link is an example\'s, and the theatre\'s');
     assert.match(panel, /^<dialog class="send" id="send" aria-labelledby="send-title">/);
     assert.match(panel, /<h2 id="send-title">Link copied<\/h2>\s*<button class="btn btn-paper btn-small" type="button" data-close>Close<\/button>/);

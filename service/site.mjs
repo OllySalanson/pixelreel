@@ -1093,10 +1093,12 @@ const fill = (text, values) => text.replace(/\{\{([a-z]+)(?::([A-Za-z0-9-]+))?(?
  * as Peter's last line was recorded, while the reel could already be played, and the section under them moved down 169
  * pixels again (round 126, Priya).
  */
-function reelFoot({ reelstate = '', here = 'off', reelchecked = '', reelhelp = '', reelofficial = '' }) {
+function reelFoot({ reelstate = '', here = 'off', reelchecked = '', reelhelp = '', reelofficial = '', ownpaper = false }) {
   const made = reelstate === 'ready', making = ['queued', 'writing', 'recording'].includes(reelstate);
   const shown = (on, coming = false) => (on ? '' : coming && making ? ' data-coming' : ' hidden');
   return {
+    // over a reel of a bill, "Send it" by "Pay £84.10" read as sending the money, or the letter, to somebody: eight made-up readers of eight (25 Dec 2026)
+    sendsays: ownpaper ? 'Send this reel' : 'Send it',
     sendshown: shown(!making && reelstate !== 'failed'), keeproom: 'Saved. It plays here with no internet.',
     keepshown: shown(made, true), ownshown: here === 'on' ? ' hidden' : '', yours: here === 'on' ? YOURS : '',
     againshown: shown(made && here === 'on', here === 'on'), checkedshown: shown(Boolean(reelchecked)), officialshown: shown(Boolean(reelofficial)), helpshown: shown(Boolean(reelhelp)), whatshown: shown(!reelhelp), keptshown: shown(made, true)

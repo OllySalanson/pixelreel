@@ -650,7 +650,7 @@ critic's last look at its pictures and has them timed to the voice (and, only wh
 ## Send it, and the video
 
 A link sent in WhatsApp shows only a picture, so whoever is sent it has to leave the chat to
-watch. Send it, at a made reel's end and under it (`site/js/sendit.js`), sends the reel itself
+watch. Send it, at a made reel's end and under it (`site/js/sendit.js`; "Send this reel" where it was made of somebody's own letter, photo or words, `sendsays` in `service/site.mjs`: beside a bill "it" was taken for the money), sends the reel itself
 on a phone: its MP4, with its sound, which plays inside WhatsApp, Telegram or anything else,
 and its link in the words with it.
 
