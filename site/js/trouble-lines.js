@@ -203,15 +203,15 @@ function wayOut(doc) {
 
 /**
  * What to do in an emergency (sayUrgent), every word of it as it is, and where whoever is in it says that somebody hurts them too (`also`: alsoIn, trouble.js), who to ring about that under it, and the
- * way out. "my husband hits me and I want to die" had 999 and the Samaritans alone (25 Dec 2026).
+ * way out. "my husband hits me and I want to die" had 999 and the Samaritans alone, and "my dad hit my mum and she isnt moving", which is `trapped`, had 999 alone (25 Dec 2026).
  */
 export function sayUrgentToo(holder, kind, also = null, place = ANYWHERE, now = Date.now()) {
-  if (!holder || !also || !(['harm', 'sign'].includes(kind) || (kind === 'crime' && also === 'stalked'))) { sayUrgent(holder, kind, place); return; }
+  if (!holder || !also || !(['harm', 'sign', 'trapped'].includes(kind) || (kind === 'crime' && also === 'stalked'))) { sayUrgent(holder, kind, place); return; }
   const mark = `${kind}-${also}`;
   if (holder.dataset.kind === mark && holder.dataset.urgentPlace === place) return;
   delete holder.dataset.kind;
   sayUrgent(holder, kind, place);
-  const anybody = ANYBODY[countryOf(place)] ?? [], names = [...new Set((RING[also] ?? []).flatMap((by) => nearest(by, place) ?? []))].filter((name) => !anybody.includes(name)), [leave, after] = wayOut(holder.ownerDocument);   // whoever listens to anybody is in the emergency's own words
+  const anybody = kind === 'trapped' ? [] : ANYBODY[countryOf(place)] ?? [], names = [...new Set((RING[also] ?? []).flatMap((by) => nearest(by, place) ?? []))].filter((name) => !anybody.includes(name)), [leave, after] = wayOut(holder.ownerDocument);   // whoever listens to anybody is in the emergency's own words
   Object.assign(holder.dataset, { kind: mark, urgentPlace: place });
   holder.prepend(leave);
   holder.append(...[names.length && listOf(holder.ownerDocument, linesOf(names, now)), after].filter(Boolean));
