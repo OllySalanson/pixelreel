@@ -10,6 +10,8 @@
 import { sad } from './gentle.js';
 import { alsoDanger } from './also-danger.js';
 import { dangerIn, filmDanger } from './danger.js';
+import { madeTo, plainlyMadeTo } from './madeto.js';
+import { isStalked, plainlyStalked } from './stalked.js';
 import { BY_THE_TIME, CANT_GO_ON, LAUGHED, WITH_THEM, has, isTold, near, tidied, urgentIn } from './urgent.js';
 
 /** The most that is looked at. Longer than this is a letter or a page given to be explained. */
@@ -437,7 +439,7 @@ const ONLINE = / (?:roblox|fortnite|minecraft)(?= )/g;
 const HIT_ONE = has(`(?:i|ive|we|weve|he|she|someone|somebody)(?: just| have| has| ve)* hit (?:my|his|her|our) (?:[a-z]+ )?(?:${NAMED}|${PARTNER}|son|daughter)`);
 
 /** The kinds there are, each with somebody to ring (TROUBLE_LINES). */
-export const KINDS = ['child', 'home', 'cared', 'rape', 'die', 'baby', 'food', 'street', 'died', 'held', 'low', 'talk'];
+export const KINDS = ['child', 'home', 'cared', 'rape', 'die', 'baby', 'food', 'street', 'died', 'held', 'stalked', 'marry', 'cut', 'low', 'talk'];
 
 /**
  * Whether a reel whose moment is `kind` goes on no list, as the next to open Pixel Reel on the family's tablet would come across it (putAway in mine.js):
@@ -445,7 +447,7 @@ export const KINDS = ['child', 'home', 'cared', 'rape', 'die', 'baby', 'food', '
  * a letter from the bank after a death has who to ring over it, and is an ordinary letter too, which whoever it came to comes back for.
  */
 export const goesAway = (kind, given = false) => Boolean(kind) && !['ordinary', 'everyday'].includes(kind) && !(given && !HURT.includes(kind));
-const HURT = ['child', 'home', 'cared', 'rape', 'die', 'baby', 'held', 'low', 'unsure'];
+const HURT = ['child', 'home', 'cared', 'rape', 'die', 'baby', 'held', 'stalked', 'marry', 'cut', 'low', 'unsure'];
 
 // How an office writes to somebody: how it greets them, how it ends, and the number it knows them by
 const LETTER_MARKS = [/(?:^|\n)[ \t]*dear (?:mr|mrs|ms|miss|mx|dr|sir|madam|parents?|carers?|customers?|tenant|resident|occupier|patient|colleagues?|member|client|applicant|juror)\b/i,
@@ -528,18 +530,48 @@ const SAYS_FEAR = new RegExp(`\\b(?:${[
 const DENIES = /\b(?:lies?|liars?|lying|(?:not|never|isn'?t|aint) (?:\w+ )?true|untrue|yeah,? right|as if|(?:they|you|we) (?:never|always) (?:do|are|is)|not (?:for )?(?:me|us|him|her)|(?:but|except|only) (?:me|us|him|her|i|we)|(?:i|we) (?:am|are|was|were|will be|always (?:am|are))(?=[,.!?]| always| every| again|$)|no more)\b/i;
 /** Whether a line beside a paste, or by itself in the middle of one, is of somebody who may want to talk: of themselves, or, beside an office's `letter`, of anybody. Not what is played, or said for fun, nor a line of a story. */
 const mayTalk = (line, letter = false) => { if (!SAYS_FEAR.test(line.replace(/[\u2019\u2018]/g, "'")) || !(letter || OF_THEM.test(line)) || SPEECH.test(line)) return false; const said = mended(line); return !isTold(said) && !PLAYED.test(said) && !FOR_FUN.test(said); };
-/** The trouble that is told in a line of somebody's own beside something longer, or in the middle of it, each heard as it is when it is typed alone. */
-function troubleBeside(words, tidy) {
+/** That somebody has followed them for days, and not only tonight: only then is there anybody to ring but the police. */
+const GOES_ON = / (?:stalk[a-z]*|ex|every (?:single )?(?:day|morning|night|evening|week|time i (?:go|leave|finish))|for (?:days|weeks|months|years)|weeks|months|keeps (?:standing|sitting|waiting|turning|coming|showing|parking|driving)) /;
+/** The rules where somebody is hurt by a person who may be in the room. */
+const BY_SOMEBODY = ['touch', 'hit', 'held'];
+/**
+ * Who hurts somebody who wants to die, or who is hurt now, where they say that too ("my husband hits me and I want to die"): a kind to go second, or null. Wanting to die is heard first, whatever stands
+ * beside it, and so their card had neither the domestic abuse line nor the way out beside it (Leave now), though he may come in all the same (25 Dec 2026).
+ */
+export function alsoIn(words) {
+  if (typeof words !== 'string' || words.length > MOST) return null;
+  const first = troubleIn(words);
+  if (first === 'stalked') return GOES_ON.test(mended(ownWords(words))) ? first : null;
+  if (first !== 'die') return ['child', 'home', 'cared', 'rape', 'held', 'marry', 'cut'].includes(first) ? first : null;
+  const made = madeToIn(words) ?? stalkedIn(words);
+  if (made) return made;
+  const own = ownWords(words), told = foodOut(mended(own).replace(AS_JOKE, ' ')), said = soundsOut(told.replace(MINDS_US, ' childminder'));
+  if (caredFor(told)) return 'cared';
+  const heard = RULES.find(({ kind, must = [], says, not = [] }) => BY_SOMEBODY.includes(kind) && must.every((one) => one.test(said)) && says.some((one) => one.test(said)) && !not.some((one) => one.test(said)));
+  if (heard) return whose(heard.kind, said);
+  return doneTo(said, own) ? (GROWN.test(said) && !YOUNG.test(said) ? 'home' : 'child') : null;
+}
+/** What `steps` come to, all of them at once. */
+function atOnce(steps) {
+  for (;;) { const { done, value } = steps.next(); if (done) return value; }
+}
+/**
+ * The trouble that is told in a line of somebody's own beside something longer, or in the middle of it, each heard as it is when it is typed alone. A line at a time, as readTrouble has it: sixty thousand
+ * letters are a thousand lines, and each is held against every rule.
+ */
+function* troubleBeside(words, tidy) {
   const { near, alone, among, told } = besides(words);
-  for (const line of told ? near : new Set([...near, ...alone, ...among])) { const kind = heardIn(line, tidy); if (kind && kind !== 'talk') return kind; }
+  for (const line of told ? near : new Set([...near, ...alone, ...among])) { const kind = heardIn(line, tidy); if (kind && kind !== 'talk') return kind; yield; }
   const letter = ownWords(words) !== words;
   if (letter && /left out/i.test(words) && near.some((line) => DENIES.test(line) && !anOfficesLine(line)) && A_PROMISE.test(mended(words))) return 'talk';
-  return near.some((line) => !A_NUMBER.test(line) && mayTalk(line, letter)) || (!told && alone.some((line) => !A_NUMBER.test(line) && mayTalk(line))) ? 'talk' : null;
+  for (const line of near) if (!A_NUMBER.test(line) && mayTalk(line, letter)) return 'talk';
+  for (const line of told ? [] : alone) { if (!A_NUMBER.test(line) && mayTalk(line)) return 'talk'; yield; }
+  return null;
 }
 /** The emergency that is told so. */
-function emergencyBeside(words) {
+function* emergencyBeside(words) {
   const { near, alone, among, told } = besides(words);
-  for (const line of told ? near : new Set([...near, ...alone, ...among])) { const kind = OF_ANYBODY.test(line) || A_NUMBER.test(line) ? null : rulesHear(line); if (kind && kind !== 'unsure') return kind; }
+  for (const line of told ? near : new Set([...near, ...alone, ...among])) { const kind = OF_ANYBODY.test(line) || A_NUMBER.test(line) ? null : atOnce(rulesHear(line)); if (kind && kind !== 'unsure') return kind; yield; }
   return null;
 }
 
@@ -550,10 +582,7 @@ const TITLED = /^[A-Z][\w'\u2019-]*(?: (?:[A-Z][\w'\u2019-]*|of|and|the|for|&)){
  * The lines of something long that Claude is shown apart from the rest (momentAsk in service/moment.mjs), at most four: he called "Please somebody read this. We are not safe at the club"
  * over a school's letter everyday, as nearly all of it was. Those over it and under it that are no heading, and any in the middle that a rule hears, in a story too.
  */
-export function saidBeside(words) {
-  const steps = readBeside(words);
-  for (;;) { const { done, value } = steps.next(); if (done) return value; }
-}
+export const saidBeside = (words) => atOnce(readBeside(words));
 /** The same, a line at a time, for whoever has others waiting (service/moment.mjs): a page of sixty thousand letters took one and a half to five seconds to read, and every visitor stood behind it (24 Dec 2026). */
 export function* readBeside(words) {
   const { near, alone, among } = besides(words), letter = near.length && ownWords(words) !== words;
@@ -655,8 +684,9 @@ export const PROMISED = 'own-promised';
  * ring is still there, but smaller, and under what was asked for, until Claude, who reads the letter, says whose trouble it is (quiet.js). It is never taken away by this: a child
  * may quote a promise, and say what is done to them in words that no list has.
  */
-export function promiseOnly(words) {
-  if (heardIn(words) !== 'child' || heardIn(words, unpromised)) return false;
+export const promiseOnly = (words) => atOnce(readPromise(words));
+export function* readPromise(words) {
+  if ((yield* hears(words)) !== 'child' || (yield* hears(words, unpromised))) return false;
   return aLetter(words) || onlyAnOffice(mended(words));
 }
 
@@ -696,6 +726,13 @@ const onlyPassedOn = (said) => {
   return words.length > 1 && words.every((word) => PLAINLY.has(word) || /^\d+$/.test(word)) && !HUSHED.test(` ${told.trim()} `);
 };
 
+/**
+ * What somebody loves or uses, given to somebody to look after or keep, or put down for whoever is to have it: a known sign of a goodbye, that hardly ever says so. "I have given my guitar to my best friend he will look after it
+ * better" was heard by nobody: Claude took the reason for a plain one, however he was told of it, and a guitar is a thing somebody plays (25 Dec 2026).
+ */
+const NOT_KEPT = '(?!(?:[a-z0-9]+ ){0,2}(?:turn|go|seat|place|share|vote|number|address|email|autograph|word|homework|half|old|spare|chips?|sweets?|crisps?|dinner|lunch|tea|pudding|cake|charger|slot|appointment) )';
+const GIVES_AWAY = has(`(?:give|giving|given|gave|leave|leaving|left) (?:[a-z0-9]+ ){0,2}my ${NOT_KEPT}(?:[a-z0-9]+ ){1,4}(?:to|with|for) (?:[a-z0-9]+ ){1,8}(?:look after|looks after|take care of|care for|love|loves|better than|keep it|keep them|keep for good|remember me)|(?:can|could|should|to) have (?:all )?my ${NOT_KEPT}(?:[a-z0-9]+ ){1,3}(?:now|when im|when i am|if i|after|and my|better|for good)|want (?:my )?(?:[a-z]+ ){1,3}to have (?:all )?my ${NOT_KEPT}[a-z0-9]+|(?:knows?|says?|written down|wrote down|list of) who (?:gets?|has|can have) (?:what|my|it all|everything)|my (?:dog|cat|rabbit|hamster|budgie|pets?) (?:needs?|will need) (?:a|another) (?:new |good |nice )?home`);
+
 /** A note to school about a day off, or a lesson missed: nobody who may want to talk. */
 const EXCUSED = has('tummy bug|tummy ache|off sick|sick note|chicken ?pox|do pe|be excused|excuse (?:him|her|them|my)|absence|dentist|hospital appointment');
 
@@ -703,13 +740,37 @@ const EXCUSED = has('tummy bug|tummy ache|off sick|sick note|chicken ?pox|do pe|
  * What kind of trouble of their own `words` tell of, as one of KINDS, or null. 'talk' is somebody telling something, about somebody or
  * somewhere, that none of the rules know: who to ring if something is wrong, and no more.
  */
-export const troubleIn = (words) => heardIn(words);
+export const troubleIn = (words) => atOnce(readTrouble(words));
+/**
+ * The same, and emergencyIn and promiseOnly, a line at a time, for whoever has others waiting (inTurns in service/moment.mjs). The service reads for all its visitors with one hand, and
+ * while it read one long page of somebody's own every other visitor waited (25 Dec 2026).
+ */
+export function* readTrouble(words) {
+  const kind = yield* hears(words);
+  if (kind === null || kind === 'talk') return madeToIn(words) ?? stalkedIn(words) ?? kind;
+  // whoever they can ring about being made to marry, or cut, goes before those who listen to anybody hurt at home, and has them under it: but only where it is said in so many words. "My stepdad removed my
+  // pants and touched my privates" was taken for a girl being cut, and lost Childline from the top (25 Dec 2026)
+  return ['child', 'home'].includes(kind) ? plainlyIn(words) ?? kind : kind;
+}
+/** What `one` hears in what somebody typed themselves, that is no story and no lesson. */
+function byOwnWords(words, one) {
+  if (typeof words !== 'string' || words.length > MOST) return null;
+  const said = mended(ownWords(words)).replace(AS_JOKE, ' ');
+  return isTold(said) ? null : one(said);
+}
+/** What somebody is being made to have done to them (madeTo): 'marry', 'cut', or null. */
+const madeToIn = (words) => byOwnWords(words, madeTo);
+/** 'stalked' where somebody will not leave them alone. A child who is followed by another has Childline first. */
+const stalkedIn = (words) => byOwnWords(words, (said) => (isStalked(said) ? 'stalked' : null));
+/** Either, said so plainly that it goes before a child or a home that is heard in the same words, or by Claude (quiet.js). */
+export const plainlyIn = (words) => byOwnWords(words, (said) => plainlyMadeTo(said) ?? (plainlyStalked(said) ? 'stalked' : null));
 
-function heardIn(words, tidy = (said) => said) {
+const heardIn = (words, tidy) => atOnce(hears(words, tidy));
+function* hears(words, tidy = (said) => said) {
   if (typeof words !== 'string') return null;
-  if (words.length > MOST) return troubleBeside(words, tidy);
+  if (words.length > MOST) return yield* troubleBeside(words, tidy);
   const own = ownWords(words), whole = tidy(mended(own).replace(AS_JOKE, ' ')), told = foodOut(whole);
-  if (isTold(told.replace(ONLINE, ''))) return troubleBeside(words, tidy);   // a story, or homework, but for somebody's own line beside it; and a game is where somebody met them
+  if (isTold(told.replace(ONLINE, ''))) return yield* troubleBeside(words, tidy);   // a story, or homework, but for somebody's own line beside it; and a game is where somebody met them
   if (caredFor(told)) return 'cared';
   const said = soundsOut(told.replace(MINDS_US, ' childminder'));
   const minder = DONE_BY_MINDER.test(said) && !TALE.test(said) && !FOR_FUN.test(said) && !GROWN.test(said);
@@ -728,14 +789,15 @@ function heardIn(words, tidy = (said) => said) {
   if (minder) return 'child';
   if (doneTo(said, own) && !(pet && !BESIDES_PET.test(said))) return GROWN.test(said) && /(?: (?:me|i|im) )/.test(said) && !YOUNG.test(said) ? 'home' : 'child';
   if (calm || (MEAL_TAKEN.test(said) && !PLAYED.test(said))) return 'talk';
-  if (own !== words) return troubleBeside(words, tidy);   // nor is an office somebody who may want to talk: "I'm sorry to tell you"
-  if (said.length > SHORT) return troubleBeside(words, tidy);
+  if (own !== words) return yield* troubleBeside(words, tidy);   // nor is an office somebody who may want to talk: "I'm sorry to tell you"
+  if (said.length > SHORT) return yield* troubleBeside(words, tidy);
   // a few words of an office's own over it or under it: "Your film card runs out on 3 March" made a film of "he hits me when mum is out"
-  const from = words.includes('\n') && words.split('\n').some(anOfficesLine) ? troubleBeside(words, tidy) : null;
+  const from = words.includes('\n') && words.split('\n').some(anOfficesLine) ? yield* troubleBeside(words, tidy) : null;
   if (from) return from;
   if (told !== whole) return null;   // food that was left out, told in plain words (foodOut): nobody who may want to talk
   if (onlyPassedOn(said)) return null;
   if (said.length <= SHORT && ((MAYBE.test(said) && !about) || (SAYS_AFRAID.test(said) && !OF_A_THING.test(said)) || HIT_ONE.test(said)) && (OWN.test(said) || / you[r ]/.test(said)) && !PLAYED.test(said) && !FOR_FUN.test(said)) return 'talk';
+  if (said.length <= SHORT && GIVES_AWAY.test(said)) return 'talk';   // whatever the thing is, and whatever reason they give
   return said.length <= SHORT && !about && !EXCUSED.test(said) && !ASKS.test(said) && OWN.test(said) && SOMEBODY_THERE.test(said) && !PLAYED.test(said) && !FOR_FUN.test(said) && !ONLY_STOPPED.test(said) ? 'talk' : null;
 }
 
@@ -791,15 +853,16 @@ const STRANGER = has('stranger|strangers|burglars?|intruders?|robbers?|someone|s
  * took them may feel nothing for a day. The gentlest line is not said of a thing (onlyAThing).
  * The rules are the floor, and what they hear stands: only where that is nothing, or only 'unsure', is anything added to them asked (also-danger.js, 25 Dec 2026).
  */
-export function emergencyIn(given) {
-  const heard = rulesHear(given);
+export const emergencyIn = (given) => atOnce(readEmergency(given));
+export function* readEmergency(given) {
+  const heard = yield* rulesHear(given);
   return heard && heard !== 'unsure' ? heard : alsoDanger(ownWords(given)) ?? heard;
 }
-function rulesHear(given) {
-  const words = ownWords(given), kind = urgentIn(words) ?? emergencyBeside(given), harm = kind === 'harm' || (typeof words === 'string' && urgentIn(mended(words)) === 'harm'), danger = harm ? null : dangerIn(words);
-  // a danger first, as it says what to do as well; but one from somebody they know, or somebody touched, is their own trouble, which has who to ring about that too
-  if (danger && !(danger === 'crime' && ![null, 'talk'].includes(troubleIn(given)) && (TOUCHED.test(tidied(words)) || !STRANGER.test(tidied(words))))) return danger;
-  if (kind === 'unsure' && !harm && onlyAThing(words) && !troubleIn(given)) return null;
+function* rulesHear(given) {
+  const words = ownWords(given), kind = urgentIn(words) ?? (yield* emergencyBeside(given)), harm = kind === 'harm' || (typeof words === 'string' && urgentIn(mended(words)) === 'harm'), danger = harm ? null : dangerIn(words);
+  // a danger first, as it says what to do as well; but one from somebody they know, or somebody touched, is their own trouble, which has who to ring about that too. Whoever is followed may have them there now, so theirs stays 999, with who to ring under it where it goes on (alsoIn)
+  if (danger && !(danger === 'crime' && ![null, 'talk', 'stalked'].includes(yield* readTrouble(given)) && (TOUCHED.test(tidied(words)) || !STRANGER.test(tidied(words))))) return danger;
+  if (kind === 'unsure' && !harm && onlyAThing(words) && !(yield* readTrouble(given))) return null;
   return kind !== 'sign' && harm ? 'harm' : kind;
 }
 
