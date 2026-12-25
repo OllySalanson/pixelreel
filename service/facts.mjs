@@ -15,7 +15,7 @@ import { ReelError } from '../src/reel.js';
 import { sentencesOf } from '../site/js/follow.js';
 import { addedUsage, AN_HOUR, keptSays, keptToHand, tokensIn } from './cached.mjs';
 import { askWhole, cents4, centsOf } from './costs.mjs';
-import { EMERGENCY_JUDGED, emergencyBeside, openingFrom, sendsThere } from './emergency.mjs';
+import { EMERGENCY_JUDGED, emergencyBeside, openingFrom, sendsThem, sendsThere } from './emergency.mjs';
 import { claudeClient } from './libraries.mjs';
 import { RULE_ASKED, RULE_JUDGED, rulesJudged } from './rules.mjs';
 import { figuresIn } from './slips.mjs';
@@ -268,9 +268,11 @@ export function mendsOf(raw, lines, { held = false, own = false, sent = false, t
     if (!one || !Object.keys(given).length) { refused.push(line.scene); continue; }
     const { shows = {}, ...mend } = one;
     delete mend.scene;
-    const before = was.say ?? was.caption, after = mend.say ?? before, sends = (words) => sendsThere(words, emergency);
+    const before = was.say ?? was.caption, after = mend.say ?? before, sends = (words) => sendsThere(words, emergency), sendsOff = (words) => sendsThem(words, emergency);
     const joins = (part) => part !== 'say' && sends(after) && sends(mend[part]) && !sends(was[part]);
-    const gone = theirs && !sends(after) ? Object.keys(mend).filter((part) => sends(was[part]) && !sends(mend[part])).map((part) => was[part]) : [];
+    const gone = theirs && !sends(after) ? Object.keys(mend).filter((part) => sendsOff(was[part]) && !sends(mend[part])).map((part) => was[part]) : [];
+    // and in one, no word of what never to do goes because the thing they gave says otherwise: "never make him sick", under a bottle of bleach whose label says to drink water. What only softens 999 may (JUDGED)
+    if (theirs && emergency) gone.push(...Object.keys(mend).flatMap((part) => warningsLost(was[part], mend[part])).filter((warning) => NEVER_DO.test(warning) && !SOFTENS.test(warning)));
     const lost = gone.length ? gone : held || (sends(after) ? emergency || !sends(before) : emergency && !sends(before)) ? [] : [...Object.keys(mend).filter((part) => !joins(part)).map((part) => [was[part], mend[part]]), ...Object.entries(shows)].flatMap(([old, now]) => warningsLost(old, now));
     warnings.push(...lost);
     if (lost.length || !plays({ title: was.title, caption: was.caption, say: was.say, ...mend })) refused.push(line.scene);
@@ -280,6 +282,9 @@ export function mendsOf(raw, lines, { held = false, own = false, sent = false, t
   for (const one of words) if (one.say && !refused.includes(one.scene) && stillShown(raw.scenes[one.scene - 1], withWords(raw, [one]).scenes[one.scene - 1])) refused.push(one.scene);
   return { words, refused, warnings };
 }
+
+/** A warning of what not to do, and what one says that only keeps somebody from 999, which in an emergency is to go (JUDGED). */
+const NEVER_DO = /\b(?:not|never|avoid|without|nothing|no)\b/, SOFTENS = /\b(?:999|112|911|111|a&e|ambulance|hospital|gps?|doctors?|pharmacists?|emergency|worr(?:y|ied)|panic|need|serious|urgent|usually|unless|only|wait|mild|harmful|poisonous|dangerous)\b/;
 
 /**
  * Two mends of scene `was` as one, where they put right different parts of it, or different sentences of its line; or null where they clash, or which sentence
@@ -418,8 +423,8 @@ export function createFactCheck({ client = claudeClient({ timeout: 45_000, maxRe
         ? `The lines questioned:\n${questioned.map((line) => (line.kind === 'missing' ? `- scene ${line.scene}: the checker says this is left out: ${line.truth}` : `- scene ${line.scene}: "${line.claim}". The checker says: ${line.truth}`)).join('\n')}`
         : 'The checker questioned nothing.'}${source ? whoseSource(given) : ''}${typed ? emergencyBeside(typed) : ''}${taught ? `\n\nIts end says, in one line, what it taught: "${taught}". Only where that line says something you mended, add "taught" to your reply: the same line, put right.` : ''}${language ? `\n\nThe reel is in ${language}: whatever you mend stays in ${language}.` : ''}`);
       const emergency = source && !typed ? '' : openingFrom(reply.emergency);
-      // what they typed beside it was an emergency, by its word or by the plain rules': no mend takes a warning away then, whatever the source says; and where it may only be about them, none takes 999 away
-      const heard = typed ? emergencyIn(typed) : null, urgent = typed !== '' && (emergency !== '' || ![null, 'unsure'].includes(heard)), theirs = typed !== '' && (urgent || heard !== null || personal(typed) || typeof reply.emergency !== 'string');
+      // where what they typed beside it was an emergency, by its word, or by the plain rules' where it gave none, no mend takes a warning away, whatever the source says; and where it may only be about them, none takes 999 away
+      const heard = typed ? emergencyIn(typed) : null, said = typeof reply.emergency === 'string', urgent = typed !== '' && (emergency !== '' || (!said && ![null, 'unsure'].includes(heard))), theirs = typed !== '' && (urgent || heard !== null || personal(typed) || !said);
       const { words: mends, refused, warnings } = mendsOf(raw, reply.lines.filter((line) => line.wrong === true), { held: Boolean(source) && !urgent, theirs, own: Boolean(source && given.own), sent: Boolean(source && given.sent), emergency });
       const words = emergency ? openingOn(emergency, raw, mends) : mends;
       log(`facts: ${id} ${source ? 'held to what it was made from, ' : ''}${emergency ? 'an emergency, ' : ''}${questioned.length} questioned, ${words.length} mended${words.length ? ` (scene ${words.map((one) => one.scene).join(', ')})` : ''}${refused.length ? `, and the mend of ${refused.length} would not do${warnings.length ? `, as ${warnings.length === 1 ? 'a warning' : `${warnings.length} warnings`} would have gone` : ''}, so it is not taken as checked` : ''}; ${((now() - began) / 1000).toFixed(1)} s, ${tokensIn(took)} tokens in, ${took.output_tokens} out (${model}, ${mender})${keptSays(took)}, ${cents.toFixed(2)} cents`);

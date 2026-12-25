@@ -709,10 +709,10 @@ describe('the things to try, kept ready', () => {
       await server.written();
       await reels.idle();
       const [mine, sent] = await Promise.all([{ 'x-reel-key': key }, {}].map(async (its) => (await fetch(`${local}/r/${id}/play.json`, { headers: its })).json()));
-      return { id, key, mine: [mine.moment, mine.typedDanger], sent: [sent.moment, sent.typedDanger], asks: [...asks] };
+      return { id, key, mine: [mine.moment, mine.typedDanger], sent: [sent.moment, sent.typedDanger], listed: mine.listed, asks: [...asks] };
     };
     const photo = { file: { name: 'page.png', type: 'image/png', data: png } }, cry = await told({ notes: ['my toddler just drank this'], ...photo });
-    assert.deepEqual([cry.mine, cry.sent], [['danger', true], [undefined, undefined]]);
+    assert.deepEqual([cry.mine, cry.sent, cry.listed], [['danger', true], [undefined, undefined], undefined], 'and it goes on no list, by its title either');
     assert.deepEqual((await told({ notes: ['my toddler just drank this'] })).mine, ['danger', undefined], 'alone, the page knows it was typed');
     assert.equal((await told({ notes: ['what is this'], ...photo })).mine[1], undefined);
     const first = await told({ notes: ['How do trams work?'] }), under = await told({ next: first.id, notes: ['he counts what i eat'] }, { 'x-reel-key': first.key });
@@ -720,6 +720,7 @@ describe('the things to try, kept ready', () => {
     assert.ok(under.asks.some((words) => words.includes('he counts what i eat') && words.includes('How do trams work?')), 'and with what it was typed under, as before');
     const more = await told({ next: first.id, notes: ['and how fast do they go?'] }, { 'x-reel-key': first.key });
     assert.deepEqual([more.asks.length, more.mine[0]], [1, 'everyday'], 'a question asked under it is asked about once');
+    for (const on of ['how did the first one end', 'make it about cats']) assert.equal((await told({ next: first.id, notes: [on] }, { 'x-reel-key': first.key })).asks.filter((words) => words === on).length, 0, `${on}: only about the reel, and never asked about without it`);
   });
 
   it('from a paper that nobody speaks in believes the rules only where Claude is not sure that nothing is wrong', async () => {

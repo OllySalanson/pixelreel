@@ -74,11 +74,17 @@ Before any line, judge what they typed by itself, as if you had read neither the
 /** The number to ring in `words`, as another country may have its own: two or three figures, or null. 111 is none: in Britain it is not for emergencies. */
 const numberIn = (words) => /(?<!\d)(?!111)\d{2,3}(?!\d)/.exec(plain(words))?.[0] ?? null;
 
+/** What a figure like one of those is instead: the end of a longer number ("0800 111 999", for gas), a sum, a room. */
+const [NO_PART, NO_COUNT] = ['(?<![\\d,.£$€]|\\d )(?<!\\b(?:room|flat|page|ward|number|no|unit|house|plot|bay|form|bus|part|section|code|ref|reference)\\.? )', '(?![\\d,.]*\\d| \\d| ?(?:pounds?|pence|people|patients|children|miles|metres|days|weeks|percent|per cent|%))'];
+
 /** Whether `words` send somebody to 999 or A&E, or to the number that `opening` gives (openingFrom). */
 export function sendsThere(words, opening = '') {
   const number = numberIn(opening);
-  return new RegExp(`(?<![\\d,.£$€])(?:999|112|911|000${number ? `|${number}` : ''})(?![\\d,.]*\\d)|\\ba&e\\b|\\b(?:to|or|at|in|an) a and e\\b`).test(plain(words));
+  return new RegExp(`${NO_PART}(?:999|112|911|000${number ? `|${number}` : ''})${NO_COUNT}|\\ba&e\\b|\\b(?:to|or|at|in|an) a and e\\b`).test(plain(words));
 }
+
+/** The same, and not only that somebody was seen in A&E, or has a letter from there: a line that no mend may turn into another (mendsOf, facts.mjs). */
+export const sendsThem = (words, opening = '') => sendsThere(String(words ?? '').replace(/\b(?:in|at|from|by|the|an|our|your|their) (?:the )?a\s?&\s?e\b(?!\s*(?:now|today|straight|at once|if|for))|\b(?:went|came|been|sent|taken|admitted|gone|referred) to a\s?&\s?e\b/gi, ' '), opening);
 
 /** The sentence scene 1 should open on, from what whoever has the last word `gave` as "emergency" (EMERGENCY_JUDGED), or "" where it is no emergency, or sends nobody anywhere. */
 export function openingFrom(gave) {

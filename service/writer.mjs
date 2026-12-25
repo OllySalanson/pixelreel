@@ -21,9 +21,10 @@ import { Anthropic, claudeClient } from './libraries.mjs';
 import { foundNotes, LookupError, tidySearches } from './lookup.mjs';
 import { formatGuide } from './mcp.mjs';
 import { countryOf, NATIONS, placeName } from '../site/js/place.js';
-import { emergencyIn, ownWords } from '../site/js/trouble.js';
+import { readEmergency, roundLetter } from '../site/js/trouble.js';
 import { OpenRouterError } from './openrouter.mjs';
 import { between, NOT_PUBLIC, PageError, pageText } from './pages.mjs';
+import { inTurns } from './moment.mjs';
 import { LOCKED, PdfError } from './pdf.mjs';
 import { american, REACH_ASK } from './reach.mjs';
 import { languageName } from './reels.mjs';
@@ -420,15 +421,34 @@ const givenAs = (source) => (source.file ? called(source.file) : source.kind ===
 
 /** The most letters of what was typed that are judged by themselves (typedBeside). */
 const TYPED_MOST = 2000;
+/** What the plain rules hear in `words`, but for what may only be somebody ill or hurt, read in turns with everybody else's: sixty thousand letters took a tenth of a second and more. */
+const cries = async (words) => { const heard = await inTurns(readEmergency(words)); return heard !== null && heard !== 'unsure'; };
 /**
  * What somebody typed for a reel that is held to a photo, a paper, a page or the reels before it, for whoever checks its facts to judge by itself (emergencyBeside in emergency.mjs): each note of
- * theirs but a link; of an office's letter pasted in only their own words; and of any other long writing nothing, unless the plain rules hear an emergency in it. How a long one begins, and more of how
- * it ends, as a cry is so often at the foot. '' where nothing was.
+ * theirs but a link; of an office's letter pasted in only what stands over it and under it (roundLetter); and of any other long writing nothing, unless the plain rules hear an emergency in it.
+ * '' where nothing was.
  */
-export function typedBeside(source) {
-  const notes = source.kind === 'words' ? [source.about] : source.kind === 'notes' || source.kind === 'next' ? source.notes : source.kind === 'text' && !source.word ? [source.text] : [];
-  const typed = notes.filter((note) => typeof note === 'string' && !isLink(note)).map((note) => (note.trim().length > ABOUT_MAX && ownWords(note) === note && !emergencyIn(note) ? '' : ownWords(note).trim())).filter(Boolean).join('\n');
-  return typed.length <= TYPED_MOST ? typed : `${typed.slice(0, TYPED_MOST / 4)} ... ${typed.slice(-TYPED_MOST * 3 / 4)}`;
+export async function typedBeside(source) {
+  const notes = source.kind === 'words' ? [source.about] : source.kind === 'notes' || source.kind === 'next' ? source.notes : source.kind === 'text' && !source.word ? [source.text] : [], typed = [];
+  for (const note of notes) {
+    if (typeof note !== 'string' || isLink(note)) continue;
+    const own = roundLetter(note).trim();
+    if (own.length <= ABOUT_MAX || await cries(own)) typed.push(own);
+  }
+  return cutTyped(typed.filter(Boolean).join('\n'));
+}
+/** `typed` where it is long: how it begins, more of how it ends, as a cry is so often at the foot, and whatever the plain rules hear in the middle, where they hear nothing in those. */
+async function cutTyped(typed) {
+  if (typed.length <= TYPED_MOST) return typed;
+  const from = TYPED_MOST / 4, foot = TYPED_MOST - from, ends = `${typed.slice(0, from)} ... ${typed.slice(-foot)}`;
+  if (await cries(ends)) return ends;
+  const said = typed.slice(from, -foot).match(/(?:[^.!?\s]+\s*){1,40}[.!?]*\s*/g) ?? [];
+  for (const i of said.keys()) {
+    if (!await cries(said.slice(i, i + 2).join(''))) continue;
+    const heard = said.slice(Math.max(0, i - 1), i + 3).join('').trim().slice(0, foot / 2);
+    return `${typed.slice(0, from)} ... ${heard} ... ${typed.slice(-(foot - heard.length))}`;
+  }
+  return ends;
 }
 
 /** Whether a paper is there itself, to be told as whose it is (WHOSE), and not a reel made from one, to be made again or followed on from. */
@@ -899,7 +919,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
     // what its facts are held to (facts.mjs): what it was made from, as it was given it, or null for a question, which is held to what is so
     if (!before) {
       const held = Boolean(read.length || given.length || looked || fetched.length || found.length || source.held || paperIn(source));
-      onGiven(held ? { content: messages[0].content, fetched, unread: found.length > 0 && !looked, typed: typedBeside(source) } : null);
+      onGiven(held ? { content: messages[0].content, fetched, unread: found.length > 0 && !looked, typed: await typedBeside(source) } : null);
     }
     if (response.stop_reason === 'refusal') throw new TryError('Claude would not write a reel about that. Try something else.', { wont: true });
     if (response.stop_reason !== 'end_turn') throw new TryError('Claude did not finish that reel. Try again, or give it less.');
@@ -1268,7 +1288,7 @@ export async function writeChecked(writer, source, { check, named = (reel) => re
     if (reel.own === true || source.own) {
       delete reel.own;
       source = { ...source, own: true };
-      given = { content: `${ask(source)}\n\n${whenAndWhere(Date.now(), source.where)}`, own: true, typed: typedBeside(source) };
+      given = { content: `${ask(source)}\n\n${whenAndWhere(Date.now(), source.where)}`, own: true, typed: await typedBeside(source) };
     }
     const lacks = looked ? [] : write.thin?.(reel, source) ?? [], padded = write.padded?.(reel, source) ?? [];
     const shown = reel.scenes?.length ?? 0, onMore = (so) => { if (so.done.length > shown) onProgress(so); };   // never fewer scenes than its page shows already

@@ -27,8 +27,8 @@ import { deviceName } from '../site/js/app.js';
 import { LASTING, lastingOf, lastingReel, lastingStill } from './lasting.mjs';
 import { BusyError, FILM_KINDS, FILMS, isId, languageName, lengthOf, LOGO, RESTARTED_SAYS, UPRIGHT_SIZE, VIDEO_SIZE, whyNot } from './reels.mjs';
 import { wordsGiven } from './hints.mjs';
-import { DANGER, gravest, isFine, makersMoment, mayName, mayOffer, putsAway, reelsMoment, tellsOfThem, wasGiven } from './moment.mjs';
-import { goesAway, KINDS } from '../site/js/trouble.js';
+import { gravest, isFine, makersMoment, mayName, mayOffer, putsAway, reelsMoment, tellsOfThem, typedDanger, wasGiven } from './moment.mjs';
+import { goesAway, KINDS, personal, troubleIn } from '../site/js/trouble.js';
 import { printOf, Saved } from './saved.mjs';
 import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, embedPage, helpHtml, lastingPage, LINK_SAYS, linkSaysOf, officialHtml, reelPictureAlt, pagesAt, robotsTxt, sitemapXml, sitePage, sitePolicy, tillFile, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
 import { PRESS_PACK, pressPack } from './press.mjs';
@@ -238,8 +238,8 @@ async function handleReel(req, res, id, rest, context) {
     const moment = reels.moment(status), said = mine ? makersMoment(moment, status) : reelsMoment(moment.made);
     if (await isPlayful(reels, id, status, notes)) play.playful = true;
     if (said && ((mine && moment.asked) || !isFine(said))) play.moment = said;
-    // and that it was what they typed beside a photo or a link that was danger now, and not the thing they gave: "my son ate this mushroom" (quiet.js). A paper's own words may be in what was asked, so not of one
-    if (mine && moment.asked === DANGER && ['picture', 'page'].includes(status.from?.what)) play.typedDanger = true;
+    // and that it was what they typed beside a photo or a link that was danger now, and not the thing they gave (quiet.js): not the words in a link's own address, where nothing else was typed
+    if (mine && typedDanger(moment, status) && (await notes()).some((note) => typeof note === 'string' && !isLink(note))) play.typedDanger = true;
     // of a letter or a photo less is somebody's own trouble, and who to ring about an eviction is offered under it (goesAway, site/js/trouble.js)
     if (mine && wasGiven(status)) play.given = status.from.what;
     else if (wasGiven(status) && KINDS.includes(said) && !goesAway(said, true)) play.quietly = true;
@@ -775,6 +775,9 @@ async function letIn(req, res, context, { source, button, press }) {
   context.writing.set(job, cutOff(context, begun.id, { source, matched, joins, admitted }, tried));
 }
 
+/** Whether a note only asks on about what the reel before it told: it asks something, says nothing of whoever types it, and no rule hears anything in it. */
+const onlyAsksOn = (note) => /^(?:(?:and|so|but|ok|okay|then) )*(?:who|what(?! if)|when|where|why|how|which|did|does|do|is|are|was|were|can|could|would|will|has|have)\b/i.test(note) && !/\b(?:i|i['\u2019]?m|i['\u2019]?ve|my|me|we|us|our)\b/i.test(note) && !troubleIn(note);
+
 /**
  * Has Claude say what kind of moment it is for whoever asked for a reel of `source` (moment.mjs), begun now, as they are let in; and what
  * it gives back notes the answer of the reel it turns out to be for. A photo or a PDF has no words here: its reel's own say, once it is
@@ -785,8 +788,9 @@ function askedMoment({ reels, during }, source, { free = false } = {}) {
   const given = wordsGiven(source, { most: Infinity }), words = reels.momentOf && source.kind !== 'reel' ? given : '';   // all of it, as somebody's own line may be at its foot
   // the reels before it say what a short note is about, and hide a cry in one: "he counts what i eat", under a reel asked for with a question, was taken for a question too, and only a line with none is asked
   // for what it may hint at (mayHint, moment.mjs). So it is asked about by itself as well, and the graver answer stands (25 Dec 2026)
-  const alone = words && source.kind === 'next' && given.includes('?') ? source.notes.filter((one) => typeof one === 'string' && !isLink(one)).join('\n').trim() : '';
-  const said = words ? Promise.all([reels.momentOf(words, { free }), ...(alone && !alone.includes('?') ? [reels.momentOf(alone, { free }).catch(() => null)] : [])]).then(([all, its]) => (!all && isFine(its) ? null : gravest([all, its]))) : Promise.resolve(null);
+  // but not a question that is about the reel before it, and says nothing of whoever types it: "how did he die", under one of Elvis, was somebody's own loss by itself (onlyAsksOn)
+  const alone = words && source.kind === 'next' && given.includes('?') ? source.notes.filter((one) => typeof one === 'string' && !isLink(one)).join('\n').trim() : '', asksAlone = alone && !alone.includes('?') && personal(alone) && !onlyAsksOn(alone);
+  const said = words ? Promise.all([reels.momentOf(words, { free }), ...(asksAlone ? [reels.momentOf(alone, { free }).catch(() => null)] : [])]).then(([all, its]) => (!all && isFine(its) ? null : gravest([all, its]))) : Promise.resolve(null);
   const note = (id) => (words ? during('what kind of moment a reel is', reels.askOnce(id, 'asked', async () => { const moment = await said; if (moment) await reels.tellMoment(id, 'asked', moment); })) : null);
   // and whether it goes on no list: one made again as the reel it was made from does, and a copy as the reel it is of
   const away = async (id) => { if (await putsAway(given, {}, await reels.status(id))) return true; const asked = await said.catch(() => null), status = await reels.status(id) ?? { id }; return putsAway([], { ...reels.moment(status), ...(asked ? { asked } : {}) }, status); };   // the rules have read them, and heard nothing

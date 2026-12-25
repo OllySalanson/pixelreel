@@ -7,5 +7,7 @@ nobody asked whether the words were an emergency. It could begin "Most rashes pa
 - **No line that says 999 stops saying it** once somebody has typed what may be about them.
 - **"my toddler just drank this", with its photo**, has 999 first over the film, as it has alone. It had only a small "In danger now?" line, and the film stayed in the family's list by its name.
 - **A few words typed under a film are read by themselves too.** "he counts what i eat", under a film about trams, was read together with the question about trams, and so taken for a question.
+- **The paper keeps the last word on its own days, doses and sums**, whatever is typed beside it, and what a clinic says of itself in a letter is not taken for a cry of whoever sent it.
+- **In an emergency, nothing that says what not to do is taken away**: "never make him sick" stays, though a label says to give water.
 - A paper sent with nothing typed, or with "what does this say", is checked just as before.
 - Tried on ten things typed beside a photo, a letter or a page, twice each: all five emergencies opened on 999, and none of the five that only sound like one ("i had a stroke in 2019, will this pay me more").

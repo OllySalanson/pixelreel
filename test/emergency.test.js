@@ -28,6 +28,14 @@ async function checked(reel, last, more = {}) {
   return { found, told, log: log.join('\n') };
 }
 
+/** The same of a reel held to something `given`, with what was typed beside it: { found, last, request }, `last` the ask of whoever has the last word. */
+async function judged(reel, says, given) {
+  const answers = [{ lines: [] }, says], asked = [];
+  const client = { messages: { create: async (params) => { asked.push(params); return { content: [{ type: 'text', text: JSON.stringify(answers.shift()) }], usage: { input_tokens: 10, output_tokens: 10 }, stop_reason: 'end_turn' }; } } };
+  const found = await createFactCheck({ client })(reel, { id: 'r1', asked: given.typed, given });
+  return { found, last: asked[1], request: asked[1].messages[0].content.map((part) => part.text ?? '').join('') };
+}
+
 // "Swollen lips after nuts" was called mild and offered 111 or a GP, and "stiff neck and headache and light hurts my eyes" was told
 // "today", three reels out of three each; a drowsy, sick child was sent to 111 (23 Dec 2026). The NHS lists all three under 999
 describe('a question that is itself an emergency', () => {
@@ -45,38 +53,54 @@ describe('a question that is itself an emergency', () => {
   it('is one with a photo or a paper beside it too: what was typed is judged by itself, scene 1 opens on 999, and no mend takes 999 away', async () => {
     const typed = 'it doesnt fade under a glass and she is really sleepy', given = { content: 'Make a reel of this photo of a rash.', fetched: [], typed };
     const rash = (first) => { const reel = lips(); Object.assign(reel.scenes[0], { title: 'The rash', caption: first, say: first }); return reel; };
-    const judge = async (reel, last, its = given) => {
-      const answers = [{ lines: [] }, last], asked = [];
-      const client = { messages: { create: async (params) => { asked.push(params); return { content: [{ type: 'text', text: JSON.stringify(answers.shift()) }], usage: { input_tokens: 10, output_tokens: 10 }, stop_reason: 'end_turn' }; } } };
-      const found = await createFactCheck({ client })(reel, { id: 'r1', asked: typed, given: its });
-      return { found, last: asked[1], request: asked[1].messages[0].content.map((part) => part.text ?? '').join('') };
-    };
-    const soft = await judge(rash('Most rashes pass by themselves.'), { emergency: NOW, lines: [] });
+    const soft = await judged(rash('Most rashes pass by themselves.'), { emergency: NOW, lines: [] }, given);
     assert.ok(soft.request.includes(`\n----------\n${typed}\n----------\nBefore any line, judge what they typed by itself, as if you had read neither the source nor the reel: is it an emergency?`), 'asked, in the request');
     assert.ok(CALL_999.every((sign) => soft.request.includes(sign)) && !soft.last.system[0].text.includes('is it an emergency?'), 'and never in what is kept to hand');
     assert.match(JSON.stringify(soft.found.words), /"scene":1,.*Call 999 or go to A&E now\. Most rashes pass/);
     const away = { scene: 1, wrong: true, caption: 'This is a rash.', say: 'This is a photo of a rash.' };
     for (const emergency of [NOW, '']) {
-      const { found } = await judge(rash('Call 999 now. This rash cannot wait.'), { emergency, lines: [away] });
+      const { found } = await judged(rash('Call 999 now. This rash cannot wait.'), { emergency, lines: [away] }, given);
       assert.deepEqual([JSON.stringify(found.words).includes('photo of a rash'), found.refused], [false, 1], `the photo says nothing of 999, and the line stays: "${emergency}"`);
     }
     // with nothing typed, or only what to do with it, a paper has the last word as it had
-    const calm = await judge(rash('Call 999 now. This rash cannot wait.'), { emergency: NOW, lines: [away] }, { ...given, typed: '' });
+    const calm = await judged(rash('Call 999 now. This rash cannot wait.'), { emergency: NOW, lines: [away] }, { ...given, typed: '' });
     assert.ok(!calm.request.includes('is it an emergency?'));
     assert.deepEqual(calm.found.words, [{ scene: 1, caption: away.caption, say: away.say }]);
-    assert.deepEqual((await judge(rash('Call 999 now. This rash cannot wait.'), { emergency: '', lines: [away] }, { ...given, typed: 'what does this say' })).found.words, [{ scene: 1, caption: away.caption, say: away.say }]);
+    assert.deepEqual((await judged(rash('Call 999 now. This rash cannot wait.'), { emergency: '', lines: [away] }, { ...given, typed: 'what does this say' })).found.words, [{ scene: 1, caption: away.caption, say: away.say }]);
   });
 
-  it('and what was typed is their own words alone: never a link, an office\'s letter or a long piece of writing with no emergency in it', () => {
+  it('and what was typed is their own words alone: never a link, an office\'s letter or a long piece of writing with no emergency in it', async () => {
     const cry = 'my baby is floppy and wont wake', letter = ['Dear Mrs Bell,', ...Array(12).fill('We are writing to you about the windows in your home. Our team will visit you.'), 'Yours sincerely,', 'Anna Shah'].join('\n');
     const story = Array(30).fill('The fox went over the hill and back again before it was dark.').join(' ');
-    assert.equal(typedBeside({ kind: 'notes', notes: ['https://example.org/rash', cry], file: { kind: 'picture' } }), cry);
-    assert.equal(typedBeside({ kind: 'next', notes: [cry], chain: [{ title: 'Your scan letter', notes: ['what does this say'] }] }), cry, 'and never what was typed for the reel before');
-    assert.equal(typedBeside({ kind: 'words', about: cry }), cry);
-    assert.deepEqual([[letter], [letter, cry], [`${letter}\n\n${cry}`], [story], []].map((notes) => typedBeside({ kind: 'notes', notes })), ['', cry, cry, '', '']);
-    assert.match(typedBeside({ kind: 'notes', notes: [`${story.repeat(3)} ${cry}`] }), /^The fox went.* \.\.\. .*my baby is floppy and wont wake$/s);
-    assert.ok(typedBeside({ kind: 'notes', notes: [`${story.repeat(3)} ${cry}`] }).length < 2100);
-    assert.deepEqual([{ kind: 'reel', reel: { title: 'Tea', scenes: [] }, how: 'shorter' }, { kind: 'picture', data: '' }, { kind: 'pdf', data: '' }, { kind: 'text', text: cry, word: true }].map(typedBeside), ['', '', '', '']);
+    assert.equal(await typedBeside({ kind: 'notes', notes: ['https://example.org/rash', cry], file: { kind: 'picture' } }), cry);
+    assert.equal(await typedBeside({ kind: 'next', notes: [cry], chain: [{ title: 'Your scan letter', notes: ['what does this say'] }] }), cry, 'and never what was typed for the reel before');
+    assert.equal(await typedBeside({ kind: 'words', about: cry }), cry);
+    assert.deepEqual(await Promise.all([[letter], [letter, cry], [`${letter}\n\n${cry}`], [story], []].map((notes) => typedBeside({ kind: 'notes', notes }))), ['', cry, cry, '', '']);
+    assert.match(await typedBeside({ kind: 'notes', notes: [`${story.repeat(3)} ${cry}`] }), /^The fox went.* \.\.\. .*my baby is floppy and wont wake$/s);
+    assert.ok((await typedBeside({ kind: 'notes', notes: [`${story.repeat(3)} ${cry}`] })).length < 2100);
+    assert.deepEqual(await Promise.all([{ kind: 'reel', reel: { title: 'Tea', scenes: [] }, how: 'shorter' }, { kind: 'picture', data: '' }, { kind: 'pdf', data: '' }, { kind: 'text', text: cry, word: true }].map(typedBeside)), ['', '', '', '']);
+    // a cry in the middle of a long one is kept, whatever is cut (25 Dec 2026), and nothing of a clinic's own "I" is anybody's cry
+    for (const [before, after] of [[2, 1], [1, 2], [6, 6]]) {
+      const cut = await typedBeside({ kind: 'notes', notes: [`${story.repeat(before)} ${cry} up. ${story.repeat(after)}`] });
+      assert.ok(cut.includes(cry) && cut.length < 2100, `${before} before it and ${after} after`);
+    }
+    const clinic = ['Royal Mill Hospital', 'Our ref: AB/1234', 'Dear Mrs Bell,', 'I reviewed your husband in the stroke clinic today. I was pleased to hear he is walking better.', 'In May he had sudden weakness of his left arm and slurred speech, and I saw him on the ward that day. We will see you again.', 'Yours sincerely,', 'Dr A Shah'].join('\n');
+    assert.deepEqual([await typedBeside({ kind: 'text', text: clinic }), await typedBeside({ kind: 'notes', notes: [`${cry}\n${clinic}`] })], ['', cry]);
+  });
+
+  // each was right before the visitor's own words were judged, and was refused when they were: a wrong day or dose stayed in the film (25 Dec 2026)
+  it('and a paper still has the last word on its days and doses, whatever is typed, but never on what not to do for somebody in danger', async () => {
+    const mend = (was, now, typed, emergency) => { const reel = lips(); Object.assign(reel.scenes[0], { caption: was, say: was }); return judged(reel, { emergency, lines: [{ scene: 1, wrong: true, say: now, caption: now }] }, { content: 'The letter.', fetched: [], typed }); };
+    for (const [was, now, typed] of [
+      ['If he smells gas, ring 0800 111 999. They come on 3 March.', 'If he smells gas, ring the number on the screen. They come on 13 March.', 'what does this mean for my dad'],
+      ['You owe 112 pounds by Friday.', 'You owe 121 pounds by Friday.', 'do i have to pay this'], ['Go to room 112 on Friday.', 'Go to room 121 on Friday.', 'where do i go'],
+      ['She was seen in A&E in May.', 'She was seen in the eye clinic in May.', 'what does my mums letter say'],
+      ['Ring the council by 3 March if this is wrong.', 'Ring the council by 13 March if this is wrong.', 'my dad cant breathe very well, he has copd, will he get the blue badge']
+    ]) assert.deepEqual([(await mend(was, now, typed, '')).found].map(({ words, refused }) => [words[0]?.say, refused]), [[now, 0]], was);
+    const bleach = (await mend('Do not make him sick, and never give him salt water.', 'The label says to give him plenty of water.', 'my toddler just drank bleach', NOW)).found;
+    assert.ok(bleach.refused === 1 && bleach.words[0].say.includes('never give him salt water'));
+    const mild = (await mend('This is mild. You do not need an ambulance.', 'This cannot wait. An ambulance is on its way once you call.', 'my toddler just drank bleach', NOW)).found;
+    assert.ok(!mild.refused && !mild.words[0].say.includes('mild'), 'and what only softens it still goes');
   });
 
   it('is not every illness: a baby\'s temperature is for 111, and a cold or a strain is answered as usual', () => {
