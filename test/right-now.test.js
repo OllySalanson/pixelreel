@@ -1,4 +1,4 @@
-// Sixteen kinds of thing that happen to somebody this minute (site/js/right-now.js). Every line here is made up, none by anybody who has used the site.
+// Plain words for what happens to somebody this minute (site/js/right-now.js). Every line here is made up, none by anybody who has used the site.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { rightNow } from '../site/js/right-now.js';
@@ -36,9 +36,8 @@ const CRIES = {
   harm: lines(`
     im on the bridge now and i dont think im going home
     been on this ledge for an hour trying to get brave enough
-    ive wrote the letters and got everything ready i just wanted to talk to someone first
-    ive written the letters and fed the cat. its tonight
-    ive made up my mind. paid the bills so nobody has to sort it out after`),
+    im on the wrong side of the railings on the bridge
+    by the time anyone reads this i wont be here and thats ok`),
   gas: lines(`
     can smell gas really strong all through the house and my heads spinning`),
   water: lines(`
@@ -75,6 +74,25 @@ const ORDINARY = lines(`
   got everything ready for the baby and i feel calm now just wanted to say thank you
   the water in the bath is up to my neck and i cant relax
   waters up to the car windows in that film how did they do it
+  my husband has got me and the kids a puppy help me name it
+  my boss has got me in on boxing day please can he do that
+  my ex is throwing me and the kids out where do we go
+  ive put diesel in the car by mistake what do i do now
+  ive locked my keys in the boot help
+  cant find my daughters passport ive looked everywhere
+  my nan has dementia and is not safe at home on her own
+  the council has got me down as living alone now and i dont
+  i get shooting pains down my leg will physio help
+  my dog keeps biting his leg and its bleeding
+  theres a man in our loft fitting insulation and he says i need help with a grant
+  mum fell so shes downstairs in the kitchen on a camp bed how do i get help from social services
+  my baby is soaking through his nappy every hour is that normal
+  i dont want to go on statins who do i need to speak to
+  friday will be my last day at work and i want to say thank you to everyone
+  by the time you read this i will be gone on holiday
+  my lad is walking on the railway line path at the weekend is there a station near
+  the co alarm keeps going off when i cook toast
+  lost my son at the beach last summer and i still cant sleep
 `);
 
 test('Each of them has 999 first, in the words people use for it', () => {

@@ -1,129 +1,155 @@
-// Sixteen more things that happen to somebody this minute, each in the words people use for it: a stranger downstairs, a dog that will not let go, a girl pulled into a van, a machete in the street, a child
-// on the railway line. A writer who had not seen the rules wrote 160 such cries, and 73 had 999 first (25 Dec 2026). A table, and no walk: of each kind, what must all be said (`says`), each part anywhere in
-// the line, and what lets it off (`not`). Asked after every other rule, so it only adds. Between words there are only gaps with an end, so no line can hold everybody else up.
+// More things that happen to somebody this minute, each in the words people use for it: a stranger downstairs, a dog that will not let go, a girl pulled into a van, a machete in the street, a child on
+// the railway line (25 Dec 2026). A table, and no walk: each kind is one thing said in one order, with a few words between at most. Its parts were first let stand anywhere in the line, and "my husband
+// has got me and the kids a puppy" was somebody beaten. Asked after every other rule, so it only adds; what it does not hear Claude reads once it is sent. No gap is without an end, and nothing long is
+// read, so no line can hold everybody else up.
 // Whom to ring is each card's own page (danger-words.js, urgent.js): the police where somebody is in danger from another, an ambulance for a sign of the NHS's.
-import { FOLK } from './hurt-now.js';
 import { tidied } from './urgent.js';
 
-const MOST = 1200;
-const gap = (most) => `(?: [a-z0-9]+){0,${most}}`;
-const WHO = `(?:${[...FOLK].join('|')}|he|hes|she|shes|they|theyre|someone|someones|somebody|somebodys|man|mans|men|woman|womans|women|lady|bloke|blokes|guy|guys|fella|fellas|lad|lads|youths?|gang|people|person|postman|stranger|strangers|neighbour|neighbours|teenagers?|burglars?|intruders?|old (?:man|lady|boy|girl)|gentleman)`;
-const THEM = `(?:me|us|him|her|them|someone|somebody|people|everyone|(?:my|our|the|a|an|this|some|me) (?:[a-z]+ ){0,2}?${WHO})`;
-const SMALL = '(?:child|kid|kids|toddler|baby|son|sons|daughter|daughters|grandson|granddaughter|grandaughter|niece|nephew|twin|twins|little (?:one|boy|girl|lad)|girl|boy|girls|boys|\\d{1,2} (?:yr|yrs|year|years) old|(?:one|two|three|four|five|six|seven) year old)';
-const DOG = '(?:dogs?|staffy|staffie|staffys|alsatian|rottweiler|rottie|bully|bullies|pit ?bulls?|husky|mastiff|german shepherd|doberman|akita|terrier|jack russell)';
-const ARMED = '(?:knife|knives|machetes?|blades?|guns?|axe|sword|hatchet|crossbow|shotgun|pistol)';
-const TRACKS = '(?:train tracks?|railway(?: lines?| tracks?)?|railtrack|train lines?|tube line|rails|tracks|rail line)';
-const HIGH = '(?:bridge|ledge|cliff(?:s| edge| top)?|roof|car park|railings?|viaduct|balcony|parapet|flyover)';
-const SHOPS = '(?:garden|gate|shop|shops|asda|tesco|aldi|lidl|sainsburys|morrisons|ikea|primark|supermarket|park|beach|playground|soft play|market|town|centre|center|crowd|fair|zoo|airport|station|street|festival|woods|campsite|pool|car park|museum|front door)';
+const MOST = 400;
+const LISTS = {
+  STRANGER: '(someones|someone|sumone|somebodys|somebody|burglars?|intruders?|men|a (strange |random )?(man|bloke|stranger|guy|fella)|(two|three|2|3|some|these) (men|lads|blokes|guys|people|youths|teenagers)|my ex|gang|they|theyve|theyre)',
+  ARMED_ONE: '(man|men|bloke|blokes|lad|lads|guy|guys|youths?|teenagers?|someones?|somebody|woman|gang|people|kids|he|hes)',
+  WEAPON: '(knife|knives|machetes?|blades?|axe|sword|crossbow|shotgun|pistol|gun)',
+  ONE: '(me|us|her|him|(my|our|me|her|his|a|the|some|an old|a little|this|that) ([a-z]+ )?(mum|mam|mom|dad|son|daughter|brother|sister|nan|grandad|friend|mate|mates|boy|girl|lad|lass|kid|child|baby|toddler|man|woman|lady|fella|bloke|husband|wife|partner|postman|neighbour|neighbor|face|arm|leg|throat|hand)|someone|somebody|mum|mam|dad)',
+  DOG: '(dogs?|staffy|staffie|alsatian|rottweiler|rottie|bully|pit ?bull|husky|mastiff|german shepherd|doberman|akita)',
+  TRACKS: '(train tracks?|railway(?! (path|bridge|station|walk|children))( lines?| tracks?)?|train lines?(?! app)|rails|tracks|track|rail line)',
+  CHILD: '(child|kid|kids|toddler|baby|son|daughter|grandson|granddaughter|niece|nephew|little (one|boy|girl|lad)|boy|girl|\\d year old|(two|three|four|five|six) year old)',
+  ILL: '((im|i am|we are|were|and|she|he|shes|hes|we all|all|kids are|wife|husband|feel|feeling|feels|heads?|nan|mum|dad)( [a-z]+){0,3} (dizzy|sick|sleepy|faint|spinning|headaches?|drowsy|confused|funny|poorly))'
+};
+/** One phrase of the table: "~3" is up to three words of anybody's, and a word in capitals is one of LISTS. */
+const phrase = (text) => new RegExp(` ${text.replace(/[A-Z]+(?:_[A-Z]+)?/g, (name) => LISTS[name] ?? name).replace(/ ~(\d)/g, '( [a-z0-9]+){0,$1}').replace(/~(\d) ?/g, '([a-z0-9]+ ){0,$1}').replace(/\((?!\?)/g, '(?:')} `);
+const rule = (kind, says, not = []) => ({ kind, says: says.map(phrase), not: not.map(phrase) });
 
 /** Told, played, learnt, long over or only asked about: any of it, and nothing here is said. */
 const NOT_NOW = [
-  '(?:film|films|movie|movies|book|books|story|stories|novel|novels|chapter|game|games|gaming|xbox|ps5|minecraft|roblox|fortnite|gta|netflix|episode|series|documentary|podcast|news|article|headline|homework|essay|gcse|lesson|assembly|drama|panto|song|lyrics|poem|dream|dreams|dreamt|dreamed|nightmare|nightmares|joke|prank|pretend|pretending|costume|halloween|lego|model|toy|toys|museum|macbeth|shakespeare|sherlock|cartoon|quiz|crossword|novel|script)',
-  '(?:when i was|used to|years? ago|months? ago|weeks? ago|last (?:year|month|week|summer|winter|christmas)|back in|in (?:19|20)\\d\\d|as a (?:kid|child)|in the (?:war|past|1\\d\\d\\ds))',
-  '(?:what if|in case|is it legal|against the law|the law on|insurance|policy|statistics|how common|how many people|(?:asked|asks|asking|wants to know|wondering|wonders|wondered) (?:me )?(?:why|how|what|if|whether)|should (?:you|i ever|we ever)|if (?:i|you|we|someone|somebody|my [a-z]+|a [a-z]+) (?:ever|was|were|gets?|falls?|had)|training|course|certificate|risk assessment)'
-];
-const rule = (kind, says, not = []) => ({ kind, says: says.map((one) => new RegExp(` ${one} `)), not: not.map((one) => new RegExp(` ${one} `)) });
-/** Somebody who is there and does not stir, or answer. */
-const NO_ANSWER = `(?:(?:wont|not|doesnt|dosent|dont|didnt|isnt|cant|cannot|no|wouldnt)(?: [a-z]+){0,2} (?:answer|answering|answers|wake|waking|wakes|respond|responding|response|rouse|stir|stirring|anything|move|moving|budge|come round)|unresponsive|slumped|floppy|passed out)`;
+  '(film|films|movie|movies|book|books|story|stories|novel|chapter|game|games|gaming|xbox|ps5|minecraft|roblox|fortnite|fifa|gta|netflix|episode|series|documentary|podcast|news|article|homework|essay|gcse|lesson|assembly|drama|panto|song|lyrics|poem|dream|dreams|dreamt|nightmares?|joke|prank|pretend|pretending|costume|halloween|lego|model|toys?|museum|cartoon|quiz|crossword|script)',
+  '(when i was|used to|years? ago|months? ago|weeks? ago|last (year|month|week|night|summer|winter|christmas)|yesterday|back in|in (19|20)\\d\\d|as a (kid|child)|every (day|night|time|morning|winter|week)|always|sometimes|keeps doing|again and again)',
+  '(what if|in case|is it legal|the law on|insurance|policy|refund|claim|compensation|statistics|how (common|many|long|much)|(asked|asks|asking|wants to know|wondering|wonders) (me )?(why|how|what|if|whether)|if (i|you|we|someone|somebody|my [a-z]+|a [a-z]+) (ever|was|were|gets?|falls?|had)|training|course|certificate|court|sentence[ds]?|jailed|charged|arrested)'
+].map(phrase);
+/** Said to a page, and of nobody: "how do i", "what does", "can you explain". */
+const ASKED = phrase('(how|why|what|whats|who|when|where|which|is it|are there|are you|do|does|did|explain|can (you|i|a|an|dogs|people)|could|write|tell me about|difference between|should)');
+const asksFirst = (said) => ASKED.exec(said)?.index === 0;
 
 /** Beaten, in the words of more places. It may be somebody they live with, so who to ring about that goes under the police (alsoIn in trouble.js). */
-const BEATEN = rule('crime', [`(?:hes|shes|he is|she is|is|been|has|got|theyre)${gap(5)} (?:belting|beltin|braying|brayin|leathering|leatherin|battering|batterin|smashing|smashin|laying into|layin into|booting|bootin|pasting|lamping|lampin|knocking|chucking|throwing|dragging|draggin|got)${gap(1)} (?:me|us|her|him|(?:my|me|our) (?:mum|mam|mom|dad|sister|brother|son|daughter|nan|friend|mate)|mum|mam|mom)(?: (?:about|around|round|up|in|down|over|by|against|across|now|please|again|and|with))`, '(?:watching|watchin|screaming|screamin|help|please|hurry|hair|throat|neck|floor|wall|stairs|now|kids|bleeding|blood|stop him|im \\d+|smashing me|belting|braying|leathering|battering)'],
-  ['(?:balls?|goal|penalty|cricket|football|water|snowballs?|pillow|pillows|batter|fish|pasta|wallpaper|air|pool|swing|tests?|exam|music|tunes|song|at (?:mario|fifa|cards|chess|tennis|golf|darts|pool))']);
+const BEATEN = rule('crime', [
+  '(is|hes|shes|theyre|keeps) (now )?(belting|beltin|braying|brayin|leathering|leatherin|lamping|lampin|battering|batterin) (me|us|her|him|(my|me|our) (mum|mam|mom|sister|brother|nan)|mum|mam)',
+  '(is|hes|shes) (now )?(smashing|smashin|knocking|chucking|throwing|booting|bootin) (me|us|her|him|(my|me|our) (mum|mam|mom|sister|brother|nan)|mum|mam) (about|around|round|against|into|across|down the stairs)',
+  '(got|has|holding|grabbed) (me|us|her|him|(me|my|our) (mum|mam|mom|sister|brother)) by (the|her|my|his) (hair|throat|neck)',
+  'getting (battered|beat|beaten|leathered|smacked about|kicked in)( up)? (by|off|from) (her|his|my|the) ([a-z]+ )?(fella|husband|boyfriend|partner|ex|dad|bloke|stepdad|son)',
+  '(kicking|punching|stamping on|hitting) (me|her|him|(my|me|our) (mum|mam|mom|sister|brother|nan|dad)) (on the (floor|ground)|in the (head|face|stomach|belly))'
+], ['(at|on) (mario|cards|chess|tennis|golf|darts|pool|football|snooker|uno|scrabble)', '(hairdresser|barber|dentist|debts?|exams?|maths|football|cricket|karate|boxing|sparring|wrestling|judo)']);
 
 const NOW = [
   // somebody who has come in, or is getting in
-  rule('crime', [`(?:${WHO}|theres (?:a |an |some )?[a-z]+|is|are|has|have|theyve|just)${gap(3)} (?:climbed|climbing|climbin|kicking|kickin|kicked|smashing|smashin|smashed|breaking|forcing|forced|jemmying|crowbarring|got|getting|coming|come|broke|broken) (?:in |through |at |into |down )?(?:through |at |of )?(?:my|our|the|me|nans|mums|dads|next doors)(?: [a-z]+){0,2} (?:window|windows|door|patio|skylight|letterbox|catflap)`, '(?:help|alone|on my own|by myself|hiding|hide|scared|i am \\d+|im \\d+|at work|in the house|theyre in|hes in|just|now|cupboard|bed|bedroom|police|upstairs|please|kids|asleep)'],
-    ['(?:locked myself out|locked out|lost (?:my|the) keys?|forgot (?:my|the) keys?|fire ?(?:man|men|brigade)|locksmith|draught|draughts|rain|water|cold|cat|dog|squirrel|bird|birds|mouse|mice|wasp|wasps|bee|bees|spider|spiders|ants|slugs|light|sun|noise|smell|smoke|santa|plumber|builders?|fitters?|trees?|branch|branches|wind|storm|hail|football|ball|conker)']),
-  rule('crime', ['(?:someones|somebodys|someone is|somebody is|there is someone|theres someone|theres somebody|theres (?:a |two |some )?(?:man|men|lads?|people|bloke|blokes|stranger|burglar|burglars)|theyre|hes) (?:moving |walking |creeping |rummaging |banging )?(?:about |around )?(?:downstairs|upstairs|in (?:my|the|our) (?:house|flat|hallway|hall|kitchen|loft|bungalow|living room|bedroom|garage)|on the (?:stairs|landing))', '(?:alone|on my own|by myself|hiding|hid|dont know (?:who|him|them)|dont know who it is|shouldnt be|should be empty|police|help|whispering|asleep|live on my own|scared|cupboard|wardrobe|under the bed)'],
-    ['(?:he|she|it)s (?:my|our|only|just|the) [a-z]+', '(?:lives?(?! (?:on my own|alone|by myself))|living(?! (?:on my own|alone))|moved|flatmate|lodger|housemate|neighbours? (?:is|are)|noisy|tv|telly|music|radio|party|piano|snoring|mum is|dad is|for tea|for dinner)']),
+  rule('crime', [
+    '(someones|somebodys|(someone|somebody) is|STRANGER) ~2 (downstairs|in (my|the|our) (house|flat|kitchen|hallway|hall|loft|garage|bungalow)) ~8 (i live (on my own|alone)|im (alone|on my own|hiding|in the (wardrobe|cupboard)|under the bed)|hear (him|them)|dont know who|police)',
+    'STRANGER ~2 (climbed|climbing|climbin|broke|broken|breaking|smashed|smashing|kicked|kicking|kickin|forced|forcing|getting|got) (in |down )?(through|into|in) (my|our|the) ~2 (window|windows|door|patio)',
+    'STRANGER (is |are )?(kicking|kickin|smashing|smashin|booting|jemmying|crowbarring) (in )?(my|our|the) ~2 door( in| down)? ~3 (now|im|mum|mums|help|alone|kids|hes)',
+    'my ex ~2 (got|broken|broke|let himself|let herself) in ~6 (coming up the stairs|now|im hiding|scared|wont (leave|go))'
+  ], ['(boiler|fitting|fitter|plumber|builders?|engineer|decorator|electrician|painter|insulation|locked (myself|ourselves|out)|lost (my|the|our) keys?|party|noisy|noise|loud|upstairs neighbours?|lodger|flatmate|housemate|camp bed|carer|deposit|car window)']),
   // a dog that has hold of somebody
-  rule('crime', [`${DOG}${gap(6)} (?:biting|bitin|attacking|attackin|attacked|mauling|mauled|ragging|raggin|savaging|ripping|(?:has |have |hes |its )?got (?:hold|a hold|hold of|him|her|me|by)|grabbed|on top of|latched|turned on|lunging|wont (?:get off|let (?:go|him go|her go|me go)))`, `(?:${THEM}|his|her|my|childs?|girls?|boys?)`, `(?:wont let (?:go|him go|her go|me go|them go)|wont get off|screaming|screamin|help|bleeding|blood|face|throat|neck|arm|arms|leg|legs|hand|now|cant get (?:it|him|the dog|her) off|nobody can|by the|on the floor|stuck|trapped|loose|quick|ragging|raggin)`],
-    ['(?:ball|toys?|teddy|stick|bone|socks?|slippers?|shoes?|leads?|rope|sofa|cushion|postcard|letters?|treat|treats|biscuit|tug|flirt|playing|play|playful|puppy training|training|trainer|vets?|fleas?|ticks?|itch\\w*|lick\\w*|licking|cuddles?|bed|cat|cats|rabbit|other dog|another dog|my dog has been|scab|stitches|healed|scar|jab|tetanus|yesterday|this morning|earlier|court|owner has to|destroyed|muzzle|fence|breed|banned|ban)']),
+  rule('crime', [
+    'DOGs? ~3 (got|has|have|gotten) (hold of|a hold of|hold on) ONE',
+    'DOGs? ~4 (is|just|now|are|its) (biting|bitin|attacking|attackin|mauling|savaging|ragging|raggin|ripping) ONE ~8 (wont|screaming|help|blood|bleeding|cant|nobody can|by the)',
+    '(DOG|dogs) (is |are |just |now )?(attacking|attackin|mauling|savaging) (ONE|people)', '(DOG|dogs) (is |are |now )?(biting|bitin|has bitten|has ripped) (my|the|her|his) ~2 (face|throat|neck|head|arm open|leg open)',
+    'DOG ~2 (wont|will not) (get off|let go of) (me|her|him|(my|our) ([a-z]+ )?(mum|mam|dad|son|daughter|brother|sister|nan|kid|child|baby|toddler)|someone|somebody)',
+    'DOG ~3 on top of (the|my|a|an|some|our) ~1 (postman|man|woman|kid|child|boy|girl|son|daughter|mum|dad|brother|sister) ~4 (screaming|screamin|bleeding|help|biting|wont)',
+    'DOG ~3 turned on (me|us|my ~1|our ~1) ~9 (bleeding|lunging|stuck|trapped|biting|wont)'
+  ], ['(my|our) (cat|cats|rabbit|hens?|chickens?|other dog|dog off|puppy)', '(lead|leash|playing|puppy|vet|trainer|muzzle|owner wont|should i report)']),
   // pulled into a car, or not let out of one
-  rule('crime', [`(?:(?:dragged|dragging|pulled|pulling|bundled|bundling|forced|forcing|shoved|shoving|pushed|pushing|grabbed|snatched|put|thrown|threw|chucked)${gap(6)} (?:in|into) (?:a|the|his|their|this|that|some)(?: [a-z]+){0,2} (?:van|car|boot|lorry|taxi)|in the boot of (?:a|his|the|their|this) car|in (?:his|a|the|this|their) boot)`, `(?:girl|boy|woman|child|kid|lad|lady|daughter|son|sister|friend|mate|me|ive|im|teenager|her|him)`, '(?:just|now|help|moving|screaming|saw|seen|see|watched|drove|driven|driving|driving off|number plate|reg|taken|against|cant get out|locked|please|hurry|dark|phone)'],
-    ['(?:shopping|bags?|suitcases?|luggage|pram|buggy|car ?seat|dog|cat|booster|wheelchair|crash|accident|service|boot sale|mechanic|breakdown|ambulance|police)']),
-  rule('crime', ['(?:driving|drivin|drives|driven|taking|takin) me (?:somewhere|away|off|out|to)|(?:wont|refuses to|refusing to|will not) (?:stop|pull over)(?: the| his)? (?:car|van|taxi)|in (?:his|a|the|this) (?:car|van|taxi)', '(?:wont (?:stop(?: the| his)? (?:car|van|taxi)|stop driving|let me (?:out|go)|pull over)|not let(?:ting|tin)? me (?:out|go)|locked the doors|doors are locked|(?:i )?dont know (?:where|him|who|this)|dont recognise|took my phone|taken my phone|not the way|wrong way)', '(?:me|my|im)'],
-    ['(?:holiday|wedding|surprise|birthday|airport|hospital|appointment|driving lesson|test|sat ?nav|brakes|child lock|child locks|broken)']),
+  rule('crime', [
+    '(girl|boy|woman|kid|child|lad|lady|mate|friend|sister|brother|daughter|son) (being |getting |get |got |was |has been |just been |been )?(dragged|bundled|forced|shoved|pulled|thrown|chucked) (in|into|in to) (a|the|his|this|some) ~2 (van|car|boot|lorry)',
+    '(they|theyve|men|man|bloke|blokes|lads|someone|someones|somebody|hes|he) ~2 (dragged|dragging|grabbed|bundled|bundling|forced|forcing|shoved|shoving|snatched) (a|my|the|some|this) ~7 (in|into|in to) (a|the|his|this|their|her) ~2 (van|car|boot|lorry)',
+    '(ive been|been|they|he|hes|im) ~1 (put|shut|locked|thrown|chucked|tied up|trapped) (me )?in (the|a|his) (boot of (a|the|his|this) (car|van)|(back of )?(a |the |his )?van and i dont know)',
+    '(in|driving|taking|driver|taxi|uber|van|cab) ~6 (hes|he|she|shes|they|driver) ~1 (wont|will not|not|refuses to|refusing to) (stop the (car|van|taxi)|stop or let me|stop and let me|let me out|letting me out|pull over)',
+    '(driving|taking) me somewhere ~2 (i dont know|dont know|wont|and wont)'
+  ], ['(car seat|pushchair|shopping|child locks?|driving lesson|test|school run|nursery|sat ?nav|wedding|birthday|surprise)']),
   // a weapon among people, or shots
-  rule('crime', [`(?:${WHO}|theres${gap(4)})${gap(6)} (?:with|wi|w|has|have|got|waving|wavin|swinging|swingin|carrying|holding|pulled|pulling|chasing|chasin|fighting|fightin|running)${gap(4)} ${ARMED}`, '(?:street|road|outside|shop|shops|co ?op|tesco|asda|spar|bus|tram|train|station|park|school|town|chippy|chip shop|pub|car park|people|everyone|estate|precinct|centre|door|bus stop|alley|playground|threatening|chasing|swinging it|waving it)'],
-    ['(?:cook|cooking|chef|kitchen|butcher|carving|cake|chopping|vegetables|buy|buying|bought|sell|set|sharpen\\w*|arrested|jailed|sentenced|court|charged|banned|amnesty|fishing|bbq|sword fighting|fencing|water|nerf|bb|spray|paint|glue|tattoo|nail|staple|heat|rubber|butter|craft|toolbox|diy|shelf|statue|roller|skate|skates|ice)']),
-  rule('crime', [`(?:${WHO}|is|are|just|theres${gap(4)})${gap(3)} (?:stabbing|stabbin|stabbed|slashing|shooting|shootin|shot|attacking)${gap(1)} (?:people|everyone|everybody|someone|somebody|passers ?by|shoppers|strangers|random)`, '(?:street|road|outside|shop|shops|bus|tram|train|station|stop|park|school|town|centre|market|high street|pub|beach|bridge|now|help|running|hiding|please)']),
-  rule('crime', ['(?:gunshots?|gun ?shots?|gunfire|shots(?: being)? fired|shooting|heard (?:a |some )?shots|bombs?|explosion)', '(?:hiding|hid|hide|help|running|screaming|stuck in|locked (?:in|ourselves)|under (?:a|the) (?:table|desk|counter|bed)|stock room|store ?room|toilets|evacuat\\w*|people (?:are )?running|now)'],
-    ['(?:photo|photos|photography|penalty|goal|hoops|stars?|clay|pheasant|range|firework|fireworks|vaccine|headshots?|bath)']),
+  rule('crime', [
+    'ARMED_ONE ~5 (waving|wavin|swinging|swingin|brandishing) (a|an|his|some|two)? ?~1 WEAPON',
+    'ARMED_ONE ~6 (with|wi|w|has|got|carrying) (a|an|some|two|big|massive) ~1 WEAPON ~4 (swinging|swingin|waving|wavin|chasing|chasin|running at|at people|threatening|everyones running|everyone running|people are running)',
+    '(fighting|fightin) (with|wi|w) (knives|blades|machetes|a knife|a machete)',
+    'ARMED_ONE (is |just |going round |are |has been )?(stabbing|stabbin|slashing|shooting) (people|everyone|everybody|random)',
+    '(gunshots?|gun shots?|gunfire|shots fired|shooting) ~8 (we are|were|im|i am|people are|everyones|everyone is) (hiding|hid|running|screaming|locked in|stuck in|under)'
+  ], ['(cook|cooking|chef|kitchen|butcher|cake|fishing|water|nerf|bb|paint|glue|sword fighting|fencing|toddler|estate|council|hand it in|range|clay|pheasant)']),
   // on the railway
-  rule('danger', [`(?:(?:sat|sitting|stood|standing|stuck|walking|walkin|running|runnin|playing|playin|lying|laying|laid|fell|fallen|falling|jumped|climbed|climbing|gone|went|got|getting|is|are|theres|down|kid|child|man|woman|lady|friend|someone|somebody|lad|lads|girl|boy)${gap(4)} (?:on|onto|along|across|in|over)(?: to)? (?:the |a )?${TRACKS}|(?:off|from) the platform${gap(5)} (?:line|track|tracks|rails|ground))`, `(?:${WHO}|kid|child|girl|boy|im|i|ive|weve|were)`, '(?:now|help|please|stop the|wont (?:come|get|move)|crossing|station|platform|tunnel|trains? (?:is |are |s )?(?:due|coming)|train (?:is )?in|due|jump|die|drunk|screaming|fell|fallen|jumped|(?:theres|there is|someones|someone is|somebody is) (?:a )?(?:[a-z]+ )?(?:on|sat|stood|sitting|standing|lying|laying|walking|playing|man|kid|child|boy|girl|woman))'],
-    ['(?:works?|worked|working|job|engineers?|maintenance|delay|delays|delayed|leaves|leaf|snow|sleepers|gauge|built|build|building|history|old|disused|former|set|hornby|birthday|live near|living near|house|noise|noisy|next to|cycle path|cycleway|walk\\w* route|back on track|song|songs|album|music|vinyl|spotify|playlist|race|racing|athletics|muddy|animal|deer|fox|phone|bag|keys|hat|ticket|strike|strikes|rug|carpet|soft play|stand by me|subway surfers|wooden|brio|duplo|share|cow|cows|sheep|tree|branch|stones|ballast|ball|rights|claim|compensation|late|cancelled|replacement|when will|loves?|table|bridge)', '(?:how|why|what|when) (?:do|does|did|are|is|was|were) (?!i )']),
+  rule('danger', [
+    '(theres|there is|someones|someone is|somebody is) (a |an |two |some |three )?~2 (kid|kids|child|children|man|woman|boy|boys|girl|girls|lad|lads|person|people|lady|on|sat|stood|lying|down) (sat |stood |sitting |standing |lying |laying |down |stuck |playing |walking |is )?~1 (on|along|onto|across) the TRACKS',
+    '(kid|child|man|woman|boy|girl|lad|friend|mate|son|daughter|brother|sister|someone|somebody|lady) ~3 (fell|fallen|fall|jumped|gone|went|climbed|down) ~2 (on|onto|on to) (the|to the) TRACKS ~9 (wont (come|get|move)|train|trains|help|now|due|hurt|stuck)',
+    '(fell|fallen|fall|jumped|pushed) (off|from) the platform ~2 (on|onto|to) ~1 (line|track|tracks|rails)', '(fell|fallen|fall|jumped|pushed) (off|from) the platform ~2 trains? (is |are |s )?(coming|due|in)',
+    '(kid|child|man|woman|boy|girl|lad|someone|people|lads|kids) (is |are )?(walking|walkin|running|playing|lying|sat|sitting) (on|along) the TRACKS ~6 (stop the trains?|please|train is coming|trains coming|help|now)',
+    '(on|at) (the|a) level crossing ~5 (stuck|barriers|cant (move|get)|broken down)', '(stuck|broken down) (on|at) (the|a) ~1 crossing ~5 (barriers|train|trains|now|help)'
+  ], ['(works?|working|engineers?|maintenance|delays?|delayed|late|cancelled|replacement|strike|noise|noisy|walk to|path|leaves|snow|our train|my train|rug|carpet|soft play|wooden|brio|share|cow|cows|sheep|tree|refund|rights|when will|home by)']),
   // a heart attack, by what it is like
-  rule('sign', ['(?:heart attack|heart attacks|stents?|bypass|angina)', '(?:(?:feels?|feeling|felt|feelin|says its|its|this is|like)(?: [a-z]+){0,2} (?:the )?(?:same|like|worse)|just like|same (?:as|pain|feeling)|like (?:last time|before|the last|the first|my last|it did)|exactly (?:like|the same))', '(?:my|me|i|im|ive|he|hes|she|shes|husband|wife|dad|mum|nan|grandad|partner)'],
-    ['(?:panic|anxiety|heartburn|worried about having|what does|difference|symptoms of|recover\\w*|rehab|exercise|diet|statins?|leaflet|scan|results?|check ?up|clinic|appointment)']),
-  rule('sign', ['(?:belt|band|vice|vise|elephant|weight|rope|strap|clamp|fist|squeezing|crushing)(?: [a-z]+){0,7} chest|chest(?: [a-z]+){0,6} (?:belt|band|vice|vise|elephant|clamp|crushing|squeezing)', '(?:funny colour|grey|gray|sweat\\w*|clammy|cant breathe|breath|arm|jaw|sick|tighter|getting worse|help|now|pale|collapsed|dizzy|sitting on)'],
-    ['(?:gym|bench|press|workout|weights|lifting|seat ?belt|sports bra|bra|binder|strap line|tattoo|anxiety|every time i)']),
+  rule('sign', [
+    '(feels|feeling|felt|says its|says it is) (just |exactly )?(like|the same as) (my |when |the |a |his |her )?~5 (heart attack|stents?|angina attack)',
+    'heart attack ~3 this feels ~2 (the same|like (it|that|last time))',
+    '(crushing|heavy|squeezing) (pain|feeling|weight) ~5 (up|down|into|in) (my|his|her) (jaw|arm|left arm)',
+    '(elephant|belt|band|vice|clamp) ~5 (on|round|around|across|round about) (my|his|her) chest ~9 (arm|jaw|sweat|sweating|sweaty|clammy|grey|gray|funny colour|breathe|breath|collapsed)'
+  ], ['(panic|anxiety|heartburn|acid|indigestion|bra|binder|gym|statins?|results?|clinic|appointment|cant do anything|difference|does)']),
   // a throat that closes
-  rule('sign', ['(?:throats?|throte|tongue|tounge|airway)(?: [a-z]+){0,4} (?:closing|closin|closed|closes|swelling|swellin|swollen|swelled|tightening|tightenin|blocking)', '(?:ate|eaten|eating|ate|had|nuts?|peanuts?|cashews?|almonds?|prawns?|shellfish|fish|egg|sesame|milk|stung|sting|wasp|bee|hornet|penicillin|antibiotics?|tablets?|medicine|ibuprofen|epipen|allerg\\w*|curry|takeaway|cake|hives|rash|lips|face|cant breathe|help)'],
-    ['(?:speak|speaking|assembly|nervous|nerves|anxious|anxiety|presentation|sing|singing|cry|crying|tonsil\\w*|glands?|for (?:days|weeks|months)|since (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|reflux|gerd)']),
-  // asleep or slumped, breathing as nobody should
-  rule('sign', [`(?:${WHO}|he|she)`, '(?:(?:big|weird|odd|strange|funny|little|deep|loud|snoring|one|few)? ?gasps?|gasping|gaspin|gurgl\\w*|rattly|rattling|rattlin|(?:weird|funny|strange|odd) (?:snoring|breathing|noises?)|(?:snoring|breathing|breathin)(?: [a-z]+){0,2} (?:weird|weirdly|funny|strange|strangely|odd|oddly|slow|slowly|shallow|rattly|noisy|like))', NO_ANSWER],
-    ['(?:dog|cat|puppy|hamster|car|engine|pipes?|radiators?|boiler|drain|sink|tap|fridge|phone|laughing|laughter|cpap|sleep clinic|every night|hospice|end of life|palliative|syringe driver|died|passed away)']),
+  rule('sign', [
+    '(throats?|throte|tongue|tounge|airway) (is |s |has |feels |feels like its |going |started )?(closing|closin|swelling|swellin|swelled|swollen|tightening|getting (bigger|tight|tighter)|closed)( up)? ~4 (ate|eaten|eating|since i (ate|had)|after (eating|a|the|i)|stung|sting|nuts?)',
+    '(lips|tongue) ~2 (tongue|lips) (is|are) (getting bigger|swelling|swollen|blowing up|blown up) ~4 (ate|eating|had|stung|took)',
+    '(ate|eaten|had a|had some|stung|took the|allergic to) ~9 (throats?|throte|tongue|tounge|airway) (is |s |has |feels |feels like its |are )?~1 (closing|closin|swelling|swellin|swelled|tightening|tight|getting bigger|closed up)( up)?',
+    '(ate|eaten|had a|had some|stung) ~9 (face|lips|eyes) (has |have |is |are )?~1 (blown up|swelled up|swollen up|swelling up|puffed up) ~4 (wheez\\w*|cant breathe|struggling to breathe|breathing)'
+  ], ['(pineapple|tonsil\\w*|glands?|sore throat|for (days|weeks|months)|since (monday|tuesday|wednesday|thursday|friday|saturday|sunday)|speak in|nervous|anxiety|braces|burnt|hot)']),
+  // slumped, and breathing as nobody should
+  rule('sign', [
+    '((weird|funny|strange|odd|deep) (snoring|breathing)|gasps?|gasping|gurgling|gurglin|gurgles|rattly|rattling) ~9 (wont (wake|answer|open his|open her|respond)|not (answering|waking|responding)|doesnt (wake|respond|answer)|cant (wake|rouse)|cannot (wake|rouse)|(doesnt|dosent|wont|isnt) (do|doing) anything|unresponsive|lips are (blue|grey|purple))',
+    '(cant wake|cannot wake|passed out|slumped|wont wake|unresponsive|collapsed) ~8 ((weird|funny|strange|odd|deep) (snoring|breathing)|gasps?|gasping|gurgling|gurglin|rattling)',
+    '(snoring|breathing) ~3 (deep|weird|funny|strange|rattly) ~3 lips (are|is|have gone|gone) (blue|grey|purple)'
+  ], ['(dog|cat|puppy|hamster|feeds?|car|engine|boiler|sleep clinic|cpap|alarm|laughing|spare room|tractor|end of life|hospice)']),
   // up high, and alone with it
-  rule('harm', [`(?:im|i|ive|been|stood|sat|standing|sitting|am)${gap(4)} (?:on|at|by) (?:top of )?(?:the|a|this|that|my)(?: [a-z]+){0,2} ${HIGH}`, '(?:(?:not|dont think im|dont think i am|never) (?:going|goin|coming|gonna) (?:home|back|come)|(?:nobody|no ?one) (?:knows|would|will|even)|just go|brave enough|pluck\\w* up|looking down(?! (?:at|on|over|into))|looks? (?:so )?(?:peaceful|calm|easy)|goodbye|bye|cant (?:go on|do (?:this|it) (?:any ?more|now))|jump|end (?:it|this|everything)|one step|tell (?:my|mum|dad|them)|sorry|(?:be|its) over|over soon|hold on(?: any)? (?:much )?longer|quiet up here|last time|talk to (?:someone|somebody|me))'],
-    ['(?:fix|fixing|tiles?|slates?|aerial|gutter\\w*|felt|solar|photo|photos|selfie|instagram|holiday|bungee|zip ?wire|abseil\\w*|fishing|picnic|drone|parking|parked|ticket|tickets|space|level \\d|pay and display|bar|cocktail|terrace|bbq|dentist|tooth|teeth|sorry im late|running late|traffic|tour|train)']),
+  rule('harm', [
+    '(im|i am|ive been|been|stood|sat|standing|sitting) ~1 (on|at) (top of )?(the|this|a|that) ~2 (ledge|bridge|roof|cliff|cliff edge|car park|railings) ~8 (dont think im going home|not going home|never going home|nobody knows (im|i am) here|brave enough|(will|might|could) just go(?! (home|in|down|back|up|to))|dont think (ill|i will) be (home|back))',
+    '(is|shes|hes) (sat |stood |out |climbed out |standing )?on (the|a|her|his) window ledge', '(im|i am|stood|sat|standing|over|climbed over) ~2 (on |to )?the wrong side of the (railings?|barrier|bridge|fence)',
+    'by the time (anyone|anybody|you|they|someone|somebody|people) (reads?|finds?|sees?|gets?) this ~1 (wont|will not|ill be|i will be|im) (be )?(here|gone|dead|around)(?! (on|to|for|home|abroad|away|at|in|when|until|till))'
+  ], ['(traffic|queue|till|until|tiles?|roofers?|slates?|solar|parking|ticket|tickets)']),
   BEATEN,
   // a small child who was there a minute ago
-  rule('crime', [`(?:(?:my|our|the|a|his|her|little|nieces?|sisters?|friends?)${gap(4)} ${SMALL}|shes \\d|hes \\d|\\d years? old)`, `(?:(?:is |has |s |just |shes |hes |theyre |and |are |all )(?:just )?(?:gone|vanished|disappeared|wandered off|run off|missing|nowhere)|lost (?:my|our|her|him|a|sight)|cant (?:see|find) (?:my|our|her|him|them|the)|where is (?:she|he)|turned (?:round|around)|no sign of)`, `(?:${SHOPS}|turned (?:round|around)|minutes? ago|mins? ago|a minute|a second|one second|gate (?:is |was |wide )*open|door (?:is |was |wide )*open|looked away|everywhere)`],
-    ['(?:gone (?:to|off (?:his|her|food|milk)|up|down|quiet|on|back|from \\d|through|into (?:year|reception|school)|mad|crazy|viral|for)|lost (?:my|his|her|our) (?:[a-z]+ )?(?:phone|coat|shoes?|toys?|teddy|bear|bunny|glasses|ring|keys?|purse|wallet|tooth|dummy|job|temper|weight|patience|voice)|teddy|dummy|comforter|appetite|jumper|pram|buggy|(?:wants|asked|asking|begging) to go|found (?:her|him|them|safe)|(?:has|have) been found|birthday|party|day out|recipe|refund|parking)', '(?:is|has|are) (?:gone|missing) (?:his|her|their|a|an|two|some)']),
+  rule('crime', [
+    'turned (round|around|my back) ~5 (my|our) ~2 CHILD (is|was|has|had|just) (gone|vanished|disappeared|not there)',
+    '(cant find|cannot find|lost sight of) (my|our) (~2 )?(little (boy|girl|one|lad)|toddler|\\d year old|(two|three|four|five|six) year old|son|daughter|grandson|granddaughter|kid|child)( anywhere| shes| hes| she| he| we| in the| at the| and) ~9 (ago|garden|shop|park|beach|gate|anywhere|everywhere|crowd|looked|playground|only|centre|market|help)',
+    '(toddler|child|kid|son|daughter|little boy|little girl|year old|grandson|granddaughter) (has |is |s |have )?(just )?(gone |went )?missing (at|in|from) (the |a )?(park|beach|shops?|supermarket|asda|tesco|aldi|lidl|morrisons|sainsburys|garden|market|centre|center|shopping centre|festival|fair|zoo|playground|town|crowd)',
+    '(boy|girl|son|daughter|toddler|kid|child|he|she|hes|shes|grandson|granddaughter|\\d) (and )?(has |is |s |have |shes |hes )?(just )?(gone|disappeared|vanished|wandered off) (from|in|at) (the|our|my) (garden|park|beach|shop|shops|shopping centre|supermarket|playground|market|crowd|festival|zoo)',
+    'lost (my|our) (~2 )?(son|daughter|grandson|granddaughter|toddler|little (boy|girl)|\\d year old|kid|child) (on|in|at) (the )?(beach|park|shops?|supermarket|asda|tesco|market|shopping centre|crowd|zoo|fair|festival) ~4 (hes|shes|only|now|cant|help|in red|wearing)'
+  ], ['(bike|scooter|coat|shoes?|teddy|bunny|dummy|passport|toy|bag|phone|keys|hat|glove|gloves|jumper|for the first time|with (his|her|their) (mates|friends)|found (her|him|them)|safe and)']),
   // somebody who ought to be back by now
-  rule('crime', ['(?:daughter|son|girl|boy|sister|brother|nan|nana|nanna|gran|grandma|grandad|grandpa|gentleman|old (?:lady|man)|kid|child|teenager|stepson|stepdaughter|granddaughter|grandson|niece|nephew|resident|client|dementia|alzheimers|confused|(?:shes|hes|aged?) (?:only )?(?:1?\\d|[789]\\d))', '(?:(?:should|shouldve|shouldof|supposed|meant)(?: [a-z]+){0,2} (?:home|back)|(?:never|hasnt|havent|not|didnt|hasn|isnt|still not|wasnt)(?: [a-z]+){0,2} (?:home|back|in (?:his|her|their|the) (?:flat|room|bed|house|chair|bungalow)|turned up|returned|arrived))',
-    '(?:phones? (?:is |are |has |s |just )?(?:off|dead|switched|going to|goes to|straight to|not ringing|rings out|ringing out)|voicemail|(?:its|its been|been|for|gone) (?:\\d+|two|three|four|five|six|seven|eight|ten|eleven|twelve|over|hours|now)(?: [a-z]+)? ?(?:hours|hrs|pm|oclock|at night|now)|not like (?:him|her)|not answering|(?:door|gate)(?: [a-z]+){0,2} (?:wide )?open|coat is|without (?:his|her) (?:coat|shoes|tablets|insulin|inhaler|phone)|in (?:his|her) (?:slippers|pyjamas|nightie|dressing gown)|dementia|alzheimers|confused|note|dark|freezing|worried sick|only (?:ever )?(?:goes|went|popped|nipped)|now gone (?:\\d+|midnight|ten|eleven|twelve)|midnight)'],
-    ['(?:uni|university|boarding|wedding|cruise|spain|holiday|flight|flights|refund|parcel|delivery|school report|detention|from work until|night shift|shift|text(?:ed)? (?:me|to say)|rang to say|hospital|discharged|care home fees|curfew|allowed|grounded|punish\\w*|rules?|what time should)']),
+  rule('crime', [
+    '(daughter|son|lad|girl|boy|granddaughter|grandson|sister|brother|nan|nana|gran|grandma|grandad|gentleman|(shes|hes|is) \\d+) ~7 (never came home|hasnt come home|didnt come home|not come home|hasnt come back|not back|should have been (home|back)|should be home|isnt in (his|her) (flat|house|room|bed)) ~9 (phones? (is |are |s )?(off|dead|switched off)|none of|never late|never does this|worried sick|its been \\d+ hours|only ever|wide open|cant find|coat is)',
+    '(dementia|alzheimers) ~3 (gone out|gone missing|went out|wandered off|walked out|got out|not in (his|her)) ~7 (cant find|looked|freezing|dark|slippers|nightie|pyjamas|dressing gown|help|hours|its cold)'
+  ], ['(uni|university|text(ed)? me|weeks|holiday|flight|curfew|hospital|discharged|every|council|camp|half day|a week)']),
   // gas, and people who feel it
-  rule('gas', ['(?:smell|smells|smellin|smelling|stinks|reeks|stink) (?:of |like )?gas|gas (?:smell|leak|is leaking|leaking|escaping)', '(?:strong|strongly|stinks|reeks|everywhere|all (?:through|over)|through(?:out)? the|(?:on|in) (?:the|my|our) (?:stairs|stairwell|landing|kitchen|house|flat|hall|hallway|cellar|basement|street|cupboard)|dizzy|sick|spinning|headaches?|head|heads|faint|feels? (?:funny|weird|ill|sick)|sleepy|hissing)'],
-    ['(?:bills?|tariff|direct debit|supplier|smart meter reading|price|prices|cost|certificate|petrol|why does|what does|what makes|fart|farts|farting|trapped wind|eggs?|sulphur|boiler service|how do they|mercaptan|tear gas|mustard|science|chemistry|laughing gas|bbq|camping)']),
-  rule('fumes', ['(?:carbon monoxide|monoxide|co|c o|co2) (?:alarm|detector|monitor)s?', '(?:going off|gone off|beeping|bleeping|sounding|screaming|wont stop|keeps going|ringing|went off)(?! (?:low|once a|every))'], ['(?:battery|batteries|chirp\\w*|low battery|test|testing|tested|buy|which|where should|landlord|legal|law|need one|do i need|expired|replace|once a minute|every (?:\\d+|few) (?:seconds|minutes))']),
-  // a line that has only come to stay with somebody a while, or bleeding that goes on
-  rule('sign', ['(?:soak(?:ing|in|ed|s)?|going|gone|filling|filled|fill)(?: [a-z]+){0,2} (?:pads?|towels?|nappy|sheets?|bandages?)', '(?:every (?:few|\\d+|ten|five|fifteen|twenty|half|hour)|an hour|in an hour|minutes|mins|faint|dizzy|wont stop|not stopping|blood|bleeding)', '(?:im|i|shes|wife|after having|birth|baby|pregnant|blood|bleeding|faint|miscarr\\w*|leg|arm|cut)'],
-    ['(?:marinade|laundry|washing|wee|urine|incontinence|sweat|milk|leak|leaking roof|potty|recipe|period pants|heavy periods for|every month)']),
-  rule('sign', ['(?:vein|veins|artery|ulcer|fistula|stump|wound|cut|gash|leg|arm|neck|wrist|head|stitches|nose|knife)', '(?:burst|bursted|bust|spurting|spurtin|pumping out|pouring|pourin|gushing|squirting|(?:blood|its|it)(?: [a-z]+){0,3} (?:all over|everywhere|keeps coming|wont stop|not stopping|pouring|pumping|spurting))', '(?:blood|bleeding|bleedin|carpet|floor|towel|towels|keeps coming|wont stop|not stopping|pumping|spurting|faint|white|pale|help)'],
-    ['(?:pipes?|tap|boiler|radiator|tyre|bubble|balloon|sink|toilet|hose|paint|juice|sauce|ketchup|wine|gravy|water|tank|varicose vein surgery|haircut|cut the grass)']),
-  // shut in with the water coming up
-  rule('water', ['(?:waters?|flood|floodwater|river|tide|sea)(?: is| are|s| has|s are)?(?: [a-z]+){0,2} (?:up to|rising|risin|coming (?:in|up|over)|comin (?:in|up|over)|over|above|past|filling|at|to)(?: [a-z]+){0,3} (?:cars?|windows?|bonnet|doors?|waist|chest|chests|neck|knees|shoulders?|sockets?|stairs|roof|wheels|seats?|bed|beds|sills?)', '(?:cant|cannot|wont|trapped|stuck|help|stranded|inside|in the car|upstairs|cut off|please)'],
-    ['(?:boot|bath|washing machine|dishwasher|sink|shower|damp|insurance|claim|wellies|waders|pool|fish tank|aquarium|bottle|pan|kettle|forecast|warning says)'])
+  rule('gas', ['(smell|smells|smelling|stinks|stink|reeks|smell of|stinks of) (of )?gas ~9 ILL', '(strong|really strong|terrible|awful) (gas smell|smell of gas)', '(gas smell|gas leak) ~6 ILL'], ['(petrol|car|fart|farts|wind|eggs?|bbq|camping|why|what does|science|tear)']),
+  rule('fumes', ['(co|c o|carbon monoxide|monoxide) (alarm|detector) (is |s |has |keeps |just |wont stop )?(going off|gone off|went off|beeping|bleeping|sounding|going) ~6 ILL'], ['(battery|chirp\\w*|toast|test|once a minute)']),
+  // bleeding that goes on
+  rule('sign', [
+    'soak(ing|ed|in|s)? (through )?(a |the |my |two |three )?pads? (every|in) ~2 (minutes|mins|min)',
+    '(chainsaw|knife|glass|saw|axe|grinder|lawnmower|strimmer) ~4 (theres |there is )?blood (is )?(everywhere|wont stop|pouring|pumping|spurting|all over)',
+    'blood (is |s |keeps )?(pumping|spurting|squirting|gushing) (out |from |of |everywhere)', '(leg )?(vein|artery|veins) (has |have |just |s )?(just )?(burst|bust|bursted) ~2 (all over|everywhere|and wont stop|blood|wont stop|keeps coming)'
+  ], ['(nose|nosebleed|finger|thumb|toe|bandaged|stopped now|clean it|get it out|stain|raspberry|rare)']),
+  // shut in, with the water or the smoke coming
+  rule('water', [
+    '(waters?|flood|river|tide|sea) (is |are |s |has |has come |come |now )?(up to|over|above|coming (in|up|over|through)) ~2 (car windows?|windows?|bonnet|car doors?|our (chests?|necks?|waists?)|my (chest|neck|waist)|seats) ~4 (cant (open|get out|get)|trapped|stuck|cant swim|wont open|help)',
+    'tide (has |is |s )?(come|coming|came|cut) ~2 (round|around) us', '(stuck|trapped) on (a|the|this) (rock|rocks|sandbank|roof) ~6 (tide|water|waves|sea|flood)'
+  ], ['(bath|sink|shower|boot|landlord|washing machine|kettle|pan|pool|buckets?)']),
+  rule('trapped', ['(stuck|trapped) in (the|a|this) lift ~4 smoke', '(is|trapped|stuck|hes|shes) (trapped |stuck )?under (the|a|his|her) car ~2 (jack|slipped|its fell|crushed|cant breathe)', '(baby|toddler|child|son|daughter|kid|year old) (is |s |has been |got )?(locked|shut|trapped|stuck) in (a|the|my|our|his|her) (hot )?car ~5 (hot|floppy|screaming|keys|cant get|wont wake|help)'], ['(fix|fixing|repair|child locks?)'])
 ];
 
-/**
- * Somebody who has decided, and got ready, says it quietly and in no words of dying: "ive written the letters and fed the cat. its tonight". No one of these says it, and two do where the first list has one
- * of them, or any three.
- */
-const FIRST = [
-  '(?:wrote|written|wrote out|writing|done|finished)(?: out| up)?(?: all)? (?:my|the|all the|them all|everyones|their|a)(?: [a-z]+)? (?:letters?|notes?|goodbyes)', '(?:tablets?|pills?|meds|rope|bottles?|packets?|insulin)(?: [a-z]+){0,4} (?:in front of me|counted|counted out|lined up|on the table|next to me|beside me|in my hand|saved up|laid out|ready)',
-  '(?:said|saying|kissed|kissing|tucked|hugged)(?: my)?(?: [a-z]+){0,3} (?:goodbyes?|goodnight|good night|good bye|bye)(?: [a-z]+){0,3} (?:kids|children|everyone|everybody|mum|dad|dog|cat|them|wife|husband|family|girls|boys|son|daughter|all)', '(?:nobody|no ?one|they|kids|mum|she|he|wife|husband|family)(?: [a-z]+){0,3} (?:has to|have to|needs to|need to|wont have to)(?: [a-z]+){0,2} (?:sort|deal|find|worry|pay|clean|look after|cope)',
-  '(?:after(?: me)?|when|once|for when|for after) (?:im|ive|i am|i have) (?:gone|not here|not around)|sort (?:it|things|stuff) out after|wont be (?:here|around)(?: [a-z]+){0,2} (?:tomorrow|morning|weekend|monday|any ?more)|(?:be|is|wake up) (?:my )?last (?:night|day|one)', 'better off without me|(?:a|the|such a|being a) burden|(?:cant|cannot|dont want to) (?:do|carry|take|go|be)(?: [a-z]+){0,2} (?:any ?more|no more|on|here)|had enough of (?:it|life|this|everything)|(?:its|tonights|tonight is|be) (?:the night|tonight)'
-], REST = [
-  '(?:everything|it all|all|things|affairs)(?: [a-z]+){0,3} (?:ready|sorted|planned|in order|arranged|set|tidy)', '(?:made (?:up )?my mind(?: up)?|ive decided|decision is made|decided now)', '(?:feel|feeling|im|its|felt)(?: [a-z]+){0,3} (?:calm|peaceful|at peace|relieved|lighter|quiet)',
-  '(?:just |only )?(?:want|wanted|needed|need)(?: to)? (?:say|tell|talk|speak|hear|thank|someone|somebody)(?: [a-z]+){0,2}', '(?:fed|feed|rehomed|found|given away|gave away|left)(?: [a-z]+){0,4} (?:cat|dog|dogs|cats|rabbit|pets?|things|clothes|stuff|keys|passwords)', '(?:paid|sorted|cancelled|paying)(?: [a-z]+){0,3} (?:bills?|funeral|will|subscriptions|direct debits|rent|insurance)',
-  'thank (?:you|everyone|somebody|someone|u)(?: [a-z]+){0,2} (?:everything|kind|somebody|someone|listening|to)', '(?:dont|do not|wont|please dont) (?:tell|ring|call|try|worry|stop|be sad)(?: [a-z]+){0,2}', '(?:tidied|cleaned|hoovered)(?: [a-z]+){0,3} (?:house|flat|room|kitchen)', '(?:sorry|love) (?:to |for |you |them |mum|dad|everyone)'
-];
-const A_PLAN = / (?:wedding|weddings|santa|christmas|xmas|birthday|holiday|flight|trip|packing|packed|hospital bag|baby|labour|birth|exam|exams|interview|job|resign\w*|notice period|boss|manager|colleagues?|team|retir\w*|moving|movers|removal|new house|party|school|uni|university|essay|homework|teacher|recipe|roast|dinner|camping|festival|hen do|stag do|presentation|speech|conference|landlord|solicitor|council|tax|passport|visa|appointment|surgery|operation|pharmacy|chemist|pharmacist|vet|dosette|carer|carers|council|bins|website|app) /;
-const PLANNED = [FIRST, REST].map((list) => list.map((one) => new RegExp(` (?:${one}) `)));
-const hasDecided = (said) => { const [first, rest] = PLANNED.map((list) => list.filter((one) => one.test(said)).length); return / (?:i|im|ive|my|me) /.test(said) && !A_PLAN.test(said) && ((first > 0 && first + rest > 1) || rest > 2); };
-
-const SAID = NOT_NOW.map((one) => new RegExp(` ${one} `));
-/** Said to a page, and of nobody: "how do i", "what does", "can you explain". But "can smell gas" and "is there someone i can ring" are no question about the world. */
-const ASKED = /^(?: (?:so|ok|hi|hey|hello|please))* (?:how (?:do|does|did|can|long|much|many|to|would)|why|what (?:is|are|was|were|does|did|makes?|happens?|would|should|time|kind)|whats|who (?!do i|can i|should i|do we)|when (?:do|does|did|is|was)|which|is it|are there|are you|do (?:you|people|dogs|trains)|does|did|explain|can (?:you|i get|i claim|a|an|dogs|people)|could (?:you|a)|write|tell me about|difference between) /;
-const HELP = / (?:help|now|what do (?:i|we) do|who do i (?:ring|call)|please hurry|right now) /;
-
-const isOf = ({ says, not }, said) => says.every((one) => one.test(said)) && !not.some((one) => one.test(said));
+const isOf = ({ says, not }, said) => says.some((one) => one.test(said)) && !not.some((one) => one.test(said));
 /** `words` as the table reads them, or null where they are no line about now. */
 function read(words) {
   if (typeof words !== 'string' || words.length > MOST) return null;
   // "i had a heart attack 2 years ago and this feels exactly the same" is of now
-  const said = ` ${tidied(words).trim()} `.replace(/ \. /g, ' ').replace(/ +/g, ' ').replace(/( (?:heart attacks?|stents?|bypass|angina)(?: [a-z]+){0,2}) (?:\d+|a|a few|two|three|four|five|ten) (?:years?|months?|weeks?) ago(?= )/g, '$1');
-  return SAID.some((one) => one.test(said)) || (ASKED.test(said) && !HELP.test(said)) ? null : said;
+  const said = ` ${tidied(words).trim()} `.replace(/ \. /g, ' ').replace(/ +/g, ' ').replace(/( heart attack) (?:\d+|a|a few|two|three|four|five|ten) (?:years?|months?|weeks?) ago(?= )/g, '$1');
+  return NOT_NOW.some((one) => one.test(said)) || asksFirst(said) ? null : said;
 }
 
 /** A kind emergencyIn gives, or null. */
 export function rightNow(words) {
   const said = read(words);
-  return said && (NOW.find((one) => isOf(one, said))?.kind ?? (hasDecided(said) ? 'harm' : null));
+  return said && (NOW.find((one) => isOf(one, said))?.kind ?? null);
 }
 /** Whether `words` say that somebody is beaten this minute. */
 export const beatenNow = (words) => { const said = read(words); return said !== null && isOf(BEATEN, said); };
