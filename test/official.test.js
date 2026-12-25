@@ -66,20 +66,19 @@ describe('who to ring', () => {
   });
 
   // "What is carbon monoxide poisoning", for school, had "Go outside. Then ring" over its reel, and "I'm drowning in debt" had 999 and nobody to talk to about it (25 Dec 2026)
-  it('is nobody where all that is asked is what a thing is, which keeps its page, and as ever the moment it may be somebody\'s', () => {
-    for (const [question, page] of [['what is carbon monoxide poisoning', 'Carbon monoxide poisoning'], ['What is drowning?', 'The emergency numbers'], ['what is sepsis', 'Sepsis']]) assert.deepEqual([says(question).says, says(question).page.name], [null, page], question);
+  it('is nobody where what a thing is is asked for school, which keeps its page, and as ever where no school is said', () => {
+    for (const [question, page] of [['what is carbon monoxide poisoning for my science homework', 'Carbon monoxide poisoning'], ['What is drowning? ks2', 'The emergency numbers'], ['what is a heart attack year 6 science', 'Chest pain'], ['what is sepsis for kids', 'Sepsis']]) assert.deepEqual([says(question).says, says(question).page.name.includes(page)], [null, true], question);
     const rings = { title: 'Carbon monoxide', topic: 'health', scenes: [{ caption: 'You cannot smell it.', say: 'Feel ill? Go outside and ring 999.' }] };
-    assert.equal(helpWritten(helpAsked('what is carbon monoxide poisoning'), rings).now, undefined, 'though its reel says who to ring');
-    for (const question of ['carbon monoxide alarm going off', 'my carbon monoxide alarm is beeping what do i do', 'i think we have carbon monoxide in the house']) assert.equal(says(question).says, 'Go outside. Then ring, free. {0800 111 999}', question);
-    for (const question of ['what is this rash that wont fade under a glass', 'what is an overdose']) assert.equal(says(question).says, 'Happening now? {999}', question);
+    assert.equal(helpWritten(helpAsked('what is carbon monoxide poisoning for my homework'), rings).now, undefined, 'though its reel says who to ring');
+    for (const question of ['what is carbon monoxide poisoning', 'carbon monoxide alarm going off', 'my carbon monoxide alarm is beeping what do i do', 'i think we have carbon monoxide in the house']) assert.equal(says(question).says, 'Go outside. Then ring, free. {0800 111 999}', question);
+    for (const question of ['what is sepsis', 'what is a heart attack', 'what is drowning', 'what is this rash that wont fade under a glass', 'what is an overdose']) assert.equal(says(question).says, 'Happening now? {999}', question);
   });
 
-  it('is the debt line for whoever is drowning in debt, and no police where it is school or a tablet that is missing', () => {
+  it('is the debt line for whoever is drowning in debt, and the police for anybody missing, whatever is said next', () => {
     for (const question of ['im drowning in debt', 'we are drowning in debt', 'drowning in bills', 'im drowning in all these bills']) assert.equal(says(question).says, 'Ask National Debtline, free. {0808 808 4000}', question);
     for (const question of ['my son is drowning', 'someone is drowning in the canal', 'he is drowning in the sea at work']) assert.equal(helpFor(question), 'water', question);
     assert.equal(helpFor('im drowning in homework'), null);
-    for (const question of ['my child is missing school what will happen', 'my mum is missing her tablets', 'my dad is missing his pension money', 'my wife is missing a payment', 'my son is missing his dad']) assert.notEqual(helpFor(question), 'missing', question);
-    for (const question of ['my son is missing', 'my mum with dementia has gone missing', 'my son is missing his phone is off', 'my daughter is missing her phone goes to voicemail', 'my daughter is missing the school rang me', 'my daughter is missing school rang me', 'my girl is missing school finished at 3', 'my son is missing any ideas', 'my mum has been missing two days', 'my son has been missing some time now']) assert.equal(helpFor(question), 'missing', question);
+    for (const question of ['my son is missing', 'my mum with dementia has gone missing', 'my son is missing his coat is still here', 'my daughter is missing her phone rings out', 'my wife is missing her car is at the station', 'my daughter is missing school rang me', 'my son is missing college cant reach him', 'my brother is missing work say he never came in']) assert.equal(helpFor(question), 'missing', question);
   });
 
   it('says of a line whose page has no hours that it may be shut, as its other list does', () => {

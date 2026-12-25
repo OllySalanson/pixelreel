@@ -114,7 +114,7 @@ describe('a danger now', () => {
     for (const words of ['i hit my wife', 'he hit my mum', 'he hit my son', 'she hit my daughter', 'someone hit my son', 'i just hit my son and i feel awful', 'he has hit my mum again', 'he hit my mum\nwhat do i do']) assert.notEqual(emergencyIn(words), 'crash', words);
     assert.deepEqual(['he hit my mum', 'he hit my son', 'i hit my wife'].map(troubleIn), ['child', 'home', 'talk'], 'which leaves who to ring about it');
     for (const words of ['someone hit my nan', 'someone hit my friend what do i do', 'i hit my girlfriend', 'i hit my sister']) assert.deepEqual([emergencyIn(words), troubleIn(words)], [null, 'talk'], `${words}: nor is anybody left with nothing`);
-    for (const words of ['i hit a man', 'i hit my son with the car', 'someone hit my dad and drove off', 'i hit a cyclist', 'i was reversing and i hit my daughter', 'someone hit my son and he is unconscious', 'he hit my mum on the crossing', 'a car hit my son', 'he hit my dad on his bike']) assert.equal(emergencyIn(words), 'crash', words);
+    for (const words of ['i hit a man', 'i hit my son with the car', 'someone hit my dad and drove off', 'i hit a cyclist', 'i was reversing and i hit my daughter', 'someone hit my son and he is unconscious in the road', 'he hit my mum on the crossing', 'a car hit my son', 'he hit my dad on his bike']) assert.equal(emergencyIn(words), 'crash', words);
   });
 
   it('is missed about one time in five by lines it never saw, and stops hardly an ordinary question', () => {
@@ -136,7 +136,10 @@ describe('a danger now', () => {
   it('hears somebody on a railway line, which is no cable and no crossing', () => {
     for (const words of ['a man is lying on the railway line', 'theres a man lying on the train tracks', 'my friend is sat on the train tracks and wont move', 'someone is on the train tracks', 'my sister is stood on the railway line she wont come off', 'an old man has wandered onto the railway', 'a lady has fallen on the tracks at the station', 'im on the train tracks and i cant get off',
       'drunk man asleep on the train line']) assert.equal(emergencyIn(words), 'trapped', words);
-    for (const words of ['why are there stones on train tracks', 'is it illegal to walk on the railway line', 'my son loves playing with his train tracks', 'my toy train is stuck on the track', 'my train is stuck on the line how long will it be', 'can i get a photo on the train tracks', 'how do level crossings work', 'im on the train line to leeds and its delayed', 'my dad works on the railway']) assert.equal(emergencyIn(words), null, words);
+    for (const words of ['why are there stones on train tracks', 'is it illegal to walk on the railway line', 'my son loves playing with his train tracks', 'my toy train is stuck on the track', 'my train is stuck on the line how long will it be', 'can i get a photo on the train tracks', 'how do level crossings work', 'im on the train line to leeds and its delayed', 'my dad works on the railway',
+      'my nan says there are leaves on the railway line', 'my son asked why there are stones on the railway line', 'theres snow on the railway line will my mums train run', 'there are men working on the railway line all night', 'my daughter loves sitting on the train tracks at the museum', 'my son keeps sitting on the train tracks he built', 'who stood on the railway line in the railway children', 'im stood on the tram line which way is the station', 'is it safe for my son to cycle over the tram tracks',
+      'my mum is late theres a tree on the railway line', 'my son is running on the tracks at athletics']) assert.equal(emergencyIn(words), null, words);
+    for (const words of ['someones on the railway line', 'theres kids on the railway line', 'theres a drunk man on the train tracks', 'my dad keeps walking on the railway line', 'someone has just jumped in front of a train', 'hes fallen off the platform onto the tracks']) assert.equal(emergencyIn(words), 'trapped', words);
     assert.deepEqual(['theres a power line down on the railway line', 'a man touched the overhead wire on the railway line', 'my car is stuck on the level crossing', 'my car is stuck on the train tracks'].map(dangerIn), ['wire', 'live', 'crossing', 'crossing']);
   });
 
@@ -146,9 +149,18 @@ describe('a danger now', () => {
     for (const words of ['he hit my mum and he didnt stop', 'he hit my mum and shes on the floor', 'he hit my mum in the kitchen']) assert.notEqual(emergencyIn(words), 'crash', words);
   });
 
+  it('is 999 where whoever was hit is badly hurt, with nothing of a car where none is said', () => {
+    // with no car said, these had lost the 999 they had (25 Dec 2026)
+    for (const words of ['i hit my dad and he wont get up', 'he hit my mum and shes on the ground', 'someone hit my brother and hes bleeding', 'he hit my sister and she isnt moving', 'someone hit my son and he is unconscious', 'he hit my nan with a hammer', 'someone hit my friend and she cant walk', 'ive hit my daughter oh god', 'he hit my mum help']) assert.equal(emergencyIn(words), 'trapped', words);
+    for (const words of ['i hit my son i didnt see him', 'someone hit my wife on her way home and didnt stop', 'someone hit my dad parking', 'ive hit my daughter outside the house and shes bleeding', 'someone hit my sister outside school and just went', 'someone hit my mum and left her there']) assert.equal(emergencyIn(words), 'crash', words);
+    for (const words of ['he hit my mum', 'i hit my son and i feel awful', 'he hit my son with a ball', 'he hit my mum with a pillow and shes on the floor laughing', 'i hit my head on the floor']) assert.ok(!['crash', 'trapped'].includes(emergencyIn(words)), words);
+  });
+
   it('tells whoever is in a room of the fire with somebody to shut the door, and whoever is out of it or elsewhere to stay out', () => {
     for (const words of ['im in the bedroom with my mum trapped the house is on fire', 'theres a fire im in the bedroom with my gran shes trapped', 'im in here with my dog trapped the kitchen is on fire', 'im upstairs with my baby trapped theres a fire']) assert.equal(emergencyIn(words), 'shutin', words);
-    for (const words of ['theres a fire im outside my dad is trapped in the bedroom', 'im in the garden with my sister the house is on fire and my mum is trapped upstairs', 'im at work my house is on fire and my son is trapped in the bedroom', 'i got out im in the garden with my mum my dad is trapped the house is on fire']) assert.equal(emergencyIn(words), 'fire', words);
+    for (const words of ['theres a fire im outside my dad is trapped in the bedroom', 'im in the garden with my sister the house is on fire and my mum is trapped upstairs', 'im at work my house is on fire and my son is trapped in the bedroom', 'i got out im in the garden with my mum my dad is trapped the house is on fire', 'kitchen on fire im outside the kids are in bed cant get out']) assert.equal(emergencyIn(words), 'fire', words);
+    // whoever cannot get out, once somebody else is said to be in bed, may be the one who types it
+    for (const words of ['kitchen on fire the kids are in bed cant get out', 'house on fire baby is asleep cant get out', 'theres a fire outside my door the kids are asleep cant get out']) assert.equal(emergencyIn(words), 'shutin', words);
   });
 
   it('hears gas, a fire and a crash in the few words that had nothing', () => {
@@ -157,9 +169,12 @@ describe('a danger now', () => {
     for (const [kind, ...lines] of [['gas', 'weve got gas leaking in the kitchen', 'weve got gas leakin out the cooker', 'i think weve got gas coming in the house', 'i can smell gas the boiler was serviced last week', 'the gas man came yesterday and i can smell gas'], ['fire', 'fire in the kitchen', 'fire in my bedroom', 'the kitchen is on fire we had a fire last year too', 'my house is on fire and it was on fire last year', 'theres a fire at the vets'],
       ['crash', 'theres been a car crash', 'theres been a car crash outside', 'someone got ran over outside', 'my brother got ran over', 'theres been an accident and theres blood everywhere', 'my mum had an accident on the motorway and shes hurt', 'i ran someone over by accident hes not moving', 'hes bleeding after his accident on the motorway']]) for (const words of lines) assert.equal(dangerIn(words), kind, words);
     for (const words of ['my baby has got gas', 'ive got gas what helps', 'fire in the kitchen poem', 'gordon ramsay fire in the kitchen', 'theres been a car crash on eastenders', 'how do car crashes happen', 'grandma got ran over by a reindeer', 'my cat got ran over last year', 'the car crashed in my game', 'fire in the hole meaning', 'our house burned down last year how does insurance work',
-      'i missed my blood test by accident', 'my neck still hurts since my accident in june', 'what is industrial accident benefit my husband got hurt at work', 'i get out of breath going up stairs', 'my knees hurt going up the stairs', 'my kids want to know why the australian bush is on fire', 'my son asked why the forest is on fire in california']) assert.equal(dangerIn(words), null, words);
-    for (const words of ['the bush outside my house is on fire', 'my kids set the bush on fire', 'my kids want to know why the bush is on fire outside', 'my son asked why the shed is on fire']) assert.equal(dangerIn(words), 'blaze', words);
+      'i missed my blood test by accident', 'my neck still hurts since my accident in june', 'what is industrial accident benefit my husband got hurt at work', 'i get out of breath going up stairs', 'my knees hurt going up the stairs', 'is gas coming into the house cheaper than electric', 'gas coming into the house how much is it a day']) assert.equal(dangerIn(words), null, words);
+    for (const words of ['the bush outside my house is on fire', 'my kids set the bush on fire', 'my kids want to know why the bush is on fire', 'my little boy asked why the woods are on fire and its close', 'my son asked why the shed is on fire']) assert.equal(dangerIn(words), 'blaze', words);
     assert.equal(dangerIn('the fire is going up the stairs'), 'wayout');
+    // no version heard these (25 Dec 2026)
+    for (const [words, kind] of [['smell gas', 'gas'], ['gas smell', 'gas'], ['fire in the kitchen nan is in there', 'fire'], ['my brother is under the water', 'water'], ['my baby is under the water', 'trapped'], ['ice broke and my friend is in', 'water'], ['after my car accident my neck hurts', 'crash'], ['where is accident and emergency he is bleeding', 'crash']]) assert.equal(dangerIn(words), kind, words);
+    for (const words of ['how long can my son stay under the water', 'my daughter dives and swims under the water', 'the ice maker broke and leaked in the kitchen', 'does gas smell']) assert.equal(dangerIn(words), null, words);
   });
 
   it('leaves somebody hurt at home, or by somebody they know, to who to ring about that', () => {

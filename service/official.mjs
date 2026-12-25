@@ -92,9 +92,7 @@ const ANYBODY = String.raw`(${YOUNG}|he|she|hes|shes|brother|sister|mums?|moms?|
 const NOT_THEM = String.raw`(?! ((a|an|some|any|the|new|old|good|red|blue|other|left|right|school|football|swimming|birthday|christmas|favourite|first) )*(shoes?|trainers?|boots?|wellies|coats?|jackets?|jumpers?|hats?|gloves?|clothes|costume|uniform|kit|trousers|dress|pyjamas|nappies|toys?|teddy|bear|blanket|dumm(y|ies)|bottles?|bag|rucksack|lunch ?box|books?|phone|ipad|laptop|charger|keys?|passport|(birth )?certificate|glasses|hearing aids?|inhaler|tickets?|cards?|presents?|gifts?|party|schools?|nursery|jobs?|tutor|bike|scooter|helmet|friends?|size)\b)`;
 const NOT_LOST = String.raw`(?! (in|on|with|by) ((her|his|the|a|their|all) )*(maths?|english|science|reading|class|thoughts?|translation|work|fractions|algebra|physics|chemistry|french|spanish|phonics|spellings?|music|words?|it all|subject|exams?|revision)\b)`;
 const NOT_THINGS = String.raw`((?!\b(parcel|package|delivery|order|post|card|letter|bus|train|taxi|bike|car|phone|keys?|luggage|bag|suitcase|money|period|voice|power|signal|colour|smell)s?\b).){0,40}`;
-/** What somebody misses, and is not missing: "my child is missing school", "my mum is missing her tablets" (25 Dec 2026). But "my son is missing his phone is off" is a son. */
-const MISSES = String.raw`(?! (((a|an|the|some|two|three|lots of|loads of|so much|too much|his|her|their) )?(school|college|nursery|work|lessons?|class(es)?|tablets?|pills?|medication|medicine|meds|insulin|doses?|payments?|money)|((a|two|three|\d+) )?days? (of|off)|(his|her|their)(?! (\w+ ){1,5}(is(?! (it|that|this|he|she)\b)|isnt|are|arent|was|wasnt|has|hasnt|goes|went|rings?|rang|called|phoned|says?|said|told|took|got|came|saw|cant|wont|dont|keeps|still|switched|makes?|finish\w*|ended|ends|closed|found|left|gone|off)\b))\b(?! (rang|called|phoned|says?|said|told|just|finish\w*|ended|ends|closed|is(?! (it|that|this|he|she)\b)|has|have|are)\b))`;
-const MISSING = new RegExp(String.raw`\b${ANYBODY}\b${NOT_THINGS}\b((gone|went|is|been|goes|reported) missing${MISSES}|(hasnt|havent|has not|have not|didnt|not) ((come|got|been|gone)( back| bk| home| seen| round| in| to school)+|turned up|returned)|not (come|got) (home|back)|wandered (off|out|away)|(ran|run|running) (away|off)|disappeared|vanished|(is|has got|got|gets?) lost)\b${NOT_LOST}`
+const MISSING = new RegExp(String.raw`\b${ANYBODY}\b${NOT_THINGS}\b((gone|went|is|been|goes|reported) missing|(hasnt|havent|has not|have not|didnt|not) ((come|got|been|gone)( back| bk| home| seen| round| in| to school)+|turned up|returned)|not (come|got) (home|back)|wandered (off|out|away)|(ran|run|running) (away|off)|disappeared|vanished|(is|has got|got|gets?) lost)\b${NOT_LOST}`
   + String.raw`|\b(cant|can t|cannot) find (my|our|the|her|his) ${YOUNG}\b${NOT_THEM}|\b(havent|have not) seen (my|our) ${ANYBODY}\b.{0,30}\b(since|for|all|days?|hours?|today)\b|\blost (my|our) ${YOUNG}\b.{0,40}\b(in|at|on|near|shop\w*|beach|park|crowd)\b|\b(lost|missing) (child|kid|toddler|person|boy|girl)\b`);
 
 /**
@@ -244,17 +242,19 @@ const WONDERS = ['science', 'nature', 'weather', 'history', 'news', 'sport', 'ho
 /** The entries that say only that somebody is unwell, which a reel may know better. */
 const VAGUE = ['body', 'health'];
 
-/** What a thing is, asked by its name alone, as homework asks it: nobody is in it, and "what is carbon monoxide poisoning" had "Go outside. Then ring" over its reel (25 Dec 2026). A name only, as "what is this rash" is somebody's. */
-const NAMED = /^((ok|so|hi|please|explain|tell me) )*(what (is|are|was)|whats|what does) (an? |the )?(carbon monoxide( poisoning| gas)?|co poisoning|(dry |secondary |cold water )?drowning|(mini )?strokes?|heart attacks?|cardiac arrest|anaphyla(xis|ctic shock)|sepsis|meningitis|seizures?|gas leaks?|electric shocks?|electrocution|poison(ing)?|(chip pan|house|kitchen|electrical) fires?)( mean| in (science|biology|chemistry|english)| for (kids|children|homework|school)| homework| ks\d)*$/;
+/** What a thing is, asked by its name alone and for school, as it says itself: nobody is in it, and "what is carbon monoxide poisoning for my homework" had "Go outside. Then ring" over its reel (25 Dec 2026). Without a word of school it may be somebody's. */
+const FOR_SCHOOL = /\b((for|in|its|my) )?((my|a|the|our|some) )?((science|biology|chemistry|geography|pshe|school) )*(homework|essay|school project|assembly|science|biology|chemistry|geography|pshe|gcse|ks ?[1-4]|key stage [1-4]|year ([1-9]|1[0-3])|for (kids|children))( (science|biology|chemistry|homework|project|question|kids|children))*\b/g;
+const NAMED = /^((ok|so|hi|please|explain|tell me) )*(what (is|are|was)|whats|what does) (an? |the )?(carbon monoxide( poisoning| gas)?|co poisoning|(dry |secondary |cold water )?drowning|(mini )?strokes?|heart attacks?|cardiac arrest|anaphyla(xis|ctic shock)|sepsis|meningitis|seizures?|gas leaks?|electric shocks?|electrocution|poison(ing)?|(chip pan|house|kitchen|electrical) fires?)( mean)?$/;
+const forSchool = (asked) => { const bare = asked.replace(FOR_SCHOOL, ' ').replace(/ +/g, ' ').trim(); return bare !== asked && NAMED.test(bare); };
 
 /**
  * What a question is about, as `help` in a reel's status: { about, now }, `about` an entry of the list by its `id`, and `now`
- * where it is a sign to ring 999 for; { about, named: true } where it only asks what that is, which has its page and nobody to ring. Null for an ordinary question; { wonders: true } for one asked only out of wonder, which
+ * where it is a sign to ring 999 for; { about, named: true } where it only asks what that is for school, which has its page and nobody to ring. Null for an ordinary question; { wonders: true } for one asked only out of wonder, which
  * whatever word it holds ("why is there a b in debt") is left for the reel to say what it is about, and has nobody to ring.
  */
 export function helpAsked(words) {
   const asked = plain(words), about = curious(asked) ? null : helpFor(words), now = LIST.find((one) => one.id === about)?.now === true;
-  if (about) return NAMED.test(asked) ? { about, named: true } : { about, ...(now ? { now } : {}) };
+  if (about) return forSchool(asked) ? { about, named: true } : { about, ...(now ? { now } : {}) };
   return wonders(asked) ? { wonders: true } : null;
 }
 

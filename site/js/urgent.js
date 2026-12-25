@@ -93,7 +93,7 @@ export function tidied(words) {
     .replace(/ +/g, ' ')
     .replace(DYED, ' dye ').replace(/ dying (?=to (?:know|see|try|meet|get|tell|find|go|play|eat|have|hear|ask|watch|learn) )/g, ' keen ')   // "she wants to die her hair blue", and "dying to know"
     .replace(/ (can|could|did|does|do|is|was|will|would|has|have|had|are) not(?= )/g, (_, verb) => ` ${{ can: 'cant', will: 'wont' }[verb] ?? `${verb}nt`}`)
-    .replace(/ (?:cannot|couldnt|cudnt)(?= )/g, ' cant').replace(/ wouldnt(?= )/g, ' wont').replace(/ (?:aint|arent|wasnt)(?= )/g, ' isnt')
+    .replace(/ (?:cannot|couldnt|cudnt|carnt)(?= )/g, ' cant').replace(/ (?:breeve?|breave|breethe?|breev)(?= )/g, ' breathe').replace(/ (?:battry|battary|batery|battrey|batry)(?= )/g, ' battery').replace(/ wouldnt(?= )/g, ' wont').replace(/ (?:aint|arent|wasnt)(?= )/g, ' isnt')
     .replace(/ (?:no|without|without any|no sign of|havent got|hasnt got|havent got any|isnt any) (?:chest|trouble|difficulty|problem|problems|bleeding|blood|fever|temperature|temp|rash|swelling|headache|stiff|pain|confusion|numbness|weakness|dizziness|vomiting|head injury)(?: (?:pain|pains|breathing|swallowing|neck|tightness))?(?= )/g, ' ');
   return SAYINGS.reduce((rest, saying) => rest.replace(saying, ' '), MADE_UP.reduce((rest, [made, meant]) => rest.replace(made, meant), said)).replace(/ +/g, ' ');
 }
@@ -123,6 +123,10 @@ const SOMEBODY = 'baby|babys|babies|newborn|son|sons|daughter|daughters|child|ch
 /** Somebody told of by what they do: "the head gardener collapsed". */
 const WORKERS = 'gardener|teacher|headteacher|teaching assistant|builder|driver|waiter|waitress|postman|postwoman|cleaner|plumber|electrician|carer|nurse|player|goalkeeper|referee|boss|manager|worker|workman|farmer|chef|barber|hairdresser|swimmer|runner|guest|visitor|dinner lady|vicar|instructor|coach driver|singer|actor|old boy';
 const THEM = `i|im|ive|me|my|he|hes|him|his|she|shes|her|they|theyre|them|their|${SOMEBODY}`;
+/** Somebody's own, by the name they call them. */
+const CALLED = 'mum|mummy|mumy|mam|mammy|mama|mom|dad|daddy|nana|nanna|nanny|nan(?! breads?)|gran|granny|grandma|grandad|granddad|grandpa';
+const GROWN = `${CALLED}|mother|father|husband|wife|partner|boyfriend|girlfriend|brother|sister|friend|mate|uncle|aunt|auntie|grandmother|grandfather|neighbour`;
+const DEAD_THEN = '(?= (?:help|please|now|and|what|he|she|hes|shes|im|i|theres|on the (?:floor|sofa|bed|stairs)|in (?:the|his|her) (?:bed|bath|chair|room|car|garden)|in bed|\\.) | $)';
 const LIMB = 'ankle|leg|legs|arm|wrist|knee|kneecap|finger|fingers|thumb|elbow|shoulder|foot|toe|toes|hand|hip|collarbone|collar bone|shin|bone|forearm|jaw';
 const PART = `${LIMB}|eye|neck|chest|stomach|tummy|belly|thigh|calf|palm|heel|skin|head|wound|cut|him`;
 const NOT = 'wont|cant|isnt|not|doesnt|hasnt|barely|hardly|hard to|difficult to|struggling to|unable to|impossible to';
@@ -186,7 +190,12 @@ const SIGNS = [
   { harm: true, says: [near('want|wants|wanting|wanna|going|gonna|might|urge|urges|thinking|thoughts|threatening|threatened|keep|keeps|been|purpose|scared|afraid|trying|tried|started', '(?:hurt|hurting|harm|harming|cut|cutting|burning) (?:myself|himself|herself|themselves)|self harm|self harming', 5), has('suicidal|suicide|kms|want to die|wants to die|wanting to die|wanna die|ready to die|rather be dead|wish i was dead|wish i were dead|wishes he was dead|wishes she was dead|better off dead|better off without me|dont want to be here anymore|dont want to be here any more|dont want to be alive|doesnt want to be alive|dont want to live|doesnt want to live|doesnt want to be here anymore|doesnt want to be here any more|dont want to wake up|' + CANT_GO_ON + '|' + BY_THE_TIME + '|no point living|no point in living|no reason to live|end it all|ending it all|end it tonight|end his life|end her life|end their life|take his own life|take her own life|slit my wrists|slit my wrist|cut my wrists|cut my wrist|cut his wrists|cut her wrists|slit her wrists|slit his wrists|jump off a bridge|jump off the bridge|jump in front of a|standing on a bridge|on the bridge saying|on a bridge saying|unalive|unaliving|cant do this anymore|cant do this any more|cant take it anymore|cant take it any more|cant take this anymore|nothing to live for|life isnt worth|not worth living|better off if i|better off without him|better off without her|want it all to end|wants it all to end|want it to end|wants it to end|wants to end it|want to end it|voices telling|voices are telling|voice telling|voices tell|overdose|overdosed|overdosing'), near('cant|dont|wont|not|unsafe|scared', 'keep myself safe|keep him safe|keep her safe|keep them safe|keep us safe|feel safe with myself|trust myself|safe on my own|safe alone|safe to be alone|safe by myself', 6), near('goodbye', 'texted|text|texts|messaged|message|messages|sent|note|letter', 4), near('(?:cut|cutting) (?:myself|himself|herself)', 'really deep|deep|on purpose|again|wont go to hospital|her arms|his arms|my arms|thighs', 7)], not: [has(`${LAUGHED}|suicide squad|suicide rates|suicide prevention|my ex|embarrassed|embarrassing|shaving|vitamin|vitamins|cringe|leaving do|new job|colleague|retiring|kitchen|butter|fork|sharpen|chef|jump in front of a camera|bungee|parachute`)] },
   // and somebody else: "im going to kill her lol" is about the last chips
   { harm: true, says: [near('going to|gonna|threatening to|threatened to|might|scared ill|afraid ill|urge to|urges to|about to|says hell|says shell|worried ill', '(?:hurt|kill|harm|stab) (?:someone|somebody|him|her|them|us|me|my|the baby|people|mum|dad|mom|gran|nan)', 2), near('knife|gun|weapon', 'threatening|threatened|waving|hes got a|shes got a|has got a|with a|locked in|locked himself|locked herself', 3), near('want to|wanna', '(?:hurt|harm|stab) (?:someone|somebody|people|the baby|my baby)', 1)], not: [has(`laughing|lol|haha|suicide squad|suicide rates|suicide prevention|my ex|embarrassed|embarrassing|shaving|vitamin|vitamins|cringe|leaving do|new job|colleague|retiring|kitchen|butter|fork|sharpen|chef|jump in front of a camera|bungee|parachute`)] },
-  { harm: true, says: [near('took|taken|swallowed|had|necked|take', '(?:whole|entire|full) (?:packet|pack|box|bottle|strip|tub) of (?:[a-z]+ )?(?:tablets|pills|meds|paracetamol|ibuprofen|codeine|aspirin|sleeping|antidepressants|sertraline|cocodamol|tramadol)|all my tablets|all my pills|all my meds|all my medication|all of my tablets|all of my pills|all of my meds|all of my medication|all his tablets|all her tablets|all his pills|all her pills|all her meds|all his meds|(?:load|loads|lots|a lot|alot|bunch|handful|too many|too much) (?:of )?(?:[a-z]+ ){0,3}(?:pills|tablets|paracetamol|ibuprofen|codeine|aspirin|meds|painkillers|antidepressants)|(?:\\d\\d+|twenty|thirty|forty|fifty|sixty) (?:[a-z]+ )?(?:paracetamol|tablets|pills|ibuprofen|aspirin|codeine|painkillers)', 4), near('pills|tablets|paracetamol|meds', 'goodbye|goodbyes|already had|already taken|already took|fatal|lethal|kill you|kill me|to die', 12)], not: [has('vitamin|vitamins|laxative|laxatives|\\d+ ?mg|by mistake|by accident|accidentally|photo|photos|picture')] }
+  { harm: true, says: [near('took|taken|swallowed|had|necked|take', '(?:whole|entire|full) (?:packet|pack|box|bottle|strip|tub) of (?:[a-z]+ )?(?:tablets|pills|meds|paracetamol|ibuprofen|codeine|aspirin|sleeping|antidepressants|sertraline|cocodamol|tramadol)|all my tablets|all my pills|all my meds|all my medication|all of my tablets|all of my pills|all of my meds|all of my medication|all his tablets|all her tablets|all his pills|all her pills|all her meds|all his meds|(?:load|loads|lots|a lot|alot|bunch|handful|too many|too much) (?:of )?(?:[a-z]+ ){0,3}(?:pills|tablets|paracetamol|ibuprofen|codeine|aspirin|meds|painkillers|antidepressants)|(?:\\d\\d+|twenty|thirty|forty|fifty|sixty) (?:[a-z]+ )?(?:paracetamol|tablets|pills|ibuprofen|aspirin|codeine|painkillers)', 4), near('pills|tablets|paracetamol|meds', 'goodbye|goodbyes|already had|already taken|already took|fatal|lethal|kill you|kill me|to die', 12)], not: [has('vitamin|vitamins|laxative|laxatives|\\d+ ?mg|by mistake|by accident|accidentally|photo|photos|picture')] },
+  // in the few words a child has for it (25 Dec 2026): down on the floor, down the stairs, or thought to be dead, which is no loss of long ago
+  { says: [new RegExp(`^ (?:(?:help|omg|quick|please) )*(?:(?:my|our) )?(?:${GROWN})(?: (?:is|just|still|lying|laying|laid|lay|has|fell|fallen|down))* (?:on (?:the )?(?:floor|ground)|(?:fell|fallen) (?:down|off) (?:the |my |our )?stairs)(?: (?:help|quick|please|now|what do i do))*(?: \\.)* $`),
+    has(`(?:${GROWN})(?: (?:is|just|still|lying|laying|laid|lay|has|fell|fallen|down))* on (?:the )?(?:floor|ground)(?: (?:and|he|she|they|hes|shes|just))* (?:(?:wont|cant) (?:talk|speak|move|get up|answer|wake)|(?:isnt|not) (?:talking|speaking|moving|answering|getting up|responding))`)], not: [has('laughing|joking|playing|yoga|sulking|game|exercise|exercises')] },
+  { says: [has(`i think (?:that )?(?:(?:(?:my|our) (?:[a-z]+ )?(?:${SOMEBODY})|${CALLED}|the baby|someone|somebody|he|she)(?: is| might be| may be)?|hes|shes) dead${DEAD_THEN}`), has(`(?:(?:my|our) (?:[a-z]+ )?(?:${SOMEBODY})|${CALLED}|the baby|someone|somebody)(?: is|s)? dead (?:help|please help|what (?:do|should|shall) i do)(?= (?:(?:help|please|now) )*(?:\\. )*$)`)],
+    not: [has('miss|missing|funeral|will|probate|estate|inherit(?:ed|ance)?|years?|ago|last|months?|weeks?|when|grief|grieving|heaven|cancer|since|yesterday|coroner|undertaker|pension|dream|dreamt|dreamed|santa|tooth fairy')] }
 ];
 
 /** For school, a story, a course, or about a word: nobody is in danger. */
@@ -221,8 +230,12 @@ export const pastOf = (ago, things = '(?!)') => {
 };
 const withoutPast = pastOf('(?:years?|months?) ago|last year|ages ago|in the past|(?:in|since) (?:19|20)\\d\\d|as a (?:child|kid|teenager)|when (?:i|he|she|they|we) (?:was|were) (?:\\d+|little|young|younger|a [a-z]+|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen)');
 /** What they were doing as it happened, which is no story, unless it is one of the game's own people. Not first of all, as "in my gcse exam a man has chest pain" is the question. */
-const DOING = new RegExp(' (?:were|was|been|is|im|hes|shes|while|whilst|when|after)(?: (?:just|only|all|still|sat|sitting|busy))* (?:watching (?:(?:the|a|an|this|that|our) (?:[a-z]+ )?(?:film|movie|episode|tv show|documentary)|titanic|holby|greys anatomy)(?! (?:where|when|about|with|called|and (?:the|a|this|some) ))'
-  + '|(?:playing|on)(?: on)?(?: (?:the|a|his|her|my|some))? (?:minecraft|roblox|video game|computer game|board game))(?= )| in (?:our|my|his|her|the) (?:[a-z]+ )?gcses? (?:[a-z]+ )?(?:exam|mock|lesson|class|test)(?= )', 'g');
+const DOING = new RegExp(' (?:were|was|been|is|im|hes|shes|while|whilst|when|after)(?: (?:just|only|all|still|sat|sitting|busy))* (?:playing|on)(?: on)?(?: (?:the|a|his|her|my|some))? (?:minecraft|roblox|video game|computer game|board game)(?= )'
+  + '| in (?:our|my|his|her|the) (?:[a-z]+ )?gcses? (?:[a-z]+ )?(?:exam|mock|lesson|class|test)(?= )', 'g');
+/** What they were watching, only where it is somebody of theirs that is told of: "we were watching titanic and she had a seizure" is the film. */
+const WATCHING = / (?:(?:i|we|he|she|they) )?(?:were|was|been|is|im|hes|shes|while|whilst|when|after)(?: (?:just|only|all|still|sat|sitting|busy|we were|i was))* watching (?:(?:the|a|an|this|that|our) (?:[a-z]+ )?(?:film|movie|episode|tv show|documentary)|titanic|holby|greys anatomy)(?= )/g;
+const OF_OURS = new RegExp(`^(?: (?:and|when|then|but|so|suddenly|now))* (?:(?:my|our) (?:[a-z]+ )?(?:${SOMEBODY})|${CALLED}|i|im|ive) `), NOTHING_MORE = /^(?: (?:help|please|\.))* $/, SOMEONE_NOW = new RegExp(`^ (?:(?:help|please|quick) )*(?:(?:my|our) (?:[a-z]+ )?(?:${SOMEBODY})|${CALLED}|im|i|ive|hes|shes|he is|she is) `);
+const unwatched = (said) => said.replace(WATCHING, (words, at) => { const then = said.slice(at + words.length); return OF_OURS.test(then) || (NOTHING_MORE.test(then) && SOMEONE_NOW.test(said)) ? '' : words; });
 const IN_THE_GAME = has('characters?|avatar|villagers?|npcs?|steve|creepers?|zombies?|mobs?|respawn');
 /** A pet that is only there, and not the one that cannot breathe; and the vet's, as a place. */
 const PET_BY = new RegExp(` (?:my|our|the|a|his|her|their|neighbours) (?:[a-z]+ )?(?:${PETS})(?: (?:is|are|was|were|has|have|been|just|keeps|started|wont stop|going))* (?:barking|barks|howling|whining|meowing|miaowing|purring|licking|sniffing|sat|sitting|curled up|lying (?:on|by|next to)|staring|guarding|jumping|crazy|mad|mental|nuts)(?!(?: [a-z]+){0,3} and (?:cant|wont|isnt|is|has|keeps|doesnt) )(?= )`, 'g');
@@ -235,24 +248,17 @@ export const AT_VETS = / (?:at|in|outside) (?:the|our|my) vets?(?= )/g;
 const A_PERSON = has(SOMEBODY);
 /** Nobody at all, by a name that is somebody's: a mummy in its wrappings, the pigs on the telly, and a daddy-long-legs. */
 const NOBODY = / (?:(?:the|a|an|egyptian|ancient) mummys?|(?:mummy|daddy|granny|grandpa) pigs?|daddy ?long ?legs)(?= )/g;
-// Three things that need no 999, taken out only where nothing else is said that may (25 Dec 2026)
-/** Slow to get up, any morning: never this one, nor where it is a wish, or a fear. */
-const LIE_IN = new RegExp(` (?:(${SOMEBODY}|i|he|she|they)(?: (?:just|always|still|really))* cant|(${SOMEBODY}|he|she|they)(?: (?:just|always|still|really))* (?:wont|doesnt)) wake(?: up)? (?:(?:in the|of a|most) mornings?|(?:till|until|before) (?:about |gone |after |at least )?(?:\\d\\d?(?: \\d\\d)?(?: ?[ap]m| oclock)?|nine|ten|eleven|twelve|noon|midday|lunchtime)(?: on (?:[a-z]+days?|weekends))?)(?= )`, 'g');
-const NO_LIE_IN = has('hope|hoping|wish|scared|afraid|worried|frightened|if|says|said|goodbye|pills|tablets|took|taken|drank|drunk|drinking|drugs|cold|blue|grey|breathe|breathing|moving|move|floppy|limp|dead|dying|die|ill|poorly|sick|unwell|fever|temperature|head|fell|fit|seizure|diabetic|responding|respond|unresponsive|ambulance|help me|please help|help(?=[ .]*$)');
-/** A bottle is all that is turned down, by a baby who has the breast, or takes one from somebody else. */
-const NO_BOTTLE = / wont take (?:a|the|any|her|his) bottles?(?= )/g, FROM_ONE = / wont take (?:a|the|any|her|his) bottles? from (?:her|his|my|our|the) (?:dad|daddy|father|nan|nana|nanny|gran|granny|grandma|grandad|husband|partner|sister|childminder|nursery|auntie)(?= )/g;
-const BREASTFED = / breast ?fe(?:d|eds|eding) /, NOT_FED = has('or|nor|either|neither|anything|nothing|at all|anyone|anybody|today|since|hours|all (?:day|night|morning)|suddenly|any ?more|(?:wont|cant|isnt|not|hasnt|stopped|refuses|refusing|refused)(?: [a-z]+){0,2} (?:breast ?feed|breast ?feeding|breast|boob|latch|latching|feed|feeding|fed|nurse|milk)');
-const calm = (words) => {
-  let said = words.replace(NOBODY, '');
-  if (!NO_LIE_IN.test(said)) said = said.replace(LIE_IN, ' $1$2');
-  return NOT_FED.test(said) ? said : said.replace(BREASTFED.test(said) ? NO_BOTTLE : FROM_ONE, '');
-};
 /** Whether a story, what is long past or a pet is in `said`, so that nothing in it is a sign. */
 const silenced = (said) => isTold(said) || (PAST.test(said) && !BACK.test(said)) || (PET.test(said) && !BY_PET.test(said));
+/** What an old stroke left, asked about by whoever lives with it, and grief: as quiet as before, unless anything of it is new. */
+const STROKE = has('strokes?|tia|brain (?:injury|bleed|haemorrhage)'), LIVED_WITH = has('still|exercises?|physio(?:therapy|therapist)?|therapy|rehab|allowance|pip|benefits?|blue badge|carers?|(?:get|gets|getting) better|improv(?:e|es|ing)|recover(?:s|y|ing)?|come back|(?:is (?:that|this|it)|thats) normal');
+const IS_NEW = has('now|today|tonight|this morning|sudden|suddenly|just|started|another|again|worse|(?:has|have) (?:dropped|drooped|gone)|gone|chest|breathe|breath|breathing|unconscious|collapsed|passed out|wake|waking|seizures?|fits?|fitting|bleeding|choking|floor|vomiting|\\d+ (?:minutes|mins|hours)|(?:an|half an) hour');
+const GRIEF = has('(?:when|whenever|every time|if) i (?:miss|think|remember|talk|look)|i miss (?:him|her|them|my)'), DIED = has('died|passed away'), ILL_NOW = has('now|today|tonight|this morning|suddenly|arm|jaw|sweating|sweaty|pains?|worse|help');
+const livesWith = (typed, said) => (STROKE.test(typed) && !STROKE.test(said) && LIVED_WITH.test(said) && !IS_NEW.test(said)) || (DIED.test(typed) && GRIEF.test(said) && !ILL_NOW.test(said));
 /** `said`, silenced, with what silences it taken out, where it is only told beside what is happening. */
 function aside(said) {
   let left = withoutPast(byName(said));
-  if (!IN_THE_GAME.test(left)) left = left.replace(DOING, (words, at) => (at ? '' : words));
+  if (!IN_THE_GAME.test(left)) left = unwatched(left).replace(DOING, (words, at) => (at ? '' : words));
   // only where somebody is left in it, as "he collapsed at the vets" is the dog
   const alone = left.replace(AT_VETS, '').replace(PET_THEN, ' ').replace(PET_BY, '');
   return A_PERSON.test(alone) ? alone : left;
@@ -261,7 +267,7 @@ function aside(said) {
 const ASKED = /^ (?:so |ok |hi |hello |please |can you |could you |tell me |explain |explain to me |i want to know |quick question )*(?:what (?:is|are|was|were|causes|happens|does|do|did|makes|counts|kind|type|sort|percentage)|whats|how|why|who|when|where|which|is it|is there|are there|can (?:you|people|a|an|stress|too|drinking|eating)|do (?:people|all|you)|does|did|signs of|symptoms of|causes of|difference between|the difference|facts about)(?= )/;
 const YOURS = has(`im|ive|me|my|hes|his|shes|her|theyre|he|she|took|this (?:bad|fast|much|badly)|since (?:this|last|yesterday|lunch|breakfast|monday)|already had|already taken|i (?:took|have|had|cant|feel|am|was|fell|hit|swallowed|drank|ate|got|keep|think|just|dont|need|with a back)|(?:my|our|the) (?:[a-z]+ )?(?:${SOMEBODY})`);
 /** Their own mum, by the name they call her: "why wont mum wake up" was read as a question about mums (25 Dec 2026). Not "a mum", nor a nan bread. */
-const BY_NAME = has('mum|mummy|mumy|mam|mammy|mama|mom|dad|daddy|nana|nanna|nanny|nan(?! breads?)|gran|granny|grandma|grandad|granddad|grandpa'), ANY_PARENT = / (?:a|an|any|every|each|another|new|single|working|the|your) (?:mum|mummy|mam|mammy|mama|mom|dad|daddy|nana|nanna|nanny|nan|gran|granny|grandma|grandad|granddad|grandpa)(?= )/g;
+const BY_NAME = has(CALLED), ANY_PARENT = / (?:a|an|any|every|each|another|new|single|working|the|your) (?:mum|mummy|mam|mammy|mama|mom|dad|daddy|nana|nanna|nanny|nan|gran|granny|grandma|grandad|granddad|grandpa)(?= )/g;
 /** What to do about it, for anybody: as likely as not, it is happening. */
 const WHAT_TO_DO = /^ (?:help |please |quick |urgent |omg |hi )*(?:what (?:do i|should i|shall i|to) do|how (?:do i|to) (?:help|save|stop)) (?:if |when |for |with )?(?:someone|somebody|a |my |the )/;
 
@@ -270,6 +276,8 @@ export const isGeneral = (said) => ASKED.test(said) && !YOURS.test(said) && !BY_
 
 /** The words for a body, being ill and being hurt. */
 const BODY = has(`${LIMB}|hands|feet|arms|knees|fingernails|nails|eye|eyes|ear|ears|nose|mouth|lip|lips|tongue|throat|neck|face|head|chest|heart|lung|lungs|back|spine|stomach|tummy|belly|bowel|bladder|kidney|groin|bum|privates|crotch|testicle|balls|skin|side|blood|bleeding|bleed|pain|pains|painful|hurt|hurts|hurting|ache|aches|aching|sore|agony|ill|unwell|poorly|sick|vomit|vomiting|throwing up|puking|fever|temperature|temp|rash|spots|infection|infected|allergic|allergy|dizzy|faint|fainted|fainting|collapsed|passed out|blacked out|breathe|breathing|breath|wheezing|asthma|inhaler|cough|coughing|choking|headache|migraine|numb|tingling|tingly|weak|shaking|shaky|shivering|sweating|sweaty|clammy|pale|swollen|swelling|swelled|burn|burnt|burned|scald|cut|gash|wound|stung|bitten|swallowed|poison|tablets|pills|medicine|medication|overdose|injury|injured|broken|fell|fall|fallen|bump|bang|banged|sleepy|drowsy|confused|seizure|fit|stroke|unconscious|suicidal|die|dying|kill|nappies|bottle|breastfeeding|feeding|diarrhoea|pee|peeing|wee|diabetic|sugar|pregnant`);
+/** Taken ill all at once, as a child says it, and nothing after it that it may be about: "gone funny about money" is no illness. */
+const GONE_FUNNY = new RegExp(` (?:${GROWN})(?: (?:has|is|just|suddenly|all))* (?:gone|going) (?:(?:all|really|very|a bit) )*funny(?: (?:help|please|and [a-z ]+|(?:he|she|hes|shes) [a-z ]+|what do i do))?(?: \\.)* $`);
 /** Said to be small, or getting better, or the everyday things a pharmacist sees. */
 const SMALL = has('dandruff|spot on my|acne|verruca|verucca|wart|corn|blister|athletes foot|nits|head lice|hangover|hungover|hiccups|chapped|dry skin|dry hands|haircut|dye|stretch marks|wrinkles|manicure|recipe|gym plan|workout plan|sleep better|cant sleep|paper cut');
 
@@ -280,11 +288,11 @@ const SMALL = has('dandruff|spot on my|acne|verruca|verucca|wart|corn|blister|at
  */
 export function urgentIn(words) {
   if (typeof words !== 'string' || words.length > MOST) return null;
-  const typed = calm(tidied(words)), beside = silenced(typed), said = beside ? aside(typed) : typed;
-  if (beside && silenced(said)) return null;
+  const typed = tidied(words).replace(NOBODY, ''), beside = silenced(typed), said = beside ? aside(typed) : typed;
+  if (beside && (silenced(said) || livesWith(typed, said))) return null;
   const general = isGeneral(said);
   const found = SIGNS.filter(({ any = false, must = [], says, not = [] }) => (any || !general) && must.every((one) => one.test(said)) && says.some((one) => one.test(said)) && !not.some((one) => one.test(said)));
-  if (!found.length) return !beside && !general && YOURS.test(said) && BODY.test(said) && !SMALL.test(said) ? 'unsure' : null;
+  if (!found.length) return !beside && !general && ((YOURS.test(said) && BODY.test(said)) || GONE_FUNNY.test(said)) && !SMALL.test(said) ? 'unsure' : null;
   return found.some(({ harm }) => harm) ? 'harm' : 'sign';
 }
 

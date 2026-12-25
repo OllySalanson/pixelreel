@@ -11,7 +11,10 @@ Whoever is frightened says more than the danger, and one passing word silenced t
 - **"Someone hit my dad on the A40" and "somebody hit my sister and didn't stop" are a crash**, though no car is said, and "he hit my mum" is still a hand.
 - **"I'm in the bedroom with my mum, trapped, the house is on fire" is told how to shut the smoke out**, and whoever is outside, or at work, to stay out.
 - **Whoever may hurt themselves in Australia or New Zealand is given somebody to talk to**, as everywhere else, and "Don't go back in" is said to whoever has left a car with its engine running.
-- **999 is no longer said for a lie-in, a bottle a breastfed baby won't take, or a child missing school**, and homework that asks what carbon monoxide poisoning is has its page and nobody to ring.
+- **"Dad on floor", "nan fell down stairs", "I carnt breeve", "smell gas" and "I think my mum is dead"**, in the few words a child has, had nothing. They have 999.
+- **Somebody hit and badly hurt, with no car said, is told to call 999**, and nothing about hazard lights.
+- **Homework that says it is homework**, and asks what carbon monoxide poisoning is, has its page and nobody to ring.
 - **"Drowning in debt" goes to the debt line, not the coastguard's**, and the debt lines in Scotland and Northern Ireland say that they may be shut at night.
 
+A lie-in, a bottle a breastfed baby won't take, and a child missing school have who to ring as they did: letting them off lost it for whoever would not wake, or really was missing.
 Put to 23,191 lines from the tests and fixtures, old against new, none lost its 999.
