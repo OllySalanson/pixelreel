@@ -12,7 +12,7 @@
 
 | The prices page on a laptop and on a phone: before, eight seconds after it opened with nothing touched, and now |
 | --- |
-| ![Two pairs of pictures of the prices page. Before, Who's asking? stands over a green sofa where dozens of tiny pictures lie over a cat, a young adult and a child, and a round smiling face peers over the back. Now, Prices stands at the top left, one picture of popcorn is over the child's head, nobody is covered, and on each seat a white price tag says 3 reels, free, 40 reels, £3, and 100 reels, £8, over a gold button](../../log/2026-12-26-the-prices-page-says-prices-and-is-1bb8.jpg) |
+| ![Two pairs of pictures of the prices page. Before, Who's asking? stands over a green sofa where dozens of tiny pictures lie over a cat, a young adult and a child, and a round smiling face peers over the back. Now, Prices stands at the top left, one picture of popcorn is beside the child, or on the phone over the cat, nobody is covered, and on each seat a white price tag says 3 reels, free, 40 reels, £3, and 100 reels, £8, over a gold button](../../log/2026-12-26-the-prices-page-says-prices-and-is-1bb8.jpg) |
 
 ## Walked
 
