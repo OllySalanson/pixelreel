@@ -1,7 +1,8 @@
 // "Which army went to war with 80 men and came home with 81?" A film for whoever came for fun.
 // Checked at its sources: J. Ospelt's history of the contingent in the yearbook of Liechtenstein's historical society, volume 24 (1924): dark blue cloth uniforms, put on outside Bludenz because a band was waiting,
 // which played for them in the square; an Austrian lieutenant, with them in the field, who was to see them home. The newspaper lie:zeit, 11 August 2026: the day of rest after that first day, the frozen rifles, the attack
-// that never came. The country's own historical encyclopedia, "Militär": no fighting, and no army from 12 February 1868. How many went is told as 80 and as 81, so it is "about eighty", and one more coming home is "the story goes".
+// that never came. The country's own historical encyclopedia, "Militär": no fighting, and no army from 12 February 1868. It is mostly told as 80 out
+// and 81 home, and in the country's own newspaper as 81 and 82, so it is "eighty, give or take", and one more coming home is "the story goes".
 import { BLUE, GREY, K, R, bands, clamp, ease, hatOn, land, lerp, mountain, number, snowfall, soldier, some } from '../../answers/film.mjs';
 
 const SKY = [[9, '#8ec9ea'], [9, '#a5d6ee'], [9, '#bfe3f1'], [10, '#d9eff2']];
