@@ -2765,10 +2765,10 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
    words and buttons took more lines, and the whole was taller than before. Where even the smallest picture leaves it taller
    (the browser's own letters set very large, in a narrow frame), it scrolls, rather than cutting the buttons off */
 html:has(> .page-embed) { scroll-behavior: auto; }
-.page-embed { background: var(--night); color: var(--cream); overflow: hidden auto; }
+.page-embed { --focus: #ffffff; background: var(--night); color: var(--cream); overflow: hidden auto; }   /* the ring round the line that leads to Pixel Reel was dark blue on the night */
 .embed-in { display: flex; flex-direction: column; align-items: center; min-height: 100svh; }
 .embed-in > .reel { display: flex; flex-direction: column; flex: 1 0 auto; width: 100%; margin: 0; box-shadow: none; }
-.embed-in > .reel > .reel-screen > canvas { display: block; width: min(100%, max(8rem, (100svh - var(--fit, 0px)) * 16 / 9)); margin-inline: auto; }
+.embed-in > .reel:not(.is-full) > .reel-screen > canvas { display: block; width: min(100%, max(8rem, (100svh - var(--fit, 0px)) * 16 / 9)); margin-inline: auto; }   /* filling the screen it is as any reel there: sized by this, it lay over its own words */
 .embed-in > .reel > .reel-cap { flex: 1 0 auto; }
 /* Where the browser lets no frame fill the screen, as an iPhone's does not, the key that would is taken away (embed.js): the bar it stood at the end of
    stays as tall for a finger, and the words under it stay where they were as the page wakes */
