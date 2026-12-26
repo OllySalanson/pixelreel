@@ -294,7 +294,7 @@ export function drawingOf(name, drawn = {}) {
 /** What a thing on a stage is drawn from: a person dressed as they are, or the reel's own drawing, the library's, or an icon's. */
 const drawingFor = (th, drawn) => (Object.hasOwn(PEOPLE, th.is) ? { rows: th.known?.you?.rows ?? personRows(th.is, th.wears ?? null, faceOf(th)) } : drawingOf(th.is, drawn));
 /** The rows somebody's clothes are laid over: their own, but an outline has eyes and a mouth, or eyes alone beside a real person (`beside`), who has neither (samePeople in pictures.js). */
-const faceOf = (th) => (!PEOPLE[th.is].outline || (th.grey && !th.beside) ? PEOPLE[th.is].rows : th.beside ? EYED : FACED);
+const faceOf = (th) => (!PEOPLE[th.is].outline || (th.grey && !th.beside) || th.known?.hushed ? PEOPLE[th.is].rows : th.beside ? EYED : FACED);
 
 /** How wide a thing is drawn, in picture pixels: 0 for one that cannot be drawn. */
 export function thingWidth(th, drawn = {}) {

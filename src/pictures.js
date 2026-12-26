@@ -672,9 +672,14 @@ const FOES = /\b(?:invaders?|raiders?|attackers?|enem(?:y|ies)|barbarians?|goths
  * Romans that named one emperor was seven scenes of blank people (26 Dec 2026). They are so still in a film told quietly from end to end
  * (`quietly`), as of a war or of somebody who has died, but not where one line of it is. Only where both somebody's skin and their hair are told are they drawn so.
  * Whoever attacks somebody has that plain head too, whoever else is there (FOES): a skin picked by chance made every invader of one film black.
+ * So has whoever may be somebody real (`named.unsure`): Henry VIII's children, or a Painter who may have been William.
+ * In a film told quietly throughout, an outline has no face (`known.hushed`): a red mouth was the brightest thing in a film about grief.
  */
 export function samePeople(pictures, says = [], you = null, named = () => false, quietly = false) {
   const byLabel = new Map(), byId = new Map(), about = aboutWhom(says);
+  // a film told quietly is as it always was: whoever may be somebody real is taken for them
+  const isReal = (label) => (quietly && named.maybe ? named.maybe : named)(label);
+  const isPlain = (label) => !quietly && (FOES.test(label ?? '') || Boolean(named.unsure?.(label)));
   const cast = pictures.map((p, i) => {
     if (p?.type !== 'stage') return [];
     const labels = p.things.map((th) => (Object.hasOwn(PEOPLE, th.is) ? th.label?.trim().toLowerCase() : undefined));
@@ -689,11 +694,11 @@ export function samePeople(pictures, says = [], you = null, named = () => false,
       here.add(who);
       if (label && !byLabel.has(label)) byLabel.set(label, who);
       if (!byId.has(th.id)) byId.set(th.id, { who, label: th.label });
-      if (named(th.label)) who.real = true;
+      if (isReal(th.label)) who.real = true;
+      if (isPlain(th.label)) who.plain = true;
       who.skin ??= th.skin;
       who.hair ??= th.hair;
       if (th.wears && WEARS[th.wears]) who.dressed = true;
-      if (FOES.test(label ?? '')) who.foe = true;
       who.usual ??= usualLook(th) ?? undefined;
       if (lettersOf(th.id) === 'you' || IS_YOU.test(th.label?.trim() ?? '')) who.you = true;
       who.told ??= labelledAs(th.label) ?? undefined;
@@ -703,14 +708,14 @@ export function samePeople(pictures, says = [], you = null, named = () => false,
     });
   });
   // and where one real person is, so is everybody but whoever is watching: who the others were is part of what happened
-  const real = cast.some((all) => all.some((who) => who?.real)), grey = (who) => Boolean(who) && (real || who.foe) && !who.you && !(who.skin && who.hair);
+  const real = cast.some((all) => all.some((who) => who?.real)), grey = (who) => Boolean(who) && (real || who.plain) && !who.you && !(who.skin && who.hair);
   /** A move that turns somebody into a real person, or a real person into somebody else (older, crowned), has them the plain grey figure too, unless their own look is told (Cassius Clay, as he becomes Muhammad Ali). */
   const turned = (p, i) => (move) => {
     if (move.do !== 'change' || !Object.hasOwn(PEOPLE, move.what)) return move;
     const at = p.things.findIndex((th) => th.id === move.who);
     const who = cast[i][at];
-    if (!grey(who) && (!(named(move.label) || FOES.test(move.label ?? '')) || (who?.skin && who.hair))) return move;
-    return { ...move, what: 'person', ...(quietly || who?.real || named(move.label) ? { wears: undefined } : { beside: true }), grey: true };
+    if (!grey(who) && (!(isReal(move.label) || isPlain(move.label)) || (who?.skin && who.hair))) return move;
+    return { ...move, what: 'person', ...(quietly || who?.real || isReal(move.label) ? { wears: undefined } : { beside: true }), grey: true };
   };
   return pictures.map((p, i) => (p?.type !== 'stage' ? p : {
     ...p,
@@ -727,7 +732,7 @@ export function samePeople(pictures, says = [], you = null, named = () => false,
       const seenAs = who.told ?? (who.you || /^(?:the )?patient$/i.test(who.as) ? about : who.called.size === 1 ? called : null);   // what a line says of "she" is of somebody else than whoever is watching
       const somebody = seenAs ?? (hash(`${who.as} at work`) % 2 ? 'woman' : 'man');
       const seen = outline && who.named && who.kinds.size === 1 && GROWN.has(kind) ? kind : outline && who.dressed ? somebody : th.is;
-      return { ...th, is: seen, known: { as: who.as, skin: who.skin, hair: who.hair, ...(who.usual ? { usual: who.usual } : {}), ...(you && who.you && (outline || GROWN.has(th.is)) ? { you: you(th.wears ?? null) } : {}) } };
+      return { ...th, is: seen, known: { as: who.as, ...(quietly ? { hushed: true } : {}), skin: who.skin, hair: who.hair, ...(who.usual ? { usual: who.usual } : {}), ...(you && who.you && (outline || GROWN.has(th.is)) ? { you: you(th.wears ?? null) } : {}) } };
     })
   }));
 }
@@ -746,7 +751,7 @@ export function stageLook(th) {
   if (th.grey && !th.beside) return { C: FIGURE, F: FIGURE, T: FIGURE };
   if (th.known?.you) return th.known.you.colours;
   const h = hash(th.known?.as ?? ownName(th)), wears = outfitOn(th.is, th.wears);
-  const own = topFor(h), top = wears?.C ?? (person.outline && own === YOURS && !IS_YOU.test(th.known?.as ?? ownName(th)) ? TOPS[(TOPS.indexOf(own) + 1) % TOPS.length] : own), accents = { ...(wears?.A ? { A: wears.A } : {}), ...(wears?.Z ? { Z: wears.Z } : {}) };
+  const own = topFor(h), top = wears?.C ?? (person.outline && !th.known?.hushed && own === YOURS && !IS_YOU.test(th.known?.as ?? ownName(th)) ? TOPS[(TOPS.indexOf(own) + 1) % TOPS.length] : own), accents = { ...(wears?.A ? { A: wears.A } : {}), ...(wears?.Z ? { Z: wears.Z } : {}) };
   // an outline is one colour all over, its head (F) and legs too, unless what it wears says otherwise; never the one You are, or Citizens Advice is you over again
   if (person.outline) return { C: top, F: th.beside ? UNKNOWN : top, T: wears?.T ?? top, ...accents };
   const clothes = { C: top, T: wears?.T ?? LEGS[Math.floor(h / 61) % LEGS.length], U: wears?.U ?? INK, ...accents };

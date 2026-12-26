@@ -9,6 +9,7 @@ import { FIGURE, QUIET, calmPicture, graveScenes, moods, mourned, namesOf, nobod
 import { ICONS } from '../src/icons.js';
 import { createKit } from '../src/kit.js';
 import { outfitOn, THINGS } from '../src/library.js';
+import { PALETTE } from '../src/palette.js';
 import { SKINS } from '../src/pictures.js';
 import { createBank, STAND_IN } from '../service/bank.mjs';
 import { fakeContext } from './fake-canvas.js';
@@ -465,6 +466,25 @@ describe('a real person', () => {
     assert.ok(clothes.every((c) => turns('Soldier').colours.has(c)));
     assert.ok(clothes.every((c) => !turns('Elagabalus').colours.has(c)));
     assert.equal(hasSkin(turns('Soldier')) || hasSkin(turns('Elagabalus')), false);
+  });
+
+  it('has nobody\'s face where they may be somebody real, and nobody can say (26 Dec 2026)', () => {
+    // Goths, Huns and painters are anybody, but Alaric the Goth, Attila the Hun and William Painter are not
+    for (const [say, label] of [['In 410 Alaric the Goth led his army into Rome.', 'Alaric'], ['In 410 Alaric the Goth led his army into Rome.', 'Alaric the Goth'], ['Attila the Hun ruled from 434.', 'Attila'], ['In 52 BC Vercingetorix the Gaul fought back.', 'Vercingetorix'], ['It was painted in 1850.', 'William Painter']]) {
+      const { colours } = drawn(about(say, [{ id: 'a', is: 'man', spot: 'left', label, wears: 'roman-soldier' }]), 0), { C } = outfitOn('person', 'roman-soldier');
+      assert.ok(colours.has(FIGURE) && !colours.has(C), label);
+    }
+    // somebody's children and men are dressed, over the plain head of anybody beside them
+    for (const [label, more] of [["Henry VIII's children", {}], ["Kennedy's children", { real: ['John Kennedy'] }], ["Shackleton's men", { real: ['Ernest Shackleton'] }], ['Painter', {}]]) {
+      const { colours } = drawn({ ...about('In 1915 they all lived.', [{ id: 'a', is: 'man', spot: 'left', label, wears: 'roman-soldier' }]), ...more }, 0), { C } = outfitOn('man', 'roman-soldier');
+      assert.ok(colours.has(C) && !hasSkin({ colours }), label);
+    }
+  });
+
+  it('leaves a film told calmly from end to end as it was, with no red mouth in it (26 Dec 2026)', () => {
+    const calm = (label, more) => drawn({ ...about('It takes time.', [{ id: 'a', is: 'person', spot: 'left', label, ...more }]), tone: 'calm' }, 0);
+    for (const label of ['You', 'Friend', 'Family']) assert.equal(calm(label).colours.has(PALETTE.R), false, label);
+    assert.ok(hasSkin(calm('Invaders', { is: 'man', wears: 'viking' })), 'and whoever was dressed in one is dressed');
   });
 
   it('is grey in a row of small pictures, and when somebody turns into them', () => {
