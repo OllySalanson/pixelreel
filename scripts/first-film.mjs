@@ -41,7 +41,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     writeFileSync(join(folder, 'letter.png'), top.toBuffer('image/png'));
     writeFileSync(join(folder, 'still.png'), still().toBuffer('image/png'));
     for (let i = 0; i < frames; i++) writeFileSync(join(folder, `${String(i).padStart(4, '0')}.png`), draw((i / FPS) * 1000).toBuffer('image/png'));
-    webp(['-i', join(folder, 'letter.png')], 'first-letter.webp', '-c:v', 'libwebp', '-quality', '70');
+    // print is few colours: in its own eight it is sharper than squeezed as a photo, and a third lighter, which the box's own scripts wait behind on a slow line
+    webp(['-i', join(folder, 'letter.png')], 'first-letter.webp', '-vf', 'split[a][b];[a]palettegen=max_colors=8:reserve_transparent=0:stats_mode=full[p];[b][p]paletteuse=dither=none', '-c:v', 'libwebp', '-lossless', '1', '-pix_fmt', 'bgra');
     webp(['-i', join(folder, 'still.png')], 'first-still.webp', '-c:v', 'libwebp', '-lossless', '1');
     webp(['-framerate', String(FPS), '-i', join(folder, '%04d.png')], 'first-film.webp', '-c:v', 'libwebp_anim', '-pix_fmt', 'bgra', '-lossless', '1', '-loop', '1');
   } finally {

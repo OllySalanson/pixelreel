@@ -55,7 +55,7 @@ describe('the film on the first screen', () => {
     const film = read('site/art/first-film.webp', null), held = webpOf(film);
     assert.equal(held.loops, 1);
     assert.ok(Math.abs(held.ms - (frames / FPS) * 1000) < 100, `${held.ms} ms, and not ${(frames / FPS) * 1000}: made again after a change to the film, or to how long the letter stands`);
-    assert.ok(film.length + read('site/art/first-letter.webp', null).length < 64 * 1024, `${film.length}`);
+    assert.ok(film.length + read('site/art/first-letter.webp', null).length < 40 * 1024, `${film.length}`);
     // the picture held still is the end of its first scene, to the pixel: its labels are drawn a little otherwise from one machine to the next, so nearly all of them
     const now = still().getContext('2d').getImageData(0, 0, 640, 360).data, g = createCanvas(640, 360).getContext('2d');
     g.drawImage(await loadImage(read('site/art/first-still.webp', null)), 0, 0);
