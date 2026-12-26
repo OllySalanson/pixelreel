@@ -5,7 +5,7 @@
  "scenes": [
   {
    "title": "A reminder",
-   "caption": "You missed a payment. £160.",
+   "caption": "You missed £160.",
    "say": "Council Tax. You missed a payment. A hundred and sixty pounds.",
    "picture": {
     "type": "drawn",
@@ -120,7 +120,7 @@
   },
   {
    "title": "Seven days",
-   "caption": "You have 7 days to pay it.",
+   "caption": "7 days to pay it.",
    "say": "You have seven days to pay it. Seven.",
    "picture": {
     "type": "drawn",
@@ -239,7 +239,7 @@
   },
   {
    "title": "The whole year",
-   "caption": "They'll want the whole year's. £1,600, all in one go.",
+   "caption": "Then it's the whole £1,600.",
    "say": "Miss that, and they'll want the whole year's. Sixteen hundred pounds, all in one go.",
    "picture": {
     "type": "drawn",
@@ -375,7 +375,7 @@
   },
   {
    "title": "From home",
-   "caption": "Just ring them, from home.",
+   "caption": "Ring them, from home.",
    "say": "But you don't have to go anywhere. The number's on the letter. Just ring them, from home.",
    "picture": {
     "type": "drawn",
@@ -510,7 +510,7 @@
   },
   {
    "title": "What to ask",
-   "caption": "Money tight? Ask for longer. On your own? A quarter off.",
+   "caption": "Ask for longer, or 25% off.",
    "say": "Money tight? Ask to pay over twelve months, not ten. Live on your own? Ask for a quarter off.",
    "picture": {
     "type": "drawn",
@@ -684,7 +684,7 @@
   },
   {
    "title": "Pay it, or ring them",
-   "caption": "Pay it, or ring them, within 7 days.",
+   "caption": "Pay or ring, in 7 days.",
    "say": "So pay it, or ring them, within seven days. Unless you're a slug. No house, no bill.",
    "picture": {
     "type": "drawn",

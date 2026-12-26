@@ -5,7 +5,7 @@
  "scenes": [
   {
    "title": "A letter from the police",
-   "caption": "Your car did 38, in a 30.",
+   "caption": "38, in a 30.",
    "say": "A letter from the police. Your car did thirty eight, in a thirty.",
    "picture": {
     "type": "drawn",
@@ -294,7 +294,7 @@
   },
   {
    "title": "The form",
-   "caption": "Write the driver's name on the form, and sign it.",
+   "caption": "The driver's real name.",
    "say": "So write the driver's name on the form, and sign it. The real name. No blaming the cat.",
    "picture": {
     "type": "drawn",
@@ -418,7 +418,7 @@
   },
   {
    "title": "Or a course",
-   "caption": "It's £100 and 3 points, at least.",
+   "caption": "£100 and 3 points. Or a course.",
    "say": "It's a hundred pounds and three points, at least. Or, they might offer you a course instead.",
    "picture": {
     "type": "drawn",
@@ -567,7 +567,7 @@
   },
   {
    "title": "28 days",
-   "caption": "Send it back within 28 days.",
+   "caption": "Send it back in 28 days.",
    "say": "But send it back within twenty eight days. Leave it in a drawer, and you could end up in court.",
    "picture": {
     "type": "drawn",
@@ -712,7 +712,7 @@
   },
   {
    "title": "Send it back",
-   "caption": "Say who was driving, and send it back.",
+   "caption": "Say who. Send it back.",
    "say": "So, say who was driving, and send it back. And next time, he goes in the back.",
    "picture": {
     "type": "drawn",
