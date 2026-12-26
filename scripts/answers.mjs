@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { momentsOf } from '../answers/grid.mjs';
+import { momentsOf, PACE } from '../answers/grid.mjs';
 import { written } from '../src/drawn.js';
 import { pictureProblems } from '../src/pictures.js';
 
@@ -38,8 +38,8 @@ export function labelsOf(moments) {
 }
 
 /** One scene as a drawn picture (src/drawn.js), checked. */
-export function pictureOf(draw, scene, seconds, title = null) {
-  const moments = momentsOf(draw, scene, seconds), colours = [...new Set(moments.flatMap(({ cells }) => [...new Set(cells)]))], place = new Map(colours.map((c, i) => [c, i]));
+export function pictureOf(draw, scene, seconds, title = null, pace = PACE) {
+  const moments = momentsOf(draw, scene, seconds, pace), colours = [...new Set(moments.flatMap(({ cells }) => [...new Set(cells)]))], place = new Map(colours.map((c, i) => [c, i]));
   const cells = moments.map((m) => Uint8Array.from(m.cells, (c) => place.get(c))), labels = labelsOf(moments);
   const picture = { type: 'drawn', colours, moments: cells.map((now, i) => written(now, cells[i - 1] ?? null)), ...(labels.length ? { labels } : {}), ...(title ? { title } : {}) };
   const problems = pictureProblems(picture);

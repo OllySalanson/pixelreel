@@ -1,0 +1,139 @@
+{
+  "engine": "pocket",
+  "voice": "peter_yearsley",
+  "clips": [
+    {
+      "text": "A letter from the police. Your car did thirty eight, in a thirty.",
+      "file": "afff2e73335cb024.mp3",
+      "seconds": 4.72,
+      "said": [
+        0.23,
+        0.3,
+        0.6,
+        0.8,
+        0.96,
+        2.55,
+        2.78,
+        2.96,
+        3.14,
+        3.47,
+        3.93,
+        4.06,
+        4.14
+      ]
+    },
+    {
+      "text": "And it only asks one thing. Who was driving?",
+      "file": "1f205e45ce0da624.mp3",
+      "seconds": 3.36,
+      "said": [
+        0.21,
+        0.43,
+        0.58,
+        0.86,
+        1.14,
+        1.35,
+        2.36,
+        2.54,
+        2.72
+      ]
+    },
+    {
+      "text": "So write the driver's name on the form, and sign it. The real name. No blaming the cat.",
+      "file": "fc50fc1eddb85ad9.mp3",
+      "seconds": 5.6,
+      "said": [
+        0.25,
+        0.37,
+        0.61,
+        0.78,
+        1.16,
+        1.36,
+        1.48,
+        1.64,
+        2,
+        2.16,
+        2.36,
+        3.1,
+        3.26,
+        3.47,
+        4.41,
+        4.55,
+        4.94,
+        5.13
+      ]
+    },
+    {
+      "text": "If it's your first time, they might offer you a course, instead of points.",
+      "file": "7539cb363c5daddc.mp3",
+      "seconds": 3.6,
+      "said": [
+        0.23,
+        0.33,
+        0.52,
+        0.7,
+        0.93,
+        1.25,
+        1.44,
+        1.66,
+        1.89,
+        2.03,
+        2.1,
+        2.5,
+        2.81,
+        2.91
+      ]
+    },
+    {
+      "text": "But send it back within twenty eight days. Leave it in a drawer, and you could end up in court.",
+      "file": "fe691970cb219122.mp3",
+      "seconds": 5.92,
+      "said": [
+        0.22,
+        0.4,
+        0.63,
+        0.77,
+        1,
+        1.33,
+        1.66,
+        1.95,
+        2.97,
+        3.25,
+        3.38,
+        3.5,
+        3.58,
+        4.49,
+        4.64,
+        4.78,
+        5.01,
+        5.15,
+        5.26,
+        5.36
+      ]
+    },
+    {
+      "text": "So, say who was driving, and send it back. And next time, he goes in the back.",
+      "file": "b95b7e14e4fef6c0.mp3",
+      "seconds": 5.28,
+      "said": [
+        0.25,
+        0.56,
+        0.74,
+        0.92,
+        1.1,
+        1.7,
+        1.85,
+        2.04,
+        2.15,
+        3.33,
+        3.52,
+        3.77,
+        4.32,
+        4.44,
+        4.64,
+        4.76,
+        4.92
+      ]
+    }
+  ]
+}
