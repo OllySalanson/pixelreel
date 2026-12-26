@@ -3,7 +3,7 @@ import { writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 const [site, out] = process.argv.slice(2), browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), said = {};
 const ua = 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
-const SCREENS = { laptop: [1440, 900], small: [1280, 640], phone: [390, 844, 1], little: [320, 568, 1], side: [844, 390, 1] };
+const SCREENS = { laptop: [1440, 900], small: [1280, 640], phone: [390, 844, 1], little: [320, 568, 1], side: [844, 390, 1], iphone: [390, 664, 1], android: [360, 640, 1] };
 const keysOf = (page) => page.evaluate(() => { const r = (el) => { const b = el.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].map((n) => Math.round(n * 10) / 10); };
   const reel = document.querySelector('.reel'), shown = [...reel.querySelectorAll('button, [role="slider"], .reel-seek')].filter((el) => el.checkVisibility?.({ visibilityProperty: true, opacityProperty: true }));
   return { reel: reel.className, sideways: document.documentElement.scrollWidth - innerWidth, keys: shown.map((el) => { const b = el.getBoundingClientRect(), top = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
@@ -31,6 +31,6 @@ const big = { 'pixelreel-comfort': JSON.stringify({ size: '3', space: '3', font:
 await run([['watch', 'laptop', W, null, whole], ['watch', 'small', W, null, whole], ['watch', 'phone', W, null, whole], ['watch', 'little', W, null, whole], ['watch', 'side', W, null, whole],
   ['letters', 'phone', W, big, whole], ['letters', 'little', W, big, whole], ['letters', 'laptop', W, big, whole], ['letters', 'side', W, big, short],
   ['home', 'laptop', '/', null, short], ['home', 'phone', '/', null, short], ['frame', 'laptop', '/watch/offside-rule/embed', null, whole], ['frame', 'small', '/watch/offside-rule/embed', null, short], ['frame', 'phone', '/watch/offside-rule/embed', null, short],
-  ['full', 'laptop', W, null, full], ['full', 'phone', W, null, full], ['made', 'phone', '/watch/offside-rule', null, whole], ['keys', 'laptop', W, null, walk]]);
+  ['full', 'laptop', W, null, full], ['full', 'phone', W, null, full], ['made', 'phone', '/watch/offside-rule', null, whole], ['watch', 'iphone', W, null, whole], ['watch', 'android', W, null, whole], ['home', 'android', '/', null, short], ['keys', 'laptop', W, null, walk]]);
 writeFileSync(`${out}/keys.json`, JSON.stringify(said, null, 1)); await browser.close();
 for (const [name, notes] of Object.entries(said)) console.log(name, notes.broke ?? 'fine', (notes.errors ?? []).join(' | '));
