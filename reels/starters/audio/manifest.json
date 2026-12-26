@@ -4,23 +4,35 @@
   "clips": [
     {
       "text": "A letter lands on the mat, and I have a question about it now.",
-      "file": "9761d6080c0bcc4f.mp3",
-      "seconds": 3.52
+      "file": "a905f9953bb5b92d.mp3",
+      "seconds": 5
     },
     {
       "text": "This book is about volcanoes, and I have it now.",
-      "file": "cedf408cf0be691e.mp3",
-      "seconds": 2.56
+      "file": "435786048e478a55.mp3",
+      "seconds": 3.77,
+      "said": [
+        0.33,
+        0.64,
+        0.94,
+        1.12,
+        1.5,
+        2.48,
+        2.69,
+        2.79,
+        3.08,
+        3.24
+      ]
     },
     {
       "text": "The boss sends the plan over to everybody, and it is done now.",
-      "file": "7f7dcd64c074a19f.mp3",
-      "seconds": 3.68
+      "file": "85403f9a0b399cfd.mp3",
+      "seconds": 4.64
     },
     {
       "text": "Every night I look up and ask myself why the stars twinkle.",
-      "file": "ec728f08c4cff98b.mp3",
-      "seconds": 3.44
+      "file": "db60f50fb935a367.mp3",
+      "seconds": 4.29
     }
   ]
 }
