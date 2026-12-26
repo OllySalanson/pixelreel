@@ -6,7 +6,7 @@
 import { framed, GLIDES, seen, towards, WHOLE } from './camera.js';
 import { between, boxesOf, calmed } from './calm.js';
 import { ICONS } from './icons.js';
-import { LEGS, PEOPLE, personRows, THINGS, WEARS } from './library.js';
+import { EYED, FACED, LEGS, PEOPLE, personRows, THINGS, WEARS } from './library.js';
 import { PALETTE, thinned } from './palette.js';
 
 const isPlain = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -292,7 +292,9 @@ export function drawingOf(name, drawn = {}) {
 }
 
 /** What a thing on a stage is drawn from: a person dressed as they are, or the reel's own drawing, the library's, or an icon's. */
-const drawingFor = (th, drawn) => (Object.hasOwn(PEOPLE, th.is) ? { rows: th.known?.you?.rows ?? personRows(th.is, th.wears ?? null) } : drawingOf(th.is, drawn));
+const drawingFor = (th, drawn) => (Object.hasOwn(PEOPLE, th.is) ? { rows: th.known?.you?.rows ?? personRows(th.is, th.wears ?? null, faceOf(th)) } : drawingOf(th.is, drawn));
+/** The rows somebody's clothes are laid over: their own, but an outline has eyes and a mouth, or eyes alone beside a real person (`beside`), who has neither (samePeople in pictures.js). */
+const faceOf = (th) => (!PEOPLE[th.is].outline || (th.grey && !th.beside) || th.known?.hushed ? PEOPLE[th.is].rows : th.beside ? EYED : FACED);
 
 /** How wide a thing is drawn, in picture pixels: 0 for one that cannot be drawn. */
 export function thingWidth(th, drawn = {}) {
@@ -1267,7 +1269,7 @@ function narrowed(rows, cols) {
  */
 function turnInto(th, m, k, since, things, drawn) {
   const was = { drawing: th.drawing, is: th.is, w: th.w, h: th.h, look: th.look ?? { ...th } }, someone = isSomeone(th);
-  const next = { ...was.look, rows: undefined, colours: undefined, is: m.what, wears: m.wears, label: m.label, ...(m.grey ? { grey: true } : {}) };
+  const next = { ...was.look, rows: undefined, colours: undefined, is: m.what, wears: m.wears, label: m.label, ...(m.grey ? { grey: true, beside: m.beside } : {}) };
   const drawing = thingDrawing(next, drawn), rows = narrowed(drawing.rows, roomAt(th, things, was.w) / th.sc);
   const w = Math.max(...rows.map((r) => r.length)) * th.sc, h = rows.length * th.sc, eased = k * k * (3 - 2 * k);
   Object.assign(th, { was: { ...was, k, since: k < 1 ? since : Infinity }, drawing: { rows, colours: drawing.colours ?? null }, is: m.what, rows: undefined, wears: m.wears, look: next, w: was.w + (w - was.w) * eased, h: was.h + (h - was.h) * eased });
@@ -2251,12 +2253,13 @@ function setDown(t, th, still) {
   th.top = th.feet - th.h;
   th.up = on.up; th.base = on.feet;
   th.gone = Math.min(th.gone, on.gone); th.from = Math.max(th.from, on.from);
-  th.pose.k *= 1 + (rest.k - 1) * go;
+  const card = isBlankCard(th);   // what nobody has a picture of is known by its name alone, wherever it is
+  if (!card) th.pose.k *= 1 + (rest.k - 1) * go;
   th.cy = th.feet - (th.h * th.pose.k) / 2;
   th.pose.laid = true;
   if (k === 1) { th.pose.dx += on.pose.dx; th.pose.dy += on.pose.dy; }
   if (!on.pose.shown) th.pose.shown = false;
-  if (k < 1 || on.label) th.pose.labelled = false;
+  if (card ? !on.pose.shown : k < 1 || on.label) th.pose.labelled = false;
 }
 
 /** The letters a drawing changed here has for the colours it is given: none a drawing's own. */
@@ -2763,7 +2766,7 @@ function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, 
   const passes = (th) => th.walking && !isNamedCard(t, th) && named.some((o) => o !== th && level(o) === level(th) && between(o.x, th.way) && Math.abs(o.x - th.x) < Math.max(wide(o), wide(th)));
   const shown = named.filter((th) => !passes(th));
   for (const th of shown) {
-    const near = shown.filter((o) => o !== th && (o.base ?? o.feet) === (th.base ?? th.feet)).map((o) => Math.abs(o.x - th.x));
+    const near = shown.filter((o) => o !== th && o.put?.on !== th && th.put?.on !== o && (o.base ?? o.feet) === (th.base ?? th.feet)).map((o) => Math.abs(o.x - th.x));
     const edges = [2 * (th.x - LABEL_MARGIN), 2 * (px.W - th.x - LABEL_MARGIN)];
     const room = Math.min(SPOT_WIDTH * 2 - 6, ...near.map((d) => d - 6), ...edges);
     if (isNamedCard(t, th)) { if (glide) px.shift(glide.things, 0, () => namedCard(px, th, room)); else namedCard(px, th, room); continue; }

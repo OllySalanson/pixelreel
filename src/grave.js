@@ -69,6 +69,10 @@ const ANYBODY = new Set([
   young old older younger tall short big small little strong tired sleepy asleep awake happy sad angry worried scared calm busy hungry thirsty full hot cold warm wet dry ill poorly sick well better fine safe rich poor new first second third last next right left near far early late fast slow still moving waiting watching listening looking talking reading working sleeping resting settled retired injured shouting guesser watcher
   the a an and or of in on at to for from with without by as is are was not no yes who what when where now then today tomorrow yesterday before after later soon ever never always one two three four five six seven eight nine ten both all any some every each more less most same`.split(/\s+/)
 ]);
+/** More of the same, and more peoples, that may yet be somebody's name (Alaric the Goth, William Painter): a label with one of these alone in it names nobody, but whoever has it is never given a look by chance (`unsure`, in namesOf). */
+const PERHAPS = new Set(`briton britons gaul gauls goth goths hun huns vandal vandals
+  invader invaders raider raiders attacker attackers barbarian barbarians enemies army armies troops warriors settler settlers villager villagers townsfolk citizen citizens
+  gunner gunners messenger rebel rebels mob tribe legion legionary centurion scribe priestess philosopher poet painter photographer spectator spectators juror jurors smuggler evacuee evacuees colonist colonists medic navigator stonemason nobles finder newcomer resident`.split(/\s+/));
 /** Peoples of long ago, always said with a capital, and dressed as they were by us. */
 const PEOPLES = new Set('viking vikings roman romans greek greeks egyptian egyptians victorian victorians tudor tudors norman normans saxon saxons celt celts aztec aztecs babylonian babylonians'.split(' '));
 /** People of ours: made up, and drawn by us as they are. */
@@ -82,7 +86,7 @@ const TITLES = new Set('king queen prince princess emperor empress pharaoh presi
 /** Words that begin a sentence beside somebody's first name, and are no name themselves: "Dear Maya", "On Monday Maya". */
 const BESIDE = new Set('mum mam mom mummy dad daddy nan nana nanna nanny gran granny grandma grandad granddad grandpa auntie aunty aunt uncle cousin dear hello hi hey congratulations thanks thank please meet ask tell help give let make send call mr mrs miss ms mx dr sister if but so and because while although since until how why which will can could should would does did has have had is was once this that these those there here it its he she they monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december christmas easter year class team school'.split(' '));
 /** What makes two words with capitals an office or a firm, not somebody: Coal Board, British Gas. */
-const OFFICES = /^(?:air|airlines?|airways|agency|army|association|bank|board|broadband|centre|church|club|college|committee|company|corporation|council|court|credit|department|direct|energy|express|gas|government|group|hospital|house|housing|insurance|limited|ltd|media|office|party|pensions|police|power|practice|primary|rail|railway|revenue|school|service|services|society|street|surgery|team|telecom|trust|union|university|water)$/;
+const OFFICES = /^(?:advice|air|airlines?|airways|agency|army|association|bank|board|broadband|centre|church|club|college|committee|company|corporation|council|court|credit|department|direct|energy|express|fund|gas|government|group|hospital|house|housing|insurance|limited|ltd|media|office|ombudsman|parking|party|pensions|police|power|practice|primary|rail|railway|revenue|school|service|services|society|solutions|street|support|surgery|team|telecom|trust|union|university|water)$/;
 /** Somebody's own letter or paper, in which nobody is anybody the world knows: their doctor, their landlord, Mr Patel at the school. */
 const LETTER = /\b(?:your|our|my) (?:\p{L}+ )?(?:letter|school|nursery|class|teacher|headteacher|landlord|landlady|tenancy|rent|doctor|gp|surgery|appointment|solicitor|employer|manager|payslip|contract|claim|lesson|trip)s?\b|\b(?:the|this) (?:letter|notice|email)\b|\bletter (?:says|from|is)\b/iu;
 /** A film about somebody's own family, whatever year it says. */
@@ -116,6 +120,8 @@ function ownIn(raw, texts, paired) {
 
 /** A year or two beside a name, which leave it the name it was: "Rosa Parks, 1955". */
 const YEAR_BESIDE = /[,:]? \(?(?:1\d{3}|20\d\d)(?: ?[-\u2013] ?(?:1\d{3}|20\d\d))?\)?$/;
+/** A crowd that is somebody's, or somewhere's, is nobody by name: "Rome's army", but "Henry's wife" is Catherine. Nor is it given a look by chance (`unsure`). */
+const CROWD = /['\u2019]s? (?:army|armies|troops|soldiers|sailors|warriors|navy|forces|men|people|crew|enemies|allies|leaders|workers|farmers|citizens|followers|supporters|children|families|neighbours)$/i;
 /** Somebody's own ("Your daughter", "Her twin") is nobody by name. */
 /** "Nan Rose", in a film of somebody's own family. */
 const KIN = /^(?:nan\w*|nana|gran\w*|mum\w*|mom\w*|dad\w*|aunt\w*|uncle|cousin|baby|little|young|old|great)\s/i;
@@ -146,24 +152,28 @@ export function namesOf(raw) {
   const real = Array.isArray(raw?.real) ? new Set(raw.real.flatMap((name) => words(name).map(plain)).filter((word) => !BESIDE.has(word) && !TITLES.has(word) || raw.real.some((name) => plain(name) === word))) : null;
   // an empty list is its word that they are somebody's own, whenever they were born: then only a name the whole world knows is somebody real
   const theirOwn = real !== null && raw.real.length === 0;
-  return (label) => {
+  /** Whether a label is a name, where whatever `may` be nobody's is nobody's, or, without it, is taken for somebody's. */
+  const isName = (label, may) => {
     const text = String(label ?? '').trim();
-    if (!text) return false;
+    if (!text || (may && CROWD.test(text))) return false;
     if (real && words(text).some((word) => /^\p{Lu}./u.test(word) && real.has(plain(word)))) return true;
     if (theirs || OURS.has(text.toLowerCase()) || THEIRS.test(text) || (family && KIN.test(text))) return false;
     const [first, ...rest] = words(text);
     // "Chilly crew" and "School office" only begin with a capital, as any label does
     if (rest.length && rest.every((word) => /^\p{Ll}/u.test(word)) && ANYBODY.has(plain(rest.at(-1))) && !said.has(plain(first))) return false;
-    const all = words(text), names = all.filter((word) => /^\p{Lu}./u.test(word) && !known(plain(word)));
+    const all = words(text), names = all.filter((word) => /^\p{Lu}./u.test(word) && !known(plain(word)) && !(may && PERHAPS.has(plain(word))));
     if (own.size && names.every((word) => own.has(plain(word)))) return false;
     // whose reel's writer has said who is real leaves only a name said as one, with its capital in the middle of a sentence: "Israelis", "Rome", never "Townsperson"
     return names.length > 0 && ((past && !theirOwn && !/\d/.test(text.replace(YEAR_BESIDE, '')) && (raw?.tone === undefined || names.some((word) => said.has(plain(word))))) || names.some((word) => FAMOUS.has(plain(word)) || (!real && full.has(plain(word)))) || (!real && pairs(text).length > 0));
   };
+  // what is grave is worked out from everybody who may be somebody (`maybe`)
+  // whoever may be somebody real, and is not taken for them, is told apart from everybody else: they keep their clothes, and have nobody's face (samePeople)
+  return Object.assign((label) => isName(label, true), { unsure: (label) => !isName(label, true) && isName(label, false), maybe: (label) => isName(label, false) });
 }
 
 /** An item of a row of small pictures (icons, flow, compare) as it is drawn: a real person's is the plain figure in grey, unless its skin and hair are both told. */
 export function greyItem(item, named) {
-  return ['woman', 'man', 'girl', 'boy', 'baby', 'person'].includes(item?.icon) && named(item.label) && !(item.skin && item.hair) ? { icon: 'person', label: item.label, grey: true } : item;
+  return ['woman', 'man', 'girl', 'boy', 'baby', 'person'].includes(item?.icon) && (named.maybe ?? named)(item.label) && !(item.skin && item.hair) ? { icon: 'person', label: item.label, grey: true } : item;
 }
 
 // ---------- what is grave, and what is only calm ----------
@@ -256,7 +266,7 @@ function unharmed(all) {
 
 /** Whether reel `raw` is the story of real people, not of slavery itself: some are on the stage in three scenes or more, one of them named as it opens. */
 function isLife(raw) {
-  const named = namesOf(raw), title = String(raw?.title ?? ''), opens = `${title} ${wordsOf(raw?.scenes?.[0])}`;
+  const named = namesOf(raw).maybe, title = String(raw?.title ?? ''), opens = `${title} ${wordsOf(raw?.scenes?.[0])}`;
   const met = (raw?.scenes ?? []).map((scene) => (scene?.picture?.things ?? []).filter((th) => isSomebody(th?.is) && named(th.label)).map((th) => words(th.label).at(-1))).filter((all) => all.length);
   return title.search(SLAVES) < 0 && met.length > 2 && met.flat().some((name) => opens.includes(name));
 }
@@ -431,7 +441,7 @@ const heDied = (says) => [...says.matchAll(HE_DIED)].some(([, between]) => !/(?:
 
 /** Whose death scene `scene` of reel `raw` tells of, where it is plainly one real person's: the one name on somebody in it, or else the one named most, or null. */
 export function mourned(raw, scene) {
-  const says = told(wordsOf(scene)), named = namesOf(raw), on = (one) => (one?.picture?.things ?? []).filter((th) => isSomebody(th?.is) && named(th.label)).map((th) => th.label.trim());
+  const says = told(wordsOf(scene)), named = namesOf(raw).maybe, on = (one) => (one?.picture?.things ?? []).filter((th) => isSomebody(th?.is) && named(th.label)).map((th) => th.label.trim());
   const here = [...new Set(on(scene))], all = (raw?.scenes ?? []).flatMap(on), often = (label) => all.filter((one) => one === label).length;
   const who = here.length ? here[0] : all.sort((a, b) => often(b) - often(a))[0];
   if (here.length > 1 || !who) return null;
@@ -450,7 +460,7 @@ export function toldBy(found) {
 
 /** The labels in a reel that name somebody real, for a picture of it that is drawn without its words (a reel's wait). */
 export function realIn(raw) {
-  const named = namesOf(raw), labels = new Set();
+  const named = namesOf(raw).maybe, labels = new Set();
   const look = (part) => { for (const [key, value] of Object.entries(part ?? {})) { if (value && typeof value === 'object') look(value); else if (key === 'label' && typeof value === 'string' && named(value)) labels.add(value); } };
   for (const scene of raw?.scenes ?? []) look(scene?.picture);
   return [...labels].filter((label) => label.length <= REAL_MAX.letters).slice(0, REAL_MAX.count);

@@ -51,7 +51,7 @@ export function phrases(title, most = 4) {
 
 /** The things on a reel's stages, each as { th, i } with the place of its scene, its people as the reel draws them (samePeople); whoever is nobody in particular (a faceless outline, a real person's grey figure) is left out. */
 function thingsOf(raw) {
-  const mood = moods(raw), pictures = samePeople(raw.scenes.map(({ picture }, i) => (mood[i] ? calmPicture(picture) : picture)), raw.scenes.map((scene) => scene.say ?? scene.caption), null, namesOf(raw));
+  const mood = moods(raw), pictures = samePeople(raw.scenes.map(({ picture }, i) => (mood[i] ? calmPicture(picture) : picture)), raw.scenes.map((scene) => scene.say ?? scene.caption), null, namesOf(raw), mood.every(Boolean));
   return pictures.flatMap((picture, i) => (picture?.type === 'stage' ? picture.things.map((th) => ({ th: { ...th, is: th.is ?? '' }, i })) : [])).filter(({ th }) => !th.grey && !PEOPLE[th.is]?.outline);
 }
 

@@ -2095,6 +2095,11 @@ const PEOPLE = {
   }
 };
 
+/** Somebody nobody knows the look of, beside a real person: the outline with eyes. */
+const EYED = PEOPLE.person.rows.map((row, i) => (i === 2 ? '...kFkFkFk...' : row));
+/** Anybody at all, as a stage draws them: with a mouth too, and no skin or hair to make them anyone. */
+const FACED = EYED.map((row, i) => (i === 4 ? '...kFFRFFk...' : row));
+
 /** Hats, as rows drawn over the top of a person's head: C, A and Z are the outfit's own colours. */
 const HATS = {
   chef: ['.kkkkk.', 'kwwwwwk', 'kwwwwwk', 'kwwwwwk', '.kwwwk.', 'kkkkkkk'],
@@ -7380,7 +7385,7 @@ const ONLY = Object.freeze({
   server: 'a computer', bank: 'for money', bed: 'to sleep in'
 });
 
-return { PEOPLE, DRESS_LOOKS, usualLook, WEARS, outfitOn, personRows, TOPS, LEGS, THINGS, THING_GROUPS, ONLY };
+return { PEOPLE, EYED, FACED, DRESS_LOOKS, usualLook, WEARS, outfitOn, personRows, TOPS, LEGS, THINGS, THING_GROUPS, ONLY };
 })();
 
 __m['camera.js'] = (() => {
@@ -7458,7 +7463,7 @@ __m['stage.js'] = (() => {
 const { framed, GLIDES, seen, towards, WHOLE } = __m['camera.js'];
 const { between, boxesOf, calmed } = __m['calm.js'];
 const { ICONS } = __m['icons.js'];
-const { LEGS, PEOPLE, personRows, THINGS, WEARS } = __m['library.js'];
+const { EYED, FACED, LEGS, PEOPLE, personRows, THINGS, WEARS } = __m['library.js'];
 const { PALETTE, thinned } = __m['palette.js'];
 
 const isPlain = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -7744,7 +7749,9 @@ function drawingOf(name, drawn = {}) {
 }
 
 /** What a thing on a stage is drawn from: a person dressed as they are, or the reel's own drawing, the library's, or an icon's. */
-const drawingFor = (th, drawn) => (Object.hasOwn(PEOPLE, th.is) ? { rows: th.known?.you?.rows ?? personRows(th.is, th.wears ?? null) } : drawingOf(th.is, drawn));
+const drawingFor = (th, drawn) => (Object.hasOwn(PEOPLE, th.is) ? { rows: th.known?.you?.rows ?? personRows(th.is, th.wears ?? null, faceOf(th)) } : drawingOf(th.is, drawn));
+/** The rows somebody's clothes are laid over: their own, but an outline has eyes and a mouth, or eyes alone beside a real person (`beside`), who has neither (samePeople in pictures.js). */
+const faceOf = (th) => (!PEOPLE[th.is].outline || (th.grey && !th.beside) || th.known?.hushed ? PEOPLE[th.is].rows : th.beside ? EYED : FACED);
 
 /** How wide a thing is drawn, in picture pixels: 0 for one that cannot be drawn. */
 function thingWidth(th, drawn = {}) {
@@ -8719,7 +8726,7 @@ function narrowed(rows, cols) {
  */
 function turnInto(th, m, k, since, things, drawn) {
   const was = { drawing: th.drawing, is: th.is, w: th.w, h: th.h, look: th.look ?? { ...th } }, someone = isSomeone(th);
-  const next = { ...was.look, rows: undefined, colours: undefined, is: m.what, wears: m.wears, label: m.label, ...(m.grey ? { grey: true } : {}) };
+  const next = { ...was.look, rows: undefined, colours: undefined, is: m.what, wears: m.wears, label: m.label, ...(m.grey ? { grey: true, beside: m.beside } : {}) };
   const drawing = thingDrawing(next, drawn), rows = narrowed(drawing.rows, roomAt(th, things, was.w) / th.sc);
   const w = Math.max(...rows.map((r) => r.length)) * th.sc, h = rows.length * th.sc, eased = k * k * (3 - 2 * k);
   Object.assign(th, { was: { ...was, k, since: k < 1 ? since : Infinity }, drawing: { rows, colours: drawing.colours ?? null }, is: m.what, rows: undefined, wears: m.wears, look: next, w: was.w + (w - was.w) * eased, h: was.h + (h - was.h) * eased });
@@ -9703,12 +9710,13 @@ function setDown(t, th, still) {
   th.top = th.feet - th.h;
   th.up = on.up; th.base = on.feet;
   th.gone = Math.min(th.gone, on.gone); th.from = Math.max(th.from, on.from);
-  th.pose.k *= 1 + (rest.k - 1) * go;
+  const card = isBlankCard(th);   // what nobody has a picture of is known by its name alone, wherever it is
+  if (!card) th.pose.k *= 1 + (rest.k - 1) * go;
   th.cy = th.feet - (th.h * th.pose.k) / 2;
   th.pose.laid = true;
   if (k === 1) { th.pose.dx += on.pose.dx; th.pose.dy += on.pose.dy; }
   if (!on.pose.shown) th.pose.shown = false;
-  if (k < 1 || on.label) th.pose.labelled = false;
+  if (card ? !on.pose.shown : k < 1 || on.label) th.pose.labelled = false;
 }
 
 /** The letters a drawing changed here has for the colours it is given: none a drawing's own. */
@@ -10215,7 +10223,7 @@ function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, 
   const passes = (th) => th.walking && !isNamedCard(t, th) && named.some((o) => o !== th && level(o) === level(th) && between(o.x, th.way) && Math.abs(o.x - th.x) < Math.max(wide(o), wide(th)));
   const shown = named.filter((th) => !passes(th));
   for (const th of shown) {
-    const near = shown.filter((o) => o !== th && (o.base ?? o.feet) === (th.base ?? th.feet)).map((o) => Math.abs(o.x - th.x));
+    const near = shown.filter((o) => o !== th && o.put?.on !== th && th.put?.on !== o && (o.base ?? o.feet) === (th.base ?? th.feet)).map((o) => Math.abs(o.x - th.x));
     const edges = [2 * (th.x - LABEL_MARGIN), 2 * (px.W - th.x - LABEL_MARGIN)];
     const room = Math.min(SPOT_WIDTH * 2 - 6, ...near.map((d) => d - 6), ...edges);
     if (isNamedCard(t, th)) { if (glide) px.shift(glide.things, 0, () => namedCard(px, th, room)); else namedCard(px, th, room); continue; }
@@ -10362,6 +10370,10 @@ const ANYBODY = new Set([
   young old older younger tall short big small little strong tired sleepy asleep awake happy sad angry worried scared calm busy hungry thirsty full hot cold warm wet dry ill poorly sick well better fine safe rich poor new first second third last next right left near far early late fast slow still moving waiting watching listening looking talking reading working sleeping resting settled retired injured shouting guesser watcher
   the a an and or of in on at to for from with without by as is are was not no yes who what when where now then today tomorrow yesterday before after later soon ever never always one two three four five six seven eight nine ten both all any some every each more less most same`.split(/\s+/)
 ]);
+/** More of the same, and more peoples, that may yet be somebody's name (Alaric the Goth, William Painter): a label with one of these alone in it names nobody, but whoever has it is never given a look by chance (`unsure`, in namesOf). */
+const PERHAPS = new Set(`briton britons gaul gauls goth goths hun huns vandal vandals
+  invader invaders raider raiders attacker attackers barbarian barbarians enemies army armies troops warriors settler settlers villager villagers townsfolk citizen citizens
+  gunner gunners messenger rebel rebels mob tribe legion legionary centurion scribe priestess philosopher poet painter photographer spectator spectators juror jurors smuggler evacuee evacuees colonist colonists medic navigator stonemason nobles finder newcomer resident`.split(/\s+/));
 /** Peoples of long ago, always said with a capital, and dressed as they were by us. */
 const PEOPLES = new Set('viking vikings roman romans greek greeks egyptian egyptians victorian victorians tudor tudors norman normans saxon saxons celt celts aztec aztecs babylonian babylonians'.split(' '));
 /** People of ours: made up, and drawn by us as they are. */
@@ -10375,7 +10387,7 @@ const TITLES = new Set('king queen prince princess emperor empress pharaoh presi
 /** Words that begin a sentence beside somebody's first name, and are no name themselves: "Dear Maya", "On Monday Maya". */
 const BESIDE = new Set('mum mam mom mummy dad daddy nan nana nanna nanny gran granny grandma grandad granddad grandpa auntie aunty aunt uncle cousin dear hello hi hey congratulations thanks thank please meet ask tell help give let make send call mr mrs miss ms mx dr sister if but so and because while although since until how why which will can could should would does did has have had is was once this that these those there here it its he she they monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december christmas easter year class team school'.split(' '));
 /** What makes two words with capitals an office or a firm, not somebody: Coal Board, British Gas. */
-const OFFICES = /^(?:air|airlines?|airways|agency|army|association|bank|board|broadband|centre|church|club|college|committee|company|corporation|council|court|credit|department|direct|energy|express|gas|government|group|hospital|house|housing|insurance|limited|ltd|media|office|party|pensions|police|power|practice|primary|rail|railway|revenue|school|service|services|society|street|surgery|team|telecom|trust|union|university|water)$/;
+const OFFICES = /^(?:advice|air|airlines?|airways|agency|army|association|bank|board|broadband|centre|church|club|college|committee|company|corporation|council|court|credit|department|direct|energy|express|fund|gas|government|group|hospital|house|housing|insurance|limited|ltd|media|office|ombudsman|parking|party|pensions|police|power|practice|primary|rail|railway|revenue|school|service|services|society|solutions|street|support|surgery|team|telecom|trust|union|university|water)$/;
 /** Somebody's own letter or paper, in which nobody is anybody the world knows: their doctor, their landlord, Mr Patel at the school. */
 const LETTER = /\b(?:your|our|my) (?:\p{L}+ )?(?:letter|school|nursery|class|teacher|headteacher|landlord|landlady|tenancy|rent|doctor|gp|surgery|appointment|solicitor|employer|manager|payslip|contract|claim|lesson|trip)s?\b|\b(?:the|this) (?:letter|notice|email)\b|\bletter (?:says|from|is)\b/iu;
 /** A film about somebody's own family, whatever year it says. */
@@ -10409,6 +10421,8 @@ function ownIn(raw, texts, paired) {
 
 /** A year or two beside a name, which leave it the name it was: "Rosa Parks, 1955". */
 const YEAR_BESIDE = /[,:]? \(?(?:1\d{3}|20\d\d)(?: ?[-\u2013] ?(?:1\d{3}|20\d\d))?\)?$/;
+/** A crowd that is somebody's, or somewhere's, is nobody by name: "Rome's army", but "Henry's wife" is Catherine. Nor is it given a look by chance (`unsure`). */
+const CROWD = /['\u2019]s? (?:army|armies|troops|soldiers|sailors|warriors|navy|forces|men|people|crew|enemies|allies|leaders|workers|farmers|citizens|followers|supporters|children|families|neighbours)$/i;
 /** Somebody's own ("Your daughter", "Her twin") is nobody by name. */
 /** "Nan Rose", in a film of somebody's own family. */
 const KIN = /^(?:nan\w*|nana|gran\w*|mum\w*|mom\w*|dad\w*|aunt\w*|uncle|cousin|baby|little|young|old|great)\s/i;
@@ -10439,24 +10453,28 @@ function namesOf(raw) {
   const real = Array.isArray(raw?.real) ? new Set(raw.real.flatMap((name) => words(name).map(plain)).filter((word) => !BESIDE.has(word) && !TITLES.has(word) || raw.real.some((name) => plain(name) === word))) : null;
   // an empty list is its word that they are somebody's own, whenever they were born: then only a name the whole world knows is somebody real
   const theirOwn = real !== null && raw.real.length === 0;
-  return (label) => {
+  /** Whether a label is a name, where whatever `may` be nobody's is nobody's, or, without it, is taken for somebody's. */
+  const isName = (label, may) => {
     const text = String(label ?? '').trim();
-    if (!text) return false;
+    if (!text || (may && CROWD.test(text))) return false;
     if (real && words(text).some((word) => /^\p{Lu}./u.test(word) && real.has(plain(word)))) return true;
     if (theirs || OURS.has(text.toLowerCase()) || THEIRS.test(text) || (family && KIN.test(text))) return false;
     const [first, ...rest] = words(text);
     // "Chilly crew" and "School office" only begin with a capital, as any label does
     if (rest.length && rest.every((word) => /^\p{Ll}/u.test(word)) && ANYBODY.has(plain(rest.at(-1))) && !said.has(plain(first))) return false;
-    const all = words(text), names = all.filter((word) => /^\p{Lu}./u.test(word) && !known(plain(word)));
+    const all = words(text), names = all.filter((word) => /^\p{Lu}./u.test(word) && !known(plain(word)) && !(may && PERHAPS.has(plain(word))));
     if (own.size && names.every((word) => own.has(plain(word)))) return false;
     // whose reel's writer has said who is real leaves only a name said as one, with its capital in the middle of a sentence: "Israelis", "Rome", never "Townsperson"
     return names.length > 0 && ((past && !theirOwn && !/\d/.test(text.replace(YEAR_BESIDE, '')) && (raw?.tone === undefined || names.some((word) => said.has(plain(word))))) || names.some((word) => FAMOUS.has(plain(word)) || (!real && full.has(plain(word)))) || (!real && pairs(text).length > 0));
   };
+  // what is grave is worked out from everybody who may be somebody (`maybe`)
+  // whoever may be somebody real, and is not taken for them, is told apart from everybody else: they keep their clothes, and have nobody's face (samePeople)
+  return Object.assign((label) => isName(label, true), { unsure: (label) => !isName(label, true) && isName(label, false), maybe: (label) => isName(label, false) });
 }
 
 /** An item of a row of small pictures (icons, flow, compare) as it is drawn: a real person's is the plain figure in grey, unless its skin and hair are both told. */
 function greyItem(item, named) {
-  return ['woman', 'man', 'girl', 'boy', 'baby', 'person'].includes(item?.icon) && named(item.label) && !(item.skin && item.hair) ? { icon: 'person', label: item.label, grey: true } : item;
+  return ['woman', 'man', 'girl', 'boy', 'baby', 'person'].includes(item?.icon) && (named.maybe ?? named)(item.label) && !(item.skin && item.hair) ? { icon: 'person', label: item.label, grey: true } : item;
 }
 
 // ---------- what is grave, and what is only calm ----------
@@ -10549,7 +10567,7 @@ function unharmed(all) {
 
 /** Whether reel `raw` is the story of real people, not of slavery itself: some are on the stage in three scenes or more, one of them named as it opens. */
 function isLife(raw) {
-  const named = namesOf(raw), title = String(raw?.title ?? ''), opens = `${title} ${wordsOf(raw?.scenes?.[0])}`;
+  const named = namesOf(raw).maybe, title = String(raw?.title ?? ''), opens = `${title} ${wordsOf(raw?.scenes?.[0])}`;
   const met = (raw?.scenes ?? []).map((scene) => (scene?.picture?.things ?? []).filter((th) => isSomebody(th?.is) && named(th.label)).map((th) => words(th.label).at(-1))).filter((all) => all.length);
   return title.search(SLAVES) < 0 && met.length > 2 && met.flat().some((name) => opens.includes(name));
 }
@@ -10724,7 +10742,7 @@ const heDied = (says) => [...says.matchAll(HE_DIED)].some(([, between]) => !/(?:
 
 /** Whose death scene `scene` of reel `raw` tells of, where it is plainly one real person's: the one name on somebody in it, or else the one named most, or null. */
 function mourned(raw, scene) {
-  const says = told(wordsOf(scene)), named = namesOf(raw), on = (one) => (one?.picture?.things ?? []).filter((th) => isSomebody(th?.is) && named(th.label)).map((th) => th.label.trim());
+  const says = told(wordsOf(scene)), named = namesOf(raw).maybe, on = (one) => (one?.picture?.things ?? []).filter((th) => isSomebody(th?.is) && named(th.label)).map((th) => th.label.trim());
   const here = [...new Set(on(scene))], all = (raw?.scenes ?? []).flatMap(on), often = (label) => all.filter((one) => one === label).length;
   const who = here.length ? here[0] : all.sort((a, b) => often(b) - often(a))[0];
   if (here.length > 1 || !who) return null;
@@ -10743,7 +10761,7 @@ function toldBy(found) {
 
 /** The labels in a reel that name somebody real, for a picture of it that is drawn without its words (a reel's wait). */
 function realIn(raw) {
-  const named = namesOf(raw), labels = new Set();
+  const named = namesOf(raw).maybe, labels = new Set();
   const look = (part) => { for (const [key, value] of Object.entries(part ?? {})) { if (value && typeof value === 'object') look(value); else if (key === 'label' && typeof value === 'string' && named(value)) labels.add(value); } };
   for (const scene of raw?.scenes ?? []) look(scene?.picture);
   return [...labels].filter((label) => label.length <= REAL_MAX.letters).slice(0, REAL_MAX.count);
@@ -11916,7 +11934,7 @@ function sprite(t, px, p) {
 const ownName = (th) => String(th.label ?? th.id ?? th.is).trim().toLowerCase();
 
 const lettersOf = (text) => String(text ?? '').toLowerCase().replace(/[^\p{L}]/gu, '');
-/** Grown-ups, who are as big as the faceless outline: nothing on a stage moves when it is one of them instead. */
+/** Grown-ups, who are as big as the outline of anybody at all: nothing on a stage moves when it is one of them instead. */
 const GROWN = new Set(Object.keys(PEOPLE).filter((name) => !PEOPLE[name].outline && PEOPLE[name].rows.length === PEOPLE.person.rows.length));
 /** The words a line calls a woman and a man by. */
 const CALLED = { woman: /\b(she|her|hers|herself)\b/i, man: /\b(he|him|his|himself)\b/i };
@@ -11947,20 +11965,28 @@ function namesake(id, a, b) {
 /** The label of whoever is watching: You, or You as they are in one scene ("You, asleep"), but nothing of theirs ("Your nose"). */
 const IS_YOU = /^you(?![\p{L}'\u2019])/iu;
 
+/** The top anybody is seen in, by who they are (their hash), and the one You are all over where nobody has said how you look. */
+const topFor = (h) => TOPS[Math.floor(h / 7) % TOPS.length], YOURS = topFor(hash('you'));
+/** The head of somebody beside a real person: no skin's colour, and lighter than the real one's (FIGURE). */
+const UNKNOWN = '#aab0bb';
+
 /** A label without whose they are, or a "the", at its front ("your daughter" is `daughter`), or as it is with none. */
 const bare = (label) => label?.replace(/^(your|my|our|his|her|their|the)\s+(?=\S)/, '');
+
+/** Whoever is told as coming to do harm. */
+const FOES = /\b(?:invaders?|raiders?|attackers?|enem(?:y|ies)|barbarians?|goths|vandals|huns)\b/i;
 
 /**
  * A reel's pictures (one a scene, or undefined) with each person on its stages known for who
  * they are all through: the same label, or the same id where it tells who (tellsWho), is the
  * same person, whatever else a scene calls them. They keep the look they were first seen in,
- * with any skin and hair a scene says, and are not a faceless outline in one scene and a woman
+ * with any skin and hair a scene says, and are not an outline in one scene and a woman
  * in another. A label changes with what is said, and a look chosen from it alone gave "Your son"
  * another face and another shirt when he was "Feels better" (23 December 2026). "Your daughter" and "Daughter",
  * as a crowded scene shortens it, are one too, but not "Your mum" and "His mum". Clothes a scene
  * says (`wears`) are that scene's own. Two people stood in one scene are never made to look alike.
  *
- * Whoever is dressed for a job is somebody, with a face, skin and hair of their own: a faceless outline is all one colour, so a
+ * Whoever is dressed for a job is somebody, with a face, skin and hair of their own: an outline is all one colour, so a
  * nurse's uniform gave a nurse a blue head with no eyes (24 Dec 2026). They are a woman or a man as their label says ("Your dad"), or as `says` has them, what is said
  * in each scene ("she", "his"; for whoever is watching, what it is about: a smear test), or else as often the one as the other, by who they are, and the same all through the reel.
  *
@@ -11969,11 +11995,19 @@ const bare = (label) => label?.replace(/^(your|my|our|his|her|their|the)\s+(?=\S
  * such people in the 93 reels kept ready, 115 were an outline with no face and 99 a woman nobody had asked for).
  *
  * A real person, by the name on them (`named`, namesOf in grave.js), is a plain grey figure all through, in whatever else they were to wear:
- * nobody who has a face of their own is given one by chance. So is everybody with them, but whoever is watching. Only where both
- * somebody's skin and their hair are told are they drawn so.
+ * nobody who has a face of their own is given one by chance. Nor is anybody with them, but whoever is watching: they are dressed as they are
+ * told to be, over a plain head with eyes (`beside`), as who they were is part of what happened. Grey all over, as they were, a film about the
+ * Romans that named one emperor was seven scenes of blank people (26 Dec 2026). They are so still in a film told quietly from end to end
+ * (`quietly`), as of a war or of somebody who has died, but not where one line of it is. Only where both somebody's skin and their hair are told are they drawn so.
+ * Whoever attacks somebody has that plain head too, whoever else is there (FOES): a skin picked by chance made every invader of one film black.
+ * So has whoever may be somebody real (`named.unsure`: Henry VIII's children, or a Painter who may have been William), and whoever is with them.
+ * In a film told quietly throughout, an outline has no face (`known.hushed`): a red mouth was the brightest thing in a film about grief.
  */
-function samePeople(pictures, says = [], you = null, named = () => false) {
+function samePeople(pictures, says = [], you = null, named = () => false, quietly = false) {
   const byLabel = new Map(), byId = new Map(), about = aboutWhom(says);
+  // a film told quietly is as it always was: whoever may be somebody real is taken for them
+  const isReal = (label) => (quietly && named.maybe ? named.maybe : named)(label);
+  const isFoe = (label) => !quietly && FOES.test(label ?? ''), isUnsure = (label) => !quietly && Boolean(named.unsure?.(label));
   const cast = pictures.map((p, i) => {
     if (p?.type !== 'stage') return [];
     const labels = p.things.map((th) => (Object.hasOwn(PEOPLE, th.is) ? th.label?.trim().toLowerCase() : undefined));
@@ -11988,7 +12022,9 @@ function samePeople(pictures, says = [], you = null, named = () => false) {
       here.add(who);
       if (label && !byLabel.has(label)) byLabel.set(label, who);
       if (!byId.has(th.id)) byId.set(th.id, { who, label: th.label });
-      if (named(th.label)) who.real = true;
+      if (isReal(th.label)) who.real = true;
+      if (isFoe(th.label)) who.foe = true;
+      if (isUnsure(th.label)) who.unsure = true;
       who.skin ??= th.skin;
       who.hair ??= th.hair;
       if (th.wears && WEARS[th.wears]) who.dressed = true;
@@ -12001,14 +12037,15 @@ function samePeople(pictures, says = [], you = null, named = () => false) {
     });
   });
   // and where one real person is, so is everybody but whoever is watching: who the others were is part of what happened
-  const real = cast.some((all) => all.some((who) => who?.real)), grey = (who) => Boolean(who) && real && !who.you && !(who.skin && who.hair);
+  // (whoever may be somebody real counts too: the King with Henry VIII's children is Henry)
+  const real = cast.some((all) => all.some((who) => who?.real || who?.unsure)), grey = (who) => Boolean(who) && (real || who.foe) && !who.you && !(who.skin && who.hair);
   /** A move that turns somebody into a real person, or a real person into somebody else (older, crowned), has them the plain grey figure too, unless their own look is told (Cassius Clay, as he becomes Muhammad Ali). */
   const turned = (p, i) => (move) => {
     if (move.do !== 'change' || !Object.hasOwn(PEOPLE, move.what)) return move;
     const at = p.things.findIndex((th) => th.id === move.who);
     const who = cast[i][at];
-    if (!grey(who) && (!named(move.label) || (who?.skin && who.hair))) return move;
-    return { ...move, what: 'person', wears: undefined, grey: true };
+    if (!grey(who) && (!(isReal(move.label) || isUnsure(move.label) || isFoe(move.label)) || (who?.skin && who.hair))) return move;
+    return { ...move, what: 'person', ...(quietly || who?.real || isReal(move.label) ? { wears: undefined } : { beside: true }), grey: true };
   };
   return pictures.map((p, i) => (p?.type !== 'stage' ? p : {
     ...p,
@@ -12019,13 +12056,13 @@ function samePeople(pictures, says = [], you = null, named = () => false) {
       if (grey(who)) {
         const bust = bustOf(th.label);
         if (bust) return { ...th, ...bust, is: undefined, wears: undefined, skin: undefined, hair: undefined };
-        return { ...th, is: 'person', wears: undefined, skin: undefined, hair: undefined, grey: true, ...(GROWN.has(th.is) || PEOPLE[th.is].outline ? {} : { size: 'small' }), known: { as: who.as } };
+        return { ...th, is: 'person', ...(quietly || who.real ? { wears: undefined } : { beside: true }), skin: undefined, hair: undefined, grey: true, ...(GROWN.has(th.is) || PEOPLE[th.is].outline ? {} : { size: 'small' }), known: { as: who.as } };
       }
       const [kind] = who.kinds, outline = PEOPLE[th.is].outline === true, [called] = who.called;
       const seenAs = who.told ?? (who.you || /^(?:the )?patient$/i.test(who.as) ? about : who.called.size === 1 ? called : null);   // what a line says of "she" is of somebody else than whoever is watching
       const somebody = seenAs ?? (hash(`${who.as} at work`) % 2 ? 'woman' : 'man');
       const seen = outline && who.named && who.kinds.size === 1 && GROWN.has(kind) ? kind : outline && who.dressed ? somebody : th.is;
-      return { ...th, is: seen, known: { as: who.as, skin: who.skin, hair: who.hair, ...(who.usual ? { usual: who.usual } : {}), ...(you && who.you && (outline || GROWN.has(th.is)) ? { you: you(th.wears ?? null) } : {}) } };
+      return { ...th, is: seen, known: { as: who.as, ...(quietly ? { hushed: true } : {}), skin: who.skin, hair: who.hair, ...(who.usual ? { usual: who.usual } : {}), ...(you && who.you && (outline || GROWN.has(th.is)) ? { you: you(th.wears ?? null) } : {}) } };
     })
   }));
 }
@@ -12041,12 +12078,12 @@ function samePeople(pictures, says = [], you = null, named = () => false) {
 function stageLook(th) {
   const person = PEOPLE[th.is];
   if (!person) return null;
-  if (th.grey) return { C: FIGURE, F: FIGURE, T: FIGURE };
+  if (th.grey && !th.beside) return { C: FIGURE, F: FIGURE, T: FIGURE };
   if (th.known?.you) return th.known.you.colours;
   const h = hash(th.known?.as ?? ownName(th)), wears = outfitOn(th.is, th.wears);
-  const top = wears?.C ?? TOPS[Math.floor(h / 7) % TOPS.length], accents = { ...(wears?.A ? { A: wears.A } : {}), ...(wears?.Z ? { Z: wears.Z } : {}) };
-  // an outline is one colour all over, its head (F) and legs too, unless what it wears says otherwise
-  if (person.outline) return { C: top, F: top, T: wears?.T ?? top, ...accents };
+  const own = topFor(h), top = wears?.C ?? (person.outline && !th.known?.hushed && own === YOURS && !IS_YOU.test(th.known?.as ?? ownName(th)) ? TOPS[(TOPS.indexOf(own) + 1) % TOPS.length] : own), accents = { ...(wears?.A ? { A: wears.A } : {}), ...(wears?.Z ? { Z: wears.Z } : {}) };
+  // an outline is one colour all over, its head (F) and legs too, unless what it wears says otherwise; never the one You are, or Citizens Advice is you over again
+  if (person.outline) return { C: top, F: th.beside ? UNKNOWN : top, T: wears?.T ?? top, ...accents };
   const clothes = { C: top, T: wears?.T ?? LEGS[Math.floor(h / 61) % LEGS.length], U: wears?.U ?? INK, ...accents };
   const usual = th.known?.usual ?? usualLook(th), skins = usual?.skins ?? Object.keys(SKINS);
   const told = th.skin ?? th.known?.skin, skin = told ?? skins[h % skins.length], hairs = person.older ? ['grey'] : !told && usual ? usual.hairs : HAIR_FOR[skin];
@@ -13554,7 +13591,7 @@ function normalizeReel(raw, { base = '', you = null, as = null } = {}) {
   });
   const opening = openingOf(raw, all), over = opening?.type === 'title' ? opening.over : null, told = toldBy(all);
   // the place the title is drawn over is a scene like any other to the one after it: whoever is in bed in it is in bed still
-  const [first, ...rest] = samePeople(picturesOf(raw, mood), raw.scenes.map((s) => s.say ?? s.caption), you, namesOf(raw));
+  const [first, ...rest] = samePeople(picturesOf(raw, mood), raw.scenes.map((s) => s.say ?? s.caption), you, namesOf(raw), all.every(Boolean));
   const pictures = arrivals([first, ...stillSo([over ?? first, ...rest]).slice(1)], over ?? undefined).map((p, i) => withNames(p, scenes[i].say));
   const ends = pictures.map((p, i) => seenFor(p, scenes[i].say));
   // and each stage told how long it is seen, which stage it follows in the same place, and whether it is cut to from there, so how close that was is seen to become how close this is (stage.js)
@@ -13600,7 +13637,7 @@ function openingOf(raw, mood = moods(raw)) {
   if (picture?.type === 'drawn' && picture.title) return { ...picture, text: picture.title, over: true };
   if (picture?.type !== 'title') return null;
   // everybody in it as they are all through the reel: whoever is dressed for a job has a face from the first (samePeople)
-  const seen = samePeople(picturesOf(raw, mood), raw.scenes.map((s) => s.say ?? s.caption), null, namesOf(raw));
+  const seen = samePeople(picturesOf(raw, mood), raw.scenes.map((s) => s.say ?? s.caption), null, namesOf(raw), mood.every(Boolean));
   const over = openingStage(raw.scenes.map((s, i) => ({ ...s, picture: seen[i] })));
   return over ? { ...picture, over } : picture;
 }

@@ -31,8 +31,14 @@ Since 24 Dec 2026, in every reel however it was made (the website, Claude, the s
   letters; a country in a reel of long ago counts too. A first name alone is somebody's own ("Maya has been picked for the
   gala") and drawn as anybody is, unless the reel also gives it with a surname or a title, tells of a year before 2000 (and
   not of "your nan"), or it is one everybody knows (`FAMOUS`). Nobody in somebody's
-  own letter is (`LETTER`): their doctor, their landlord, Mr Patel at the school. Everybody else in that reel is grey with them, but You. Somebody whose
-  skin **and** hair are both told is drawn so. A role that comes out grey wants its word in `ANYBODY`.
+  own letter is (`LETTER`): their doctor, their landlord, Mr Patel at the school. Nor is an office or a firm (`OFFICES`: Citizens Advice, Parkwell Solutions). Whoever is
+  beside a real person, but You, has no skin or face by chance either: they wear what they are told to (`wears`), over a plain grey head with
+  eyes (`beside`, `samePeople` in `src/pictures.js`, 26 Dec 2026: all grey, a film about the Romans that named one emperor was seven scenes of
+  blank people). So has whoever attacks somebody (`FOES`: invaders,
+  raiders), whoever else is there, as a skin picked by chance made every invader of one film black, and whoever may be somebody real where
+  nobody can say (`PERHAPS` and `CROWD`, `named.unsure`: Henry VIII's children, a Painter), and whoever is with them. In a reel told calmly from end to end all this is as it was:
+  whoever is beside a real person is grey all over, as he is, and an outline has no face. Somebody whose
+  skin **and** hair are both told is drawn so. A role that comes out grey wants its word in `ANYBODY`, or in `PERHAPS` where it is a surname or a people too (Painter, Goth).
 - **Somebody we have drawn by hand is shown so instead**, as something made of them long ago (`src/busts.js`: Julius Caesar is a marble
   bust in his wreath). One goes in there only from what was made of them in their own time or soon after, with where it is said
   beside it, once it has been looked at big: nobody living, and never the Prophet Muhammad.
@@ -72,7 +78,7 @@ referee's stripes, a cowboy's hat and a sari) is `WEARS` in `src/library.js`. An
 nobody in the bank is a person, so each is a list of small parts (`add`: trousers, a robe, a
 helmet the face shows through, a wig) and a hat, laid in a fixed order over the rows of
 whichever person wears it (`personRows`). So a new outfit fits every person, a child, an older
-person and the faceless outline too, and their own skin, hair and face stay theirs. Where men and
+person and the plain outline too (`person`, anybody at all: one colour all over, with eyes and a mouth since 26 Dec 2026, `FACED`), and their own skin, hair and face stay theirs. Where men and
 boys, women and girls, or one of them (a baby, a boy) wear something else, its `men`, `women`,
 `baby` or `boy` says what is different on them (`outfitOn`). Each says whom it is for (`says`, in the writer's guide) and the words for them
 (`who`).

@@ -177,6 +177,21 @@ describe('the stage', () => {
     assert.ok(tops.length && Math.min(...tops) >= 6, `none of its name is cut off: ${Math.min(...tops)}`);
   });
 
+  it('keeps it on the card as it is put on something else, whose own name is no smaller for it', () => {
+    // "the gun on the truck is just a blank white square" (26 Dec 2026)
+    const raw = (moves) => ({ ...reel(stage({ things: [{ id: 'gun', is: 'machine-gun', spot: 'far-left', label: 'Machine gun' }, { id: 'truck', is: 'van', spot: 'left', label: 'Army truck' }, { id: 'bird', is: 'tree', spot: 'right' }], moves })), drawings: { 'machine-gun': STAND_IN } });
+    const said = (moves, t) => { const [scene] = reelFromData(raw(moves)).scenes, g = fakeContext(); scene.draw(t, createKit(g), scene); return [...new Set(g.texts.filter((one) => /Machine|gun|Army|truck/.test(one.str)).map((one) => `${one.str} ${one.font}`))]; };
+    const put = { do: 'put', what: 'gun', on: 'truck', at: 1 };
+    for (const t of [1.4, 3, 8]) {
+      const names = said([put], t);
+      assert.ok(names.some((one) => /^Machine/.test(one)) && names.some((one) => /gun/.test(one)), `${t} s: ${names.join(' / ')}`);
+      assert.ok(names.some((one) => one.startsWith('Army truck 14px')), `${t} s, as big as it was: ${names.join(' / ')}`);
+    }
+    // and is gone with what it is on
+    assert.deepEqual(said([put, { do: 'leave', who: 'truck', at: 4 }], 8), []);
+    assert.deepEqual(said([put, { do: 'shrink', who: 'truck', at: 4 }], 8), []);
+  });
+
   it('walks somebody past another without their labels running together, and names them again once they are clear', () => {
     // as a real reel had it (24 Dec 2026): a girl walked behind a giraffe, and the two were named "Year Zoo 4"
     const p = stage({

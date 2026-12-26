@@ -210,6 +210,11 @@ export const PEOPLE = {
   }
 };
 
+/** Somebody nobody knows the look of, beside a real person: the outline with eyes. */
+export const EYED = PEOPLE.person.rows.map((row, i) => (i === 2 ? '...kFkFkFk...' : row));
+/** Anybody at all, as a stage draws them: with a mouth too, and no skin or hair to make them anyone. */
+export const FACED = EYED.map((row, i) => (i === 4 ? '...kFFRFFk...' : row));
+
 /** Hats, as rows drawn over the top of a person's head: C, A and Z are the outfit's own colours. */
 const HATS = {
   chef: ['.kkkkk.', 'kwwwwwk', 'kwwwwwk', 'kwwwwwk', '.kwwwk.', 'kkkkkkk'],
