@@ -19,7 +19,7 @@ import { createKit, H, W } from '../src/kit.js';
 import { clipLookup } from '../src/reel.js';
 import { clockTime, GAP_MS, locate, narrationMs, timeline, typedLength } from '../src/timing.js';
 import { transitionMs } from '../src/transitions.js';
-import { inOurLetters, noPictures } from './letters.mjs';
+import { inOurLetters, lettered, noPictures } from './letters.mjs';
 import { readReel } from './reel-file.mjs';
 import { FILM_COLOURS, newFrame, putPixels } from './film-frame.mjs';
 import { between, drawUpright, roomOf, sizeFor, typedOf, uprightLayout } from './upright.mjs';
@@ -139,7 +139,7 @@ export async function renderVideo(dir, out, { upright = false, fps = 20, scale =
   const theirs = end && { ...end, name: noPictures(end.name) || null };
   const canvasLib = await import('@napi-rs/canvas').catch(() => null);
   if (!canvasLib) throw new Error('npm run video needs @napi-rs/canvas: run npm install first.');
-  const { createCanvas, GlobalFonts, loadImage } = canvasLib;
+  const { GlobalFonts, loadImage } = canvasLib, createCanvas = lettered(canvasLib.createCanvas);
   GlobalFonts.registerFromPath(join(ROOT, 'fonts', 'orange-kid.woff2'), 'Orange Kid');
   GlobalFonts.registerFromPath(join(ROOT, 'site', 'fonts', 'lexend.woff2'), 'Lexend');
   const ffmpeg = findFfmpeg();
