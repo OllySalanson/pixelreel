@@ -11,6 +11,8 @@ describe('a drawn reel on the website', () => {
       kept.scenes.forEach((scene, i) => assert.ok(JSON.stringify(scene) === JSON.stringify(drawn.scenes[i]), `scene ${i + 1} is out of date: run npm run drawn-reels -- ${name}`));
       assert.ok(kept.scenes.every(({ picture }) => picture.type === 'drawn'), 'and every scene of it is drawn');
       assert.equal(kept.scenes.filter(({ picture }) => picture.title).length, 1, 'with words over the first alone');
+      const { clips } = JSON.parse(readFileSync(new URL(`../reels/${name}/audio/manifest.json`, import.meta.url), 'utf8'));
+      for (const { say, picture } of kept.scenes) assert.equal(picture.seconds, clips.find(({ text }) => text === say).seconds, `its picture moves for as long as "${say}" is read: with nothing said it was over in six seconds, and stood still`);
     });
   }
   it('there are some', () => assert.ok(drawnReels().length > 0));
