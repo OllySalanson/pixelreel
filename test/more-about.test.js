@@ -19,7 +19,7 @@ const store = () => {
 };
 
 /** The home page with the box on it, for whoever has watched a reel of theirs. `answers` are what the service says to each ask, the last of them again after that. */
-function home({ local, session, hash = '', answers }) {
+function home({ local, session, hash = '', answers, beside = null }) {
   const parts = {}, heard = {}, sent = [], checks = [];
   const part = (id) => ({
     id, value: '', placeholder: '', textContent: '', className: '', hidden: false, disabled: false, checked: false, title: '', dataset: {}, style: { setProperty() {}, removeProperty() {} }, scrollHeight: 40, offsetHeight: 40, attrs: {},
@@ -38,11 +38,13 @@ function home({ local, session, hash = '', answers }) {
     turnstile: { render: (at, how) => checks.push({ ...how, at }) - 1, reset() {}, execute(which) { (checks[which] ?? checks.find(({ at }) => at === which)).callback('token'); } }   // the box has one, and the account's panel another
   };
   for (const [name, value] of Object.entries(given)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
-  startNotes('make', { first: true }).ready();
+  if (beside) { parts.watch = part('watch'); parts.watch.dataset.state = beside; }   // or a reel's page, as it was drawn, before the reel itself has come
+  const notes = beside ? startNotes(REEL) : startNotes('make', { first: true });
+  if (!beside) notes.ready();
   const press = async () => { const asks = sent.length; for (const fn of heard['mynotes-add:submit']) await fn({ preventDefault() {} }); await until(() => sent.length > asks); await wait(30); };
   parts['mynotes-add'].requestSubmit = press;
   return {
-    press, type(words) { parts['mynotes-box'].value = words; for (const fn of heard['mynotes-box:input'] ?? []) fn({}); },
+    press, ready: () => notes.ready(), says: () => parts['mynotes-says'].textContent, type(words) { parts['mynotes-box'].value = words; for (const fn of heard['mynotes-box:input'] ?? []) fn({}); },
     tick(on) { parts['mynotes-more-on'].checked = on; for (const fn of heard['mynotes-more-on:change']) fn({}); },
     async signedIn(makes = true) { const asks = sent.length; claimWanted(tabWord(session), local, session); for (const fn of heard['window:pixelreel-account'] ?? []) fn({ detail: { signedIn: true, here: true } }); await (makes ? until(() => sent.length > asks) : wait(200)); await wait(30); },
     signedOut() { local.removeItem('pixelreel-mine'); forgetWords(local, { tab: session }); for (const fn of heard[`window:${WORDS_FORGOTTEN}`] ?? []) fn({}); },
@@ -50,6 +52,29 @@ function home({ local, session, hash = '', answers }) {
     asked: () => sent.map(({ next = null, notes }) => [next, ...notes]), more: () => (parts['mynotes-more'].hidden ? 'no tick' : parts['mynotes-more-on'].checked)
   };
 }
+
+describe('asked beside a finished reel, with a sign-in on the way', () => {
+  const NAMES = ['localStorage', 'sessionStorage', 'location', 'history', 'navigator', 'document', 'getComputedStyle', 'matchMedia', 'MutationObserver', 'addEventListener', 'fetch', 'turnstile'];
+  let were;
+  beforeEach(() => { were = NAMES.map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]); });
+  afterEach(() => { for (const [name, was] of were) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; } });
+
+  it('is made as they come back, whether who they are is known before the reel has come or after', async () => {
+    // Make it says "Press again in a moment." beside a reel still being made; a page not told yet that its reel was made said so of what they had signed in for, and dropped it (25 Dec 2026)
+    for (const first of ['who they are', 'the reel']) {
+      const local = store(), session = store();
+      local.setItem('pixelreel-mine', JSON.stringify([{ id: REEL, title: 'Why is the sky blue?', key: 'k'.repeat(22), made: Date.now() - 2 * MINUTE, seen: Date.now() - MINUTE }]));
+      const page = home({ local, session, beside: 'ready', answers: [SIGN_UP] });
+      page.ready();
+      page.type('And red at night?');
+      await page.press();
+      const back = home({ local, session, beside: 'ready', answers: [BUSY] });
+      if (first === 'the reel') back.ready();
+      await back.signedIn();
+      assert.deepEqual([page.asked(), back.asked()], [[[REEL, 'And red at night?']], [[REEL, 'And red at night?']]], `${first} first`);
+    }
+  });
+});
 
 describe('asked as more about a reel, with a sign-in or a payment on the way', () => {
   const NAMES = ['localStorage', 'sessionStorage', 'location', 'history', 'navigator', 'document', 'getComputedStyle', 'matchMedia', 'MutationObserver', 'addEventListener', 'fetch', 'turnstile'], real = Date.now;

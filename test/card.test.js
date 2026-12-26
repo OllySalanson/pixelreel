@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { createBank, STAND_IN } from '../service/bank.mjs';
 import { besideOf, CARD, drawCard, evened, lasting, phrases, setWords, subjectOf } from '../service/card.mjs';
-import { inOurLetters, noPictures } from '../scripts/letters.mjs';
+import { inOurLetters, lettered, noPictures } from '../scripts/letters.mjs';
 import { drawingOf } from '../src/stage.js';
 
 const canvas = await import('@napi-rs/canvas').then(() => true, () => false);
@@ -112,10 +112,26 @@ describe('the letters there are to draw a name in', () => {
     for (const name of ['Why is the sky blue?', 'Dlaczego niebo jest niebieskie? \u017b\u00f3\u0142\u0107', '\u0427\u043e\u043c\u0443 \u043d\u0435\u0431\u043e?', '\u0644\u0645\u0627\u0630\u0627', 'Caf\u00e9 \u00a32.50 \u00a9 20\u00b0C', 'V\u00ec sao tr\u1eddi xanh?', '\u05dc\u05de\u05d4 \u05d4\u05e9\u05de\u05d9\u05dd \u05db\u05d7\u05d5\u05dc\u05d9\u05dd?', '\u10e0\u10d0\u10e2\u10dd\u10db?', '\u053b\u0576\u0579\u0578\u0582']) assert.equal(inOurLetters(name), name);
   });
 
+  it('are written on any picture without a box, and what cannot be is seen to be missing', () => {
+    const wrote = [], g = Object.fromEntries(['fillText', 'strokeText', 'measureText'].map((name) => [name, (...said) => { wrote.push([name, ...said]); return { width: 1 }; }])), put = lettered(() => ({ getContext: () => g }))(1, 1).getContext('2d');
+    for (const [said, seen] of [['Nan \u{1F382}', 'Nan'], ['\u0926\u093e\u0926\u0940 \u0915\u093e \u0918\u0930 is hers.', '... is hers.'], ['Take 2 \u85e5\uff0c\u6bcf\u5929', 'Take 2 ...'], ['Caf\u00e9 \u00a32.50, \u017c\u00f3\u0142w', 'Caf\u00e9 \u00a32.50, \u017c\u00f3\u0142w'], ['The counci ', 'The counci '], ['', ''],
+      ['\u2803 is B', '\u2803 is B'], ['\u{1F600} \u26a1 240V', '\u{1F600} \u26a1 240V'], ['  \u26a0\ufe0f 1 warning', '  \u26a0 1 warning'], ['NAME      SIZE  \u{1F382}  DAY', 'NAME      SIZE   DAY'], ['\u{1F382} Nan', 'Nan'], ['Nan \ud83c', 'Nan'],
+      ['\u0918\u0930 \u0939\u0948\u0964', '...'], ['\u30b3\u30fc\u30d2\u30fc now', '... now'], ['\u{1F468}\u200d\u{1F469}\u200d\u{1F467} us', 'us'], ['\u0647\u200d.\u0642', '\u0647\u200d.\u0642'], ['1\ufe0f\u20e3 of 3', '1 of 3'], ['Take 2 \u{1F48A}3 times a day', 'Take 2 3 times a day'], ['2\u{1F48A}3', '2 3'], ['2\u{1F48A}.5 ml', '2 .5 ml'], ['2\ufe0f\u20e3500mg', '2 500mg'], ['1\ufe0f\u20e30\ufe0f\u20e3 pence', '10 pence'], ['\u27965\u00b0C', '-5\u00b0C'], ['Take \u{1F51F} mg', 'Take 10 mg'], ['\u{1F51F}5 ml', '10 5 ml'], ['2\u{1F51F}', '2 10'], ['\u{1F6B1} Tap water', '\u2717 Tap water'], ['\u{1F4C9} 5%', '\u25bc 5%'], ['\u{1F6AB} Ibuprofen', '\u2717 Ibuprofen'], ['\u2705 Paracetamol', '\u2713 Paracetamol'], ['Hi \u{1F382}Nan', 'Hi Nan'], ['Hi \u{1F382}!', 'Hi!'], ['Runner \u{1F3C3}\u200d\u2640\ufe0f', 'Runner'], ['\u30c8\u30e0\u30fb\u30cf\u30f3', '...'], ['\u00bd \u2192 \u2713 \u20ac5 \u2264 7\u00b0', '\u00bd \u2192 \u2713 \u20ac5 \u2264 7\u00b0']]) {
+      put.fillText(said, 5, 6);
+      assert.deepEqual(wrote.pop(), ['fillText', seen, 5, 6]);
+      assert.equal(put.measureText(said).width, 1);
+      assert.deepEqual(wrote.pop(), ['measureText', seen]);
+    }
+  });
+
   it('lose a little picture and the gap it leaves, a flag or a family whole', () => {
     assert.equal(noPictures('Happy \u{1F382} birthday, Nan \u{1F389}!'), 'Happy birthday, Nan!');
     assert.equal(noPictures('Hello \u{1F1EC}\u{1F1E7} from us \u{1F468}\u200d\u{1F469}\u200d\u{1F467}'), 'Hello from us');
     assert.equal(noPictures('Step 1\ufe0f\u20e3 of 3'), 'Step 1 of 3');
+    assert.equal(noPictures('Take 2\u{1F48A}3 times a day'), 'Take 2 3 times a day');
+    assert.equal(noPictures('\u{1F48A} Take 2 .5 ml, \u{1F6AB} ibuprofen'), 'Take 2 .5 ml, \u2717 ibuprofen');
+    assert.equal(noPictures('2\ufe0f\u20e3500mg'), '2 500mg');
+    assert.equal(noPictures('\u0647\u200d.\u0642'), '\u0647.\u0642');
     assert.equal(noPictures(null), '');
   });
 });

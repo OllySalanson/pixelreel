@@ -9,7 +9,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { slowed, slowedBy } from '../scripts/pace.mjs';
-import { calmed, clipFile, evened, namesBefore } from '../scripts/voices.mjs';
+import { asItWas, calmed, clipFile, evened } from '../scripts/voices.mjs';
 import { lastingOf } from './lasting.mjs';
 import { MENDS } from './mends.mjs';
 
@@ -35,9 +35,11 @@ export function spoken(folder = HERE) {
  * so one of his lines beside one of today would make anybody jump.
  */
 export const evenly = (manifest) => (manifest?.clips ?? []).map((clip) => {
-  if (!clip?.file || !namesBefore(clip.text, manifest).includes(clip.file)) return clip;
+  // and named so whether or not its plain numbers were given in words, as one that was not is no recording of today's
+  const plain = clip?.file ? [true, false].find((how) => asItWas(clip.text, manifest, how).includes(clip.file)) : undefined;
+  if (plain === undefined) return clip;
   const by = calmed(manifest) ? slowedBy(clip.text, clip.seconds) : 1;
-  return { ...slowed(clip, by), file: clipFile(clip.text, manifest), was: clip.file, by };
+  return { ...slowed(clip, by), file: clipFile(clip.text, manifest, undefined, plain), was: clip.file, by };
 });
 
 /** The recording `bytes`, as loud as the rest and `by` times as long. Throws where how loud it is cannot be told, as with too many at it at once: a quiet one kept for a loud one would be quiet for good. */

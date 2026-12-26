@@ -84,7 +84,7 @@ function renamed(path) {
   const [, reel, file] = SOUND.exec(path) ?? [], manifest = reel && staticFile(`/reels/${reel}/audio/manifest.json`);
   if (!manifest) return null;
   const { clips = [], ...by } = JSON.parse(manifest.bytes), now = clips.find(({ text }) => namesBefore(text, by).includes(file))?.file;
-  return now ? staticFile(`/reels/${reel}/audio/${now}`) : null;
+  return now && now !== file ? staticFile(`/reels/${reel}/audio/${now}`) : null;
 }
 
 /**

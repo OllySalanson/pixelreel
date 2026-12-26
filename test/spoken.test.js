@@ -109,6 +109,21 @@ describe('a film on the wall whose lines were put right', () => {
     assert.equal((await first.saved.voiceSoFar(question, now)).who, 'peter');
   });
 
+  // its picture said 0:50, as it was first recorded, and it was 0:54 as it played (25 Dec 2026)
+  it('is as long as its picture on the wall says', async () => {
+    const { saved, store, reels } = await onTheWall('length'), says = async () => (await saved.lengths()).get(question);
+    assert.equal(await says(), 9);
+    await saved.review();
+    await says();   // as last read, at once, while it is read afresh
+    const given = await saved.give(question, { chosen: false }), { seconds } = await reels.status(given.id), long = await says();
+    assert.deepEqual([long, long > 9], [seconds, true]);
+    const entry = async () => JSON.parse(await store.get((await store.list('saved')).find((file) => file.endsWith('/entry.json')))), noted = await entry();
+    assert.deepEqual([noted.seconds, noted.at, noted.question], [9, '1', question], 'and the rest of what is known of it is as it was');
+    reels.mended = { mark: () => '', respoken: (raw) => raw };
+    await saved.review();
+    assert.equal((await entry()).lasts, undefined, 'with nothing put right it is as long as it was recorded');
+  });
+
   it('is Peter\'s at once for whoever chose him, and is read afresh for whoever chose somebody else', async () => {
     const { saved, heard, recorded, reels } = await onTheWall('chosen');
     const his = await saved.give(question, { narrator: 'peter' });
@@ -141,6 +156,9 @@ describe('a film on the wall whose lines were put right', () => {
     // and Peter's own by its name of before he was as loud as the rest, kept in the store or, since, with the drawings
     const his = await onTheWall('open-his', { here: now.slice(0, 1) });
     assert.deepEqual([String(await his.saved.soundBefore(question, clipFile(now[0], PETER, null))), String(await his.saved.soundBefore(question, clipFile(now[2], PETER, null)))], [`kept here: ${now[0]}`, `peter_yearsley: ${now[2]}`]);
+    // nor is a line with a number in it lost, which Peter was given in figures then (as-read.mjs)
+    const line = 'Popcorn bursts at 180 degrees.', figures = await onTheWall('open-figures', { as: now.with(0, line), here: [line] });
+    assert.equal(String(await figures.saved.soundBefore(question, clipFile(line, PETER, undefined, false))), `kept here: ${line}`);
     assert.deepEqual([await his.saved.soundBefore(question, '0123456789abcdef.mp3'), await his.saved.soundBefore('What nobody asked?', old)], [null, null]);
   });
 
@@ -212,6 +230,15 @@ describe('a film on the wall whose lines were put right', () => {
     away.store.list = async () => { throw new Error('the store is away'); };
     assert.equal(await away.saved.calmed(), 0);
     assert.match(away.said.join('\n'), /could not all be brought to a calm pace: .*the store is away/);
+  });
+
+  it('plays what he has read since of a line, where what he read before it is in the store: he had 206 bones as 26', async () => {
+    const line = 'There are 206 bones in you.', { saved } = await onTheWall('figures', { here: [line] }), before = clipFile(line, PETER, null, false);
+    assert.notEqual(before, clipFile(line, PETER, null), 'it was given in figures then');
+    const [quiet] = evenly({ ...PETER, clips: [{ text: line, file: before, seconds: 2 }] });
+    assert.deepEqual([quiet.was, quiet.file === clipFile(line, PETER)], [before, false], 'known for a quiet one, and never taken for the new');
+    assert.deepEqual(saved.played({ ...PETER, clips: [{ text: line, file: before, seconds: 2 }] }), clips([line], PETER, true));
+    assert.equal(saved.played({ ...IMOGEN, clips: [{ text: line, file: 'hers.mp3', seconds: 2 }] })[0].file, 'hers.mp3', 'and hers is hers');
   });
 
   it('has only the recordings of before under another name', () => {
