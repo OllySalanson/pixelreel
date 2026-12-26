@@ -111,7 +111,7 @@ function tortoise(px, x, sec) {
   for (const [a, b] of [[-4, 45], [3, 44], [0, 49]]) px.ellipse(x + a, b, 2, 1.6, '#86bd62'); px.rect(x + 15, 43, 2, 2, K); px.line(x + 15, 47, x + 17, 47, K); px.outlined(() => px.rect(x - 4, 37, 9, 5, '#8a5a34')); px.rect(x - 1, 36, 3, 1, K);
 }
 /** When "the whole year's" and "Sixteen hundred pounds" are said, in seconds. */
-const YEAR = { whole: 1.6, pounds: 2.8 };
+const YEAR = { whole: 1.6, pounds: 3.0 };
 function days(px, sec) {
   // the days go over his head, and behind him it adds up
   const day = Math.min(6, 1 + Math.floor(sec / 0.62)), part = sec < 3.72 ? (sec / 0.62) % 1 : 0.35, x = 52 + sec * 2.1;
@@ -136,7 +136,7 @@ function days(px, sec) {
 /** An old telephone's handset, its middle at x, y. */
 function handset(px, x, y, z = 1) { px.outlined(() => { px.rect(x - 9 * z, y - 2 * z, 18 * z, 4 * z, RED); px.rect(x - 11 * z, y - 1 * z, 6 * z, 7 * z, RED); px.rect(x + 5 * z, y - 1 * z, 6 * z, 7 * z, RED); }); px.rect(x - 8 * z, y - 2 * z, 16 * z, 1, RED1); px.rect(x - 10 * z, y + 5 * z, 4 * z, 1, RED2); px.rect(x + 6 * z, y + 5 * z, 4 * z, 1, RED2); }
 /** When he is told he need not go, where the number is, and to ring it, in seconds. */
-const RING = { stop: 0.7, letter: 1.9, number: 2.5, ring: 3.3, home: 4.4 };
+const RING = { stop: 0.6, letter: 1.9, number: 2.4, ring: 3.35, home: 4.1 };
 function fromHome(px, sec, at) {
   // he stops, reads the number, and then it dawns on him: he has a telephone, in his own house, which is on his back
   const { stop, letter, number, ring: call, home } = RING, x = 40, y = 57, open = at(call + 0.1, call + 0.3), out = at(call + 0.3, call + 0.75), up = at(letter - 0.3, letter) * (1 - at(call + 0.35, call + 0.6));
@@ -166,7 +166,7 @@ function indoors(px, sec, { look = [0, 0], mood = 'smile', wide = 1, lid = 0 } =
   let a = [x + 6, y + 11]; for (let i = 1; i < 9; i++) { const b = [x + 6 + i + (i % 2 ? 2 : -2), y + 11 + i * 2.2]; px.line(a[0], a[1], b[0], b[1], K); a = b; }
 }
 /** When he is told to ask, to pay over twelve; whether he is on his own, to ask again, and for a quarter off: in seconds. */
-const ASK = { ask: 1, twelve: 2, own: 3.75, again: 5, quarter: 5.7 };
+const ASK = { ask: 1.36, twelve: 2.15, own: 4.1, again: 5.4, quarter: 5.95 };
 function room(px) {
   // inside his house: round, lit, and for one
   px.rect(0, 0, 107, 61, SHELL2); px.ellipse(53, 32, 62, 34, SHELL); px.ellipse(53, 33, 58, 31, '#f7dcae'); px.rect(0, 50, 107, 11, '#a8673c'); px.rect(0, 50, 107, 1, '#c98a55');
@@ -211,7 +211,7 @@ function slug(px, x, y, sec, { z = 1, look = 0 } = {}) {
 function drink(px, x, y) { px.outlined(() => px.poly([[x - 5, y - 9], [x + 5, y - 9], [x + 3, y], [x - 3, y]], '#ff9a3c')); px.rect(x - 4, y - 8, 1, 7, '#ffd08a'); px.line(x + 2, y - 9, x + 5, y - 17, WH); px.outlined(() => px.poly([[x - 9, y - 12], [x - 2, y - 17], [x + 3, y - 11]], '#e85a9a')); px.line(x - 3, y - 14, x - 1, y - 6, '#8a5a34'); }
 function note(px, x, y) { px.outlined(() => px.poly([[x, y + 1], [x + 64, y - 1], [x + 65, y + 21], [x + 1, y + 23]], YEL)); px.poly([[x, y + 1], [x + 64, y - 1], [x + 64, y], [x, y + 2]], '#fff0b0'); words(px, 'PAY OR RING', x + 32.5, y + 4, K, { middle: true }); words(px, 'IN 7 DAYS', x + 32.5, y + 13, RED2, { middle: true }); }
 /** When each thing to do is said, in seconds: pay it, ring them, within seven days. */
-const LAST = { pay: 0.35, ring: 1.1, days: 1.9 };
+const LAST = { pay: 0.35, ring: 0.92, days: 1.6 };
 function last(px, sec, at) {
   if (sec > 3.3 && sec < 6.75) {
     lawn(px, sec, { y: 54 }); px.outlined(() => px.ellipse(9, 9, 6, 6, YEL), '#f0a72e'); tortoise(px, -30 + (sec - 3.3) * 46, sec); drink(px, 92, 52); px.outlined(() => px.rect(82, 53, 19, 2, '#9a6a3e')); px.rect(90, 55, 3, 6, '#9a6a3e');

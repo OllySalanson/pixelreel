@@ -148,7 +148,7 @@ export function photo(px, sec, { alive = true, end = false, gone = 0.2, pass = 0
       dogHead(px, x + 11, y - 36 + (alive ? Math.floor(sec * 4) % 2 : 0), { ear: [0.1, 0.1], mouth: 'pant', wag: Math.round(Math.sin(sec * 9)), look: [-1, 0], brow: 1 });
       px.outlined(() => { px.rect(x + 2, y - 29 + 3, 22, 8, '#59617a'); }); px.rect(x + 2, y - 26, 22, 1, '#7c86a2');
       px.outlined(() => px.ellipse(x - 13, y - 21, 10, 7, CAT)); wheelAt(px, x - 13, y - 22, 0, '#e8eaf2'); belt(px, x - 25, y - 34, x - 17, y - 28);
-      catHead(px, x - 13, y - 33, { lid: sec % 2.4 > 2.25 ? 3 : 2 });
+      catHead(px, x - 13, y - 33, { lid: sec % 2.4 > 2.25 ? 3 : 2, ...cat });
       return;
     }
     px.outlined(() => px.ellipse(x + 14, y - 21, 10, 7, CAT)); belt(px, x + 24, y - 32, x + 8, y - 22);
@@ -274,7 +274,7 @@ function gran(px, cx, cy, look, sec) {   // and somebody who has brought her kni
   const k = Math.floor(sec * 6) % 2; px.outlined(() => px.rect(cx - 6, cy + 20, 12, 8, YEL)); for (let i = 0; i < 6; i++) px.rect(cx - 6 + i * 2, cy + 20 + (i % 2), 1, 8, '#d99a1c'); px.line(cx - 9, cy + 15 + k, cx + 2, cy + 21, '#c9ced8'); px.line(cx + 9, cy + 16 - k, cx - 2, cy + 21, '#c9ced8');
 }
 /** When each thing in "It's a hundred pounds and three points, at least. Or, they might offer you a course instead" is said, in seconds. */
-const COSTS = { pounds: 0.55, points: 1.5, least: 2.3, or: 3.2 };
+const COSTS = { pounds: 0.6, points: 1.6, least: 3.0, or: 3.45 };
 function price(px, sec) {   // what it costs, one thing on top of another
   px.rect(0, 0, 107, 61, '#e9b9a0'); for (let i = 0; i < 14; i++) px.rect(i * 8 + 3, 0, 1, 61, '#dfa78b');
   const hits = [COSTS.pounds, COSTS.points, COSTS.least], jolt = hits.some((s) => sec >= s && sec < s + 0.12) ? 1 : 0, n = hits.filter((s) => sec >= s).length, y = 4 + jolt;
@@ -282,7 +282,7 @@ function price(px, sec) {   // what it costs, one thing on top of another
   if (n > 0) words(px, '£100', 36.5, y + 15, RED, { middle: true, size: 2 }); if (n > 1) words(px, '3 POINTS', 36.5, y + 34, K, { middle: true });
   if (n > 2) { px.outlined(() => px.poly([[4, y + 45], [68, y + 43], [69, y + 54], [5, y + 56]], YEL)); words(px, 'AT LEAST', 36.5, y + 46, K, { middle: true }); }
   const y1 = 28 + n + jolt; dogSit(px, 87, y1, 0);
-  dogHead(px, 87, y1, { ear: n < 1 ? [0.35, 0.35] : jolt ? [0.5, 0.5] : [0, 0], mouth: n < 1 ? 'smile' : 'gulp', look: [-1, n > 1 ? 0.5 : 0], brow: n < 1 ? 0 : 2 });
+  dogHead(px, 87, y1, { ear: n < 1 ? [0.35, 0.35] : jolt ? [0.5, 0.5] : [0, 0], mouth: n < 1 ? 'smile' : 'gulp', look: sec > COSTS.points + 0.6 && sec < COSTS.least - 0.15 ? [0, 0] : [-1, n > 1 ? 0.5 : 0], brow: n < 1 ? 0 : 2, shut: sec > COSTS.points + 0.95 && sec < COSTS.points + 1.1 });
 }
 function course(px, sec, at) {
   if (sec < COSTS.or) { price(px, sec); return; }
@@ -382,7 +382,7 @@ function postbox(px, sec, at) {
 }
 function home(px, sec, at) {
   const note = at(4.35, 4.55);
-  photo(px, Math.min(sec, 4.2), { alive: sec < 4.2, end: true, gone: sec < 4.2 ? 0.2 + (sec - 4.2) * 1.5 + 9 : 0.2, pass: sec < 4.2 ? Math.min(0, -1 + clamp((sec - 3.55) / 0.65)) || -0.001 : 0 });
+  photo(px, Math.min(sec, 4.2), { alive: sec < 4.2, end: true, cat: sec > 5.85 ? { lid: 4 } : sec > 5.3 ? { lid: 1, look: [1, 0] } : {}, gone: sec < 4.2 ? 0.2 + (sec - 4.2) * 1.5 + 9 : 0.2, pass: sec < 4.2 ? Math.min(0, -1 + clamp((sec - 3.55) / 0.65)) || -0.001 : 0 });
   if (sec >= 4.2 && sec < 4.3) bleach(px, true); else if (sec >= 4.3 && sec < 4.4) bleach(px, false);
   if (sec >= 4.2) { px.rect(0, 0, 107, 2, WH); px.rect(0, 59, 107, 2, WH); px.rect(0, 0, 2, 61, WH); px.rect(105, 0, 2, 61, WH); }
   if (note > 0) { const y = 38 + 26 * (1 - note); px.outlined(() => px.poly([[6, y + 1], [77, y - 1], [78, y + 20], [7, y + 22]], YEL)); px.poly([[6, y + 1], [77, y - 1], [77, y], [6, y + 2]], '#fff0b0'); words(px, 'SEND IT BACK', 42, y + 3, K, { middle: true }); words(px, 'IN 28 DAYS', 42, y + 12, RED2, { middle: true }); }
