@@ -78,7 +78,7 @@ function scientist(px, x, y, who, { way = -1, back = false, down = false, hand =
 
 /** 1: the animal, and what it does. */
 function first(px, s) {
-  bush(px); gum(px, 92, 46, 34);
+  bush(px); gum(px, 102, 46, 36);
   const drops = [0.62, 2.5, 3.5], going = drops.some((d) => s > d - 0.45 && s < d), just = drops.some((d) => s >= d && s < d + 0.25);
   drops.forEach((d, i) => {
     if (s < d) return;
@@ -230,7 +230,7 @@ function slope(px, s) {
   // the other one was minding the round one
   const chase = s > 4.6 ? (s - 4.6) * 44 : 0;
   if (s < 5.6) scientist(px, 98 + chase, 56, 1, { way: s > 4.45 ? 1 : -1, sad: true, down: s > 3 && s < 4.45, hand: s > 4.6 ? 1 : 0 });
-  if (s > 5.1) { px.label('still going', 88, 32); px.outlined(() => px.poly([[98, 38], [104, 41], [98, 44]], '#e2483d')); px.outlined(() => px.rect(88, 40, 10, 3, '#e2483d')); }
+  if (s > 5.1) { px.label('off it goes', 88, 32); px.outlined(() => px.poly([[98, 38], [104, 41], [98, 44]], '#e2483d')); px.outlined(() => px.rect(88, 40, 10, 3, '#e2483d')); }
 }
 
 /** 6: the prize, and the telephone. */

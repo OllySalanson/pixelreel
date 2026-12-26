@@ -1,11 +1,15 @@
-// "Which army went to war with 80 men and came home with 81?" A film for somebody who came for fun.
-import { BLUE, GREY, K, R, bands, clamp, ease, land, lerp, mountain, moved, number, snowfall, soldier, some } from '../../answers/film.mjs';
+// "Which army went to war with 80 men and came home with 81?" A film for whoever came for fun.
+// Checked at its sources: J. Ospelt's history of the contingent in the yearbook of Liechtenstein's historical society, volume 24 (1924): dark blue cloth uniforms, put on outside Bludenz because a band was waiting,
+// which played for them in the square; an Austrian lieutenant, with them in the field, who was to see them home. The newspaper lie:zeit, 11 August 2026: the day of rest after that first day, the frozen rifles, the attack
+// that never came. The country's own historical encyclopedia, "Militär": no fighting, and no army from 12 February 1868. How many went is told as 80 and as 81, so it is "about eighty", and one more coming home is "the story goes".
+import { BLUE, GREY, K, R, bands, clamp, ease, hatOn, land, lerp, mountain, moved, number, snowfall, soldier, some } from '../../answers/film.mjs';
 
 const SKY = [[9, '#8ec9ea'], [9, '#a5d6ee'], [9, '#bfe3f1'], [10, '#d9eff2']];
 const ROCK = ['#7d8fae', '#64769a', '#ffffff', '#d5e2f2'];
 
 /** The gate the army goes out by: stone, with a board over it that says how many. */
-function gate(px, n, c = '#fff6dd') {
+function gate(px, n, c = '#fff6dd', word = 'out') {
+  px.label(word, 15, 24);
   px.outlined(() => {
     px.rect(0, 20, 29, 36, '#c9c0ac'); px.rect(24, 20, 5, 36, '#a89e8a'); px.rect(0, 20, 24, 1, '#e4dcc8');
   });
@@ -323,7 +327,7 @@ function friends(px, s) {
     px.outlined(() => { px.line(px0, py, px0 + 9, py + 2, '#f2b632', 2); px.ellipse(px0 + 12, py + 3, 4, 3, '#f2bf98'); px.poly([[px0 + 15, py], [px0 + 60, py + 6], [px0 + 60, py + 14], [px0 + 15, py + 6]], '#6d4a3a'); });
     px.set(px0 - 1, py, K);
   }
-  px.label('new friend', 48 + sway, 58);
+  px.label('new friend', 48 + R(sway), 54);
 }
 
 /** The army's hats, hung up for good, each on its own peg, and one more on a nail. */
@@ -369,14 +373,16 @@ const SCENES = [
   // 1. In 1866, tiny Liechtenstein sent eighty men to help Austria in a war.
   (s, px) => {
     atTheGate(px);
-    march(px, s, { from: -0.75, till: 3.9 });
-    const out = s < 1 ? 4 + s * 7 : s < 4.1 ? 11 + ((s - 1) / 3.1) ** 1.2 * 68 : 79;
-    if (s > 4.35) soldier(px, 8 + ease(s, 4.35, 6.1) * 94, 54, s * 3.6, { look: 1, gun: false, hatOff: clamp((s - 4.75) * 9, 0, 16), arm: 'wave' });
-    const done = s > 4.75;
-    gate(px, done ? 80 : Math.floor(out), done ? '#ffd23f' : '#fff6dd');
-    clerk(px, s, { look: s > 5.7 ? 0 : -1, tick: s < 5.7 ? s : 0, brow: s > 4.4 && s < 5.7 ? 2 : 0, blink: (s > 2.1 && s < 2.25) || (s > 5.6 && s < 5.75) });
+    march(px, s, { from: -0.75, till: 2.5 });
+    // the last of them, late, and the wind has his hat: it comes down on the wrong head
+    const x = 8 + ease(s, 2.75, 5.0) * 94, done = s > 3.2, fly = clamp((s - 3.35) / 1.25), landed = s > 4.6;
+    if (s > 2.75) soldier(px, x, 54, s * 3.6, { look: 1, gun: false, hat: s < 3.35, arm: 'wave' });
+    gate(px, done ? 80 : Math.floor(Math.min(79, 4 + (s / 3) ** 1.35 * 75)), done ? '#ffd23f' : '#fff6dd');
+    clerk(px, s, { look: s > 5.35 ? 1 : -1, tick: s < 4.6 ? s : 0, brow: s > 3.3 && s < 4.6 ? 2 : landed && s < 5.1 ? 3 : 0, blink: (s > 1.6 && s < 1.72) || (s > 4.6 && s < 4.95) || (s > 5.8 && s < 5.92) });
+    if (s > 3.35 && fly < 0.55) px.outlined(() => hatOn(px, lerp(30, 88, fly), 33 - Math.sin(fly * 2.2) * 26, 1, BLUE));
+    else if (fly >= 0.55) smallHat(px, lerp(62, 88, (fly - 0.55) / 0.45), fly < 1 ? lerp(6, 15, ((fly - 0.55) / 0.45) ** 2) : 15);
     px.label('1866', 45, 5);
-  }  ,
+  },
   // 2. On day one, a town threw them a party. Day two was cancelled.
   (s, px) => (s < 3.25 ? party(px, s) : morning(px, s - 3.25)),
   // 3. They had a mountain to guard. It was August, and their rifles froze. Nobody came.
@@ -390,7 +396,7 @@ const SCENES = [
     const x = s < 5.0 ? lerp(74, 51, ease(s, 4.1, 5.0)) : s < 6.1 ? 51 : lerp(51, 10, ease(s, 6.1, 7.6)), still = s > 5.0 && s < 6.1;
     if (s > 4.1) soldier(px, x, 54, still ? 0 : s * 1.9, { look: 1, way: -1, dress: GREY, gun: false, pack: false, arm: 'wave', bow: still });
     const n = s > 4.6 ? 81 : s > 3.8 ? 80 : s > 3.35 ? 79 : Math.min(78, Math.floor(4 + (s / 3.3) ** 1.2 * 75));
-    gate(px, n, n === 81 ? '#ffd23f' : n === 80 ? '#a6e88a' : '#fff6dd');
+    gate(px, n, n === 81 ? '#ffd23f' : n === 80 ? '#a6e88a' : '#fff6dd', 'back');
     clerk(px, s, { look: s > 3.95 && s < 4.4 ? 0 : s > 6.3 ? 1 : -1, tick: s < 3.95 ? s : 0, down: ease(s, 3.95, 4.35), brow: s > 4.7 ? 3 : 0, blink: (s > 1.7 && s < 1.85) || (s > 5.2 && s < 5.32) || (s > 5.45 && s < 5.57) });
   },
   // 5. They'd made a friend. An Austrian officer really was sent to walk them home.

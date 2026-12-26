@@ -78,7 +78,8 @@ export function soldier(px, x, y, step, { way = 1, look = 0, dress = BLUE, gun =
   if (hat && hatOff) px.outlined(() => hatOn(px, x - way * hatOff, y - 21 - hatOff * 0.6, way, dress));
 }
 
-function hatOn(px, x, y, way, dress) {
+/** A small soldier's hat, its brim on y. */
+export function hatOn(px, x, y, way, dress) {
   const at = (d, j, w, h, c) => px.rect(way > 0 ? x + d : x - d - w + 1, y + j, w, h, c);
   if (dress.feathers) {
     at(-3, 0, 8, 1, dress.hat); at(-1, -3, 4, 3, dress.hat); at(-1, -1, 4, 1, '#3f9a4e');

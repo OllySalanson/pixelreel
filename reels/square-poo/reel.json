@@ -2,6 +2,7 @@
  "format": "pixelreel/1",
  "title": "Why is wombat poo square?",
  "transition": "cut",
+ "captions": "typewriter",
  "scenes": [
   {
    "title": "This is a wombat",
@@ -131,7 +132,7 @@
   },
   {
    "title": "Looking for the square bit",
-   "caption": "They scanned one. Its bottom is round, like everybody's.",
+   "caption": "Scientists scanned one, to check. Its bottom is round, like everybody's.",
    "say": "Scientists scanned one, to check. Its bottom is round, like everybody's.",
    "picture": {
     "type": "drawn",
@@ -261,8 +262,8 @@
   },
   {
    "title": "Inside a wombat",
-   "caption": "Stiff sides, stretchy sides, 100,000 squeezes: corners.",
-   "say": "Its gut is stiff on two sides and stretchy on the others. A hundred thousand squeezes later: corners.",
+   "caption": "Its gut is stiff in some parts and stretchy in others. About a hundred thousand squeezes later: corners.",
+   "say": "Its gut is stiff in some parts and stretchy in others. About a hundred thousand squeezes later: corners.",
    "picture": {
     "type": "drawn",
     "colours": [
@@ -405,8 +406,8 @@
   },
   {
    "title": "What it is for",
-   "caption": "On a rock, it says: I live here. A round one might roll away.",
-   "say": "Wombats leave them on rocks, to say: I live here. A round one might roll away.",
+   "caption": "Wombats leave them on rocks, perhaps to say: I live here. A round one might roll away.",
+   "say": "Wombats leave them on rocks, perhaps to say: I live here. A round one might roll away.",
    "picture": {
     "type": "drawn",
     "colours": [
@@ -545,8 +546,8 @@
   },
   {
    "title": "The dough test",
-   "caption": "On a slope, the square ones stopped sooner.",
-   "say": "So the scientists made some out of dough, and dropped them on a slope. The square ones stopped sooner.",
+   "caption": "So the scientists made some out of dough, and dropped them on a slope. The square ones didn't get as far.",
+   "say": "So the scientists made some out of dough, and dropped them on a slope. The square ones didn't get as far.",
    "picture": {
     "type": "drawn",
     "colours": [
@@ -691,7 +692,7 @@
   },
   {
    "title": "The prize",
-   "caption": "They won an Ig Nobel prize. Imagine ringing your mum.",
+   "caption": "They won a prize, called the Ig Nobel. Imagine ringing your mum.",
    "say": "They won a prize, called the Ig Nobel. Imagine ringing your mum.",
    "picture": {
     "type": "drawn",

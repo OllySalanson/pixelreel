@@ -2,11 +2,12 @@
  "format": "pixelreel/1",
  "title": "Which army went to war with 80 men and came home with 81?",
  "transition": "cut",
+ "captions": "typewriter",
  "scenes": [
   {
    "title": "80 men set off",
-   "caption": "1866. Tiny Liechtenstein sends 80 men to help Austria in a war.",
-   "say": "In 1866, tiny Liechtenstein sent eighty men to help Austria in a war.",
+   "caption": "In 1866, tiny Liechtenstein sent about eighty men to help Austria in a war.",
+   "say": "In 1866, tiny Liechtenstein sent about eighty men to help Austria in a war.",
    "picture": {
     "type": "drawn",
     "colours": [
@@ -172,8 +173,8 @@
   },
   {
    "title": "The first two days",
-   "caption": "Day one: a party. Day two: cancelled.",
-   "say": "On day one, a town threw them a party. Day two was cancelled.",
+   "caption": "On day one, they were thrown a party. Day two was cancelled.",
+   "say": "On day one, they were thrown a party. Day two was cancelled.",
    "picture": {
     "type": "drawn",
     "colours": [
@@ -358,7 +359,7 @@
   },
   {
    "title": "On guard, in August",
-   "caption": "It was August. Their rifles froze. Nobody came.",
+   "caption": "They had a mountain to guard. It was August, and their rifles froze. Nobody came.",
    "say": "They had a mountain to guard. It was August, and their rifles froze. Nobody came.",
    "picture": {
     "type": "drawn",
@@ -526,7 +527,7 @@
   },
   {
    "title": "Counting them back in",
-   "caption": "The story goes that somebody counted. 79. 80. 81.",
+   "caption": "The story goes that back home, somebody counted. Seventy-nine. Eighty. Eighty-one.",
    "say": "The story goes that back home, somebody counted. Seventy-nine. Eighty. Eighty-one.",
    "picture": {
     "type": "drawn",
@@ -707,8 +708,8 @@
   },
   {
    "title": "One new friend",
-   "caption": "An Austrian officer really was sent to walk them home.",
-   "say": "They'd made a friend. An Austrian officer really was sent to walk them home.",
+   "caption": "They'd made a friend. An Austrian officer really was sent to see them home.",
+   "say": "They'd made a friend. An Austrian officer really was sent to see them home.",
    "picture": {
     "type": "drawn",
     "colours": [
@@ -824,188 +825,188 @@
      {
       "text": "new friend",
       "x": 48,
-      "y": 58,
+      "y": 54,
       "to": 0.007
      },
      {
       "text": "new friend",
       "x": 49,
-      "y": 58,
+      "y": 54,
       "from": 0.007,
       "to": 0.037
      },
      {
       "text": "new friend",
       "x": 50,
-      "y": 58,
+      "y": 54,
       "from": 0.037,
       "to": 0.125
      },
      {
       "text": "new friend",
       "x": 49,
-      "y": 58,
+      "y": 54,
       "from": 0.125,
       "to": 0.14
      },
      {
       "text": "new friend",
       "x": 48,
-      "y": 58,
+      "y": 54,
       "from": 0.14,
       "to": 0.169
      },
      {
       "text": "new friend",
       "x": 47,
-      "y": 58,
+      "y": 54,
       "from": 0.169,
       "to": 0.184
      },
      {
       "text": "new friend",
       "x": 46,
-      "y": 58,
+      "y": 54,
       "from": 0.184,
       "to": 0.272
      },
      {
       "text": "new friend",
       "x": 47,
-      "y": 58,
+      "y": 54,
       "from": 0.272,
       "to": 0.301
      },
      {
       "text": "new friend",
       "x": 48,
-      "y": 58,
+      "y": 54,
       "from": 0.301,
       "to": 0.316
      },
      {
       "text": "new friend",
       "x": 49,
-      "y": 58,
+      "y": 54,
       "from": 0.316,
       "to": 0.345
      },
      {
       "text": "new friend",
       "x": 50,
-      "y": 58,
+      "y": 54,
       "from": 0.346,
       "to": 0.434
      },
      {
       "text": "new friend",
       "x": 49,
-      "y": 58,
+      "y": 54,
       "from": 0.434,
       "to": 0.448
      },
      {
       "text": "new friend",
       "x": 48,
-      "y": 58,
+      "y": 54,
       "from": 0.449,
       "to": 0.478
      },
      {
       "text": "new friend",
       "x": 47,
-      "y": 58,
+      "y": 54,
       "from": 0.478,
       "to": 0.493
      },
      {
       "text": "new friend",
       "x": 46,
-      "y": 58,
+      "y": 54,
       "from": 0.493,
       "to": 0.581
      },
      {
       "text": "new friend",
       "x": 47,
-      "y": 58,
+      "y": 54,
       "from": 0.581,
       "to": 0.61
      },
      {
       "text": "new friend",
       "x": 48,
-      "y": 58,
+      "y": 54,
       "from": 0.61,
       "to": 0.625
      },
      {
       "text": "new friend",
       "x": 49,
-      "y": 58,
+      "y": 54,
       "from": 0.625,
       "to": 0.654
      },
      {
       "text": "new friend",
       "x": 50,
-      "y": 58,
+      "y": 54,
       "from": 0.654,
       "to": 0.743
      },
      {
       "text": "new friend",
       "x": 49,
-      "y": 58,
+      "y": 54,
       "from": 0.743,
       "to": 0.757
      },
      {
       "text": "new friend",
       "x": 48,
-      "y": 58,
+      "y": 54,
       "from": 0.757,
       "to": 0.787
      },
      {
       "text": "new friend",
       "x": 47,
-      "y": 58,
+      "y": 54,
       "from": 0.787,
       "to": 0.801
      },
      {
       "text": "new friend",
       "x": 46,
-      "y": 58,
+      "y": 54,
       "from": 0.801,
       "to": 0.89
      },
      {
       "text": "new friend",
       "x": 47,
-      "y": 58,
+      "y": 54,
       "from": 0.89,
       "to": 0.919
      },
      {
       "text": "new friend",
       "x": 48,
-      "y": 58,
+      "y": 54,
       "from": 0.919,
       "to": 0.934
      },
      {
       "text": "new friend",
       "x": 49,
-      "y": 58,
+      "y": 54,
       "from": 0.934,
       "to": 0.963
      },
      {
       "text": "new friend",
       "x": 50,
-      "y": 58,
+      "y": 54,
       "from": 0.963
      }
     ],
@@ -1013,8 +1014,8 @@
    }
   },
   {
-   "title": "Ahead by one",
-   "caption": "1868: no more army. It quit while it was ahead. By one.",
+   "title": "The end of the army",
+   "caption": "Within two years, the country gave up its army for good. It quit while it was ahead. By one.",
    "say": "Within two years, the country gave up its army for good. It quit while it was ahead. By one.",
    "picture": {
     "type": "drawn",
