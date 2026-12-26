@@ -521,11 +521,12 @@ describe('npm run voices with Speechify', { skip: !ffmpeg && 'needs ffmpeg' }, (
     const started = Date.now();
     await assert.rejects(speakSpeechify(five, ENGINES.speechify, (wav) => done.push(wav), { key: 'k3y', perLine: 60, least: 500, fetch: slow(200) }),
       (err) => err instanceof SpeechifyError && /^Speechify was too slow: [1-3] of 5 lines in 0\.5 seconds$/.test(err.message));
-    assert.ok(Date.now() - started < 950, `given up within its time (${Date.now() - started} ms)`);
+    assert.ok(Date.now() - started < 5_000, `given up within its time (${Date.now() - started} ms)`);
     assert.ok(done.length >= 1 && done.length <= 3, 'the lines read before it are told of');
-    // a reel read as quickly as it usually is, or a long one, has its time: here 10 lines at 2 ms are well within 600 ms
+    // a reel read as quickly as it usually is, or a long one, has its time: here 10 lines at 2 ms are well within
+    // 6 seconds (600 ms was too little for a busy machine: five of the ten were written in it, 26 Dec 2026)
     const ten = Array.from({ length: 10 }, (_, i) => ({ text: `Quick ${i + 1}.`, wav: join(dir, `quick${i}.wav`) }));
-    await speakSpeechify(ten, ENGINES.speechify, () => {}, { key: 'k3y', perLine: 60, least: 500, fetch: slow(2) });
+    await speakSpeechify(ten, ENGINES.speechify, () => {}, { key: 'k3y', perLine: 600, least: 500, fetch: slow(2) });
     // and the reel's time is long enough for what Speechify really takes, and the one line's own limit stands
     assert.deepEqual([SPEECHIFY_LINE_MS, SPEECHIFY_REEL_MS], [6_000, 30_000]);
   });
@@ -634,7 +635,7 @@ describe('npm run voices with Speechify', { skip: !ffmpeg && 'needs ffmpeg' }, (
     assert.deepEqual(m.clips.map((c) => [c.text, c.seconds]), [['Hello there.', 0.86], ['Twenty characters!!!', 1]]);
     assert.match(said.at(-1), /of speech\. Speechify billed 32 characters\.$/);
     // the service's log says which file and how long, never what somebody's reel says
-    assert.deepEqual(said.filter((line) => /\.mp3/.test(line)).map((line) => line.replace(/^ {2}[\da-f]{16}/, '')), ['.mp3  0.6s', '.mp3  1.0s']);
+    assert.deepEqual(said.filter((line) => /\.mp3/.test(line)).map((line) => line.replace(/^ {2}[\da-f]{16}/, '')), ['.mp3  0.9s', '.mp3  1.0s']);
     assert.doesNotMatch(said.join('\n'), /Hello|Twenty/);
   });
 

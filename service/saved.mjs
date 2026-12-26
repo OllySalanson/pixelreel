@@ -274,6 +274,7 @@ export class Saved {
     this.meant = new Map();   // a question, tidied, that was found to mean the same as a kept one: that one's key
     this.offers = new Map();  // the things to try kept for each place, as last read: { at, list, kept } (offered(), lengths())
     this.long = new Map();    // and how long each was then, by place: lengths()
+    this.calm = new Map();    // how long each film kept for a thing to try is at the pace of today, by `<key>/<at>`: calmed()
   }
 
   /**
@@ -601,6 +602,35 @@ export class Saved {
     return known;
   }
 
+  /**
+   * Has every film kept for a thing to try put together (piece()) with every line at the pace of today (scripts/pace.mjs), one after another, in Peter's voice and that of whoever else has read all of it: the
+   * first to press one after the release of 26 Dec 2026 would have waited for its lines to be slowed. Once for each film, so a start after that only looks, and it gives way to every reel being made. Nothing
+   * is read aloud or written, and nothing is paid for. It learns how long each is now, for lengths(). How many it put together; never throws.
+   */
+  async calmed() {
+    let made = 0;
+    try {
+      const keys = await this.store.list(SAVED), there = (folder) => keys.includes(`${folder}/${READING}`);
+      for (const question of this.examples) {
+        while (this.reels.active.size) await this.wait(this.every);
+        const entry = await this.kept(question), copy = entry?.example ? await this.sound(entry) : null;
+        if (!copy) continue;
+        const { mended } = this.reels, mark = mended.mark(copy.reel), words = mended.respoken(copy.reel), copied = `${SAVED}/${entry.key}/${entry.at}`;
+        const of = words === copy.reel ? entry : { ...entry, taught: mended.taught(copy.reel, entry.taught) };
+        for (const who of new Set(['peter', readerOf(copy.manifest), this.reels.usual])) {
+          const whole = readAt(copied, mark, who);
+          if (who && !there(whole) && (who === 'peter' || who === readerOf(copy.manifest) || there(`${copied}${mark}.${who}`)) && (await this.pieced(entry, of, words, who, whole))) made++;
+          const { seconds } = (await this.json(`${whole}/${READING}`)) ?? {};
+          if (seconds) this.calm.set(`${entry.key}/${entry.at}`, seconds);   // whoever reads for somebody who chose nobody comes last
+        }
+      }
+    } catch (err) {
+      this.log(`saved: what is kept could not all be brought to a calm pace: ${err.stack ?? err}`);
+    }
+    if (made) this.log(`saved: ${made} ${made === 1 ? 'reading' : 'readings'} of what is kept put together at a calm pace, with nothing read aloud`);
+    return made;
+  }
+
   /** hand()'s and readRest()'s reading of kept `entry` by `narrator`, to be kept `under`: known as being read before anything is waited for, so that a press a moment after this one joins it. The reel being read, or null (readAfresh()). */
   async beginReading({ entry, at, of, raw, narrator, under, how, chosen, free }) {
     let begun = null;
@@ -904,7 +934,7 @@ export class Saved {
     const at = this.now(), memo = this.offers.get(place);
     if (memo && at - memo.at < OFFERED_MS) return memo.list;
     if (this.offers.size >= 300) this.offers.clear();   // one for each place there is, at most
-    const kept = readEach(this.examples, async (question) => { const entry = await this.offering(question, place); return entry ? [question, entry.seconds] : null; })
+    const kept = readEach(this.examples, async (question) => { const entry = await this.offering(question, place); return entry ? [question, this.calm.get(`${entry.key}/${entry.at}`) ?? entry.seconds] : null; })
       .then((all) => all.filter(Boolean))
       .catch((err) => {
         this.log(`saved: the things to try that are kept could not be read: ${err.stack ?? err}`);
