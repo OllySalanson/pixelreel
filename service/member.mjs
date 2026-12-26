@@ -126,7 +126,7 @@ export function plansHtml({ free, till }, { escape }) {
       <div class="sofa" id="sofa" data-seats="${Math.min(till.plans.length + 1, 4)}">
         <canvas aria-hidden="true"></canvas>
         <h1 id="plans-title">Prices</h1>
-        <p class="sofa-lead"><span>You ask.</span> <span>A cartoon answers.</span> <span>That's one reel.</span></p>
+        <p class="sofa-lead"><span>You ask.</span> <span>A cartoon answers.</span> <span>One reel, about a minute.</span></p>
         <p class="account-says" id="plans-says" role="status"></p>
         <figure class="sofa-asks" hidden><canvas width="107" height="61" aria-hidden="true"></canvas><figcaption>${escape(WALL[0].words)}</figcaption></figure>
         <ul class="seats" id="plans-list" role="list"${till.plans[0]?.prices ? ` data-zones="${escape(JSON.stringify(Object.fromEntries(Object.keys(till.plans[0].prices).map((country) => [country, ZONES[country]]))))}"` : ''}>

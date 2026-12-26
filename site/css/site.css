@@ -2519,7 +2519,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 html[data-paper="night"] .plans-page { --wall: #2a2547; --wall-line: #332d55; }
 .plans-page > .wrap:not(:has(> .till-pay:not([hidden]))) { display: none; }
 .plans-page > .wrap { padding-block: clamp(1.75rem, 4vw, 3.5rem) clamp(3rem, 6vw, 5rem); }
-.sofa { --more: calc(max(0px, 1rem - 16px) * 12); --cell: 2px; --film: 2px; --tall: 174; --ends: 1.1rem; --seats: 3; position: relative; display: grid; grid-template: auto auto auto minmax(calc(var(--cell) * var(--tall) + var(--more)), auto) auto / auto minmax(0, 1fr); padding: 0.6rem var(--ends) 3.25rem; }
+.sofa { --edge: 2px; --hangs: 1.05rem; --tag: 0.45rem; --more: calc(max(0px, 1rem - 16px) * 12); --cell: 2px; --film: 2px; --tall: 174; --ends: 1.1rem; --seats: 3; position: relative; display: grid; grid-template: auto auto auto minmax(calc(var(--cell) * var(--tall) + var(--more)), auto) auto / auto minmax(0, 1fr); padding: 0.6rem var(--ends) 3.25rem; }
 :root[data-font="opendyslexic"] .sofa { --more: calc(1.75rem + max(0px, 1rem - 16px) * 14); }   /* what they ask takes more lines, and so more of the wall, in wider letters or bigger ones */
 .sofa[data-seats="2"] { --seats: 2; }
 .sofa[data-seats="4"] { --seats: 4; }
@@ -2535,7 +2535,6 @@ html[data-paper="night"] .plans-page { --wall: #2a2547; --wall-line: #332d55; }
 .sofa-asks { position: absolute; z-index: 3; width: calc(var(--film) * 107); margin: 0; color: #1a1a24; background: var(--cream-on); box-shadow: 0 0 0 var(--cell) #1a1a24; pointer-events: none; }
 .sofa-asks[hidden] { display: none; }
 .sofa-asks > canvas { display: block; width: 100%; height: auto; aspect-ratio: 107 / 61; background: var(--velvet); image-rendering: pixelated; }
-.sofa-asks[data-asked] > canvas { display: none; }
 .sofa-asks > figcaption { display: grid; place-items: center; box-sizing: border-box; min-height: 2.85rem; padding: 0.2rem 0.4rem 0.3rem; font-size: 1.0625rem; font-weight: 700; line-height: 1.2; text-align: center; text-wrap: balance; }
 .seats { position: relative; z-index: 1; grid-area: 5 / 1 / 6 / -1; display: grid; grid-template: auto auto auto 1fr / repeat(var(--seats), minmax(0, 1fr)); min-height: 13.25rem; margin: 0; padding: 0; list-style: none; }
 .sofa:not([data-drawn]) > .seats { background: var(--velvet); }
@@ -2575,21 +2574,25 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
 /* bigger letters, or wider ones, on a phone: what a reel is goes under the big word, not down the side of it a word at a time */
 @container plans (width < 22rem) { .sofa-lead { grid-area: 2 / 1 / 3 / -1; margin: 0.35rem 0 0; } }
 @container plans (width < 40rem) { :root[data-font="opendyslexic"] .sofa-lead { grid-area: 2 / 1 / 3 / -1; margin: 0.35rem 0 0; } }
+/* how many and what they cost, on a paper price tag that hangs from the seam of the seat: dark on white is read first, whatever is drawn over it */
+.seat { position: relative; padding-top: var(--hangs); }
+.seat:not(.seat-mine) > :is(.btn, .seat-have) { margin-top: calc(var(--tag) + 0.5rem); }
+.seat:not(.seat-mine)::before { content: ''; position: absolute; z-index: -1; grid-area: 1 / 1 / 3 / 2; inset: calc(-1 * var(--tag)) 0; width: calc(100% - 0.4rem); max-width: 17rem; margin-inline: auto; padding: var(--edge); background: linear-gradient(#fffcf2, #fffcf2) content-box, #141b2d; clip-path: polygon(var(--edge) 0, calc(100% - var(--edge)) 0, calc(100% - var(--edge)) var(--edge), 100% var(--edge), 100% calc(100% - var(--edge)), calc(100% - var(--edge)) calc(100% - var(--edge)), calc(100% - var(--edge)) 100%, var(--edge) 100%, var(--edge) calc(100% - var(--edge)), 0 calc(100% - var(--edge)), 0 var(--edge), var(--edge) var(--edge)); }
+.seat:not(.seat-mine)::after { content: ''; position: absolute; z-index: -1; top: 0; left: calc(50% - var(--edge) / 2); width: var(--edge); height: calc(var(--hangs) - var(--tag)); background: #fffcf2; }
+.seat:not(.seat-mine) > :is(.seat-many, .seat-price) { color: #141b2d; }
 /* a phone whose browser's own bars leave little of it: every key still on the first screen */
 @media (max-height: 44rem) { @container plans (width < 40rem) {
-  .sofa { --film: 1.5px; --tall: 156; padding-top: 0.4rem; }
+  .sofa { --film: 1.5px; --tall: 156; --hangs: 0.8rem; --tag: 0.35rem; padding-top: 0.4rem; }
   .sofa-asks > figcaption { font-size: 0.9375rem; }
   #plans-title { font-size: clamp(2rem, 10cqi, 3.4rem); }
-  .seat { padding-top: 0.65rem; }
   .seat-price { margin-top: 0.3rem; }
-  .seat > .btn { margin-top: 0.5rem; }
 } }
 @container plans (width < 21rem) { .sofa { --film: 1.5px; } }
 @container plans (width >= 640px) {
-  .sofa { --cell: 3px; --film: 3px; --tall: 168; --ends: 3.5rem; padding-top: 1.25rem; }
+  .sofa { --edge: 3px; --hangs: 1.75rem; --tag: 0.6rem; --cell: 3px; --film: 3px; --tall: 168; --ends: 3.5rem; padding-top: 1.25rem; }
 }
 @container plans (width >= 40rem) {
-  .seat { padding: 2.25rem 0.75rem 0.25rem; }
+  .seat { padding: var(--hangs) 0.75rem 0.25rem; }
   .seat-many { font-size: 1.375rem; }
   .seat-price { margin-top: 0.35rem; font-size: 1.25rem; }
   .seat-price strong { display: inline; font-size: min(3.25rem, 5cqi); }
@@ -2613,7 +2616,7 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
   #plans-says { grid-column: 1; max-width: 34rem; }
   [data-late] .sofa > #plans-title#plans-title { max-width: none; font-size: 4.6cqi; }
 }
-@media (max-height: 47rem) { @container plans (width >= 1000px) { .sofa { --film: 1.5px; --tall: 102; padding-top: 1rem; } .sofa-asks > figcaption { font-size: 0.9375rem; } .seat { padding-top: 1.5rem; } } }   /* a laptop's window: what they ask is beside their heads */
+@media (max-height: 47rem) { @container plans (width >= 1000px) { .sofa { --film: 1.5px; --tall: 102; padding-top: 1rem; } .sofa-asks > figcaption { font-size: 0.9375rem; } .sofa { --hangs: 1.3rem; --tag: 0.45rem; } } }   /* a laptop's window: what they ask is beside their heads */
 @media (min-height: 54rem) { @container plans (width >= 1360px) { .sofa { --cell: 4px; --tall: 126; } } }
 @media (min-height: 60rem) { @container plans (width >= 1760px) {
   .sofa { --cell: 5px; --film: 3px; --tall: 130; --ends: 6rem; }
@@ -2627,17 +2630,16 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
 } }
 /* a phone on its side: everything as low as it goes, and what they ask is small, and beside their heads */
 @media (max-height: 30rem) { @container plans (640px <= width < 1000px) {
-  .sofa { --cell: 2px; --film: 1px; --tall: 102; --ends: 2.5rem; padding-top: 0.5rem; }
+  .sofa { --edge: 2px; --hangs: 0.9rem; --tag: 0.35rem; --cell: 2px; --film: 1px; --tall: 102; --ends: 2.5rem; padding-top: 0.5rem; }
   .sofa-asks > figcaption { min-height: 0; font-size: 0.9375rem; }
   #plans-title { font-size: 2rem; }
-  .seat { padding-top: 1rem; }
 } }
 /* the biggest letters on a phone, or a browser at 200%: a seat over a seat, each as wide as the sofa */
 @container plans (width < 19.5rem) {
   .sofa { --cell: 2px; --ends: 0.75rem; }
   .seats { display: block; }
-  .seat, [data-alone] .seat-mine { display: grid; grid-template-rows: none; padding-block: 1.4rem 1rem; }
-  .seat > * { grid-row: auto !important; }
+  .seat, [data-alone] .seat-mine { display: grid; grid-template-rows: repeat(4, auto); padding-block: 1.4rem 1rem; }
+  .sofa { --hangs: 1.4rem; }
   .seat-price strong, .seat[data-lasts] .seat-price strong, :root[data-font="opendyslexic"] .seat[data-lasts] .seat-price strong { display: inline; font-size: 2.2rem; }
 }
 @container plans (width < 280px) { .sofa { --cell: 1px; --film: 1.5px; } }
