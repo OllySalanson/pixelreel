@@ -129,7 +129,7 @@ function scan(px, s) {
 /** 3: from the inside. */
 function gut(px, s) {
   px.rect(0, 0, px.W, 61, '#7a2f45'); for (let i = 0; i < 26; i++) px.ellipse(some(i) * 107, some(i + 40) * 61, 2 + some(i + 9) * 4, 1.5, i % 2 ? '#8a3a50' : '#6d283d');
-  const rate = s < 3.4 ? 2.6 : lerp(2.6, 15, ease(s, 3.4, 4.6)), beat = s < 5.19 ? (Math.sin(s * rate) + 1) / 2 : 0, cx = 32, cy = 31, sq = clamp((s - 3.5) / 1.6), done = s > 5.19;
+  const rate = s < 3.5 ? 2.6 : lerp(2.6, 15, ease(s, 3.5, 4.8)), beat = s < 5.49 ? (Math.sin(s * rate) + 1) / 2 : 0, cx = 32, cy = 31, sq = clamp((s - 3.6) / 1.85) ** 2, done = s > 5.49;
   const hx = 16, hy = 15 - beat * 3.5;
   // stretchy above and below, stiff at the sides
   px.outlined(() => { px.ellipse(cx, cy, 29, 27, '#e58a96'); });
@@ -146,23 +146,23 @@ function gut(px, s) {
   for (const k of [-1, 1]) { const y = cy + k * 20 - (k > 0 ? 1 : 0) - k * beat * 2; px.rect(cx - 5, y - 1, 3, 1, K); px.rect(cx + 3, y - 1, 3, 1, K); px.set(cx - 6, y, K); px.set(cx - 2, y, K); px.set(cx + 2, y, K); px.set(cx + 6, y, K); px.rect(cx - 1, y + 1, 3, 2, '#a83a4e'); }
   if (s > 0.75) { px.line(cx + hx + 9, 43, 72, 47, '#fff6dd'); px.label('stiff', 83, 48); }
   if (s > 1.8) { px.line(cx + 17, 11, 68, 9, '#fff6dd'); px.label('stretchy', 85, 9); }
-  if (s > 3.4) { const n = R(clamp((s - 3.45) / 1.55) ** 2.2 * 100000); px.outlined(() => px.rect(63, 17, 44, 21, '#2f3a4d')); number(px, done ? '100,000' : n >= 1000 ? `${Math.floor(n / 1000)},${String(n % 1000).padStart(3, '0')}` : n, 85, 19, done ? '#ffd23f' : '#fff6dd', 1); px.label('squeezes', 85, 32); }
-  if (done) { px.label('corners', cx, cy + 2); const u = clamp((s - 5.19) * 3); if (u < 1) for (const [i, j] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) px.rect(cx + i * (10 + u * 6) - 1, cy + j * (10 + u * 6) - 1, 3, 3, '#ffffff'); }
+  if (s > 3.45) { const n = R(clamp((s - 3.5) / 1.9) ** 2.2 * 100000); px.outlined(() => px.rect(63, 17, 44, 21, '#2f3a4d')); number(px, done ? '100,000' : n >= 1000 ? `${Math.floor(n / 1000)},${String(n % 1000).padStart(3, '0')}` : n, 85, 19, done ? '#ffd23f' : '#fff6dd', 1); px.label('squeezes', 85, 32); }
+  if (done) { px.label('corners', cx, cy + 2); const u = clamp((s - 5.49) * 3); if (u < 1) for (const [i, j] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) px.rect(cx + i * (10 + u * 6) - 1, cy + j * (10 + u * 6) - 1, 3, 3, '#ffffff'); }
 }
 
 /** 4: what it is for, and why a round one would be no use. */
 function rocks(px, s) {
-  if (s < 3.35) {
+  if (s < 3.85) {
     bush(px); gum(px, 14, 45, 30);
     px.outlined(() => px.poly([[33, 58], [36, 44], [43, 39], [60, 39], [67, 45], [70, 58]], '#a3a0ab')); px.poly([[60, 39], [67, 45], [70, 58], [60, 58]], '#7f7c8a'); px.rect(43, 39, 16, 1, '#c6c4cd');
     cube(px, 45, 29, 10);
     for (let i = 0; i < 3; i++) { const x = 44 + i * 6, k = Math.sin(s * 5 + i * 2); px.rect(x + k, 22 - i % 2, 1, 2, '#c9d98a'); px.rect(x - k, 19 - i % 2, 1, 2, '#c9d98a'); }
     const come = land(s, 0.2, 1.35);
-    wombat(px, lerp(150, 104, come), 58, { way: -1, step: s < 1.35 ? s * 16 : 0, eyes: s > 2.4 ? 'us' : 'open', nod: s > 1.4 && s < 2.2 ? Math.abs(Math.sin(s * 9)) * 2 : 0 });
-    if (s > 2.0) bubble(px, 50, 9, 46, 'I live here', 50, 24);
+    wombat(px, lerp(150, 104, come), 58, { way: -1, step: s < 1.35 ? s * 16 : 0, eyes: s > 3.1 ? 'us' : 'open', nod: s > 1.4 && s < 2.6 ? Math.abs(Math.sin(s * 9)) * 2 : 0 });
+    if (s > 2.3) bubble(px, 50, 9, 46, 'I live here', 50, 24);
     return;
   }
-  const u = s - 3.35, go = clamp((u - 0.5) / 1.8), cam = 150 * (go * go * (1.7 - 0.7 * go)), p = moved(px, -cam, 0);
+  const u = s - 3.85, go = clamp((u - 0.4) / 1.55), cam = 150 * (go * go * (1.7 - 0.7 * go)), p = moved(px, -cam, 0);
   // a hill, from its rock at the top to the picnic at the bottom
   const land1 = (x) => 36 + clamp((x - 58) / 130) * 14;
   bands(px, 0, [...SKIES, [17, '#c4e8ef']]);
@@ -184,7 +184,7 @@ function rocks(px, s) {
   p.outlined(() => { p.line(kx - 5, ky - 3 + g, kx - 1, ky - 7 + g * 2, C, 2); });
   if (woke) { p.ellipse(kx - 16, ky, 2, 3, '#ffffff'); p.rect(kx - 16, ky - 2, 2, 2, K); } else { p.rect(kx - 18, ky, 4, 1, K); for (let i = 0; i < 2; i++) { const v = (s * 0.8 + i / 2) % 1; p.rect(kx - 14 + v * 5, ky - 12 - v * 12, 3, 1, '#ffffff'); p.line(kx - 12 + v * 5, ky - 12 - v * 12, kx - 14 + v * 5, ky - 10 - v * 12, '#ffffff'); p.rect(kx - 14 + v * 5, ky - 9 - v * 12, 3, 1, '#ffffff'); } }
   // the picnic
-  const bx = 200, by = 50, hitCake = u > 2.3;
+  const bx = 200, by = 50, hitCake = u > 1.95;
   for (let i = 0; i < 12; i++) for (let j = 0; j < 3; j++) p.rect(bx - 24 + i * 5 + j, by + 2 + j * 3, 5, 3, (i + j) % 2 ? '#ffffff' : '#e2483d');
   [[bx - 24, 0], [bx + 28, 1]].forEach(([x, n]) => {
     const [skin, hair, top] = [['#f3c39c', '#8a4a2a', '#4d9be6'], ['#8a5a3c', '#1f1a20', '#f2c23a']][n];
@@ -195,10 +195,10 @@ function rocks(px, s) {
   });
   p.outlined(() => { p.rect(bx - 11, by - 6, 24, 9, '#f6b9cb'); p.rect(bx - 11, by - 8, 24, 3, '#fff6f8'); }); p.rect(bx - 11, by - 1, 24, 1, '#c96a86'); for (let i = 0; i < 5; i++) p.rect(bx - 9 + i * 5, by - 10, 2, 2, '#e2483d');
   // the round one itself
-  const x = u < 0.5 ? 46 + Math.sin(u * 14) * u * 2 : lerp(46, bx + 1, go), hop = go > 0.55 ? Math.sin(clamp((go - 0.55) / 0.45) * Math.PI) * 26 : 0;
+  const x = u < 0.4 ? 46 + Math.sin(u * 14) * u * 2 : lerp(46, bx + 1, go), hop = go > 0.55 ? Math.sin(clamp((go - 0.55) / 0.45) * Math.PI) * 26 : 0;
   const y = go >= 1 ? by - 11 : (x < 58 ? 27 : lerp(land1(x) - 6, by - 11, go > 0.55 ? (go - 0.55) / 0.45 : 0)) - hop + (x > 54 && x < 58 ? 2 : 0);
   ball(p, x, y, 5, x / 5);
-  if (hitCake) { const v = clamp((u - 2.3) * 3.5); if (v < 1) for (let i = 0; i < 9; i++) { const a = -Math.PI * (i / 8); p.rect(bx + 1 + Math.cos(a) * (8 + v * 16), by - 8 + Math.sin(a) * (4 + v * 18) + v * v * 10, 3, 2, i % 2 ? '#fff6f8' : '#f6b9cb'); } }
+  if (hitCake) { const v = clamp((u - 1.95) * 3.5); if (v < 1) for (let i = 0; i < 9; i++) { const a = -Math.PI * (i / 8); p.rect(bx + 1 + Math.cos(a) * (8 + v * 16), by - 8 + Math.sin(a) * (4 + v * 18) + v * v * 10, 3, 2, i % 2 ? '#fff6f8' : '#f6b9cb'); } }
 }
 
 /** 5: the trial, held with great seriousness. */
@@ -230,7 +230,7 @@ function slope(px, s) {
   // the other one was minding the round one
   const chase = s > 4.6 ? (s - 4.6) * 44 : 0;
   if (s < 5.6) scientist(px, 98 + chase, 56, 1, { way: s > 4.45 ? 1 : -1, sad: true, down: s > 3 && s < 4.45, hand: s > 4.6 ? 1 : 0 });
-  if (s > 5.1) { px.label('off it goes', 88, 32); px.outlined(() => px.poly([[98, 38], [104, 41], [98, 44]], '#e2483d')); px.outlined(() => px.rect(88, 40, 10, 3, '#e2483d')); }
+  if (s > 5.1) { px.label('off it goes', 86, 33); px.outlined(() => { px.poly([[100, 47], [105, 50], [100, 53]], '#e2483d'); px.rect(92, 49, 8, 3, '#e2483d'); }); }
 }
 
 /** 6: the prize, and the telephone. */

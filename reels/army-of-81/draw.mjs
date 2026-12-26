@@ -370,7 +370,7 @@ function march(px, s, { from = 0, till = 4, gap = 0.115, take = 0.98, a = 8, b =
 }
 
 const SCENES = [
-  // 1. In 1866, tiny Liechtenstein sent eighty men to help Austria in a war.
+  // 1. In 1866, tiny Liechtenstein sent about eighty men to help Austria in a war.
   (s, px) => {
     atTheGate(px);
     march(px, s, { from: -0.75, till: 2.5 });
@@ -383,8 +383,8 @@ const SCENES = [
     else if (fly >= 0.55) smallHat(px, lerp(62, 88, (fly - 0.55) / 0.45), fly < 1 ? lerp(6, 15, ((fly - 0.55) / 0.45) ** 2) : 15);
     px.label('1866', 45, 5);
   },
-  // 2. On day one, a town threw them a party. Day two was cancelled.
-  (s, px) => (s < 3.25 ? party(px, s) : morning(px, s - 3.25)),
+  // 2. On day one, they were thrown a party. Day two was cancelled.
+  (s, px) => (s < 2.7 ? party(px, s) : morning(px, s - 2.7)),
   // 3. They had a mountain to guard. It was August, and their rifles froze. Nobody came.
   (s, px) => (s < 4.7 ? frozen(px, s) : goat(px, s - 4.7)),
   // 4. The story goes that back home, somebody counted. Seventy-nine. Eighty. Eighty-one.
@@ -399,7 +399,7 @@ const SCENES = [
     gate(px, n, n === 81 ? '#ffd23f' : n === 80 ? '#a6e88a' : '#fff6dd', 'back');
     clerk(px, s, { look: s > 3.95 && s < 4.4 ? 0 : s > 6.3 ? 1 : -1, tick: s < 3.95 ? s : 0, down: ease(s, 3.95, 4.35), brow: s > 4.7 ? 3 : 0, blink: (s > 1.7 && s < 1.85) || (s > 5.2 && s < 5.32) || (s > 5.45 && s < 5.57) });
   },
-  // 5. They'd made a friend. An Austrian officer really was sent to walk them home.
+  // 5. They'd made a friend. An Austrian officer really was sent to see them home.
   (s, px) => friends(px, s),
   // 6. Within two years, the country gave up its army for good. It quit while it was ahead. By one.
   (s, px) => pegs(px, s)
