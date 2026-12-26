@@ -1329,8 +1329,7 @@ function sendExamplePlay(req, res, name, { baseUrl, door }) {
 }
 
 /** One of the site's own reels in another website's frame (/watch/<name>/embed), as a made one is: the press page gives a writer its lines. */
-function sendExampleEmbed(req, res, name, { baseUrl }) {
-  const { title } = JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8'));
+function sendExampleEmbed(req, res, name, { baseUrl }, { title } = JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8'))) {
   const page = embedPage(baseUrl, { id: name, title, ours: true, at: `/watch/${name}` });
   sendSqueezed(req, res, 200, squeezedNow(req, page), { ...SAFE, ...UNLISTED, 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'content-security-policy': EMBED_POLICY });
 }
@@ -1409,7 +1408,7 @@ async function handleLastingVoice(req, res, name, { baseUrl, saved, limits, trus
 }
 
 /**
- * Lasting page `name` (lasting.mjs) and all it asks for: at /watch/<name>, the page, its picture for a link (card.png), each scene's (1.png) and what a chat plays (play.json); at
+ * Lasting page `name` (lasting.mjs) and all it asks for: at /watch/<name>, the page, its picture for a link (card.png), each scene's (1.png), its player for another website's frame (embed) and what a chat plays (play.json); at
  * /reels/<name>, what a player asks for of any of the site's own reels: its reel.json, and its voice, which is the store's.
  */
 async function sendLasting(req, res, [under, name, file = ''], context) {
@@ -1422,6 +1421,7 @@ async function sendLasting(req, res, [under, name, file = ''], context) {
     const png = context.stills.get(at);
     if (png) { sendBytes(req, res, png, { ...SAFE, 'content-type': 'image/png', 'cache-control': keep }); return; }
   }
+  if (under === 'watch' && file === 'embed') { sendExampleEmbed(req, res, name, context, { title: lastingOf(name).question }); return; }
   const voice = file ? await lastingVoice(name, context) : null, manifest = voice && { clips: voice.clips };
   if (under === 'watch' && file === 'card.png') { await sendWatchCard(req, res, name, context, { given: [lastingReel(name, manifest), manifest], still: filmOf(lastingOf(name).question)?.scene ?? 0 }); return; }   // its still on the wall
   if (under === 'watch' && file === 'play.json') {   // for the player inside a chat (sendExamplePlay)

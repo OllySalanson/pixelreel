@@ -58,7 +58,7 @@ npm run service
 | `PIXELREEL_DATA` | `.service-data` | The folder it keeps reels in. |
 | `PIXELREEL_S3_BUCKET` | none | A bucket to keep reels in instead, with the settings in [deploy.md](deploy.md#keeping-reels-in-a-bucket). |
 | `PIXELREEL_PYTHON` | `.venv/bin/python` | The Python with Pocket TTS installed, as for `npm run voices`. |
-| `PIXELREEL_LISTED` | off | `1` lets search engines list the website. Off, every page asks them not to. Reels are never listed. |
+| `PIXELREEL_LISTED` | off | `1` lets search engines list the website, and tells them in schema.org's form what it is called and which pages play a cartoon ([`service/found.mjs`](../service/found.mjs), where each reel's title and line for a search are too). Off, every page asks them not to. Reels are never listed. |
 | `PIXELREEL_LANGUAGES` | none (all six in the image) | Other languages Peter may read, such as `french,spanish`. Off, every reel is in English. See [Other languages](#other-languages). |
 | `PIXELREEL_NARRATORS` | none (all five in the image) | Narrators besides Peter that may be asked for, such as `anna,stuart`. Off, Peter reads every reel. See [Other narrators](#other-narrators). Not used with `PIXELREEL_SPEECHIFY_KEY`. |
 | `PIXELREEL_SPEECHIFY_KEY` | none | Speechify's API key, a secret ([deploy.md](deploy.md#speechifys-voices-imogen)). Set, Imogen reads every reel, Speechify's other voices are the choice, and Peter reads any reel Speechify cannot. See [Speechify's voices](#speechifys-voices). |

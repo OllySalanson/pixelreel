@@ -81,10 +81,11 @@ describe('putting a page together', () => {
       assert.match(says, /\bcartoon\b/);
       assert.ok(wide(title) <= 600, `${title}: ${wide(title)} wide`);
     }
-    assert.equal(watchTitle('volcano'), 'How a volcano works: a short cartoon - Pixel Reel');
+    assert.equal(watchTitle('volcano'), 'How does a volcano work? A short cartoon - Pixel Reel', 'in the words it is looked for in');
+    assert.equal(watchTitle('gas-meter'), 'How to read your gas meter: a short cartoon - Pixel Reel');
     assert.equal(watchTitle('pixel-reel'), 'What is Pixel Reel? A short cartoon - Pixel Reel');
     // and is not made light of where it is serious, though what is under it still says what it is
-    assert.equal(watchTitle('pension-letter'), 'Your pension letter, in plain words - Pixel Reel');
+    assert.equal(watchTitle('pension-letter'), 'Your pension statement explained, in plain words - Pixel Reel');
     assert.match(watchPage('pension-letter', 'https://reels.example'), /<meta name="description" content="[^"]*\bA short cartoon\b/);
   });
 
@@ -802,7 +803,6 @@ describe('a page for each example reel', () => {
     const hard = ['electric-wire', 'time-slows-down', 'the-big-bang', 'how-chatgpt-talks', 'dark-matter', 'butterfly-tornado', 'bigger-infinities', 'what-bitcoin-is'];
     assert.deepEqual(WATCH, ['pixel-reel', ...EXAMPLES.map((example) => example.name), ...hard, 'dracula-letter'], 'and the letter beside the box, which is no poster');
     for (const name of hard.filter((one) => one !== SPARE_EXAMPLE)) assert.ok(!html.home.includes(`data-reel="${name}"`), `${name} is on the other reels' pages, not the home page`);
-    assert.ok(watchPage('pixel-reel', 'https://reels.example').includes('<meta property="og:description" content="What is Pixel Reel? A short cartoon with'), 'a question ends its own sentence');
     assert.equal(reelPictureAlt('Tea'), 'Tea: a pixel reel. Press Play.');
     assert.deepEqual([null, 40, 62, 118].map((seconds) => /^Press to watch(.*)\. Free, and no need to sign in\.$/.exec(linkSaysOf(seconds))[1]), ['', ': under a minute', ': about a minute', ': about 2 minutes']);
     assert.equal(reelPictureAlt('Why do cats purr?'), 'Why do cats purr? A pixel reel. Press Play.');
