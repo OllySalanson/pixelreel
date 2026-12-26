@@ -1025,6 +1025,7 @@ export class ReelPlayer {
     if (!this.player.ended && this.isOld()) { this.player.goTo(this.player.index); this.catchUp({ held: [this.fade?.from] }); this.retime(); }
     this.player.play();
     if (this.ownEnd) { const { end, after } = this.ownEnd; this.ownEnd = null; this.takeEnd({ end, after }); }   // played again, it ends as it did
+    if (first) this.bringUp(this.keys);
     if (first) this.tellScene(this.player.state);   // the first scene, told nothing while it waited for Play: its words, with the sound off
   }
 
@@ -1233,16 +1234,19 @@ export class ReelPlayer {
     turn.querySelector('a.btn')?.addEventListener('click', () => this.leaveFull());   // pressed in a full screen, it leaves it as it goes
   }
 
+  /** As the reel ends, what is under the last picture (takeTurn). */
+  showTurn() { this.bringUp(this.turn); }
+
   /**
-   * Brings what is under the last picture (takeTurn) up onto the screen as the reel ends, where a small phone has its foot
-   * below the screen's and the whole picture has the room to go up with it: nobody looks for keys they have never seen. A page
-   * read on past the reel stays where it is.
+   * Brings `keys` up onto the screen, those that play it as it begins and those under its last picture as it ends, where a small phone has
+   * their foot below the screen's and the whole picture has the room to go up with them: nobody looks for keys they have never seen, and
+   * Pause was 65 pixels under a phone 640 tall all the while a reel played (26 Dec 2026). A page read on past the reel stays where it is.
    */
-  showTurn() {
-    if (!this.turn || this.locked) return;
-    const under = this.turn.getBoundingClientRect().bottom - innerHeight, bar = document.querySelector('.top')?.getBoundingClientRect().bottom ?? 0;
+  bringUp(keys) {
+    if (!keys || this.locked) return;
+    const under = keys.getBoundingClientRect().bottom - innerHeight, bar = document.querySelector('.top')?.getBoundingClientRect().bottom ?? 0;
     const room = this.canvas.getBoundingClientRect().top - (this.root.closest('dialog') ? 0 : Math.max(0, bar));
-    if (under > 0 && under + 16 <= room) this.turn.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
+    if (under > 0 && under + 16 <= room) keys.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
   }
 
   /** What its page has for the end of the reel (`end` and `after`, as open() has them), known only once it was playing (watch.js): taken unless it has ended by now, which nothing changes under anybody's eyes. */

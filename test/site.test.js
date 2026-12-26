@@ -865,7 +865,7 @@ describe('when a reel ends', () => {
     const ends = (picture, foot, { bar = null, over = true, locked = false, turn = true } = {}) => {
       moved.length = 0;
       Object.assign(globalThis, { innerHeight: 568, matchMedia: () => ({ matches: false }), document: { documentElement: { dataset: { motion: 'off' } }, querySelector: () => (bar === null ? null : box(0, bar)) } });
-      ReelPlayer.prototype.showTurn.call({ locked, canvas: box(picture, picture + 140), root: { closest: () => over }, turn: turn ? { ...box(foot - 122, foot), scrollIntoView: (how) => moved.push(how) } : undefined });
+      ReelPlayer.prototype.showTurn.call({ bringUp: ReelPlayer.prototype.bringUp, locked, canvas: box(picture, picture + 140), root: { closest: () => over }, turn: turn ? { ...box(foot - 122, foot), scrollIntoView: (how) => moved.push(how) } : undefined });
       return moved.length;
     };
     try {
@@ -882,6 +882,8 @@ describe('when a reel ends', () => {
       for (const [name, was] of had) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; }
     }
     assert.match(readFileSync(root('site/js/player.js'), 'utf8'), /\n {6}this\.tell\('reelend'\);\n {6}this\.showTurn\(\);\n/);
+    // and the keys that play it as it begins, by the same rule: on a phone 640 tall Pause was 65 pixels under its foot (26 Dec 2026)
+    assert.match(readFileSync(root('site/js/player.js'), 'utf8'), /\n {4}if \(first\) this\.bringUp\(this\.keys\);\n/);
   });
 
   it('covers nobody in the last picture of the site\'s own reels: what is next is under it, beside the last words said', () => {
