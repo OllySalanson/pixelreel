@@ -30,7 +30,7 @@ const run = async (list) => { for (let n = 0; n < list.length; n += 4) await Pro
 const big = { 'pixelreel-comfort': JSON.stringify({ size: '3', space: '3', font: 'opendyslexic' }) };
 await run([['watch', 'laptop', W, null, whole], ['watch', 'small', W, null, whole], ['watch', 'phone', W, null, whole], ['watch', 'little', W, null, whole], ['watch', 'side', W, null, whole],
   ['letters', 'phone', W, big, whole], ['letters', 'little', W, big, whole], ['letters', 'laptop', W, big, whole], ['letters', 'side', W, big, short],
-  ['home', 'laptop', '/', null, short], ['home', 'phone', '/', null, short], ['frame', 'laptop', `${W}/embed`, null, whole], ['frame', 'small', `${W}/embed`, null, short], ['frame', 'phone', `${W}/embed`, null, short],
-  ['full', 'laptop', W, null, full], ['full', 'phone', W, null, full], ['full', 'side', W, null, full], ['keys', 'laptop', W, null, walk]]);
+  ['home', 'laptop', '/', null, short], ['home', 'phone', '/', null, short], ['frame', 'laptop', '/watch/offside-rule/embed', null, whole], ['frame', 'small', '/watch/offside-rule/embed', null, short], ['frame', 'phone', '/watch/offside-rule/embed', null, short],
+  ['full', 'laptop', W, null, full], ['full', 'phone', W, null, full], ['made', 'phone', '/watch/offside-rule', null, whole], ['keys', 'laptop', W, null, walk]]);
 writeFileSync(`${out}/keys.json`, JSON.stringify(said, null, 1)); await browser.close();
 for (const [name, notes] of Object.entries(said)) console.log(name, notes.broke ?? 'fine', (notes.errors ?? []).join(' | '));
