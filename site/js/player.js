@@ -770,7 +770,9 @@ export class ReelPlayer {
     if (how === 'asked' || this.unsaid.has(index) === wordless) return;
     if (wordless) this.unsaid.add(index); else this.unsaid.delete(index);
     this.allWords = null;
+    const seen = this.player.playing && this.keys?.getBoundingClientRect().bottom <= innerHeight;
     this.changed(this.player.state);
+    if (seen) this.bringUp(this.keys);   // the whole of a line is longer: Pause went back under a small phone's screen by 62 to 89 pixels (26 Dec 2026)
     if (wordless && index === this.player.index) this.tellScene(this.player.state);
   }
 

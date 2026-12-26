@@ -2981,6 +2981,18 @@ describe('a reel that fills the screen', () => {
     assert.deepEqual(told, [[2], [], { scene: 3, how: 'asked' }, { scene: 3, how: 'unsaid' }, [2], { scene: 3, how: 'found' }, []]);
   });
 
+  it('keeps its keys on the screen where a line grows to every word of it, if they were there, and it plays', () => {
+    const brought = (playing, before) => {
+      let foot = before; const up = [], was = globalThis.innerHeight; globalThis.innerHeight = 664;
+      try {
+        Object.assign(Object.create(ReelPlayer.prototype), { root: { dispatchEvent() {} }, unsaid: new Set(), player: { state: {}, playing }, keys: { getBoundingClientRect: () => ({ bottom: foot }) }, bringUp: (keys) => up.push(keys.getBoundingClientRect().bottom), changed() { foot += 64; } }).unheard(2, 'silent');
+      } finally { if (was === undefined) delete globalThis.innerHeight; else globalThis.innerHeight = was; }
+      return up;
+    };
+    assert.deepEqual(brought(true, 648), [712], 'Pause went back under a phone 664 tall');
+    assert.deepEqual([brought(false, 648), brought(true, 900)], [[], []], 'but nothing moves while it is still, nor for somebody who has read on');
+  });
+
   it('fills the screen once for F however long it is held, and switches the sound once for M', () => {
     const did = [], picture = { closest: () => null, classList: { contains: () => false } };
     const reel = Object.assign(Object.create(ReelPlayer.prototype), {
