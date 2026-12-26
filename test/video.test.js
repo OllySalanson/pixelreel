@@ -111,7 +111,7 @@ describe('npm run video', { skip }, () => {
     const made = [];
     for (const [cake, folder] of [['', 'without'], [' \u{1F382}', 'with']]) {
       const at = join(dir, folder); mkdirSync(at);
-      writeFileSync(join(at, 'reel.json'), JSON.stringify({ format: 'pixelreel/1', title: `Nan${cake}`, scenes: [{ title: `Nan${cake}`, caption: `Happy birthday${cake}`, say: 'Happy birthday.', picture: { type: 'big', text: 'NAN' } }] }));
+      writeFileSync(join(at, 'reel.json'), JSON.stringify({ format: 'pixelreel/1', title: `Nan${cake}`, scenes: [{ title: `Nan${cake}`, caption: `Happy birthday${cake}`, say: 'Happy birthday.', picture: { type: 'icons', items: [{ icon: 'cup', label: `Nan${cake}` }] } }] }));
       await renderVideo(at, join(dir, `${folder}.mp4`), { fps: 2, scale: 1, end: { name: `Cakes${cake}` } });
       made.push(framesOf(join(dir, `${folder}.mp4`)));
     }

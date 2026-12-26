@@ -78,8 +78,8 @@ export const FAILED = {
 /** A robot that says it is one. */
 const ROBOT = /bot|crawl|spider|slurp|headless|lighthouse|preview|monitor|curl|python|wget/i;
 
-/** How many things a connection may tell of in an hour, and everybody in a day: a brake, as each is a write. Past them they are not counted. */
-export const TOLD_HOUR = 60, TOLD_DAY = 20_000;
+/** How many things a connection may tell of in an hour, and everybody in a day: a brake, as each is a write. Past them they are not counted. One person making a reel and watching it tells of about ten, so at 60 a class of 30 came, and none of them was seen to make anything (25 Dec 2026). */
+export const TOLD_HOUR = 600, TOLD_DAY = 20_000;
 
 /** What brought somebody, of what their device told ({ from, sent, link }): only the words this knows, and the name of a link only as linkOf writes one. */
 export function broughtBy({ from, sent, link } = {}) {
@@ -226,19 +226,20 @@ export class Numbers {
     return counted;
   }
 
-  /** The reels of `day`, but the site's own: { reels, topics, places }. A day that is over never changes, so it is read once and kept. */
+  /** The reels of `day`, but the site's own: { reels, topics, places }, and of everybody's, how many were `written`, which is what cost (a kept copy costs nothing). A day that is over never changes, so it is read once and kept. */
   async #book(day) {
     const over = day < dayAt(this.now() - 3600_000);   // an hour, for a reel begun as it ended
     if (this.books.has(day)) return this.books.get(day);
     const doc = `numbers/reels-${day}`, kept = over ? (await this.db.get(doc))?.data : null;
-    if (kept) { this.books.set(day, kept); return kept; }
-    const entries = (await entriesFor(this.store, day)).filter((entry) => !isOurs(entry)), places = {};
+    if (kept && 'written' in kept) { this.books.set(day, kept); return kept; }   // one kept before what was written was counted is read again, once
+    const everybodys = await entriesFor(this.store, day), entries = everybodys.filter((entry) => !isOurs(entry)), places = {};
     for (const { place } of entries) if (place && place !== 'unknown') places[place.slice(0, 2)] = (places[place.slice(0, 2)] ?? 0) + 1;
-    const book = { reels: entries.length, topics: Object.fromEntries(topicsOf(entries).map(({ topic, reels }) => [topic, reels])), places };
+    const book = { reels: entries.length, written: everybodys.filter(({ how }) => how !== 'a kept copy').length, topics: Object.fromEntries(topicsOf(entries).map(({ topic, reels }) => [topic, reels])), places };
     if (!over) return book;
-    this.books.set(day, book);
-    await this.db.create(doc, book).catch(() => {});
-    return book;
+    const whole = { ...book, ...kept };   // what was kept of it stays as it is: a file that could not be read just now is left out without a word
+    this.books.set(day, whole);
+    await (kept ? this.db.put(doc, whole) : this.db.create(doc, whole)).catch(() => {});
+    return whole;
   }
 
   /** The reels of each of `days`, five days at a time, as each reel is a file of its own to read, and how many of the days could not be read. */
@@ -249,7 +250,7 @@ export class Numbers {
       books.push(...await Promise.all(days.slice(i, i + 5).map((day) => this.#book(day).catch((err) => {
         this.log(`numbers: the reels of ${day} could not be read: ${err.message}`);
         unread++;
-        return { reels: 0, topics: {}, places: {} };
+        return { reels: 0, written: 0, topics: {}, places: {} };
       }))));
     }
     return { books, unread };
@@ -336,13 +337,13 @@ function stepped(days, step) {
 
 /**
  * Of the accounts made in each of the last WEEKS, the latest first, how many made a reel again in the weeks AGAIN after: { week, joined, after }, `week` its Monday, and
- * each of `after` a number, 'later' while that week is not over, or 'unknown' where it began before reels were counted so (`counted`, each day's counts by its day).
+ * each of `after` a number, 'later' while that is not over for whoever joined on its Sunday, or 'unknown' where it began before reels were counted so (`counted`, each day's counts by its day).
  */
 function again(accounts, counted, today) {
   const from = [...counted].filter(([, one]) => one.free_reels || one.payer_reels).map(([day]) => day).sort()[0], later = (week, many) => dayAt(Date.parse(week) + many * 7 * DAY);
   return Array.from({ length: WEEKS }, (nothing, i) => later(weekOf(today), -i)).map((week) => {
     const those = accounts.filter((one) => !one.uncounted && weekOf(one.joined) === week);
-    return { week, joined: those.length, after: AGAIN.map((many) => (later(week, many + 1) > today ? 'later' : !from || later(week, many) < from ? 'unknown' : those.filter((one) => one.again?.includes(many)).length)) };
+    return { week, joined: those.length, after: AGAIN.map((many) => (later(week, many + 2) > today ? 'later' : !from || later(week, many) < from ? 'unknown' : those.filter((one) => one.again?.includes(many)).length)) };
   }).filter(({ joined }) => joined);
 }
 
@@ -415,7 +416,9 @@ function rangeOf(days) {
   const { unknown, other, ...topics } = added('topics'), all = (name) => sum(days.map(({ counted }) => counted[name] ?? 0));
   return {
     came, robots: Math.max(0, stepped(days, 'opened') - came), pressed: stepped(days, 'pressed'), watched: stepped(days, 'watched'),
-    reels: sum(days.map(({ reels }) => reels)), joined: accounts.length, payments: all('payments'), buyers: all('buyers'), returned: all('payers_back'), plans: { stopped: stoppedOf(all), failed: all('plan_failed') },
+    // how far those got who can be counted as they come: with everybody's accounts in it, Europe's too, more joined than had watched (25 Dec 2026)
+    far: { joined: accounts.filter(({ from }) => from).length, paid: sum(Object.values(named('paid'))) + all('payers_back_known') },
+    reels: sum(days.map(({ reels }) => reels)), written: sum(days.map(({ written }) => written)), joined: accounts.length, payments: all('payments'), buyers: all('buyers'), returned: all('payers_back'), plans: { stopped: stoppedOf(all), failed: all('plan_failed') },
     taken, spent, left: taken - spent,
     // reels sent, who opened one, and what those of them who were never here before did
     sent: { sent: all('reel_sent'), opened: stepped(days, 'guest'), fresh: all('reel_new'), made: all('reel_made'), joined: accounts.filter(({ sent }) => sent).length, paid: all('reel_paid') },

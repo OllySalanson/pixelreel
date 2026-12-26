@@ -136,7 +136,8 @@ export function startCame({ storage = mineStorage(), now = () => Date.now(), lin
     const kept = read(storage), today = dayAt(now()), gap = gapOf(kept[step], today);
     if (gap === 0 || quiet()) return;
     const sent = Boolean(reel && !madeHere(reel)), first = step === 'came' && !kept.came && !link ? { from, ...(sent ? { sent } : {}) } : null;
-    say({ ...kept, [step]: today, ...(first ? { first } : {}) }, { step, gap, ...(step === 'came' ? { from, ...(first?.sent ? { sent } : {}) } : {}) });
+    const out = step === 'used' ? { out: kept.out ?? kept.used ?? today } : {};   // the day their free reels first ran out: said again on every page after, it was always today, and nobody ever "came back another day" (25 Dec 2026)
+    say({ ...kept, ...out, [step]: today, ...(first ? { first } : {}) }, { step, gap, ...(step === 'came' && !link ? { from, ...(first?.sent ? { sent } : {}) } : {}) });
   };
   /** They came by a link with a name: told once for each, and the last is what brought them. */
   const byLink = () => {
@@ -202,7 +203,7 @@ export function startCame({ storage = mineStorage(), now = () => Date.now(), lin
     if (reel && !madeHere(reel)) did('guest');
     if (name) byLink();
     byMail();
-    once('then_back', ({ used }) => used && used !== dayAt(now()));
+    once('then_back', ({ used, out = used }) => out && out !== dayAt(now()));
     if (location.pathname === '/plans') { did('prices'); once('then_prices', usedUp); }
   };
   const seen = (e) => {

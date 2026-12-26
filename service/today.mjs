@@ -38,11 +38,36 @@ export const askedOn = (day, on = 0) => DAYS[(((Date.parse(day) / DAY_MS - FIRST
 /** What is asked of somebody, until they have pressed one. */
 const ASKS = 'Have a guess: which one?';
 
+/**
+ * And over the same question under the box on a phone, until one is pressed: that it is a guess, which is what a press is, and that there is a reason to come again (said only after the
+ * press, three of four readers asked for it first). And what is on the way to hear why, and on whoever did it.
+ */
+const GUESSES_FIRST = 'Today\'s guess. A new one every day.';
+const PLAY = { rows: ['KK.....', 'KKKK...', 'KKKKKK.', 'KKKKKKK', 'KKKKKKK', 'KKKKKK.', 'KKKK...', 'KK.....'], colours: { K: '#141b2d' } };
+const TICK = { rows: ['.......G', '......GG', 'G....GG.', 'GG..GG..', '.GGGG...', '..GG....'], colours: { G: '#1f7a3d' } };
+
 /** What nobody can see yet: its shape, all in the dark. */
 const SHADE = '#060a13';
 
 /** Yesterday's question, today's and tomorrow's: the three over the wall, which has the rest under them (examples.mjs). */
 export const threeOf = (day) => [-1, 0, 1].map((n) => askedOn(day, n));
+
+/**
+ * Today's question again, small, among the things to try under the box on a phone (notesHtml, site.mjs): over the wall it is three screens down there, and nobody new came to it. It stands in
+ * the place of the two questions under the letter until the arrow round is pressed, and the one over the wall is out of the way meanwhile (oneOfTwo, today.js).
+ */
+export function firstGuessHtml({ day = dayIn(), lasts = null, bank = aFewOf() } = {}) {
+  const now = askedOn(day), up = lineUpOf(now, bank), seconds = lasts?.get(now), it = up.it.replace(/, .*(?=\.$)/, '');   // who did it, and not why: that is what is watched
+  const longest = [GUESSES_FIRST, ...up.of.map((_, i) => `${saidOf(up, i)} ${it}`)].sort((a, b) => b.length - a.length)[0], pixels = ({ rows, colours = {} }, scale = 3) => spriteSvg(rows, { colours, scale });
+  const three = up.of.map(({ is, label }, i) => `<button class="first-who" type="button" data-says="${escapeHtml(saidOf(up, i))}"${i === up.did ? ' data-did' : ''}>${pixels(drawingOf(is, up.drawings))}<span>${escapeHtml(label)}</span>${i === up.did ? pixels(TICK) : ''}</button>`).join('');
+  return `<div class="first-guess" data-day="${day}">
+      <div class="first-now" data-gives>
+        <p class="first-says" data-room="${escapeHtml(longest)}"><span id="first-says" role="status">${escapeHtml(GUESSES_FIRST)}</span></p>
+        <h2 class="first-asks" id="first-asks">${escapeHtml(now)}</h2>
+        <div class="first-three" role="group" aria-labelledby="first-asks">${three}<a class="first-why" href="${lastingAt(now)}" aria-describedby="first-says" data-still="${filmOf(now).name}" data-it="${escapeHtml(it)}" hidden>${pixels(PLAY, 5)}<span>Watch why${seconds > 0 ? ` <small>${seconds} seconds</small>` : ''}</span></a></div>
+      </div>
+    </div>`;
+}
 
 /**
  * Today's question for {{today}}, with yesterday's and tomorrow's; or `alone`, on the front page, where the three of them were crammed and tomorrow's took for a picture that
