@@ -145,7 +145,8 @@ export async function startSofa(room) {
   const box = room.querySelector('.sofa-asks'), shows = box.querySelector('canvas'), asks = box.querySelector('figcaption');
   let L = null, look = null, moved = -1e6, seen = true, frame = 0, timer = 0, drawn = '', finger = false, resting = 0;
   // what one of them asked, on the wall: whose it is, its film, where it is, and since when it is `asked` (the words by themselves), `on` (the film, playing) or `gone`
-  let one = { who: 'child', film: null, state: 'gone', since: -1e6, moment: -1, at: null }, left = Object.keys(TURN), chosen = false;
+  const left = Object.keys(TURN);
+  let one = { who: 'child', film: null, state: 'gone', since: -1e6, moment: -1, at: null }, chosen = false;
   let few = null;   // the few that somebody pointed at has asked, all at once: { who, began, going, all: [{ film, im, x, y, w, h, wait, turned }] }
   const blinks = {};
   const { films, load } = startFilms(() => again());
