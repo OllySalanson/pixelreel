@@ -18,6 +18,9 @@ export const MAX_JSON_BODY = MAX_WORDS_BODY + Math.ceil(PDF_MAX / 3) * 4;
 /** Why no reel was made, said without its writer's own words, which may say again what was asked: to whoever did not ask (whyNot in reels.mjs). */
 export const WONT_SAYS = 'Claude could not make a reel about that. Try something else.';
 
+/** What a visitor is told where nothing that came back was a reel. */
+export const BLANK_SAYS = 'Claude did not write a reel that time. Try again.';
+
 /**
  * Something the visitor can be told, in plain words: their request cannot be made into a
  * reel. `free` says Claude was never paid to look at it, so it should not count as one of
@@ -501,6 +504,6 @@ export function replyJson(text) {
     try { objects.push(JSON.parse(braced)); } catch { /* not JSON: some words in braces */ }
   }
   const reel = objects.findLast((object) => Array.isArray(object?.scenes) || typeof object?.cannot === 'string') ?? objects.at(-1);
-  if (reel === undefined) throw new TryError('Claude did not write a reel that time. Try again.', { blank: true });
+  if (reel === undefined) throw new TryError(BLANK_SAYS, { blank: true });
   return reel;
 }
