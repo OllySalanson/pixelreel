@@ -48,7 +48,7 @@ describe('a printed page', () => {
     for (const one of ['.ask', '.ask-label', 'code.address', '.doc code.address', '.seat', '.poster', '.poster :is(.poster-title, .poster-meta, .poster-meta *, .poster-taught)', '.you-list > .you-top']) {
       assert.ok([...print.matchAll(/([^{}]+)\{([^}]*)\}/g)].some(([, rule, does]) => rule.split(/,(?![^(]*\))/).map((part) => part.trim()).includes(one) && /background: none; color: #000;/.test(does)), one);
     }
-    assert.match(print, /\.sofa > canvas, \.sofa-screen \{ display: none !important; \}/, 'nor a block of dark ink');
+    assert.match(print, /\.sofa > canvas, \.sofa-asks \{ display: none !important; \}/, 'nor a block of dark ink');
     for (const [name, one] of [['house', '.house-board, .house, .floor { background: none; }'], ['claude', '.chat-you { background: none; color: #000; }'], ['crowd', '.real { background: none; color: #000; }']]) assert.ok(inMedia(css(name), 'print').includes(one), `${name}: with their grounds out too, for whoever prints those: ${one}`);
   });
   it('prints the gold under each scene\'s number, as it lies on the corner of its picture', () => {
