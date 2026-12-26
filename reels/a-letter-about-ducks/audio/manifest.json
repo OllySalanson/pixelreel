@@ -1,0 +1,83 @@
+{
+  "engine": "pocket",
+  "voice": "peter_yearsley",
+  "clips": [
+    {
+      "text": "This is from the council. Give it a shake. Park. Pond.",
+      "file": "council.mp3",
+      "seconds": 5,
+      "said": [
+        0.19,
+        0.38,
+        0.49,
+        0.69,
+        0.84,
+        1.45,
+        1.61,
+        1.71,
+        1.76,
+        2.99,
+        4.25
+      ]
+    },
+    {
+      "text": "Duck, it said. He didn't.",
+      "file": "duck.mp3",
+      "seconds": 4,
+      "said": [
+        0.45,
+        0.78,
+        0.89,
+        2.04,
+        2.16
+      ]
+    },
+    {
+      "text": "No bread, please. Peas. That was the whole letter.",
+      "file": "peas.mp3",
+      "seconds": 4.4,
+      "said": [
+        0.49,
+        0.6,
+        0.97,
+        1.84,
+        2.85,
+        3.06,
+        3.22,
+        3.39,
+        3.64
+      ]
+    },
+    {
+      "text": "Hereinafter, went in the bin.",
+      "file": "hereinafter.mp3",
+      "seconds": 4.2,
+      "said": [
+        0.46,
+        2.27,
+        2.49,
+        2.61,
+        2.79
+      ]
+    },
+    {
+      "text": "A school email. Some code. A small why. What does yours say?",
+      "file": "yours.mp3",
+      "seconds": 4.8,
+      "said": [
+        0.15,
+        0.24,
+        0.62,
+        1.3,
+        1.6,
+        2.19,
+        2.29,
+        2.62,
+        3.44,
+        3.62,
+        3.8,
+        4.02
+      ]
+    }
+  ]
+}
