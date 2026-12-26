@@ -2,7 +2,7 @@
 // picture (scripts/drawn-reels.mjs), drawn with pen.mjs. After a change here: npm run drawn-reels -- a-letter-about-ducks.
 import { bounce, chance, clamp, dots, INK, mix, over, person, quicken, settle, sheet, SKIN, smooth, stamp, stand, swarm, word } from './pen.mjs';
 
-export const title = 'SHAKE IT';
+export const title = 'DEAR SIR';
 
 const GROUND = 47, PAPER = '#fffaf0', FOLD = '#e2d8c4', GREY = '#a9a39a';
 const CAP = ['#55617e', '#7484a6'], COAT = ['#a8322f', '#d64f45'];
