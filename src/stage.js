@@ -6,7 +6,7 @@
 import { framed, GLIDES, seen, towards, WHOLE } from './camera.js';
 import { between, boxesOf, calmed } from './calm.js';
 import { ICONS } from './icons.js';
-import { LEGS, PEOPLE, personRows, THINGS, WEARS } from './library.js';
+import { EYED, FACED, LEGS, PEOPLE, personRows, THINGS, WEARS } from './library.js';
 import { PALETTE, thinned } from './palette.js';
 
 const isPlain = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -288,7 +288,9 @@ export function drawingOf(name, drawn = {}) {
 }
 
 /** What a thing on a stage is drawn from: a person dressed as they are, or the reel's own drawing, the library's, or an icon's. */
-const drawingFor = (th, drawn) => (Object.hasOwn(PEOPLE, th.is) ? { rows: th.known?.you?.rows ?? personRows(th.is, th.wears ?? null) } : drawingOf(th.is, drawn));
+const drawingFor = (th, drawn) => (Object.hasOwn(PEOPLE, th.is) ? { rows: th.known?.you?.rows ?? personRows(th.is, th.wears ?? null, faceOf(th)) } : drawingOf(th.is, drawn));
+/** The rows somebody's clothes are laid over: their own, but an outline has eyes and a mouth, or eyes alone beside a real person (`beside`), who has neither (samePeople in pictures.js). */
+const faceOf = (th) => (!PEOPLE[th.is].outline || (th.grey && !th.beside) ? PEOPLE[th.is].rows : th.beside ? EYED : FACED);
 
 /** How wide a thing is drawn, in picture pixels: 0 for one that cannot be drawn. */
 export function thingWidth(th, drawn = {}) {
@@ -1253,7 +1255,7 @@ function narrowed(rows, cols) {
  */
 function turnInto(th, m, k, since, things, drawn) {
   const was = { drawing: th.drawing, is: th.is, w: th.w, h: th.h, look: th.look ?? { ...th } }, someone = isSomeone(th);
-  const next = { ...was.look, rows: undefined, colours: undefined, is: m.what, wears: m.wears, label: m.label, ...(m.grey ? { grey: true } : {}) };
+  const next = { ...was.look, rows: undefined, colours: undefined, is: m.what, wears: m.wears, label: m.label, ...(m.grey ? { grey: true, beside: m.beside } : {}) };
   const drawing = thingDrawing(next, drawn), rows = narrowed(drawing.rows, roomAt(th, things, was.w) / th.sc);
   const w = Math.max(...rows.map((r) => r.length)) * th.sc, h = rows.length * th.sc, eased = k * k * (3 - 2 * k);
   Object.assign(th, { was: { ...was, k, since: k < 1 ? since : Infinity }, drawing: { rows, colours: drawing.colours ?? null }, is: m.what, rows: undefined, wears: m.wears, look: next, w: was.w + (w - was.w) * eased, h: was.h + (h - was.h) * eased });

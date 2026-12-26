@@ -8,7 +8,7 @@ import { reelFromData } from '../src/format.js';
 import { FIGURE, QUIET, calmPicture, graveScenes, moods, mourned, namesOf, nobodyIn, offBack, quietPicture, stillKept, tidySaid, yearsIn } from '../src/grave.js';
 import { ICONS } from '../src/icons.js';
 import { createKit } from '../src/kit.js';
-import { THINGS } from '../src/library.js';
+import { outfitOn, THINGS } from '../src/library.js';
 import { SKINS } from '../src/pictures.js';
 import { createBank, STAND_IN } from '../service/bank.mjs';
 import { fakeContext } from './fake-canvas.js';
@@ -438,6 +438,28 @@ describe('a real person', () => {
     assert.equal(hasSkin(seen), false);
   });
 
+  it('leaves whoever is beside them dressed as they are told to be, with eyes, and a plain head of no skin', () => {
+    // a film about the Romans that named one emperor had seven scenes of blank grey people, its soldiers and villagers too (26 Dec 2026)
+    const things = [{ id: 'who', is: 'man', spot: 'left', label: 'Constantine', wears: 'roman-soldier' }, { id: 'men', is: 'man', spot: 'right', label: 'Soldiers', wears: 'roman-soldier' }];
+    const told = (more) => ({ ...about('Constantine took his soldiers abroad.', things), real: ['Constantine'], ...more }), alone = drawn({ ...about('Constantine went abroad.', [things[0]]), real: ['Constantine'] }, 0);
+    const both = drawn(told({}), 0), { C, A, Z } = outfitOn('person', 'roman-soldier'), clothes = [C, A, Z];
+    assert.ok(clothes.every((c) => both.colours.has(c)), 'the soldiers are soldiers');
+    assert.ok(clothes.every((c) => !alone.colours.has(c)) && alone.colours.has(FIGURE), 'and he, whom nobody can draw, is a plain grey figure still');
+    assert.ok(both.colours.has(FIGURE));
+    assert.equal(hasSkin(both), false);
+    // what is told calmly, of a war or of somebody who has died, is as it was: everybody in it is a plain grey figure
+    assert.ok(clothes.every((c) => !drawn(told({ tone: 'calm' }), 0).colours.has(c)));
+    // but one line of many dead makes its own scene quiet, and undresses nobody
+    const once = { ...reel('The emu war', scene('One', 'In 1932, the major took on the birds.', stage(things)), scene('Two', 'He said 2,500 more died, which is likely too high.', stage(things)), scene('Three', 'Long fences kept them out.', stage(things))), real: ['Constantine'] };
+    assert.deepEqual(moods(once), [null, 'calm', null]);
+    for (const i of [0, 1, 2]) assert.ok(clothes.every((c) => drawn(once, i).colours.has(c)), `scene ${i + 1}`);
+    // and somebody beside them who becomes somebody else is dressed as that, but as the real person they are a plain grey figure
+    const turns = (label) => drawn({ ...about('The boy became a soldier for Constantine.', [things[0], { id: 'boy', is: 'man', spot: 'right', label: 'Farmer', wears: 'farmer' }], { moves: [{ do: 'change', who: 'boy', what: 'man', wears: 'roman-soldier', label, at: 0.2 }] }), real: ['Constantine', 'Elagabalus'] }, 0);
+    assert.ok(clothes.every((c) => turns('Soldier').colours.has(c)));
+    assert.ok(clothes.every((c) => !turns('Elagabalus').colours.has(c)));
+    assert.equal(hasSkin(turns('Soldier')) || hasSkin(turns('Elagabalus')), false);
+  });
+
   it('is grey in a row of small pictures, and when somebody turns into them', () => {
     const row = reel('Who made it?', scene('One', 'Bell and Gray both claimed it in 1876.', { type: 'icons', items: [{ icon: 'man', label: 'Bell' }, { icon: 'man', label: 'Gray' }] }));
     assert.equal(hasSkin(drawn(row, 0)), false);
@@ -457,6 +479,9 @@ describe('a real person', () => {
   it('is told from anybody at all by the words, a king and a King too', () => {
     const named = (say, label) => namesOf(reel('A story', scene('One', say)))(label);
     for (const [say, label] of [['So King led a boycott in 1955.', 'King'], ['It was made in 1876.', 'Bell'], ['Hitler blamed others.', 'Hitler'], ['Later, Otis cut the rope.', 'Elisha Otis'], ['The war began in 1939.', 'Japan'], ['Martin Luther King led a boycott.', 'King'], ['Queen Boadicea fought them.', 'Boadicea'], ['She sang it.', 'Beyonc\u00e9']]) assert.equal(named(say, label), true, label);
+    // the offices and firms in a letter are nobody: one of them greyed everybody in the film but You (26 Dec 2026)
+    for (const [say, label] of [['Citizens Advice can help.', 'Citizens Advice'], ['Ask the Energy Ombudsman.', 'Energy Ombudsman'], ['It came from Parkwell Solutions.', 'Parkwell'], ['Ask Fernhill. The Fernhill Support Fund may help.', 'Fernhill'], ['In 410 the invaders came.', 'Invaders'], ['In 410 Rome wrote to the Britons.', 'Britons'], ['In 1932 the gun jammed.', 'Gunner'], ['In 1932 the gun jammed.', 'Army']]) assert.equal(named(say, label), false, label);
+    assert.equal(named('Your bill went up. Rachel Reeves set the budget.', 'Rachel Reeves'), true, 'but somebody named beside a bill is somebody');
     for (const [say, label] of [['The King ate it.', 'King'], ['You can see it.', 'You'], ['Ask your daughter.', 'Your daughter'], ['When you sneeze, it flies.', 'Sneezer'], ['They make cheese.', 'Cheesemaker'], ['A Roman ate it.', 'Romans'], ['It is for the shopkeeper.', 'Shopkeeper'], ['She woke him.', 'Knocker-upper'], ['He bites.', 'Count Dracula'], ['The policyholder pays.', 'Policyholder'], ['They were cold.', 'Chilly crew'], ['Ring them.', 'School office']]) assert.equal(named(say, label), false, label);
   });
 });
