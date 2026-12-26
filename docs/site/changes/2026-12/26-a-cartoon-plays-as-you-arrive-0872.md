@@ -10,7 +10,7 @@
 - **Asked to hold still, it is one picture out of the film.** With no scripts it moves once, and stops. Beside who to ring it is not there.
 - **Another film is one line.** `FIRST_FILM` in `service/first.mjs`, then `npm run first-film`.
 
-| Before, then now: a phone and a laptop as somebody arrives, one second later, and at four seconds |
+| Before, then now: a phone (as much as shows with its browser's bars on) and a laptop, as somebody arrives and over the next nine seconds |
 | --- |
 | ![A phone and a laptop, before and now. Before: a letter made out to Count Dracula over the box, and beside it, with Reelie waiting to be fed. Now: the same letter, then Reelie rolling across it with a night sky, a castle and Count Dracula behind him, then the film with Watch it and a pause at its corner, and Reelie looking over the top](../../log/2026-12-26-a-cartoon-plays-as-you-arrive-0872.jpg) |
 
