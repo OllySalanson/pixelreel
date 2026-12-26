@@ -2598,6 +2598,7 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
   .seat-long { position: static; width: auto; height: auto; clip-path: none; white-space: normal; }
   .seat-short { display: none; }
 }
+@container plans (width < 1000px) { .sofa:has(> #plans-says:not(:empty)) { --tall: 102; } }   /* with something to say, nobody asks anything, and the wall is only as high as they are */
 /* a laptop: the big words are over the cat, who is the lowest of them, and the wall goes up beside them */
 @container plans (width >= 1000px) {
   .sofa { --cell: 3px; --film: 2px; --tall: 146; --ends: min(4.75rem, 6cqi); grid-template: auto auto auto 1fr auto / minmax(0, 1fr); padding-top: 1.25rem; }
@@ -2612,6 +2613,7 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
 @media (min-height: 54rem) { @container plans (width >= 1360px) { .sofa { --cell: 4px; --tall: 126; } } }
 @media (min-height: 60rem) { @container plans (width >= 1760px) {
   .sofa { --cell: 5px; --film: 3px; --tall: 130; --ends: 6rem; }
+  #plans-title { font-size: 5.5rem; }
   .sofa-lead { font-size: 2rem; }
   .sofa-asks > figcaption { font-size: 1.375rem; }
   .seat-many { font-size: 1.75rem; }
@@ -2619,9 +2621,10 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
   .seat-price strong { font-size: 4rem; }
   .seat-more { font-size: 1.25rem; }
 } }
-/* a phone on its side: everything as low as it goes, and only the cat has the wall to ask anything */
+/* a phone on its side: everything as low as it goes, and what they ask is small, and beside their heads */
 @media (max-height: 30rem) { @container plans (640px <= width < 1000px) {
-  .sofa { --cell: 2px; --film: 1.5px; --tall: 118; --ends: 2.5rem; padding-top: 0.5rem; }
+  .sofa { --cell: 2px; --film: 1px; --tall: 102; --ends: 2.5rem; padding-top: 0.5rem; }
+  .sofa-asks > figcaption { min-height: 0; font-size: 0.9375rem; }
   #plans-title { font-size: 2rem; }
   .seat { padding-top: 1rem; }
 } }
