@@ -11,7 +11,7 @@
 
 | A cartoon's page on a laptop and on a phone, as it plays: before, and now |
 | --- |
-| ![PICTURE](../../log/2026-12-26-a-reels-buttons-are-one-play-that-stays-7c3e.jpg) |
+| ![Two pairs of pictures of a cartoon about popcorn. Before, on a laptop, Back, Pause, Next and Turn sound off stand one over another beside the picture in two widths, and on a phone the four share a row, Turn sound off on two lines. Now there is one row: an arrow, a wide gold Pause and another arrow, with a speaker and a full screen key at the end of the bar under the picture](../../log/2026-12-26-a-reels-buttons-are-one-play-that-stays-7c3e.jpg) |
 
 ## Walked
 
