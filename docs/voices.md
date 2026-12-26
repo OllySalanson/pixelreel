@@ -22,6 +22,7 @@ record again, so the voice never says something the caption does not.
 - [Record with Pocket TTS](#record-with-pocket-tts)
 - [What it is given to read](#what-it-is-given-to-read)
 - [How loud it is](#how-loud-it-is)
+- [How fast it is](#how-fast-it-is)
 - [Pick a voice](#pick-a-voice)
 - [Record with Kokoro](#record-with-kokoro)
 - [Use another speech engine](#use-another-speech-engine)
@@ -118,6 +119,27 @@ would go over the top is held down. One that is within a decibel already, or sil
 
 A recording made before that is levelled the next time you run `npm run voices` on its reel, and not read again. Its name
 changes, so a phone that has kept the quiet one asks for the new one. Your own recordings are never touched.
+
+## How fast it is
+
+Every line that Peter or one of Speechify's narrators reads is brought to an even, calm pace, 140 to 168 words a minute, and
+is never made quicker (`scripts/pace.mjs`). Left alone Peter reads at 190 on the whole, and one line at 150 beside the next
+at 250 (26 December 2026). Words are counted as they are said, so "999" is three, and a line of long words is given longer.
+
+It is done to the finished recording, by one steady amount for the whole line, with ffmpeg's `atempo`, which keeps his voice
+as deep as it was. His rests between sentences grow with it, and so does every time that is known of the line: how long it
+lasts, when each word is said (`said`), and when each picture comes. Nothing is read again for it.
+
+- **Up to about one and a half times as long, it cannot be told from a line he read slowly.** A model trained on people's
+  marks for recorded voices gave a quick reading slowed to a slow one's length 4.24 of 5, and his own slow readings 4.20. At
+  1.45 times as long it gave 4.08, and at 1.6, 3.96. A line that needs more than 1.45 is better read again, a few times, and
+  the calmest kept.
+- `rubberband`, ffmpeg's other way, was marked 2.2 to 2.9 at 1.3 times as long, in each of three settings.
+- A narrator with a speed of their own to set (Kokoro), another language, and your own recordings are left as they are.
+
+A recording made before that is slowed the next time you run `npm run voices` on its reel, under a new name, as with how loud
+it is. The times in its `reel.json` (`start`, `every`, `times`, and a move's `at`) are yours to move with it.
+`test/pace.test.js` fails where any line kept here is a gabble.
 
 ## The answers' own lines
 

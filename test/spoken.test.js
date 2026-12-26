@@ -194,6 +194,26 @@ describe('a film on the wall whose lines were put right', () => {
     assert.deepEqual([voice.clips.map(({ seconds }) => seconds), String(await saved.soundOf(voice, file))], [[8, 3, 8], BY_PETER[1]]);
   });
 
+  it('is put together at the calm pace of today in a quiet moment after a start, so no press waits for it, and only once', async () => {
+    const { store, saved, reels, heard, louder, recorded, said, at, mark } = await onTheWall('calmed'), waits = [];
+    const wait = saved.wait.bind(saved), job = { id: 'somebody\'s', kind: 'voice' };
+    reels.active.add(job);
+    saved.wait = async (ms) => { waits.push(ms); reels.active.delete(job); return wait(0); };
+    assert.equal(await saved.calmed(), 1);
+    assert.deepEqual([waits.length, recorded, louder.length], [1, [], 2], 'after the reel somebody was waiting for, with nothing read');
+    assert.match(said.join('\n'), /1 reading of what is kept put together at a calm pace/);
+    const kept = JSON.parse(await store.get(`${at}${mark}.peter.calm/reading.json`));
+    assert.equal((await saved.lengths('GB')).get(question), kept.seconds, 'and the wall says how long it is now');
+    assert.deepEqual([await saved.calmed(), louder.length], [0, 2], 'the next start only looks');
+    const given = await saved.give(question, { chosen: false });
+    assert.deepEqual([given.state, await heard(given.id), louder.length], ['ready', BY_PETER, 2], 'and the press makes nothing');
+
+    const away = await onTheWall('calmed-away');
+    away.store.list = async () => { throw new Error('the store is away'); };
+    assert.equal(await away.saved.calmed(), 0);
+    assert.match(away.said.join('\n'), /could not all be brought to a calm pace: .*the store is away/);
+  });
+
   it('has only the recordings of before under another name', () => {
     const old = { ...PETER, clips: clips(now, PETER, false) }, today = { ...PETER, clips: clips(now, PETER, true) };
     assert.deepEqual(evenly(old).map(({ file, was }) => [file, was]), today.clips.map(({ file }, i) => [file, old.clips[i].file]));
