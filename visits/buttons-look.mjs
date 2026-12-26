@@ -11,7 +11,7 @@ await Promise.all(Object.entries(SCREENS).map(async ([name, [width, height, touc
   try {
     await page.goto(`${site}/examples`, { waitUntil: 'load' }); await page.waitForTimeout(1500);
     await page.screenshot({ path: `${out}/${name}-0-examples.png` });
-    const link = page.locator('main a[href*="/watch/"]').first(); notes.pressed = await link.getAttribute('href');
+    const link = page.locator('main a.asked-one').first(); notes.pressed = await link.getAttribute('href');
     await link.click(); await page.waitForURL(/watch/, { timeout: 15000 }).catch(() => {}); await page.waitForTimeout(6000);
     await shot('1-pressed'); notes.at = page.url();
     // the same page as somebody comes to it who was sent the link: nothing plays yet
