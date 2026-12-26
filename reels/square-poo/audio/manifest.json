@@ -1,0 +1,133 @@
+{
+  "engine": "pocket",
+  "voice": "peter_yearsley",
+  "clips": [
+    {
+      "text": "This is a wombat. And that is its poo.",
+      "file": "0dca32a9e3c67b87.mp3",
+      "seconds": 2.8,
+      "said": [
+        0.22,
+        0.44,
+        0.56,
+        0.63,
+        1.59,
+        1.78,
+        2.03,
+        2.17,
+        2.36
+      ]
+    },
+    {
+      "text": "Scientists scanned one, to check. Its bottom is round, like everybody's.",
+      "file": "4ec9dc3141b62aa4.mp3",
+      "seconds": 4.72,
+      "said": [
+        0.25,
+        0.72,
+        1.06,
+        1.38,
+        1.49,
+        2.72,
+        2.88,
+        3.18,
+        3.3,
+        3.71,
+        3.92
+      ]
+    },
+    {
+      "text": "Its gut is stiff on two sides and stretchy on the others. A hundred thousand squeezes later: corners.",
+      "file": "d0e61d2636f05395.mp3",
+      "seconds": 5.92,
+      "said": [
+        0.31,
+        0.49,
+        0.67,
+        0.8,
+        1.08,
+        1.21,
+        1.39,
+        1.66,
+        1.84,
+        2.27,
+        2.4,
+        2.58,
+        3.42,
+        3.5,
+        3.87,
+        4.29,
+        4.72,
+        5.19
+      ]
+    },
+    {
+      "text": "Wombats leave them on rocks, to say: I live here. A round one might roll away.",
+      "file": "f0dc5e57a64e25e9.mp3",
+      "seconds": 5.04,
+      "said": [
+        0.23,
+        0.58,
+        0.84,
+        1.06,
+        1.18,
+        1.6,
+        1.72,
+        2.31,
+        2.39,
+        2.63,
+        3.41,
+        3.5,
+        3.8,
+        4,
+        4.3,
+        4.55
+      ]
+    },
+    {
+      "text": "So the scientists made some out of dough, and dropped them on a slope. The square ones stopped sooner.",
+      "file": "13a38b6e2348d455.mp3",
+      "seconds": 5.6,
+      "said": [
+        0.42,
+        0.53,
+        0.69,
+        1.15,
+        1.35,
+        1.55,
+        1.7,
+        1.82,
+        2.27,
+        2.39,
+        2.65,
+        2.8,
+        2.89,
+        2.94,
+        4.11,
+        4.27,
+        4.55,
+        4.75,
+        5.08
+      ]
+    },
+    {
+      "text": "They won a prize, called the Ig Nobel. Imagine ringing your mum.",
+      "file": "5e78a92dd60c9dc2.mp3",
+      "seconds": 4.24,
+      "said": [
+        0.42,
+        0.66,
+        0.85,
+        0.93,
+        1.41,
+        1.75,
+        1.94,
+        2.08,
+        2.85,
+        3.23,
+        3.62,
+        3.85
+      ]
+    }
+  ]
+}

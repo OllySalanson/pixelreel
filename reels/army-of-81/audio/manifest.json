@@ -1,0 +1,135 @@
+{
+  "engine": "pocket",
+  "voice": "peter_yearsley",
+  "clips": [
+    {
+      "text": "In 1866, tiny Liechtenstein sent eighty men to help Austria in a war.",
+      "file": "5d3f670f50d256d5.mp3",
+      "seconds": 5.36,
+      "said": [
+        0.29,
+        0.44,
+        1.86,
+        2.13,
+        2.92,
+        3.19,
+        3.57,
+        3.78,
+        3.93,
+        4.2,
+        4.65,
+        4.8,
+        4.89
+      ]
+    },
+    {
+      "text": "On day one, a town threw them a party. Day two was cancelled.",
+      "file": "e206ab6b73108890.mp3",
+      "seconds": 4.72,
+      "said": [
+        0.42,
+        0.6,
+        0.86,
+        1.26,
+        1.35,
+        1.6,
+        1.91,
+        2.16,
+        2.25,
+        3.39,
+        3.59,
+        3.8,
+        4
+      ]
+    },
+    {
+      "text": "They had a mountain to guard. It was August, and their rifles froze. Nobody came.",
+      "file": "5e6643c5ae9771ad.mp3",
+      "seconds": 5.76,
+      "said": [
+        0.24,
+        0.44,
+        0.59,
+        0.66,
+        1.02,
+        1.13,
+        2.08,
+        2.21,
+        2.38,
+        3.18,
+        3.38,
+        3.69,
+        4.06,
+        4.86,
+        5.27
+      ]
+    },
+    {
+      "text": "The story goes that back home, somebody counted. Seventy-nine. Eighty. Eighty-one.",
+      "file": "9c8dc81839292ed8.mp3",
+      "seconds": 6.16,
+      "said": [
+        0.36,
+        0.53,
+        0.79,
+        1.01,
+        1.22,
+        1.44,
+        1.82,
+        2.22,
+        3.34,
+        3.78,
+        4.53,
+        5.46,
+        5.76
+      ]
+    },
+    {
+      "text": "They'd made a friend. An Austrian officer really was sent to walk them home.",
+      "file": "39aa2d3945063c1e.mp3",
+      "seconds": 4.48,
+      "said": [
+        0.27,
+        0.52,
+        0.69,
+        0.75,
+        1.97,
+        2.09,
+        2.49,
+        2.83,
+        3.14,
+        3.3,
+        3.52,
+        3.64,
+        3.85,
+        4.06
+      ]
+    },
+    {
+      "text": "Within two years, the country gave up its army for good. It quit while it was ahead. By one.",
+      "file": "6aa68b6ec2c75032.mp3",
+      "seconds": 5.76,
+      "said": [
+        0.26,
+        0.64,
+        0.84,
+        1.31,
+        1.48,
+        1.85,
+        2.07,
+        2.19,
+        2.37,
+        2.59,
+        2.76,
+        3.39,
+        3.51,
+        3.73,
+        3.99,
+        4.12,
+        4.29,
+        5.18,
+        5.36
+      ]
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 // "Which army went to war with 80 men and came home with 81?" A film for somebody who came for fun.
-import { BLUE, GREY, K, R, bands, clamp, ease, land, lerp, mountain, moved, number, snowfall, soldier, some } from './tools.mjs';
+import { BLUE, GREY, K, R, bands, clamp, ease, land, lerp, mountain, moved, number, snowfall, soldier, some } from '../../answers/film.mjs';
 
 const SKY = [[9, '#8ec9ea'], [9, '#a5d6ee'], [9, '#bfe3f1'], [10, '#d9eff2']];
 const ROCK = ['#7d8fae', '#64769a', '#ffffff', '#d5e2f2'];
@@ -399,14 +399,6 @@ const SCENES = [
   (s, px) => pegs(px, s)
 ];
 
-export const question = 'Which army went to war with 80 men and came home with 81?', title = '80 OUT, 81 BACK';
-export const says = [
-  'In 1866, tiny Liechtenstein sent eighty men to help Austria in a war.',
-  'On day one, a town threw them a party. Day two was cancelled.',
-  'They had a mountain to guard. It was August, and their rifles froze. Nobody came.',
-  'The story goes that back home, somebody counted. Seventy-nine. Eighty. Eighty-one.',
-  "They'd made a friend. An Austrian officer really was sent to walk them home.",
-  'Within two years, the country gave up its army for good. It quit while it was ahead. By one.'
-];
-export const seconds = [6.5, 5.9, 6.9, 7.3, 5.6, 6.9];
+/** Its pictures go on through the moment after each line, as the player does, and are drawn oftener than an answer's, as so much in them moves. */
+export const after = 1.15, pace = 12;
 export const draw = (scene, t, px) => SCENES[scene](px.seconds, px);

@@ -1,4 +1,4 @@
-// What the films made by hand here are drawn with (films/<name>.mjs): the grid's own px (answers/grid.mjs), and people, hats, numbers and weather for it.
+// What a film that moves all the time is drawn with (reels/<name>/draw.mjs): the grid's own px (answers/grid.mjs), and people, hats, numbers and weather for it.
 // Everything is asked for by the second, `s`, so that it lands on the word it is drawn for.
 export const K = '#1a1a24';
 export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));

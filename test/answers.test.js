@@ -80,7 +80,9 @@ describe('a drawn picture', () => {
 
   it('has a letter for every colour, none a digit, a quote, a backslash or the mark for "as it was"', () => {
     assert.equal(new Set(LETTERS).size, LETTERS.length);
-    assert.ok(LETTERS.length >= DRAWN.colours - 1);
+    assert.equal(LETTERS.length, DRAWN.colours);
+    const colours = Array.from({ length: DRAWN.colours }, (_, i) => `#${(i * 1000).toString(16).padStart(6, '0')}`), cells = Uint8Array.from({ length: CELLS }, (_, i) => i % DRAWN.colours);
+    assert.deepEqual(shown({ type: 'drawn', colours, moments: [written(cells)] }, 1).cells, [...cells].map((c) => colours[c]), 'the last of them too, which had none and could not be read back (26 Dec 2026)');
     assert.doesNotMatch(LETTERS, /[\d"\\~\s]/);
   });
 

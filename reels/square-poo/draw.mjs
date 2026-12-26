@@ -1,6 +1,6 @@
 // A film for whoever came for fun: the wombat, whose poo is square, and the people who went to find out why.
 // Checked at its source: P. J. Yang and others, "Intestines of non-uniform stiffness mold the corners of wombat feces", Soft Matter 17 (2021), 475 to 488, and the Ig Nobel prize list for 2019 (physics).
-import { K, R, bands, bubble, clamp, ease, land, lerp, moved, number, some } from './tools.mjs';
+import { K, R, bands, bubble, clamp, ease, land, lerp, moved, number, some } from '../../answers/film.mjs';
 
 const FUR = '#a07d62', LIGHT = '#bd9a7c', DARK = '#7b5c47', POO = ['#6b4c28', '#8d6838', '#4a331a'];
 const SKIES = [[12, '#7ec8ea'], [12, '#9ad6ee'], [20, '#c4e8ef']];
@@ -273,14 +273,6 @@ function prize(px, s) {
 
 const SCENES = [(s, px) => first(px, s), (s, px) => scan(px, s), (s, px) => gut(px, s), (s, px) => rocks(px, s), (s, px) => slope(px, s), (s, px) => prize(px, s)];
 
-export const question = 'Which animal does square poo, and why?', title = 'SQUARE POO';
-export const says = [
-  'This is a wombat. And that is its poo.',
-  "Scientists scanned one, to check. Its bottom is round, like everybody's.",
-  'Its gut is stiff on two sides and stretchy on the others. A hundred thousand squeezes later: corners.',
-  'Wombats leave them on rocks, to say: I live here. A round one might roll away.',
-  'So the scientists made some out of dough, and dropped them on a slope. The square ones stopped sooner.',
-  'They won a prize, called the Ig Nobel. Imagine ringing your mum.'
-];
-export const seconds = [5.15, 5.85, 7.05, 6.2, 6.75, 5.4];
+/** Its pictures go on through the moment after each line, as the player does, and are drawn oftener than an answer's, as so much in them moves. */
+export const after = 1.15, pace = 12;
 export const draw = (scene, t, px) => SCENES[scene](px.seconds, px);
