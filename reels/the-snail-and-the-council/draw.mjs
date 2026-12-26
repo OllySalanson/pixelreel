@@ -112,7 +112,7 @@ function tortoise(px, x, sec) {
 }
 /** When "the whole year's" and "Sixteen hundred pounds" are said, in seconds. */
 const YEAR = { whole: 1.6, pounds: 2.8 };
-function days(px, sec, at) {
+function days(px, sec) {
   // the days go over his head, and behind him it adds up
   const day = Math.min(6, 1 + Math.floor(sec / 0.62)), part = sec < 3.72 ? (sec / 0.62) % 1 : 0.35, x = 52 + sec * 2.1;
   lawn(px, sec, { dx: 0 });
@@ -167,13 +167,13 @@ function indoors(px, sec, { look = [0, 0], mood = 'smile', wide = 1, lid = 0 } =
 }
 /** When he is told to ask, to pay over twelve; whether he is on his own, to ask again, and for a quarter off: in seconds. */
 const ASK = { ask: 1, twelve: 2, own: 3.75, again: 5, quarter: 5.7 };
-function room(px, sec, at) {
+function room(px) {
   // inside his house: round, lit, and for one
   px.rect(0, 0, 107, 61, SHELL2); px.ellipse(53, 32, 62, 34, SHELL); px.ellipse(53, 33, 58, 31, '#f7dcae'); px.rect(0, 50, 107, 11, '#a8673c'); px.rect(0, 50, 107, 1, '#c98a55');
   for (let i = 0; i < 12; i++) px.rect(i * 10 - 3, 52, 1, 9, '#8f5531');
 }
 function money(px, sec, at) {
-  room(px, sec, at);
+  room(px);
   // ten tall months become twelve shorter ones
   const go = at(ASK.twelve, ASK.twelve + 0.6), n = go > 0.05 ? 12 : 10, w = go > 0.05 ? 5 : 6, x0 = 8;
   px.outlined(() => px.rect(5, 6, 68, 41, WH)); px.rect(5, 6, 68, 9, GREEN); px.rect(5, 6, 68, 1, GREEN1); words(px, go > 0.5 ? '12 MONTHS' : '10 MONTHS', 39, 7, WH, { middle: true });
@@ -183,7 +183,7 @@ function money(px, sec, at) {
   px.label(sec < ASK.ask ? 'Money tight?' : 'Ask for longer', 39, 55);
 }
 function alone(px, sec, at) {
-  room(px, sec, at); const s = sec - ASK.own, cut = at(ASK.quarter - 0.3, ASK.quarter);
+  room(px); const s = sec - ASK.own, cut = at(ASK.quarter - 0.3, ASK.quarter);
   // one of everything
   px.outlined(() => px.rect(8, 15, 26, 2, '#8f5531')); px.outlined(() => px.rect(12, 9, 6, 6, '#5a9ad8')); px.rect(18, 10, 2, 1, K); px.rect(20, 10, 1, 4, K); px.rect(18, 13, 2, 1, K); px.outlined(() => px.rect(25, 8, 3, 7, GREEN1)); px.rect(26, 4, 1, 5, WH);
   px.line(3, 25, 40, 25, K); px.outlined(() => px.poly([[16, 26], [22, 26], [22, 35], [29, 37], [28, 41], [16, 40]], '#c65a8e')); for (const y of [29, 33]) px.rect(16, y, 6, 1, '#f0a5c6');

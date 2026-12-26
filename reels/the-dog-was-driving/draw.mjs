@@ -6,7 +6,6 @@ export const title = null;
 export const film = true, pace = 12;
 
 const K = '#1a1a24', CREAM = '#fff8ea', WH = '#ffffff', RED = '#d8362f', RED1 = '#f0675a', RED2 = '#a3242a', BLUE = '#1f4fb0', BLUE1 = '#3f78dc', YEL = '#ffd23f';
-const N = (i, k = 0) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
 const clamp = (v) => Math.max(0, Math.min(1, v));
 
 // ---------- the cast ----------
@@ -64,7 +63,7 @@ function catHead(px, cx, cy, { look = [0, 0], lid = 2, cross = false } = {}) {
   }
 }
 
-const SKIN = '#a96a3c', SKIN1 = '#c98650', SKIN2 = '#7d4a28', HAIR = '#2b1c1c', HAIR1 = '#4a3230', JUMP = '#f0a72e', JUMP1 = '#ffc65a', JUMP2 = '#c47d18';
+const SKIN = '#a96a3c', SKIN1 = '#c98650', SKIN2 = '#7d4a28', HAIR = '#2b1c1c', HAIR1 = '#4a3230', JUMP = '#f0a72e', JUMP1 = '#ffc65a';
 /** Whose car it is: her head, face on, and as much of her as is asked for. */
 function mum(px, cx, cy, { look = [0, 0], mouth = 'flat', brow = 0, blink = false } = {}) {
   cx = Math.round(cx); cy = Math.round(cy);
@@ -81,7 +80,7 @@ function mum(px, cx, cy, { look = [0, 0], mouth = 'flat', brow = 0, blink = fals
 }
 
 // ---------- the photo: the car from the front, on a village street, with the signs beside the road ----------
-const SKY = '#74c4ec', SKY1 = '#a6dcf5', SKY2 = '#d2eefa', HILL = '#7cb85c', HILL2 = '#5c9a48', LEAF = '#3f8a3e', LEAF1 = '#62b04c', LEAF2 = '#2f6d36', ROAD = '#6d7485', ROAD1 = '#848b9c', PAINT = '#d9352f', PAINT1 = '#f2685a', PAINT2 = '#9c1f28', NONE = '#ff00ff';
+const SKY = '#74c4ec', SKY1 = '#a6dcf5', SKY2 = '#d2eefa', HILL = '#7cb85c', HILL2 = '#5c9a48', LEAF = '#3f8a3e', LEAF1 = '#62b04c', LEAF2 = '#2f6d36', ROAD = '#6d7485', PAINT = '#d9352f', PAINT1 = '#f2685a', PAINT2 = '#9c1f28', NONE = '#ff00ff';
 
 /** The street behind, going away from us as fast as the car comes: gone = how far, in trees. */
 function street(px, gone) {
@@ -218,7 +217,7 @@ function sofa(px, sec, at) {
   px.rect(0, 0, 107, 61, '#e9b9a0'); for (let i = 0; i < 14; i++) px.rect(i * 8 + 3, 0, 1, 46, '#dfa78b'); px.rect(0, 46, 107, 15, '#8a5a44'); px.rect(0, 45, 107, 2, '#fff0e0');
   px.outlined(() => px.rect(66, -2, 26, 13, '#fff0e0')); px.rect(68, 0, 22, 9, SKY); px.ellipse(79, 9, 9, 3, HILL); px.rect(78, 0, 1, 9, '#fff0e0');
   px.outlined(() => { px.rect(46, 20, 64, 28, '#2f8f86'); px.rect(42, 30, 8, 28, '#2f8f86'); }); px.rect(47, 21, 60, 2, '#54b5aa'); px.rect(43, 31, 6, 2, '#54b5aa'); px.outlined(() => px.rect(50, 44, 60, 14, '#3aa39a')); px.rect(50, 44, 60, 2, '#62c4b9'); px.rect(79, 21, 1, 22, '#237069');
-  const guilty = knows, side = guilty ? (sec < 2.75 ? -1 : -2) : 0;
+  const guilty = knows;
   const hidden = sec > 4.1; if (hidden) keys(px, 5 * at(4.1, 4.4), 51 - 5 * at(4.1, 4.5));   // he shuffles them behind him
   dogSit(px, 65 - (sec > 4.1 && sec < 4.5 ? Math.floor(sec * 12) % 2 : 0), 20, guilty ? 0 : Math.round(Math.sin(sec * 16) * 2)); dogHead(px, 65, 20, { ear: guilty ? [0, 0] : [0.12, 0.12], mouth: hidden && sec > 4.6 ? 'smile' : seen > 0.5 ? 'gulp' : 'pant', wag: Math.round(Math.sin(sec * 9)), look: sec > 3.55 && sec < 4.05 ? [-1, 1] : seen > 0.5 && !guilty ? [-1, 0] : [guilty ? 1 : 0, guilty ? -1 : 0], brow: seen > 0.5 ? 2 : 0 });
   catSit(px, 94, 24, at(2.5, 2.8)); catHead(px, 94, 24, { lid: 2, look: [knows ? -1 : 0, 0] });
@@ -276,7 +275,7 @@ function gran(px, cx, cy, look, sec) {   // and somebody who has brought her kni
 }
 /** When each thing in "It's a hundred pounds and three points, at least. Or, they might offer you a course instead" is said, in seconds. */
 const COSTS = { pounds: 0.55, points: 1.5, least: 2.3, or: 3.2 };
-function price(px, sec, at) {   // what it costs, one thing on top of another
+function price(px, sec) {   // what it costs, one thing on top of another
   px.rect(0, 0, 107, 61, '#e9b9a0'); for (let i = 0; i < 14; i++) px.rect(i * 8 + 3, 0, 1, 61, '#dfa78b');
   const hits = [COSTS.pounds, COSTS.points, COSTS.least], jolt = hits.some((s) => sec >= s && sec < s + 0.12) ? 1 : 0, n = hits.filter((s) => sec >= s).length, y = 4 + jolt;
   px.outlined(() => px.rect(6, y, 60, 60, CREAM)); px.rect(6, y, 60, 11, BLUE); px.rect(6, y, 60, 1, BLUE1); words(px, 'THE COST', 36.5, y + 2, WH, { middle: true });
@@ -286,7 +285,7 @@ function price(px, sec, at) {   // what it costs, one thing on top of another
   dogHead(px, 87, y1, { ear: n < 1 ? [0.35, 0.35] : jolt ? [0.5, 0.5] : [0, 0], mouth: n < 1 ? 'smile' : 'gulp', look: [-1, n > 1 ? 0.5 : 0], brow: n < 1 ? 0 : 2 });
 }
 function course(px, sec, at) {
-  if (sec < COSTS.or) { price(px, sec, at); return; }
+  if (sec < COSTS.or) { price(px, sec); return; }
   sec -= COSTS.or; const was = at; at = (a, b) => was(a + COSTS.or, b + COSTS.or);
   px.rect(0, 0, 107, 61, '#cfe0c4'); px.rect(0, 0, 107, 13, '#b8cfae'); px.rect(0, 13, 107, 1, '#a3bd98');
   // the board, and who is taking it
