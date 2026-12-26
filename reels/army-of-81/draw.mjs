@@ -2,7 +2,7 @@
 // Checked at its sources: J. Ospelt's history of the contingent in the yearbook of Liechtenstein's historical society, volume 24 (1924): dark blue cloth uniforms, put on outside Bludenz because a band was waiting,
 // which played for them in the square; an Austrian lieutenant, with them in the field, who was to see them home. The newspaper lie:zeit, 11 August 2026: the day of rest after that first day, the frozen rifles, the attack
 // that never came. The country's own historical encyclopedia, "Militär": no fighting, and no army from 12 February 1868. How many went is told as 80 and as 81, so it is "about eighty", and one more coming home is "the story goes".
-import { BLUE, GREY, K, R, bands, clamp, ease, hatOn, land, lerp, mountain, moved, number, snowfall, soldier, some } from '../../answers/film.mjs';
+import { BLUE, GREY, K, R, bands, clamp, ease, hatOn, land, lerp, mountain, number, snowfall, soldier, some } from '../../answers/film.mjs';
 
 const SKY = [[9, '#8ec9ea'], [9, '#a5d6ee'], [9, '#bfe3f1'], [10, '#d9eff2']];
 const ROCK = ['#7d8fae', '#64769a', '#ffffff', '#d5e2f2'];
@@ -310,53 +310,46 @@ function aGoat(px, x, y, s, walking) {
   px.ellipse(x - 1, y - 7, 8, 2, '#d8cbb4'); px.rect(x + 15, y - 19, 2, 2, K); px.rect(x + 18, y - 14, 3, 1, '#8a6a5a');
 }
 
-/** Friends: him in the middle, an arm round everybody, and the man from the gate, who has to be sure. */
+/** Friends: him in the middle, an arm round everybody. */
 function friends(px, s) {
   px.rect(0, 0, px.W, 61, '#e9c98f'); px.rect(0, 0, px.W, 20, '#f2d9a6'); for (let i = 0; i < 6; i++) px.rect(8 + i * 19, 0, 2, 61, '#dcb878');
   for (let i = 0; i < 9; i++) { const y = 3 + Math.sin((i / 8) * Math.PI) * 6; px.outlined(() => px.poly([[i * 13 - 1, y], [i * 13 + 7, y], [i * 13 + 3, y + 7]], ['#2f4f9e', '#d8423c'][i % 2]), '#8a6a3a'); }
-  const sway = Math.sin(s * 3.6) * 2.4, lift = ease(s, 2.2, 2.7) - ease(s, 3.9, 4.3), k = Math.abs(sway) > 1.2;
+  const sway = Math.sin(s * 3.6) * 2.4, k = Math.abs(sway) > 1.2;
   face(px, 17 + sway, 44 - (k ? 1 : 0), { look: 3, grin: true, eyes: 'shut' });
-  face(px, 79 + sway, 45 - (k ? 1 : 0), { look: 2, grin: true, eyes: s < 2.2 ? 'shut' : 'open', side: -1 });
-  face(px, 48 + sway, 41, { look: 1, dress: GREY, grin: true, up: lift * 12, eyes: s > 2.4 && s < 4.1 ? 'open' : 'shut', side: s > 2.4 ? 1 : 0 });
+  face(px, 79 + sway, 45 - (k ? 1 : 0), { look: 2, grin: true, eyes: 'shut' });
+  face(px, 48 + sway, 41, { look: 1, dress: GREY, grin: true, eyes: s > 1.1 ? 'open' : 'shut' });
   // arms round shoulders, and a mug each
   px.outlined(() => { px.poly([[24 + sway, 50], [36 + sway, 46], [36 + sway, 51], [25 + sway, 55]], GREY.coat); px.ellipse(23 + sway, 52, 3, 3, '#f6cda8'); });
   px.outlined(() => { px.poly([[60 + sway, 46], [72 + sway, 50], [71 + sway, 55], [60 + sway, 51]], GREY.coat); px.ellipse(73 + sway, 52, 3, 3, '#f6cda8'); });
-  // a hand and a pencil come in and lift his hat, to look under it
-  if (s > 1.7) {
-    const come = ease(s, 1.7, 2.2) - ease(s, 4.3, 4.9), px0 = lerp(118, 63, come) + sway, py = 23 - lift * 12;
-    px.outlined(() => { px.line(px0, py, px0 + 9, py + 2, '#f2b632', 2); px.ellipse(px0 + 12, py + 3, 4, 3, '#f2bf98'); px.poly([[px0 + 15, py], [px0 + 60, py + 6], [px0 + 60, py + 14], [px0 + 15, py + 6]], '#6d4a3a'); });
-    px.set(px0 - 1, py, K);
-  }
   px.label('new friend', 48 + R(sway), 54);
 }
 
-/** The army's hats, hung up for good, each on its own peg, and one more on a nail. */
-function pegs(px, s) {
-  const from = 71, pan = 210 * ease(s, 2.3, 5.05);   // the last eleven of them
+/** The army's hats, hung up for good, the last of them, and at last one more. `s` from the cut, `one` when Peter says by how many. */
+function pegs(px, s, one) {
   px.rect(0, 0, px.W, 61, '#d9c6a0'); px.rect(0, 44, px.W, 17, '#8a6a4a'); px.rect(0, 44, px.W, 1, '#a98660');
-  for (let x = -((pan * 1) % 24); x < px.W; x += 24) { px.rect(x, 0, 1, 44, '#cbb68c'); px.rect(x, 45, 1, 16, '#74573b'); }
-  px.outlined(() => px.rect(-2, 11, lerp(200, 200, 1), 5, '#a9713f')); px.rect(0, 11, px.W, 1, '#c98d55');
-  const end = 16 + (80 - from) * 22 + 12 - pan;   // where the board stops: after the eightieth
-  if (end < px.W) { px.rect(end, 9, px.W, 9, '#d9c6a0'); px.rect(end, 10, 1, 7, K); for (let x = -((pan * 1) % 24); x < px.W; x += 24) if (x > end) px.rect(x, 9, 1, 9, '#cbb68c'); }
-  for (let n = from; n <= 81; n++) {
-    const x = 16 + (n - from) * 22 - pan + (n === 81 ? 10 : 0);
-    if (x < -30 || x > px.W + 30) continue;
-    const extra = n === 81, hung = n - from < 5 ? clamp((s + 0.2 - (n - from) * 0.34) * 5) : 1;
-    if (hung <= 0) { px.outlined(() => px.rect(x - 1, 13, 3, 4, '#ffd86a')); continue; }
-    const swing = hung < 1 || n - from > 4 ? 0 : Math.sin((s - (n - from) * 0.34) * 9) * Math.max(0, 1.6 - (s - (n - from) * 0.34) * 1.6);
-    if (extra) px.outlined(() => px.line(x, 12, x + 3, 9, '#9aa1b3', 2)); else px.outlined(() => px.rect(x - 1, 13, 3, 4, '#ffd86a'));
-    const y = (extra ? 27 : 29) + (1 - hung) * 26;
-    if (extra) bigHat(px, x - 2, y, GREY); else smallHat(px, x + swing, y);
-    if (hung >= 1) number(px, n, x, 34, extra ? '#ffd23f' : '#fff6dd', 1);
-    if (extra && s > 5.1) { const u = clamp((s - 5.1) * 3); for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; if (u < 1) px.rect(x + Math.cos(a) * (16 + u * 10), 24 + Math.sin(a) * (11 + u * 8), 2, 2, '#ffd23f'); } }
+  for (let x = 4; x < px.W; x += 24) { px.rect(x, 0, 1, 44, '#cbb68c'); px.rect(x, 45, 1, 16, '#74573b'); }
+  px.outlined(() => px.rect(-2, 11, 65, 5, '#a9713f')); px.rect(0, 11, 63, 1, '#c98d55');
+  [[78, 10], [79, 31], [80, 52]].forEach(([n, x], i) => {
+    const at = 0.25 + i * 0.75, up = land(s, at - 0.3, at), swing = up < 1 ? 0 : Math.sin((s - at) * 10) * Math.max(0, 1.8 - (s - at) * 2);
+    px.outlined(() => px.rect(x - 1, 13, 3, 4, '#ffd86a'));
+    if (up > 0) smallHat(px, x + swing, 29 + (1 - up) * 34);
+    if (up >= 1) number(px, n, x, 34, '#fff6dd', 1);
+  });
+  // the odd one, thrown in from the side, on to a nail of its own
+  const fly = clamp((s - one + 0.35) / 0.4), hung = fly >= 1, wobble = hung ? Math.sin((s - one) * 12) * Math.max(0, 2.5 - (s - one) * 2.5) : 0;
+  px.outlined(() => px.line(79, 12, 82, 9, '#9aa1b3', 2));
+  if (fly > 0) bigHat(px, lerp(130, 78, fly) + wobble, 27 - Math.sin(fly * Math.PI) * 12, GREY);
+  if (hung) {
+    number(px, 81, 80, 34, '#ffd23f', 1);
+    const u = clamp((s - one) * 2.5); if (u < 1) for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; px.rect(80 + Math.cos(a) * (16 + u * 10), 24 + Math.sin(a) * (11 + u * 8), 2, 2, '#ffd23f'); }
   }
-  if (s < 2.9) px.label('1868', 92, 52);
-  if (s > 5.1) px.label('ahead by one', 36, 53);
-  if (s > 5.5) clerk(moved(px, 0, R((1 - land(s, 5.5, 5.9)) * 62)), s, { look: s < 6.2 ? -1 : 1, down: 1, brow: s > 6.3 ? 3 : 0, blink: s > 6.55 && s < 6.7 });
+  px.label('1868', 33, 53);
 }
 
-function smallHat(px, x, y) {
-  x = R(x);
+/** One of their own hats, its brim on y, `big` cells wider each way where it is somebody's whole face. */
+function smallHat(px, x, y, big = 0) {
+  x = R(x); y = R(y);
+  if (big) { px.outlined(() => { px.poly([[x - 8 - big, y], [x - 6 - big, y - 14], [x + 6 + big, y - 14], [x + 8 + big, y]], BLUE.hat); px.rect(x - 9 - big, y, 18 + big * 2, 2, K); }); px.rect(x - 6 - big, y - 14, 13 + big * 2, 2, BLUE.light); px.rect(x - 7 - big, y - 3, 15 + big * 2, 2, BLUE.trim); px.outlined(() => px.ellipse(x, y - 8, 2, 2, '#ffd86a')); return; }
   px.outlined(() => { px.poly([[x - 8, y], [x - 7, y - 11], [x + 7, y - 11], [x + 8, y]], BLUE.hat); px.rect(x - 9, y, 18, 2, K); });
   px.rect(x - 7, y - 11, 14, 2, BLUE.light); px.rect(x - 8, y - 3, 16, 2, BLUE.trim); px.rect(x + 5, y - 9, 2, 6, BLUE.dark); px.rect(x - 1, y - 8, 3, 3, '#ffd86a');
 }
@@ -369,18 +362,21 @@ function march(px, s, { from = 0, till = 4, gap = 0.115, take = 0.98, a = 8, b =
   }
 }
 
+/** When Peter says it, in seconds into its scene. */
+const EIGHTY = 3.7, TWO_YEARS = 1.9, BY_ONE = 6.3;
+
 const SCENES = [
-  // 1. In 1866, tiny Liechtenstein sent about eighty men to help Austria in a war.
+  // 1. This is the army of Liechtenstein, off to war in 1866. Eighty men, give or take.
   (s, px) => {
     atTheGate(px);
-    march(px, s, { from: -0.75, till: 2.5 });
-    // the last of them, late, and the wind has his hat: it comes down on the wrong head
-    const x = 8 + ease(s, 2.75, 5.0) * 94, done = s > 3.2, fly = clamp((s - 3.35) / 1.25), landed = s > 4.6;
-    if (s > 2.75) soldier(px, x, 54, s * 3.6, { look: 1, gun: false, hat: s < 3.35, arm: 'wave' });
-    gate(px, done ? 80 : Math.floor(Math.min(79, 4 + (s / 3) ** 1.35 * 75)), done ? '#ffd23f' : '#fff6dd');
-    clerk(px, s, { look: s > 5.35 ? 1 : -1, tick: s < 4.6 ? s : 0, brow: s > 3.3 && s < 4.6 ? 2 : landed && s < 5.1 ? 3 : 0, blink: (s > 1.6 && s < 1.72) || (s > 4.6 && s < 4.95) || (s > 5.8 && s < 5.92) });
-    if (s > 3.35 && fly < 0.55) px.outlined(() => hatOn(px, lerp(30, 88, fly), 33 - Math.sin(fly * 2.2) * 26, 1, BLUE));
-    else if (fly >= 0.55) smallHat(px, lerp(62, 88, (fly - 0.55) / 0.45), fly < 1 ? lerp(6, 15, ((fly - 0.55) / 0.45) ** 2) : 15);
+    march(px, s, { from: -1.3, till: 0.15 });
+    // the last of them, late, and the wind has his hat: it comes down on the wrong head, and then further
+    const done = s > EIGHTY, fly = clamp((s - 1.05) / 1.2), slip = land(s, EIGHTY + 1.0, EIGHTY + 1.25) * 11;
+    if (s > 0.5) soldier(px, 8 + ease(s, 0.5, 3.1) * 98, 54, s * 3.6, { look: 1, gun: false, hat: s < 1.05, arm: 'wave' });
+    gate(px, done ? 80 : Math.min(79, 76 + Math.floor(s * 4)), done ? '#ffd23f' : '#fff6dd');
+    clerk(px, s, { look: s > 3.1 || s < 0.2 ? 1 : -1, tick: s < 1 || (s > EIGHTY - 0.4 && s < EIGHTY + 0.5) ? s : 0, brow: s > 1 && s < 2.2 ? 2 : s >= 2.2 && s < 3 ? 3 : 0, blink: (s > 2.25 && s < 2.6) || (s > EIGHTY + 0.6 && s < EIGHTY + 0.72) });
+    if (s > 1.05 && fly < 0.55) px.outlined(() => hatOn(px, lerp(24, 88, fly), 33 - Math.sin(fly * 2.2) * 26, 1, BLUE));
+    else if (fly >= 0.55) smallHat(px, lerp(62, 88, (fly - 0.55) / 0.45), fly < 1 ? lerp(6, 15, ((fly - 0.55) / 0.45) ** 2) : 15 + slip, slip > 2 ? 4 : 0);
     px.label('1866', 45, 5);
   },
   // 2. On day one, they were thrown a party. Day two was cancelled.
@@ -399,10 +395,8 @@ const SCENES = [
     gate(px, n, n === 81 ? '#ffd23f' : n === 80 ? '#a6e88a' : '#fff6dd', 'back');
     clerk(px, s, { look: s > 3.95 && s < 4.4 ? 0 : s > 6.3 ? 1 : -1, tick: s < 3.95 ? s : 0, down: ease(s, 3.95, 4.35), brow: s > 4.7 ? 3 : 0, blink: (s > 1.7 && s < 1.85) || (s > 5.2 && s < 5.32) || (s > 5.45 && s < 5.57) });
   },
-  // 5. They'd made a friend. An Austrian officer really was sent to see them home.
-  (s, px) => friends(px, s),
-  // 6. Within two years, the country gave up its army for good. It quit while it was ahead. By one.
-  (s, px) => pegs(px, s)
+  // 5. They'd made a friend. Within two years, the country had no army at all. It quit while it was ahead. By one.
+  (s, px) => (s < TWO_YEARS ? friends(px, s) : pegs(px, s - TWO_YEARS, BY_ONE - TWO_YEARS))
 ];
 
 /** Its pictures go on through the moment after each line, as the player does, and are drawn oftener than an answer's, as so much in them moves. */
