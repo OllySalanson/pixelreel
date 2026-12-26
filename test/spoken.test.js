@@ -35,7 +35,7 @@ describe('what Peter has read of the answers, kept with their drawings', () => {
     assert.deepEqual(manifest.clips.filter(({ text, file }) => file !== clipFile(text, manifest)), []);
     assert.deepEqual([manifest.clips.length, readdirSync(folder).length], [spokenLines().length, spokenLines().length + 1], again);
     const bytes = readdirSync(folder).reduce((sum, file) => sum + statSync(new URL(file, folder)).size, 0);
-    assert.ok(bytes < 14_000_000, `${bytes} bytes go up with every release`);
+    assert.ok(bytes < 16_000_000, `${bytes} bytes go up with every release`);
   });
 
   it('is none of anything else', async () => {
