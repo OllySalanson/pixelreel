@@ -68,6 +68,20 @@ html:not([data-scripts]) :is(.ff-press, .ff-hold) { display: none; }
 }
 @container hero not (min-width: 34rem) { .hero-in > .hero-words { padding-right: 0; } .ff-perch { right: 5.5rem; } }   /* there the sun is at its right */
 @container hero not (min-width: 22rem) { .ff { --least: 5.5rem; --rows: 3.9; } }
+/* what this is, in the sky over the film, where a phone's first screen with its browser's bars on it ended before the line came under the box. With bigger or wider letters, or on a short phone, there is no room for it there, and it is under the box as before */
+@media (min-height: 38rem) {
+  @container hero (min-width: 19.9rem) and (max-width: 33.99rem) {
+    :root[data-scripts]:not([data-account="in"], [data-ring], [data-size], [data-font], [data-space]) #make[data-here="on"] {
+      & > .hero-words { position: static; order: -2; padding-right: 5rem; }
+      & .hero-lead { display: block; margin: 0; font-size: 1rem; line-height: 1.35; }
+      & .mynotes-get { display: none; }
+      & > .ff { margin-top: 0.9rem; }
+      & .ff-perch { right: 0.5rem; }
+      & .ff-hello { right: 0; top: calc(100% + var(--u) + 0.6rem); }   /* under him, on the film's sky: beside him are the words */
+      & .ff-hello::after { left: auto; right: 1.4rem; bottom: 100%; clip-path: polygon(33.4% 0, 66.7% 0, 66.7% 33.4%, 100% 33.4%, 100% 100%, 0 100%, 0 33.4%, 33.4% 33.4%); }
+    }
+  }
+}
 @media (max-width: 25rem) and (max-height: 38rem) { :root[data-size="3"] .ff { display: none; } }   /* a small phone with the biggest letters has room for the box alone */
 /* a screen wider than it is tall and still no computer (a phone or a small tablet on its side, a laptop with the biggest letters): beside the box here too, or the two of them were more than the first screen */
 @media (min-width: 40rem) and (min-aspect-ratio: 1/1) {
