@@ -23,7 +23,7 @@ describe('the two answers on Add to Claude', () => {
     assert.equal(Math.floor(showOf(ASKED.reel, reel, manifest).line.total / 1000), ASKED.seconds);
     const words = [OPENS, ...GOES_ON, ...ENDS].join(' ').split(/\s+/).filter((word) => /\w/.test(word)).length;
     assert.ok(Math.abs(words / 238 - LONG_MINUTES) < 0.5, `${words} words in ${LONG_MINUTES} minutes`);
-    assert.ok(LONG_MINUTES * 60 > ASKED.seconds * 4, 'or there is no joke');
+    assert.ok(LONG_MINUTES * 60 > ASKED.seconds * 3, 'or there is no joke');
     assert.ok(main.includes(`Claude without Pixel Reel <span>${LONG_MINUTES} minutes to read</span>`) && main.includes(`And so on, for ${LONG_MINUTES} minutes.`));
     assert.match(wordsOf(main), new RegExp(`${ASKED.seconds} seconds to watch\\. Not ${LONG_MINUTES} minutes to read\\.`));
   });

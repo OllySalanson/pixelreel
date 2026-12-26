@@ -1518,7 +1518,7 @@ describe('the live service and the things to try', () => {
 
   it('starts by reviewing them, where it is asked to (the image is), never by making them', () => {
     const main = readFileSync(root('service/main.mjs'), 'utf8');
-    assert.match(main, /\nif \(writer && process\.env\.PIXELREEL_READY === '1'\) during\('what is kept being looked at', calm\.then\(\(\) => server\.review\(\)\)\)\.catch\([^\n]*\);\n/);
+    assert.match(main, /\nif \(writer && process\.env\.PIXELREEL_READY === '1'\) during\('what is kept being looked at', calm\.then\(\(\) => server\.review\(\)\)\.then\(\(\) => server\.calmed\(\)\)\)\.catch\([^\n]*\);\n/);
     assert.doesNotMatch(main, /prebuild|make: true/);
     assert.match(readFileSync(root('service/server.mjs'), 'utf8'), /\n {2}context\.saved = writer \? keptReady\(\{ reels, writer, log, again: [^\n]*, \.\.\.kept, make: false \}\) : null;\n/);
     assert.match(readFileSync(root('Dockerfile'), 'utf8'), /\nENV PIXELREEL_READY=1\n/);
@@ -2525,7 +2525,7 @@ describe('a kept reel in another voice', () => {
     // the one being read goes while it is read, once its first line is: which of the two it is depends on which got there
     // first, so it is asked (hand()). Gone before its job began, it is never read at all (Reels.work)
     await reached;
-    const reading = await saved.reading.get(`${at}.hugh`).id, second = both.find((one) => one.id !== reading);
+    const reading = await saved.reading.get(`${at}.hugh.calm`).id, second = both.find((one) => one.id !== reading);
     assert.ok(second && reading, 'one reads, and the other joins it');
     await reels.remove(reading);
     free();
@@ -2564,7 +2564,7 @@ describe('a kept reel in another voice', () => {
   it('goes when the reel is made again', async () => {
     const { store, reels, saved, entry, ask, at } = await keeping('voices-again');
     const hugh = await ask('hugh');
-    assert.ok(await store.get(`${at}.hugh/reading.json`));
+    assert.ok(await store.get(`${at}.hugh.calm/reading.json`));
     const now = await saved.keep(question, hugh.id, { example: true });
     assert.notEqual(now.at, entry.at);
     assert.deepEqual(await store.list(`${at}.hugh`), []);

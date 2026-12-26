@@ -192,7 +192,7 @@ describe('a saved reel, by place and voice', () => {
     assert.deepEqual(read, ['imogen', 'wren'], 'read by each of them once');
     const [entry, ...more] = await entries();
     assert.equal(more.length, 0, 'a voice is no part of the key');
-    assert.deepEqual((await store.folders(`saved/${entry.key}`)).sort(), [entry.at, `${entry.at}.wren`]);
+    assert.deepEqual((await store.folders(`saved/${entry.key}`)).sort(), [entry.at, `${entry.at}.wren.calm`]);
   });
 
   it('shared in another voice: the reading made for one country is given in the next', async () => {

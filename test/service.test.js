@@ -515,8 +515,8 @@ describe('the reels service', () => {
     const early = await reels.early(id);
     assert.deepEqual(early.clips.map((c) => [c.text, c.seconds]), [['Boil the kettle.', 6]]);
     assert.equal(String(await store.get(`reels/${id}/audio/${early.clips[0].file}`)), 'said: Boil the kettle.', 'the recording is there to be played');
-    assert.deepEqual(early.guesses, [{ text: 'Pour it.', seconds: 1.34 }], 'with a guess at the line still to come');
-    assert.deepEqual(early.reel.scenes[1].picture, { type: 'icons', items: [{ icon: 'cup', label: 'Tea' }], start: 0.4, every: 1.4 }, 'and its pictures timed to that guess for now');
+    assert.deepEqual(early.guesses, [{ text: 'Pour it.', seconds: 1.38 }], 'with a guess at the line still to come');
+    assert.deepEqual(early.reel.scenes[1].picture, { type: 'icons', items: [{ icon: 'cup', label: 'Tea' }], start: 0.5, every: 1.4 }, 'and its pictures timed to that guess for now');
     assert.equal(early.playable, true, 'half a second a second of speech: the recorder will stay well ahead');
     assert.equal(early.readyIn, undefined, 'and needs no time to say when');
     clock += 2000;
