@@ -307,7 +307,7 @@ describe('what the owner is told', () => {
 
   // the voice out, or a key refused: every reel failed, and nothing said so till Monday (25 Dec 2026)
   it('is told once as three reels in a row could not be read aloud, though each was written, or not be written, and again once some were made between', async () => {
-    const { owner, alerts, later } = await owned(), says = () => alerts.splice(0).map(([title]) => title).filter((title) => !title.startsWith('A reel'));
+    const { owner, alerts, emails, later } = await owned(), says = () => alerts.splice(0).map(([title]) => title).filter((title) => !title.startsWith('A reel'));
     const fail = async (why, more = {}) => { if (why === 'voice') await owner.reel(reel()); owner.lost(why, { title: 'Tea', made: { way: 'website' }, plain: true, ...more }); await settle(); };
     const VOICE = '3 reels in a row could not be read aloud', WRITING = '3 reels in a row could not be written';
     await fail('voice'); await fail('voice');
@@ -323,6 +323,8 @@ describe('what the owner is told', () => {
     owner.went('voice'); await later(5 * HOUR); alerts.length = 0;
     for (let i = 0; i < 3; i++) await fail('voice');
     assert.deepEqual(says(), [VOICE]);
+    const [first, second] = emails.filter(({ subject }) => subject === VOICE);
+    assert.ok(first.once && second.once && first.once !== second.once, 'by email too: the second is in the very words of the first, which Resend sends once a day but for its own mark (26 Dec 2026)');
     for (let i = 0; i < 3; i++) await fail('writing');
     assert.deepEqual(says(), [WRITING]);
     // known already, as Claude turns the site away, or some of it

@@ -383,7 +383,7 @@ export class Owner {
     if (how.when === 'day') { add(told.daily[kind] ??= {}, says(today)); return null; }
     const one = told.kinds[kind] ??= { sent: [], held: null }, quiet = quietUntil(set.quiet, now);
     one.sent = one.sent.filter((at) => at > now - HOUR);
-    if (!quiet && !one.held && one.sent.length < KINDS[kind].few) { one.sent.push(now); return { how: 'each', parts: [{ kind, n: 1, words: says(today) }] }; }
+    if (!quiet && !one.held && one.sent.length < KINDS[kind].few) { one.sent.push(now); return { how: 'each', parts: [{ kind, n: 1, words: says(today), ...(once ? { at: now } : {}) }] }; }
     const words = says(quiet ? 0 : today), later = says(0);   // `later` where it is told on another day, when a count of today's is of one that is over
     one.held ??= { due: quiet || now + HOUR, quiet: quiet > 0, since: now };
     add(one.held, words);
@@ -443,7 +443,7 @@ export class Owner {
         const mailed = parts.filter(({ kind }) => set.kinds[kind].email || (heard === 0 && MUST.includes(kind)));
         if (!mailed.length) continue;
         const { title, body } = alertSays(mailed, how, this.now());
-        await this.post?.owner(this.to, { title, lines: [body, ...(how === 'day' && mailed.some(({ kind }) => kind === 'reels') ? await this.#summary(from, to) : [])].filter(Boolean) }, { now: mailed.some(({ kind }) => kind === 'trouble' || (heard === 0 && kind === 'stops')), once: mailed.some(({ kind }) => kind === 'trouble') ? '' : String(this.now()) });
+        await this.post?.owner(this.to, { title, lines: [body, ...(how === 'day' && mailed.some(({ kind }) => kind === 'reels') ? await this.#summary(from, to) : [])].filter(Boolean) }, { now: mailed.some(({ kind }) => kind === 'trouble' || (heard === 0 && kind === 'stops')), once: mailed.some(({ kind }) => kind === 'trouble') ? String(mailed.find(({ at }) => at)?.at ?? '') : String(this.now()) });   // one told `once` is told by one copy of the service alone: a second row of failures the same day has the first one's very words
       } catch (err) {
         this.log(`owner: ${parts.map(({ kind }) => KINDS[kind].name.toLowerCase()).join(', ')} could not be told: ${err.message}`);
       }

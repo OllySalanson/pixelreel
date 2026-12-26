@@ -54,8 +54,8 @@ export const GOES_SAYS = 'With your email, what you wrote stays here. The other 
 /** The same where their number may never come, and leaving is the way in (cameBackSays). */
 export const COPY_SAYS = 'Copy what you wrote first. It goes when you leave this page.';
 
-/** What it adds where what they asked for is made by itself once they are in (keepWanted, notes.js): of the box, or of a button beside a reel. Three of eight strangers who typed a question and met the panel thought it was lost (25 Dec 2026). */
-export const MADE_SAYS = { box: 'What you wrote is kept. Your reel is made as soon as you sign in.', again: 'Your reel is made as soon as you sign in.' };
+/** What it adds where what they wrote waits for them (keepWanted, notes.js). Three of eight strangers who typed a question and met the panel thought it was lost (25 Dec 2026). No word of its reel being made: an account with none left this month has none. */
+export const KEPT_SAYS = 'What you wrote is kept.';
 
 /**
  * What the panel says as it opens for somebody signed out: why it opened (`why`, what the box said: SIGN_UP_SAYS) and
@@ -1187,9 +1187,9 @@ export function startDoor() {
     },
     /**
      * Opens the account panel, saying `why` (what the box said: SIGN_UP_SAYS) and what a free account gives, or on the step
-     * of a sign-in under way in this tab; closed, the keyboard goes back to `from`, the button pressed. `asked` (MADE_SAYS) is what is made once they are in. `said`, instead of all that, and `to`, what they are signing in to buy (ticket).
+     * of a sign-in under way in this tab; closed, the keyboard goes back to `from`, the button pressed. `kept` where what they wrote waits for them (KEPT_SAYS). `said`, instead of all that, and `to`, what they are signing in to buy (ticket).
      */
-    signUp(why = '', { from: opener = null, asked = null, said = [panelSays(why, offer), MADE_SAYS[asked]].filter(Boolean).join(' '), to = null } = {}) {
+    signUp(why = '', { from: opener = null, kept = false, said = [panelSays(why, offer), kept && KEPT_SAYS].filter(Boolean).join(' '), to = null } = {}) {
       if (why) for (const one of document.querySelectorAll('.promise-start')) one.hidden = true;   // "No sign-up to start", under a box that asks for one
       if (!resume(opener)) open({ said, opener, to });
     },

@@ -610,7 +610,7 @@ export function fileBack(tab, id) {
  * in the box, or none: what is typed is kept only in its own tab, so this is how that one has them. Every other tab hears that they are
  * in as well, often first: one with an empty box took this and made nothing, so they came back to their question and silence, and
  * one with the same question would make the reel where nobody was looking (24 Dec 2026).
- * True if it is kept, for the panel to say so (MADE_SAYS, door.js).
+ * True if it is kept, for the panel to say so (KEPT_SAYS, door.js).
  */
 export function keepWanted(storage, id, { file = false, notes = [], more = null, own = null, now = Date.now() } = {}) {
   dropWanted(storage);
@@ -1847,7 +1847,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       pressedOver = box.value;
       if (covered && door) {
         const waits = !unkept() && notes.join('\n') === given().join('\n') && keepWanted(storage, id, { file: Boolean(clip), notes, more: follows?.id, own: tab });   // not a page shared from a phone, with something else in the box
-        door.signUp(err.message, { from: make, asked: waits && !clip ? 'box' : null });   // a file too big to wait in the tab is not kept (keepFileAway)
+        door.signUp(err.message, { from: make, kept: waits && !clip });   // a file too big to wait in the tab is not kept (keepFileAway)
       }
       settle();
       sayAside();

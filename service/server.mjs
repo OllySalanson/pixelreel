@@ -1229,8 +1229,8 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
     else if (err?.away) context.owner?.stopped({ some: true });
     // `unread`: asked again, the link would do no better, as its page would not open, or its writer would make nothing of it. One turned away for anything of ours stays in the box
     // its page offers the reels that are ready, not the box again, when no reel can be made just now (watch.js)
-    // a link that would not open, and a paper or a picture nobody could: no fault of ours, nor of whoever writes
-    const given = err instanceof TryError && !err.ours && !err.wont && Boolean(err.unread || (err.final && !err.away) || [BROKEN_PDF_SAYS, LONG_PDF_SAYS].includes(err.message));
+    // a link that would not open, and a paper or a picture nobody could: no fault of ours, nor of whoever writes. One that may open later (`again`) may be the page reader itself, down for everybody
+    const given = err instanceof TryError && !err.ours && !err.wont && Boolean((err.unread && !err.again) || (err.final && !err.away) || [BROKEN_PDF_SAYS, LONG_PDF_SAYS].includes(err.message));
     await reels.fail(id, why, { paused, given, givenBack: Boolean(admitted && givenBack), unread: err instanceof TryError && !(err.ours || err.again) && Boolean(err.unread || err.wont), plain: !(err instanceof TryError && err.wont) }).catch((failure) => log(`try: ${id} could not be marked as failed: ${failure.stack ?? failure}`));
   }
 }

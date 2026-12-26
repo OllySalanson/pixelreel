@@ -29,7 +29,7 @@ import { doorReel, privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } 
 import { DiskStore } from '../service/store.mjs';
 import { STARTERS } from '../service/front.mjs';
 import { starters as drawnStarters } from '../scripts/starters-art.mjs';
-import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, addressIn, answerTo, cameBackSays, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, COPY_SAYS, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, LINK_SAYS, MADE_SAYS, numberIn, offerSays, OUT_SAYS, panelSays, photoLost, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, roomSays, sayPlans, SIGN_IN_KEPT, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor, UNSURE_SAYS, GOES_SAYS, inApp } from '../site/js/door.js';
+import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, addressIn, answerTo, cameBackSays, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, COPY_SAYS, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, KEPT_SAYS, LAST, leftHere, LINK_SAYS, numberIn, offerSays, OUT_SAYS, panelSays, photoLost, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, roomSays, sayPlans, SIGN_IN_KEPT, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor, UNSURE_SAYS, GOES_SAYS, inApp } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { KEPT_BEFORE, OUT_ELSEWHERE } from '../site/js/stored.js';
 import { FORGOTTEN, TAB_WORDS_AT, tabWord, WANTED, WORDS_FORGOTTEN } from '../site/js/unsent.js';
@@ -1653,6 +1653,10 @@ describe('the website with the front door on', () => {
     // "until 5 February" was read on that morning as all of that day, and it was over at 10:13; and "from 4 pm tomorrow" was drawn from here the next morning (25 Dec 2026)
     const ending = Date.parse('2026-12-21T10:13:00Z'), stopped = (then) => leftHere({ left: 5, most: 20, period: 'paid', back: ending, called: 'Big', then: 3 }, { now: then, zone: 'Europe/London' });
     assert.deepEqual([now - 3 * 86_400_000, now, ending - 3_600_000].map((then) => stopped(then).says['left-says']), ['5 reels left, until 10:13 am on 21 December', '5 reels left, until 10:13 am tomorrow', '5 reels left, until 10:13 am']);
+    // one that ends at midnight said "until the end of m 11:59 pm tomorrow" on the day before its last, and an hour of London's clock was read in New York with no place named (26 Dec 2026)
+    const night = (then, zone, kept) => leftHere({ left: 5, most: 20, period: 'paid', back: Date.parse('2026-12-21T00:00:00Z'), called: 'Big', then: 3, zone: kept }, { now: Date.parse(then), zone }).says['left-says'];
+    assert.deepEqual(['2026-12-18T12:00:00Z', '2026-12-19T12:00:00Z', '2026-12-20T12:00:00Z'].map((then) => night(then, 'Europe/London', 'Europe/London')), ['5 reels left, until the end of 20 December', '5 reels left, until the end of tomorrow', '5 reels left, until midnight']);
+    assert.equal(leftHere({ left: 5, most: 20, period: 'paid', back: ending, called: 'Big', then: 3, zone: 'Europe/London' }, { now: now - 3 * 86_400_000, zone: 'America/New_York' }).says['left-says'], '5 reels left, until 21 December');
     assert.deepEqual([now, ending - 3_600_000].map((then) => [stopped(then).until, stopped(then).turns]), [[ending, new Date(now).setHours(24, 0, 0, 0)], [ending, undefined]], 'and "tomorrow" is kept no longer than today, though what is left is');
     const sold = [2, 1, 0].map((left) => leftHere({ left, most: 3, period: 'month', back, more: { reels: 20, price: '£1' } }, at));
     assert.deepEqual(sold.map(({ says, more }) => [says['left-says'], says['plan-more'], more]), [['2 free reels left this month', 'Get 20 for £1 a month.', true], ['1 free reel left this month', 'Get 20 for £1 a month.', true], ['No free reels left this month', 'Get 20 for £1 a month.', true]], 'and what more costs, where there is more to buy');
@@ -2095,11 +2099,11 @@ describe('the website with the front door on', () => {
   });
 
   // three of eight strangers who typed a question, pressed Make it and met the panel said it never told them their question is kept (25 Dec 2026)
-  it('says that what they asked for is kept, and made as soon as they are in, where it is, and only there', () => {
-    for (const [asked, adds] of [['box', ` ${MADE_SAYS.box}`], ['again', ` ${MADE_SAYS.again}`], [null, ''], [undefined, '']]) {
+  it('says that what they wrote is kept, where it is, and only there', () => {
+    for (const [kept, adds] of [[true, ` ${KEPT_SAYS}`], [false, ''], [undefined, '']]) {
       const page = accountPage(() => Response.json({ signedIn: false }));
       try {
-        startDoor().signUp(SIGN_UP_SAYS.more, { asked });
+        startDoor().signUp(SIGN_UP_SAYS.more, { kept });
         assert.equal(page.elements.get('account-says').textContent, `Sign in to make more: 5 free reels every month.${adds}`);
       } finally {
         page.put();
@@ -3508,8 +3512,9 @@ describe('a new reel through the front door', () => {
     answers = [new TryError('Try again later, or paste its words here.', { unread: true, again: true })];
     const busy = await ask({ ...at, 'x-reel-check': token() }, { about: 'https://example.com/busy' });
     await written();
-    const { state, givenBack, unread } = await reels.status((await busy.json()).id);
+    const { state, givenBack, unread, given } = await reels.status((await busy.json()).id);
     assert.deepEqual([state, givenBack, unread], ['failed', true, undefined], 'not one of their reels, and the link stays in the box');
+    assert.equal(given, undefined, 'nor is it counted for the owner as what was given: the page reader itself may be down, for everybody (26 Dec 2026)');
   });
 
   it('gives back a link whose page would not open, to the device, the connection and the account, but not the hour', async () => {
@@ -3520,6 +3525,7 @@ describe('a new reel through the front door', () => {
     await written();
     const { id } = await failed.json();
     assert.deepEqual([(await reels.status(id)).state, (await reels.status(id)).givenBack, (await reels.status(id)).unread], ['failed', true, true], 'and its maker\'s box says it of the link (settleAsked)');
+    assert.equal((await reels.status(id)).given, true);
     const device = cookieOf(failed, MADE_COOKIE), spent = (await money.sums()).spent;
     assert.ok(spent > 0, 'what trying it cost stays counted');
     for (let i = 0; i < 2; i++) assert.equal((await ask({ ...at, 'x-reel-check': token(), cookie: device })).status, 200, 'it does not count');

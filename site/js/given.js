@@ -297,8 +297,11 @@ export function backWhen(back, { now = Date.now(), zone = undefined, kept = unde
 export function untilWhen(until, at = {}) {
   const when = backWhen(until, at);
   if (!when.startsWith('on ')) return when.replace(/^from /, '');
-  const zone = zoneHere(at.kept) ?? at.zone, hour = hourSays(until, zone);
-  return hour === 'midnight' ? `the end of ${backWhen(until - 60_000, at).slice(3)}` : `${hour} ${when}`;
+  const hour = hourSays(until, zoneHere(at.kept) ?? at.zone);
+  if (hour !== hourSays(until, at.zone)) return when.slice(3);   // bought by another clock than the one in front of them: an hour with no place named would be hours out, so the day alone
+  if (hour !== 'midnight') return `${hour} ${when}`;
+  const last = backWhen(until - 60_000, at);
+  return `the end of ${last.startsWith('on ') ? last.slice(3) : 'tomorrow'}`;
 }
 
 /** What a refusal from the service says (its `error`), with when new reels come back where it says (`back`), or `fallback`. */
