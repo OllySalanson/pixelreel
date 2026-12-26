@@ -63,7 +63,7 @@ const MEASURED = new RegExp(`^ ?(?:°|(?:${MEASURES}|Celsius|Fahrenheit|Kelvin|c
  * A year is said as one only where something says that it is one, and every other number whole. It was the other way round, with a list of what is owed or taken, and no such list ends: "The bill is 1250",
  * "They want 1350" and "Take 1250 in the morning" were still "twelve fifty", which is heard as £12.50 or as twelve and a half (26 Dec 2026). A year said whole is only slow.
  */
-const YEAR_AFTER = new RegExp(`(?:\\d ?/ ?|\\b(?:in|since|circa|years?(?: (?:was|is|of))?|(?<!\\bis )ending|AD|born|died|spring|summer|autumn|winter|christmas|easter|early|late|mid|during|copyright|act|act of|regulations|(?:${MONTHS}|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\\.?),? )$`, 'i');
+const YEAR_AFTER = new RegExp(`(?:\\d ?/ ?|\\b(?:in|since|circa|then came|years?(?: (?:was|is|of))?|(?<!\\bis )ending|AD|born|died|spring|summer|autumn|winter|christmas|easter|early|late|mid|during|copyright|act|act of|regulations|(?:${MONTHS}|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\\.?),? )$`, 'i');
 const YEAR_BEFORE = /^ (?:AD|BCE?|CE|prices|wages|levels)\b/;
 /** What may stand before a year and before a sum: a year, unless money or a dose is spoken of. */
 const MAY_BE = /(?:^|[.!?:(,] ?|[-\u2013] ?|["'\u2018\u201c]|\b(?:by|before|after|until|till|from|to|and|or|between|of|around|about|than|the|on|for|(?:an?|the|this|that|his|her|its|their|our|my)(?: [a-z]+)?) )$/i;
@@ -71,6 +71,8 @@ const TIME_FROM = /\b(?:by|before|after|until|till|from|between|than) $/i;
 const OF_MONEY = new RegExp(`\\b(?:ow(?:e|es|ed|ing)|(?:re)?pay(?:s|ing|ments?)?|(?:re)?paid|costs?|charg(?:e|es|ed|ing)|fined|fines? (?:is|was|of)|earn(?:s|ed)?|balance|total|amount|sum|loan|rent|mortgage|deposit|refund|debt|arrears|bills?|price|worth|bonus|salary|wages?|savings|benefits?`
   + '|transfer(?:red)?|send|sent|want(?:s|ed)?|ask(?:s|ed|ing)? for|get(?:s|ting)?|got|give[ns]?|receiv(?:e|ed)|add(?:s|ed)?|dose|dosage|take[ns]?|taking|took|swallow|inject(?:ed)?|tablets?|insulin|reading|meter|used?|go(?:es)? (?:up|down)|went (?:up|down)|r[io]se[ns]?|fell|cut|reduced|raised|increased?)\\b[^.!?]*$', 'i');
 const A_SUM = /^ (?:(?:is|was|are) (?:due|owed|what|how|the (?:amount|total|sum|most|least))|due|owed|owing|extra|more|less|left|in total|altogether|(?:that |which )?(?:you|we|they|i|he|she)\b)/i;
+/** "The 1250 you owe" is a sum, but "From 1933 they wore" and "By 1969 they had" are years. */
+const WHOEVER = /^ (?:you|we|they|i|he|she)\b/i;
 const EVERY_SO_OFTEN = /^ (?:(?:once |twice |(?:three|four) times )?(?:an?|per|each|every) (?:day|night|week|fortnight|month|year|hour)|(?:a|per) (?:person|head))\b/i;
 /** A year near this one is a year ("There is no 2026 increase", "Council tax bill 2026 to 2027"), unless a sum stands straight before it. */
 const NEAR_NOW = /^20[2-4]\d$/, AND_ON = /^ ?(?:to|and|or|[-\u2013]) ?20\d\d\b/;
@@ -80,8 +82,8 @@ const BY_WHEN = /\b(?:by|before|after|until|till) $/i, CHANGED = /\b(?:r[io]s(?:
 function isAYear(n, before, after) {
   if (YEAR_AFTER.test(before) || YEAR_BEFORE.test(after)) return true;
   if (NEAR_NOW.test(n)) return AND_ON.test(after) || TIME_FROM.test(before) || !SUM_BEFORE.test(before);
-  if (A_SUM.test(after)) return false;
   if (BY_WHEN.test(before)) return !CHANGED.test(before);
+  if (/\bout of $/i.test(before) || (A_SUM.test(after) && !(/\bfrom $/i.test(before) && WHOEVER.test(after)))) return false;
   if (EVERY_SO_OFTEN.test(after) && !TIME_FROM.test(before)) return false;
   return MAY_BE.test(before) && !OF_MONEY.test(before) && !new RegExp(`^ (?:${COSTS})\\b`).test(after);
 }
