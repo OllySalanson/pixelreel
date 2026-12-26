@@ -21,7 +21,7 @@ beforeEach(async () => {
   });
   const box = Object.assign(made('textarea'), { focus() { box.on = true; }, closest: () => ({ scrollIntoView() { box.seen = true; } }) });
   const parts = { sheet: made('section'), 'sheet-list': list, 'sheet-name': made('span'), 'mynotes-box': box };
-  const scenes = ['One.', 'Two.', 'Three.'].map((say, i) => ({ title: `Scene ${i + 1}`, caption: say.toLowerCase(), say, draw() {} })), holder = { pixelreel: { show: { reel: { title: 'Tea', scenes }, durations: [1000, 1000, 1000] } } };
+  const scenes = ['One.', 'Two.', 'Three.'].map((say, i) => ({ title: `Scene ${i + 1}`, caption: say.toLowerCase(), say, draw() {} })), holder = { classList: { contains: () => false }, pixelreel: { show: { reel: { title: 'Tea', scenes }, durations: [1000, 1000, 1000] } } };
   page = { heard: {}, box, holder };
   globalThis.document = {
     documentElement: made('html'), createElement: made, getElementById: (id) => parts[id] ?? null, addEventListener: (what, how) => { page.heard[what] = how; },

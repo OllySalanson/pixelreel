@@ -35,7 +35,7 @@ export function startSheet() {
     const show = holder.pixelreel?.show;
     // every word he says, where somebody chose that in Easier reading, as the player's own box has (24 Dec 2026)
     const all = root.dataset.words === 'all';
-    if (!show || (show === shown && all === every)) return;
+    if (!show || holder.classList.contains('is-sorry') || (show === shown && all === every)) return;   // nor of one that has gone (watch.js): every word of it chosen in Easier reading drew it all again under the sorry
     shown = show;
     every = all;
     title.textContent = show.reel.title;
