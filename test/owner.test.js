@@ -174,7 +174,7 @@ describe('what the owner is told', () => {
     world.now = at('00:20', '2026-12-27');
     await owner.stopped();
     await later(8 * HOUR);
-    assert.deepEqual(alerts, [[none[0], none[1].replace('10 am', '11:10 pm')]]);
+    assert.deepEqual(alerts, [[none[0], `In your quiet hours. ${none[1].replace('10 am', '11:10 pm')}`]]);
   });
 
   // somebody who stopped and then bought the bigger plan was one more who left, and one who came back one more who was new (25 Dec 2026)
@@ -276,6 +276,71 @@ describe('what the owner is told', () => {
     await owner.reel(reel());
     assert.deepEqual(emails.map(({ to, subject }) => [to, subject]), [[OWNER, 'Your alerts have stopped']]);
     assert.deepEqual((await press('/owner/now')).devices, []);
+  });
+
+  // a card refused as a push service stumbled was told of nowhere, and a phone that was told no more said nothing while a laptop still was (25 Dec 2026)
+  it('is told by email of what matters where no device took it, and of a device that gets no more, though another does', async () => {
+    const { owner, world, emails, press, alerts } = await owned(), told = () => emails.splice(0).map(({ to, subject, text }) => [to, subject, text]);
+    world.answers = 500;
+    await owner.reel(reel());
+    assert.deepEqual(told(), [], 'a reel can wait for the page');
+    await owner.paid({ id: 'c' }, 'failed', {});
+    const refused = emails[0].once, [[to, subject]] = told();
+    assert.deepEqual([to, subject], [OWNER, 'A card was refused']);
+    // a second the same day is in the very words of the first, which Resend sends once: each has its own mark
+    world.now += 60_000;
+    await owner.paid({ id: 'c' }, 'failed', {});
+    assert.deepEqual([emails.length, emails[0].once === refused], [1, false]);
+    emails.length = 0;
+    world.answers = 201;
+    await owner.paid({ id: 'c' }, 'stopped', {});
+    assert.deepEqual([told(), alerts.at(-1)[0]], [[], 'Somebody stopped paying'], 'and by alert alone where one took it');
+    const two = phone('two');
+    await press('/owner/device', { device: { ...two.given, endpoint: 'https://web.push.apple.com/two' } });
+    world.now += HOUR; world.gone = 1;
+    await owner.paid({ id: 'c' }, 'failed', {});
+    const [[, title, text]] = told();
+    assert.equal(title, 'One of your devices gets no more alerts');
+    assert.match(text, /It was (?:Chrome, Brave or Edge|an iPhone, an iPad or a Mac)\. One other still gets them\. If you have not turned them on there again since, open this page on it to do so\./);
+    assert.equal((await press('/owner/now')).devices.length, 1);
+  });
+
+  // the voice out, or a key refused: every reel failed, and nothing said so till Monday (25 Dec 2026)
+  it('is told once as three reels in a row could not be read aloud, though each was written, or not be written, and again once some were made between', async () => {
+    const { owner, alerts, emails, later } = await owned(), says = () => alerts.splice(0).map(([title]) => title).filter((title) => !title.startsWith('A reel'));
+    const fail = async (why, more = {}) => { if (why === 'voice') await owner.reel(reel()); owner.lost(why, { title: 'Tea', made: { way: 'website' }, plain: true, ...more }); await settle(); };
+    const VOICE = '3 reels in a row could not be read aloud', WRITING = '3 reels in a row could not be written';
+    await fail('voice'); await fail('voice');
+    owner.went('voice');
+    // a link that would not open, or a robot, is no fault of the site's, nor a question that was turned down in its writer's own words
+    for (const [why, more] of [['voice'], ['given'], ['robot'], ['writing', { plain: undefined }], ['voice'], ['writing'], ['writing', { plain: undefined }]]) await fail(why, more);
+    assert.deepEqual(says(), [], 'one was made between, and there are two of neither');
+    await fail('voice');
+    assert.deepEqual(alerts.splice(0).at(-1), [VOICE, 'Make one yourself, to see whether it goes on.']);
+    for (let i = 0; i < 4; i++) await fail('voice');
+    assert.deepEqual(says(), [], 'told of already');
+    // mended, and out again five hours later
+    owner.went('voice'); await later(5 * HOUR); alerts.length = 0;
+    for (let i = 0; i < 3; i++) await fail('voice');
+    assert.deepEqual(says(), [VOICE]);
+    const [first, second] = emails.filter(({ subject }) => subject === VOICE);
+    assert.ok(first.once && second.once && first.once !== second.once, 'by email too: the second is in the very words of the first, which Resend sends once a day but for its own mark (26 Dec 2026)');
+    for (let i = 0; i < 3; i++) await fail('writing');
+    assert.deepEqual(says(), [WRITING]);
+    // known already, as Claude turns the site away, or some of it
+    for (const some of [false, true]) {
+      await owner.reel(reel()); await owner.stopped({ some }); says();
+      for (let i = 0; i < 4; i++) await fail('writing');
+      assert.deepEqual(says(), []);
+      await later(13 * HOUR); alerts.length = 0;
+    }
+  });
+
+  // "14 today." was said at eight in the morning of a reel made the evening before, and "1 stopped or refused" of a payer who left and of a card to put right alike (25 Dec 2026)
+  it('says in the morning what happened in the night, by name where somebody pays, and no count of a day that is over', async () => {
+    const night = async (...what) => { const { owner, alerts, later } = await owned({ now: at('21:00') }); for (let i = 0; i < 3; i++) await owner.reel(reel()); alerts.length = 0; await later(2 * HOUR); for (const one of what) await one(owner); await later(10 * HOUR); return alerts; };
+    assert.deepEqual(await night((owner) => owner.reel(reel('history'))), [['A reel about history', 'In your quiet hours.']]);
+    assert.deepEqual(await night((owner) => owner.reel(reel('history')), (owner) => owner.paid({ id: 'c' }, 'failed', {}), (owner) => owner.paid({ id: 'd' }, 'stopped', {})), [['1 reel and 2 stopped or refused', 'In your quiet hours. A card was refused. Somebody stopped paying. Reels about: history 1.']]);
   });
 
   // Google's says a device that said yes a moment ago has gone, for up to 3 seconds, then takes what is sent to it: the first Try it failed, and

@@ -34,7 +34,7 @@ imagealt: A short cartoon, read aloud. A big Play button stands over a quiet nig
         <ul class="reel-end-next" id="watch-next" aria-label="Watch another" hidden></ul>
         <div class="reel-end-do">
           <!-- a phone's own way of sending things, with the reel as a video; on a computer, the link copied and the panel below (sendit.js) -->
-          <button class="btn btn-gold" type="button" data-send-it data-send="{{reeltitle}}">Send it</button>
+          <button class="btn btn-gold" type="button" data-send-it data-send="{{reeltitle}}">{{sendsays}}</button>
           <a class="btn btn-paper" href="/#make" data-another>Make another</a>
           <!-- for whoever made it, once somebody in the cast has asked a question: its reel is ready (cast.js) -->
           <button class="btn btn-paper btn-two" type="button" data-cast-watch hidden><span class="on">Watch it now</span><span>Starting</span></button>
@@ -61,7 +61,7 @@ imagealt: A short cartoon, read aloud. A big Play button stands over a quiet nig
       <p class="watch-logo" id="watch-logo" hidden><span class="whole">Your logo is not in it.</span> <span class="whole">Logos cannot go in yet.</span></p>
       <div class="row">
         <a class="btn btn-gold" id="watch-retry" href="/#make" hidden>Try something else</a>
-        <button class="btn btn-gold" type="button" data-send-it data-send="{{reeltitle}}"{{sendshown}}>Send it</button>
+        <button class="btn btn-gold" type="button" data-send-it data-send="{{reeltitle}}"{{sendshown}}>{{sendsays}}</button>
         <!-- saves the reel on this device, in Your reels, to play with no internet, or takes it off: kept.js says which, names the
              device in what it says, and shows it once the reel is ready. Both are in it, one unseen, so it is as wide as the wider and nothing moves when it changes -->
         <button class="btn btn-paper btn-two" type="button" id="watch-keep"{{keepshown}}><span class="on">Save to Your reels</span><span>Take it off</span></button>

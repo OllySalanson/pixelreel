@@ -118,6 +118,15 @@ describe('a reel in another website\'s frame', () => {
     assert.match(html, /<p class="reload">Not working\? <a class="whole" href="">Load it again<\/a><\/p>/);
   });
 
+  it('is as any reel is once it fills the screen, its words under its picture, and shows where the keyboard is on the night round it', () => {
+    // the frame's own size for the picture outranked the full screen's: at 1366 x 768 it was as tall as the screen, and lay over the reel's name and every word of it (25 Dec 2026)
+    const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
+    const sized = [...css.matchAll(/^ *(\.embed-in > \.reel[^{]*canvas[^{]*)\{[^}]*\bwidth:/gm)].map(([, one]) => one.trim());
+    assert.ok(sized.length >= 2, String(sized));
+    for (const one of sized) assert.match(one, /^\.embed-in > \.reel:not\(\.is-full\) /, 'only while it does not fill the screen');
+    assert.match(css, /\n\.page-embed \{ --focus: #ffffff; background: var\(--night\);/, 'dark blue on the night, 2.3 to 1, before');
+  });
+
   it('says before Play that nobody has checked it, where its own page says so, and tells a screen reader why one does not play', () => {
     assert.equal(saysFirst({ help: { unchecked: true, says: null, page: null } }), 'Nobody has checked this reel yet.');
     for (const play of [{}, { help: { unchecked: false, page: { name: 'the NHS' } } }]) assert.equal(saysFirst(play), '');
@@ -178,6 +187,7 @@ describe('the frame over HTTP', () => {
     for (const [what, own] of [['picture', true], ['document', true], ['writing', true], ['question', false], ['page', false], [null, false]]) {
       const begun = await reels.begin('Your reel', what ? { from: { what } } : {}), html = await (await fetch(`${at}/r/${begun.id}`)).text();
       assert.equal(/id="watch"[^>]* data-own-paper/.test(html), own, String(what));
+      assert.equal(/data-send-it data-send="[^"]*"[^>]*>Send this reel</.test(html), own, 'and what is sent is said beside a letter, where "it" may be the money');
       assert.match(html, /<button type="button" data-send-by="website" hidden>/, 'the panel has it still');
     }
   });
