@@ -38,8 +38,11 @@ export function labelsOf(moments) {
 }
 
 const apart = (a, b) => [1, 3, 5].reduce((sum, at) => sum + (parseInt(a.slice(at, at + 2), 16) - parseInt(b.slice(at, at + 2), 16)) ** 2, 0);
-/** The colours of `moments` and the place of each: where there are more than a picture may have, those least used are drawn as the nearest of the rest. */
-export function coloursOf(moments, most = DRAWN.colours) {
+/**
+ * The colours of `moments` and the place of each: where there are more than a picture may have, those least used are drawn as the nearest of the rest. One fewer than it may have, as a
+ * page left open since before 26 Dec 2026 has no letter for the last, and would not play it.
+ */
+export function coloursOf(moments, most = DRAWN.colours - 1) {
   const used = new Map();
   for (const { cells } of moments) for (const c of cells) used.set(c, (used.get(c) ?? 0) + 1);
   const all = [...used.keys()], kept = new Set([...all].sort((a, b) => used.get(b) - used.get(a)).slice(0, most)), colours = all.filter((c) => kept.has(c));
