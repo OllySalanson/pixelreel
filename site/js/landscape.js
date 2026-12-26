@@ -137,6 +137,16 @@ function clouds(px, w, top, bottom, seed, quiet = []) {
   }
 }
 
+const SHEEP = ['...www.ww..', '..wwwwwwww.', 'kk.wwwwwwww', 'kkkwwwwwwww', '.kkwwwwwwww', '..wwwwwwww.', '...k.k.k.k.', '...k.k.k.k.'];
+const EATS = ['...www.ww..', '..wwwwwwww.', '..wwwwwwwww', '..wwwwwwwww', '.kwwwwwwwww', 'kkkwwwwwww.', 'kk.k.k.k.k.', '...k.k.k.k.'];
+/** Three sheep on the near hill, two of them eating it. */
+function flock(px, near, front, w) {
+  for (const [part, dy, rows, flip] of w < 240 ? [[0.1, 4, EATS, false], [0.24, 8, SHEEP, true]] : [[0.075, 5, EATS, false], [0.125, 9, SHEEP, true], [0.16, 3, EATS, true]]) {
+    const x = Math.round(w * part);
+    px.sprite(rows, x, Math.min(near[x + 5] + dy, front[x + 5] - 1) - 7, 1, flip, { w: '#ffffff', k: '#2b2f3a' });
+  }
+}
+
 /** The morning sun, near the top right of a sky w wide, where it stands clear of the words (`quiet`); else none. */
 function sun(px, w, quiet = []) {
   const r = 6, cx = w - Math.max(r + 8, Math.round(w * 0.12)), cy = r + 6;
@@ -309,6 +319,7 @@ export const SCENES = {
     pines(px, near, hills.near, 8, 37);
     ground(px, front, paper, h);
     if (nobody) return {};
+    if (day || !day) { flock(px, near, front, w); return {}; }
     // Reelie watches the pointer, and hops when it is pressed; held still, it does neither
     const hop = still ? 0 : hopHeight(poked ?? -1);
     reelie(px, at, top, t, { still, hop, look: still || !pointer ? null : lookAt(at + 13, top + 12, ...pointer) });

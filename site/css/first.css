@@ -1,0 +1,79 @@
+/* The film on the home page's first screen (first.js). Three ways, to choose from. */
+.ff { position: relative; color: var(--deep); min-width: 0; }
+.ff-set { position: relative; }
+.ff-frame { position: relative; aspect-ratio: 107 / 61; background: #141a2e; box-shadow: 0 0 0 var(--u) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 var(--u) var(--cast); overflow: hidden; }
+.ff-film { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.ff-letter { position: absolute; left: 0; top: 0; width: 100%; height: auto; background: #fff; }
+.ff-press { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+.ff-key { position: absolute; right: 3.4rem; bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.7rem; font-size: 1.125rem; font-weight: 700; line-height: 1.25; background: #fffdf2; box-shadow: 0 0 0 var(--u) var(--deep), 0 calc(var(--u) * 2) 0 0 var(--deep); }
+.ff-key::before { content: ''; width: 0.6rem; height: 0.8rem; background: currentColor; clip-path: polygon(0 0, 28.6% 0, 28.6% 12.5%, 57.2% 12.5%, 57.2% 25%, 85.8% 25%, 85.8% 37.5%, 100% 37.5%, 100% 62.5%, 85.8% 62.5%, 85.8% 75%, 57.2% 75%, 57.2% 87.5%, 28.6% 87.5%, 28.6% 100%, 0 100%); }
+.ff-hold { position: absolute; right: 0; bottom: 0; width: 3.1rem; height: 3.1rem; padding: 0; border: 0; background: none; cursor: pointer; }
+.ff-hold::before { content: ''; position: absolute; right: 0.75rem; bottom: 0.75rem; width: 2.1rem; height: 2.1rem; background: linear-gradient(90deg, transparent 34%, #fffdf2 0 45%, transparent 0 57%, #fffdf2 0 68%, transparent 0) 0 50% / 100% 46% no-repeat, var(--deep); }
+.ff-hold[aria-pressed="true"]::before { background: linear-gradient(#fffdf2, #fffdf2) 12px 50% / 4px 16px no-repeat, linear-gradient(#fffdf2, #fffdf2) 16px 50% / 4px 10px no-repeat, linear-gradient(#fffdf2, #fffdf2) 20px 50% / 3px 4px no-repeat, var(--deep); }
+.ff-says { margin: 0; max-width: none; font-weight: 700; line-height: 1.3; text-wrap: balance; }
+.ff-reelie { display: block; width: 93px; height: 99px; image-rendering: pixelated; flex: none; }
+.ff-from { position: absolute; z-index: 1; left: -0.75rem; top: -1rem; width: 5.5rem; height: 5rem; object-fit: cover; object-position: top; border: var(--u) solid var(--deep); rotate: -4deg; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+.ff[data-p="film"] .ff-from { opacity: 1; }
+.ff-eats { display: none; }
+.ff ~ .munch:not([data-own]) { display: none !important; }
+/* what he says: a bubble from his mouth */
+.ff-foot { position: relative; display: flex; align-items: center; gap: 1.1rem; margin-top: 0.9rem; }
+.ff-foot > .ff-says { position: relative; flex: 1; min-height: 4.3rem; display: grid; align-content: center; padding: 0.5rem 1rem; font-size: 1.3125rem; background: #fffdf2; box-shadow: 0 0 0 var(--u) var(--deep); }
+.ff-foot > .ff-says::before { content: ''; position: absolute; right: 100%; bottom: 1.4rem; width: calc(var(--u) * 4); height: calc(var(--u) * 5); background: var(--deep); clip-path: polygon(100% 0, 100% 100%, 50% 100%, 50% 80%, 0 80%, 0 60%, 50% 60%, 50% 0); }
+.ff:not([data-p="film"]) .ff-foot > .ff-says { visibility: hidden; }
+
+@container hero (min-width: 72rem) {
+  .hero > .hero-in:is([data-way="1"], [data-way="3"]) { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); column-gap: 3rem; }
+  .hero-in > .ff { grid-column: 2 !important; grid-row: 1 / 4; align-self: start; margin-top: 0.75rem; }
+}
+@container hero not (min-width: 72rem) {
+  .hero-in > .ff { order: -1; margin-top: 0.5rem; }
+  .ff-key { font-size: 1rem; padding: 0.25rem 0.55rem; right: 2.9rem; bottom: 0.6rem; }
+  .ff-hold::before { right: 0.6rem; bottom: 0.6rem; width: 1.75rem; height: 1.75rem; }
+  .ff-from { left: -0.5rem; top: -0.75rem; width: 3.6rem; height: 3.4rem; }
+  .ff-foot { margin-top: 0.75rem; gap: 0.9rem; }
+  .ff-reelie { width: 62px; height: 66px; }
+  .ff-foot > .ff-says { font-size: 1.0625rem; min-height: 3.6rem; padding: 0.35rem 0.7rem; }
+  .ff-foot > .ff-says::before { bottom: 1.1rem; }
+}
+
+/* way 1: he eats it, and the film comes out of the top of his head */
+.ff[data-way="1"] .ff-eats { display: block; position: absolute; z-index: 2; left: 0; bottom: 0; width: 100%; height: 100%; pointer-events: none; }
+.ff[data-way="1"] .ff-reelie { visibility: hidden; }
+.ff[data-way="1"] .ff-letter { display: none; }
+.ff[data-way="1"] .ff-frame { transform-origin: 8% 100%; transform: scale(var(--grown, 0)); }
+
+/* way 3: he rolls over it, and what is behind him is the cartoon */
+.ff[data-way="3"] .ff-film { clip-path: inset(0 calc(100% - var(--seam, 0%)) 0 0); }
+.ff[data-way="3"] .ff-reelie { position: relative; z-index: 3; translate: var(--x, 0) var(--y, 0); }
+.ff[data-way="3"] .ff-foot { flex-direction: row-reverse; }
+.ff[data-way="3"] .ff-foot > .ff-says::before { right: auto; left: 100%; scale: -1 1; }
+
+/* way 2: one machine, its screen over (or beside) the box */
+.ff[data-way="2"] .ff-film { clip-path: inset(calc((1 - var(--open, 0)) * 50%) 0); }
+.ff[data-way="2"] .ff-foot { margin: 0; gap: 0.6rem; padding: 0.5rem 0.8rem; background: #141a2e; box-shadow: 0 0 0 var(--u) var(--deep); }
+.ff[data-way="2"] .ff-foot > .ff-says { min-height: 2.8rem; padding: 0; color: #fffdf2; background: none; box-shadow: none; visibility: visible; }
+.ff[data-way="2"] .ff-foot > .ff-says::before { display: none; }
+@container hero (min-width: 72rem) {
+  .hero > .hero-in[data-way="2"] { grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr) !important; column-gap: 0 !important; grid-template-rows: auto auto auto auto !important; row-gap: 1.1rem; }
+  .hero-in[data-way="2"] > .hero-words { grid-column: 1 / 3 !important; }
+  .hero-in[data-way="2"] > .hero-words > .hero-lead { font-size: 1.625rem; }
+  .hero-in[data-way="2"] > .ff { grid-column: 1 !important; grid-row: 2 / 4; margin: var(--u); }
+  .hero-in[data-way="2"] > .mynotes { display: contents; }
+  .hero-in[data-way="2"] > .mynotes > .mynotes-add { grid-column: 2; grid-row: 2; margin: var(--u) var(--u) 0 0 !important; align-self: start; }
+  .hero-in[data-way="2"] > .mynotes > .mynotes-add > .mynotes-keys { flex-wrap: wrap; }
+  .hero-in[data-way="2"] .mynotes-make { width: 100%; margin-inline: 0.4rem 0.2rem !important; }
+  .hero-in[data-way="2"] > .mynotes > .promises { grid-column: 2; grid-row: 3; align-self: end; margin: 0 0 0.75rem 1.25rem; }
+  .hero-in[data-way="2"] > .mynotes > .mynotes-try { grid-column: 1 / 3; grid-row: 4; }
+  .hero-in[data-way="2"] .mynotes-try-list { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+  .hero-in[data-way="2"] .mynotes-try-list > li:nth-child(4n + 1) { grid-area: 1 / 1 !important; } .hero-in[data-way="2"] .mynotes-try-list > li:nth-child(4n + 2) { grid-area: 1 / 2 !important; }
+  .hero-in[data-way="2"] .mynotes-try-list > li:nth-child(4n + 3) { grid-area: 1 / 3 !important; } .hero-in[data-way="2"] .mynotes-try-list > li:nth-child(4n) { grid-area: 1 / 4 !important; }
+  .ff[data-way="2"] .ff-frame { max-height: calc(100vh - 21rem); max-height: calc(100svh - 21rem); width: 100%; }
+}
+@container hero not (min-width: 72rem) {
+  #make[data-way="2"] { row-gap: 0 !important; }
+  #make[data-way="2"] > .ff { margin: var(--u); margin-top: 0.5rem; }
+  #make[data-way="2"] > .mynotes > .mynotes-add { margin-top: 0 !important; }
+  .ff[data-way="2"] .ff-reelie { width: 31px; height: 33px; }
+  .ff[data-way="2"] .ff-foot { padding: 0.35rem 0.6rem; }
+}
