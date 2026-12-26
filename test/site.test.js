@@ -2809,7 +2809,7 @@ describe('the player\'s keys', () => {
   it('are on one row in any letters, the sides as wide as ever and Play what is left, so none moves as Play turns to Pause', () => {
     assert.match(css, /\n\.reel-keys \{ --side: min\(3\.25rem, 17\.5cqi\); display: grid; grid-template-columns: var\(--side\) minmax\(0, 1fr\) var\(--side\); gap: calc\(var\(--u\) \* 3\);/);
     assert.match(css, /\n\.reel-keys button > span \{ grid-area: 1 \/ 1;[^\n]*\n\.reel-keys button > span:not\(\.on\) \{ visibility: hidden; \}/, 'its three words in one place');
-    assert.match(css, /\n\.reel-keys \.reel-play \{[^}]*font-size: min\(1\.375rem, 6\.4cqi\);/, 'never wider than the key');
+    assert.match(css, /\n\.reel-keys \.reel-play \{[^}]*font-size: min\(1\.375rem, 5\.6cqi\);/, 'never wider than the key');
     assert.match(css, /\n\.reel \{ container: reel \/ inline-size; \}/, 'which is what cqi measures');
     assert.doesNotMatch(css + code, /pairKeys|\.paired|\.wordy|as-four|at-first/);
   });
