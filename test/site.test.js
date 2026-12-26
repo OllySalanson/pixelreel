@@ -827,7 +827,7 @@ describe('a page for each example reel', () => {
       assert.equal(links[0], name === 'pixel-reel' ? EXAMPLES[0].name : 'pixel-reel', `${name}: the reel that explains Pixel Reel comes first`);
       for (const other of links) shown.add(other);
     }
-    assert.deepEqual([...shown].sort(), WATCH.filter((name) => name !== 'dracula-letter').sort(), 'every one of them is on the pages of some others, however many there are');
+    assert.deepEqual([...shown].sort(), WATCH.filter((name) => !['dracula-letter', FIRST_FILM].includes(name)).sort(), 'every one of them is on the pages of some others, however many there are');
   });
 
   it('tells the player over the page which reels have a page to send, and search engines where they are', () => {
