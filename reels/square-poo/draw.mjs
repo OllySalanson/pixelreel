@@ -209,28 +209,30 @@ function slope(px, s) {
   const top = (x) => 33 + (x - 26) * 0.17;
   px.outlined(() => { px.poly([[26, 33], [92, 44], [92, 47], [26, 36]], '#c98d55'); px.rect(30, 37, 3, 18, '#a9713f'); px.rect(86, 46, 3, 9, '#a9713f'); }); px.line(26, 33, 92, 44, '#e6b27a');
   const fall = clamp((s - 2.6) / 0.35), dropY = (x, h) => lerp(12, top(x) - h, fall * fall), run = Math.max(0, s - 2.95);
-  // round: down, off the end, and away
-  const rx = 48 + run * run * 26 + run * 8, off = rx > 92, ry = off ? Math.min(47, 38 + (rx - 92) * 0.5) : top(rx) - 5;
-  const gone = rx > 118;
-  // square: down, a little slide, and there it stays
-  const slide = land(run, 0, 1.3) * 12, cx = 33 + slide;
+  // round: down it goes, and comes to rest further on. Square: a little slide, and there it stays
+  const rx = 48 + land(run, 0, 1.5) * 32, cx = 33 + land(run, 0, 1.2) * 12;
   const holding = s < 2.6;
   const up = ease(s, 1.45, 2.1);
   if (s < 1.25) { const k = Math.sin(s * 11); px.outlined(() => px.ellipse(40, 28 + k, 10 + k, 6 - k, DOUGH[0])); px.ellipse(38, 26 + k, 4, 2, DOUGH[1]); }
   else {
-    const y = holding ? lerp(top(cx) - 9, 12, up) : dropY(cx, 9), z = holding ? lerp(top(rx) - 5, 15, up) : fall < 1 ? dropY(rx, 5) : ry;
-    cube(px, cx, y, 9, DOUGH); if (!gone) ball(px, rx, z, 5, rx / 4, DOUGH);
+    const y = holding ? lerp(top(cx) - 9, 12, up) : dropY(cx, 9), z = holding ? lerp(top(rx) - 5, 15, up) : fall < 1 ? dropY(rx, 5) : top(rx) - 5;
+    cube(px, cx, y, 9, DOUGH); ball(px, rx, z, 5, rx / 4, DOUGH);
     // two claws, down from the ceiling, to let go of both at once
     const reach = s < 2.6 ? lerp(0, 1, ease(s, 1.2, 1.5)) : 1 - ease(s, 2.75, 3.3), open = s < 1.5 || s > 2.6 ? 2 : 0, low = lerp(-14, holding ? y : 12, reach), high = lerp(-14, holding ? z - 5 : 11, reach);
     for (const [x, yy, w] of [[38, low, 7], [rx < 52 ? rx : 48, high, 6]]) px.outlined(() => { px.rect(x - 1, -2, 2, Math.max(0, yy - 3), '#8b93a8'); px.rect(x - w, yy - 5, w * 2, 2, '#aeb6c9'); px.rect(x - w - open, yy - 4, 2, 7, '#aeb6c9'); px.rect(x + w - 1 + open, yy - 4, 2, 7, '#aeb6c9'); });
   }
   if (s < 2.2) px.label('dough', 58, 29);
-  scientist(px, 15, 56, 0, { way: 1, hand: s < 1.4 ? 0.95 + Math.sin(s * 11) * 0.08 : 0.2, sad: true, down: s < 1.4 || s > 2.7 });
-  if (s > 4.2) px.label('stopped', 41, 20);
-  // the other one was minding the round one
-  const chase = s > 4.6 ? (s - 4.6) * 44 : 0;
-  if (s < 5.6) scientist(px, 98 + chase, 56, 1, { way: s > 4.45 ? 1 : -1, sad: true, down: s > 3 && s < 4.45, hand: s > 4.6 ? 1 : 0 });
-  if (s > 5.1) { px.label('off it goes', 86, 33); px.outlined(() => { px.poly([[100, 47], [105, 50], [100, 53]], '#e2483d'); px.rect(92, 49, 8, 3, '#e2483d'); }); }
+  // the difference, measured, and what they think of it
+  const tape = ease(s, 4.65, 5.2), joy = s > 5.5, hop = (n) => (joy ? R(Math.abs(Math.sin((s - 5.5) * 9 + n)) * 6) : 0);
+  if (tape > 0) {
+    const from = cx + 12, to = lerp(from, rx - 6, tape);
+    px.outlined(() => px.poly([[from, top(from) - 4], [to, top(to) - 4], [to, top(to) - 1], [from, top(from) - 1]], '#ffd23f'));
+    for (let x = from + 1; x < to; x += 3) px.rect(x, top(x) - 4, 1, 2, K);
+  }
+  if (s > 5.2) px.label('20 cm', 71, 29);
+  scientist(px, 15, 56 - hop(0), 0, { way: 1, hand: joy ? 1.7 : s < 1.4 ? 0.95 + Math.sin(s * 11) * 0.08 : 0.2, sad: !joy, down: s < 1.4 || (s > 2.7 && !joy), shut: joy });
+  scientist(px, 98, 56 - hop(1.5), 1, { way: -1, hand: joy ? 1.7 : tape > 0 ? 0.45 : 0, sad: !joy, down: s > 3 && !joy, shut: joy });
+  if (joy) for (let i = 0; i < 26; i++) { const v = s - 5.5; px.rect(some(i) * 107, -4 + v * (26 + some(i + 9) * 34) + some(i + 50) * 14, 2, 1 + (i % 2), ['#ffd23f', '#6cc070', '#4d9be6', '#ff8a7a', '#ffffff'][i % 5]); }
 }
 
 /** 6: the prize, and the telephone. */
