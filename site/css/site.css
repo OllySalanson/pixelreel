@@ -2591,17 +2591,18 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
 }
 @container plans (22rem <= width < 40rem) { .sofa-lead { font-size: min(0.9375rem, 3.9cqi); } }
 /* on a phone a cartoon is small enough to be over the cat, the lowest of them, and not over everybody: the prices come up the screen by as much */
-@container plans (22rem <= width < 30rem) { .sofa { --film: 1.15px; --tall: 120; } }
-@container plans (24rem <= width < 30rem) { .sofa { --film: 1.25px; } }
+@container plans (19.5rem <= width < 40rem) { .sofa { --film: 0.93px; --tall: 134; } .sofa-asks > figcaption { font-size: 0.9375rem; } }
+@container plans (22rem <= width < 40rem) { .sofa { --film: 1.15px; --tall: 132; } }
+@container plans (24rem <= width < 40rem) { .sofa { --film: 1.25px; --tall: 128; } }
+@container plans (30rem <= width < 40rem) { .sofa { --film: 1.5px; } }
 /* a phone whose browser's own bars leave little of it: every key still on the first screen */
-@media (max-height: 44rem) { @container plans (width < 22rem) { .sofa { --film: 1.5px; --tall: 156; } } @container plans (30rem <= width < 40rem) { .sofa { --film: 1.5px; --tall: 156; } } }
 @media (max-height: 44rem) { @container plans (width < 40rem) {
   .sofa { --hangs: 0.8rem; --tag: 0.35rem; padding-top: 0.4rem; }
   .sofa-asks > figcaption { font-size: 0.9375rem; }
   #plans-title { font-size: clamp(2rem, 10cqi, 3.4rem); }
   .seat-price { margin-top: 0.3rem; }
 } }
-@container plans (width < 21rem) { .sofa { --film: 1.5px; } }
+@container plans (width < 19.5rem) { .sofa { --film: 1.5px; } }
 @container plans (width >= 640px) {
   .sofa { --edge: 3px; --hangs: 1.75rem; --tag: 0.6rem; --cell: 3px; --film: 3px; --tall: 168; --ends: 3.5rem; padding-top: 1.25rem; }
 }
@@ -2632,7 +2633,7 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
 }
 @media (max-height: 47rem) { @container plans (width >= 1000px) { .sofa { --film: 1.5px; --tall: 102; padding-top: 1rem; } .sofa-asks > figcaption { font-size: 0.9375rem; } .sofa { --hangs: 1.3rem; --tag: 0.45rem; } .sofa:has(> #plans-says:not(:empty)) { --tall: 116; } .sofa:has(> #plans-says:not(:empty)) > .sofa-lead { display: none; } } }   /* a laptop's window: what they ask is beside their heads */
 @media (min-height: 54rem) { @container plans (width >= 1360px) { .sofa { --cell: 4px; --tall: 126; } } }
-@media (min-height: 60rem) { @container plans (width >= 1760px) {
+@media (min-height: 62rem) { @container plans (width >= 1760px) {
   .sofa { --cell: 5px; --film: 3px; --tall: 130; --ends: 6rem; }
   #plans-title { font-size: 5.5rem; }
   .sofa-lead { font-size: 2rem; }
