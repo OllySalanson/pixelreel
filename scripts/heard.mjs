@@ -5,6 +5,7 @@
 // 0.1, and 6 in 100 (24 Dec 2026: 4,561 words of the site's own reels, against what a speech recogniser heard).
 import { spawn } from 'node:child_process';
 import { wordsOf } from '../src/said.js';
+import { ending, FFMPEG_MS } from './loudness.mjs';
 
 /** Samples a second that are listened to, and how many of them are weighed at a time: a hundredth of a second. */
 const RATE = 8000, STEP = RATE / 100;
@@ -32,12 +33,12 @@ export function stretchesOf(sound) {
   return speech.length ? speech : null;
 }
 
-/** stretchesOf the recording at `file`, or null for one that cannot be heard. Never throws: a reel is not lost for want of it. */
-export const speechIn = (ffmpeg, file) => new Promise((ok) => {
-  const child = spawn(ffmpeg, ['-v', 'error', '-i', file, '-ac', '1', '-ar', String(RATE), '-f', 's16le', '-'], { stdio: ['ignore', 'pipe', 'ignore'] }), sound = [];
+/** stretchesOf the recording at `file`, or null for one that cannot be heard whole `within` its time. Never throws: a reel is not lost for want of it. */
+export const speechIn = (ffmpeg, file, within = FFMPEG_MS) => new Promise((ok) => {
+  const child = spawn(ffmpeg, ['-v', 'error', '-i', file, '-ac', '1', '-ar', String(RATE), '-f', 's16le', '-'], { stdio: ['ignore', 'pipe', 'ignore'], ...ending(within) }), sound = [];
   child.stdout.on('data', (data) => sound.push(data));
   child.on('error', () => ok(null));
-  child.on('close', () => ok(stretchesOf(Buffer.concat(sound))));
+  child.on('close', (code) => ok(code === null ? null : stretchesOf(Buffer.concat(sound))));   // stopped half way, it is half the line
 });
 
 /** What it costs to take a rest that was heard for none in the line (a breath, a long stop), and for one after a word with no comma or full stop. */

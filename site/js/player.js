@@ -137,6 +137,19 @@ function pairKeys(keys) {
   if (said && said.getBoundingClientRect().width > insideOf(play) + 0.5) keys.classList.add('no-long');
 }
 
+/** Where the browser keeps how a page's keys stood in the letters chosen, for boot.js to stand them so from the first the next time. */
+export const KEYS_STOOD = 'pixelreel-keys';
+
+/** Keeps how `keys` stand, in the reader's letters and a window this wide, on this kind of page (`path`), as a reel has less room with a box beside it: only where the letters are not the usual ones, in which the styles have them right from the first. */
+export function keepKeys(keys, { dataset }, width, path, storage) {
+  if (!dataset.size && !dataset.space && !dataset.font) return;
+  const at = [path.split('/')[1], width, dataset.size, dataset.space, dataset.font].join(' '), as = ['stacked', 'paired', 'wordy', 'no-long'].filter((one) => keys.classList.contains(one)).join(' ');
+  try {
+    const kept = JSON.stringify({ at, as });
+    if (storage.getItem(KEYS_STOOD) !== kept) storage.setItem(KEYS_STOOD, kept);
+  } catch { /* nowhere to keep it: they are put so once they are measured, as before */ }
+}
+
 function setKeys(keys) {
   fitSteps(keys.querySelector(':scope > .reel-steps'));
   keys.classList.remove('at-first', 'stacked', 'paired', 'wordy');
@@ -1432,7 +1445,11 @@ export class ReelPlayer {
     this.holdCaption();
   }
 
-  pairKeys() { if (this.keys) pairKeys(this.keys); }
+  pairKeys() {
+    if (!this.keys) return;
+    pairKeys(this.keys);
+    if (this.root?.closest?.('.watch') && !this.root.classList.contains('is-full')) keepKeys(this.keys, document.documentElement, innerWidth, location.pathname, deviceStorage());
+  }
 
   /**
    * On a page somebody was sent a reel, Play is the key under the picture until it plays (site.css). Where that key would be

@@ -590,8 +590,8 @@ export function createBank(pictures, names, { twoMeanings, senses } = {}) {
     clashes: [...new Set(clashes)],
     named,
     twoMeanings: twoMeaning,
-    /** Which way the picture called `wanted` faces: 'left', as every animal and vehicle in the bank does, or null for what has no front. */
-    front(wanted) { return FACES_LEFT.has(this.find(wanted)?.group) ? 'left' : null; },
+    /** Which way the picture called `wanted` faces: 'left', as every animal and vehicle in the bank does, and the dinosaurs, or null for what has no front. */
+    front(wanted) { return facesLeft(this.find(wanted)) ? 'left' : null; },
     senses: (wanted) => meant.get(keysOf(wanted).find((key) => meant.has(key))) ?? [],
     places: pictures.filter(isPlace).map((picture) => ({ name: picture.name, says: picture.says ?? picture.name.replace(/-/g, ' ') })).sort((a, b) => (a.name < b.name ? -1 : 1)),
     /** Takes one more picture ({ name, says, rows, colours? }), unless its name finds one already or means two things. True if it was taken. */
@@ -1005,7 +1005,7 @@ export function fill(given, bank, { matched = null, standIns = null, chosen = fa
       }
     }
     // the bank's animals and vehicles face left, so one that walks to the right is turned round: a bee flew in backwards
-    for (const thing of things) if (thing?.flip === undefined && Object.hasOwn(drawings, thing?.is) && FACES_LEFT.has(bank.find(thing.is)?.group) && goesRight(thing, moves)) thing.flip = true;
+    for (const thing of things) if (thing?.flip === undefined && Object.hasOwn(drawings, thing?.is) && bank.front(thing.is) === 'left' && goesRight(thing, moves)) thing.flip = true;
   }
   // what carries something along in a picture of ways is a thing as any other
   for (const picture of Array.isArray(raw?.scenes) ? raw.scenes.map((scene) => scene?.picture) : []) if (picture?.type === 'ways' && Array.isArray(picture.ways)) {
@@ -1089,6 +1089,11 @@ function inColours(raw, bank, drawings) {
 
 /** The groups of the bank whose pictures have a front, drawn facing left. */
 const FACES_LEFT = new Set(['animals-land', 'animals-air-water', 'vehicles']);
+/** And what goes about by itself, or is pushed or ridden, in the other groups: a dinosaur is in history, and it walked to the right tail first. */
+export const FACE_LEFT_TOO = new Set(['ankylosaurus', 'brachiosaurus', 'diplodocus', 'mammoth', 'plesiosaur', 'pterodactyl', 'sabre-tooth-cat', 'spinosaurus', 'stegosaurus', 'triceratops', 'tyrannosaurus', 'velociraptor',
+  'battering-ram', 'chariot', 'trireme', 'trojan-horse', 'dragon', 'griffin', 'phoenix', 'sea-dragon', 'unicorn', 'space-shuttle', 'spaceship', 'robot-dog',
+  'electric-wheelchair', 'mobility-scooter', 'pram', 'pushchair', 'sledge', 'wheelbarrow', 'wheelchair']);
+const facesLeft = (picture) => FACES_LEFT.has(picture?.group) || FACE_LEFT_TOO.has(picture?.name);
 
 /** Whether any walk of `thing` takes it to the right of where it then is. */
 function goesRight(thing, moves) {
