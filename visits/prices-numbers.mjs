@@ -1,6 +1,6 @@
 // At many sizes: who asks as the page opens and from where, whether the keys are on the first screen, and whether every picture somebody asks for plays when pressed.
 const { chromium } = await import('playwright'); const site = process.argv[2], browser = await chromium.launch(), rest = (ms) => new Promise((ok) => setTimeout(ok, ms));
-const SIZES = [[320, 568], [360, 560], [360, 640], [375, 553], [375, 667], [390, 664], [390, 844], [393, 700], [412, 732], [430, 740], [430, 932], [480, 800], [540, 720], [600, 900], [768, 1024], [844, 390], [1024, 768], [1280, 640], [1366, 650], [1440, 800], [1920, 960], [1920, 1080]];
+const SIZES = [[320, 568], [344, 700], [353, 700], [360, 640], [368, 700], [375, 553], [384, 700], [390, 664], [412, 732], [480, 800], [600, 900], [768, 1024], [844, 390], [1024, 768], [1280, 640], [1440, 800], [1920, 960]];
 const one = async ([w, h], easy, still) => {
   const context = await browser.newContext({ viewport: { width: w, height: h }, locale: 'en-GB', timezoneId: 'Europe/London', reducedMotion: still ? 'reduce' : 'no-preference' }), page = await context.newPage(), errors = []; page.on('pageerror', (e) => errors.push(e.message));
   try {
@@ -10,8 +10,8 @@ const one = async ([w, h], easy, still) => {
     const f = await look(), said = [];
     for (const [who, left, top, right] of f.seats) {
       const x = (left + right) / 2, y = top - 30, ask = async () => { await page.mouse.move(x, top + 90); await rest(400); await page.mouse.move(x, y); await rest(still ? 3200 : 4200); };
-      await ask(); const found = [];
-      for (let gy = f.title[1]; gy < top - 6; gy += 14) for (let gx = 6; gx < w; gx += 16) { if (found.some(([a, b, c, d]) => gx >= a && gx <= c && gy >= b && gy <= d)) continue; await page.mouse.move(gx, gy); if (await page.evaluate(() => document.querySelector('.sofa').style.cursor === 'pointer')) { const k = w < 640 || h < 480 ? 2 : 3; found.push([gx - 6, gy - 4, gx + 54 * k - 8, gy + 31 * k - 8, gx, gy]); } }
+      await ask(); let since = Date.now(); const found = [];
+      for (let gy = f.title[1]; gy < top - 6; gy += 14) for (let gx = Math.max(6, w < 640 ? 6 : x - 330); gx < Math.min(w, w < 640 ? w : x + 330); gx += w < 640 ? 16 : 32) { if (Date.now() - since > 3500) { await page.mouse.move(x, top + 90); await rest(500); await ask(); since = Date.now(); } if (found.some(([a, b, c, d]) => gx >= a && gx <= c && gy >= b && gy <= d)) continue; await page.mouse.move(gx, gy); if (await page.evaluate(() => document.querySelector('.sofa').style.cursor === 'pointer')) { const k = w < 640 || h < 480 ? 2 : 3; found.push([gx - 6, gy - 4, gx + 54 * k - 8, gy + 31 * k - 8, gx, gy]); } }
       let plays = 0; const bad = [];
       for (const [, , , , gx, gy] of found) { await ask(); await page.mouse.move(gx, gy); await page.mouse.down(); await page.mouse.up(); await rest(350); const after = await look(); if (after.asks) { plays++; if (after.asks[0] < 0 || after.asks[2] > w || after.asks[1] < after.title[1] - 40 || after.asks[3] > top) bad.push(after.asks.join()); } else bad.push(`nothing at ${gx},${gy}`); }
       said.push(`${who} ${plays}/${found.length}${bad.length ? ` BAD ${bad.join(' ')}` : ''}`);
