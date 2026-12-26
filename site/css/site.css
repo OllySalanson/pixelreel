@@ -2578,9 +2578,18 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
 /* how many and what they cost, on a paper price tag that hangs from the seam of the seat: dark on white is read first, whatever is drawn over it */
 .seat { position: relative; padding-top: var(--hangs); }
 .seat:not(.seat-mine) > :is(.btn, .seat-have) { margin-top: calc(var(--tag) + 0.5rem); }
-.seat:not(.seat-mine)::before { content: ''; position: absolute; z-index: -1; grid-area: 1 / 1 / 3 / 2; inset: calc(-1 * var(--tag)) 0; width: calc(100% - 0.4rem); max-width: 17rem; margin-inline: auto; padding: var(--edge); background: linear-gradient(#fffcf2, #fffcf2) content-box, #141b2d; clip-path: polygon(var(--edge) 0, calc(100% - var(--edge)) 0, calc(100% - var(--edge)) var(--edge), 100% var(--edge), 100% calc(100% - var(--edge)), calc(100% - var(--edge)) calc(100% - var(--edge)), calc(100% - var(--edge)) 100%, var(--edge) 100%, var(--edge) calc(100% - var(--edge)), 0 calc(100% - var(--edge)), 0 var(--edge), var(--edge) var(--edge)); }
+.seat:not(.seat-mine)::before { content: ''; position: absolute; z-index: -1; grid-area: 1 / 1 / 3 / 2; inset: calc(-1 * var(--tag)) 0; width: calc(100% - 0.4rem); max-width: 18rem; margin-inline: auto; padding: var(--edge); background: linear-gradient(#fffcf2, #fffcf2) content-box, #141b2d; clip-path: polygon(var(--edge) 0, calc(100% - var(--edge)) 0, calc(100% - var(--edge)) var(--edge), 100% var(--edge), 100% calc(100% - var(--edge)), calc(100% - var(--edge)) calc(100% - var(--edge)), calc(100% - var(--edge)) 100%, var(--edge) 100%, var(--edge) calc(100% - var(--edge)), 0 calc(100% - var(--edge)), 0 var(--edge), var(--edge) var(--edge)); }
 .seat:not(.seat-mine)::after { content: ''; position: absolute; z-index: -1; top: 0; left: calc(50% - var(--edge) / 2); width: var(--edge); height: calc(var(--hangs) - var(--tag)); background: #fffcf2; }
 .seat:not(.seat-mine) > :is(.seat-many, .seat-price) { color: #141b2d; }
+/* on a phone a tag is all but as wide as the seat: "every month" and "100 reels" have air at both ends */
+@container plans (19.5rem <= width < 40rem) {
+  .seat:not(.seat-mine)::before { width: calc(100% + 0.2rem); margin-inline: -0.1rem; }
+  .seat-more { font-size: min(0.875rem, 3.6cqi); }
+  .seat:not(.seat-mine) > .seat-many { font-size: min(1rem, 3.9cqi); }
+  .seat:not(.seat-mine) > .seat-many b { font-size: 1.5em; }
+  .seat:not(.seat-mine) > .seat-price { font-size: min(0.9375rem, 3.7cqi); }
+}
+@container plans (22rem <= width < 40rem) { .sofa-lead { font-size: min(0.9375rem, 3.9cqi); } }
 /* a phone whose browser's own bars leave little of it: every key still on the first screen */
 @media (max-height: 44rem) { @container plans (width < 40rem) {
   .sofa { --film: 1.5px; --tall: 156; --hangs: 0.8rem; --tag: 0.35rem; padding-top: 0.4rem; }
@@ -2601,7 +2610,7 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
   .seat-more { font-size: 1.0625rem; }
 }
 @container plans (width >= 48rem) { .seat-price span { white-space: nowrap; } }
-@container plans (40rem <= width < 64rem) { .seat-price { font-size: 1.0625rem; } }
+@container plans (40rem <= width < 64rem) { .seat-price { font-size: 1.0625rem; } .seat-price strong { font-size: min(3.25rem, 4.6cqi); } .seat:not(.seat-mine)::before { width: calc(100% + 0.6rem); margin-inline: -0.3rem; } }
 @container plans (width >= 64rem) {
   .seat-long { position: static; width: auto; height: auto; clip-path: none; white-space: normal; }
   .seat-short { display: none; }
@@ -2627,6 +2636,7 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
   .seat-many { font-size: 1.75rem; }
   .seat-price { font-size: 1.5rem; }
   .seat-price strong { font-size: 4rem; }
+  .seat:not(.seat-mine)::before { max-width: 22rem; }
   .seat-more { font-size: 1.25rem; }
 } }
 /* a phone on its side: everything as low as it goes, and what they ask is small, and beside their heads */
@@ -2643,6 +2653,7 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
   .sofa { --hangs: 1.4rem; }
   .seat-price strong, .seat[data-lasts] .seat-price strong, :root[data-font="opendyslexic"] .seat[data-lasts] .seat-price strong { display: inline; font-size: 2.2rem; }
 }
+@container plans (width < 15rem) { .seat-price strong, :root[data-font="opendyslexic"] .seat-price strong { display: block; } }
 @container plans (width < 280px) { .sofa { --cell: 1px; --film: 1.5px; } }
 .who-from { max-width: none; margin-top: 0.75rem; font-size: 1rem; }   /* the quiet way to who sells, in the terms */
 .who-from a { display: inline-block; padding-block: 0.4rem; color: var(--ink-soft); }
