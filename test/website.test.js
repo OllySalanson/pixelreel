@@ -187,6 +187,7 @@ describe('the frame over HTTP', () => {
     for (const [what, own] of [['picture', true], ['document', true], ['writing', true], ['question', false], ['page', false], [null, false]]) {
       const begun = await reels.begin('Your reel', what ? { from: { what } } : {}), html = await (await fetch(`${at}/r/${begun.id}`)).text();
       assert.equal(/id="watch"[^>]* data-own-paper/.test(html), own, String(what));
+      assert.equal(/data-send-it data-send="[^"]*"[^>]*>Send this reel</.test(html), own, 'and what is sent is said beside a letter, where "it" may be the money');
       assert.match(html, /<button type="button" data-send-by="website" hidden>/, 'the panel has it still');
     }
   });
