@@ -1469,7 +1469,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     ? (name === 'terms' ? `<link rel="stylesheet" href="/site/css/answer.css">\n<link rel="stylesheet" href="/site/css/terms.css">\n<article class="doc rules">\n${termsComic(inWords(body))}\n</article>` : `<article class="doc">\n${inWords(body)}\n</article>`).replace('</h1>', () => `</h1>${watch}`)
     : fill(dropComments(body), links)).replace(/(>[\w.]+@)([\w.]+<\/a>)/g, '$1<wbr>$2')
     .replace(/[ \t]*(<link rel="stylesheet" href="[^"]+">)\n?/g, (line, style) => { if (!styles.includes(style)) styles.push(style); return ''; });
-  const ahead = (fetch ?? facts.fetch ?? '').replace(/^first-film$/, `/reels/${FIRST_FILM.reel}/reel.json /reels/${FIRST_FILM.reel}/audio/manifest.json`).split(/\s+/).filter(Boolean).map((file) => `<link rel="preload" as="fetch" crossorigin href="${escapeHtml(file)}">`);
+  const ahead = (fetch ?? facts.fetch ?? '').split(/\s+/).filter(Boolean).map((file) => `<link rel="preload" as="fetch" crossorigin href="${escapeHtml(file)}">`);
   const code = codeVersion();
   return ofVersion(fill(markHere(dropComments(readFileSync(siteFile('layout.html'), 'utf8')).replaceAll('{{examples}}', links.examples), path), {
     ...links,

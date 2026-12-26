@@ -1,3 +1,4 @@
+import { FIRST_FILM } from '../service/first.mjs';
 import assert from 'node:assert/strict';
 import fs, { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
@@ -106,14 +107,13 @@ describe('putting a page together', () => {
     assert.match(html.press, /<link rel="canonical" href="https:\/\/reels\.example\/press">/);
   });
 
-  it('names every script for boot.js to ask for at once, before it and after the styles, and asks for the first reel', () => {
+  it('names every script for boot.js to ask for at once, before it and after the styles', () => {
     const modules = siteModules();
     assert.ok(modules.includes('/site/js/main.js') && modules.includes('/site/js/player.js') && modules.includes('/src/kit.js') && modules.includes('/src/icons.js'));
     for (const path of modules) assert.ok(html.home.includes(`<link rel="ahead" href="/v/${codeVersion()}${path}">`), path);
     assert.doesNotMatch(html.home, /modulepreload/, 'none is asked for beside the styles: the page took 3 seconds longer to show on a slow phone');
     assert.match(html.home, /site\.css">\n(?:<link rel="stylesheet" href="[^"]+">\n)*(?:<link rel="ahead" href="[^"]+">\n)+<script src="[^"]+\/site\/js\/boot\.js">/);
-    assert.match(html.home, /<link rel="preload" as="fetch" crossorigin href="\/reels\/dracula-letter\/reel\.json">/, 'the film on the first screen');
-    assert.doesNotMatch(html.press, /rel="preload" as="fetch"/, 'a page with no player fetches no reel ahead');
+    for (const name of ['home', 'press']) assert.doesNotMatch(html[name], /rel="preload" as="fetch"/, `${name}: a page whose player waits for a press asks for no reel ahead, nor for a film that is there as a picture (first.mjs)`);
   });
 
   it('reads the scripts once for every view of a made reel, not once for each', () => {
@@ -800,7 +800,7 @@ describe('a page for each example reel', () => {
 
   it('gives the reel that explains Pixel Reel, and every example, a page of its own', () => {
     const hard = ['electric-wire', 'time-slows-down', 'the-big-bang', 'how-chatgpt-talks', 'dark-matter', 'butterfly-tornado', 'bigger-infinities', 'what-bitcoin-is'];
-    assert.deepEqual(WATCH, ['pixel-reel', ...EXAMPLES.map((example) => example.name), ...hard, 'dracula-letter'], 'and the letter beside the box, which is no poster');
+    assert.deepEqual(WATCH, ['pixel-reel', ...EXAMPLES.map((example) => example.name), ...hard, 'dracula-letter', FIRST_FILM], 'and the letter and the first screen\'s film, which are no posters');
     for (const name of hard.filter((one) => one !== SPARE_EXAMPLE)) assert.ok(!html.home.includes(`data-reel="${name}"`), `${name} is on the other reels' pages, not the home page`);
     assert.ok(watchPage('pixel-reel', 'https://reels.example').includes('<meta property="og:description" content="What is Pixel Reel? A short cartoon with'), 'a question ends its own sentence');
     assert.equal(reelPictureAlt('Tea'), 'Tea: a pixel reel. Press Play.');

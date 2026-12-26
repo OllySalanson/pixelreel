@@ -23,6 +23,7 @@ export function firstFilmHtml(name = FIRST_FILM) {
           <picture class="ff-moves"><source media="(prefers-reduced-motion: reduce)" srcset="/site/art/first-still.webp"><img src="/site/art/first-film.webp" width="640" height="360" alt=""></picture>
           <img class="ff-still" src="/site/art/first-still.webp" width="640" height="360" alt="" loading="lazy">
           <canvas class="ff-film" width="640" height="360" aria-hidden="true"></canvas>
+          <button class="ff-hold" type="button" aria-pressed="false"><span class="sr-only">Pause the picture</span></button>
         </div>
         <div class="ff-foot">
           <div class="ff-line"><p class="ff-says">${lines[0]}</p><div class="ff-room" aria-hidden="true">${lines.map((line) => `<span>${line}</span>`).join('')}</div></div>
@@ -30,7 +31,6 @@ export function firstFilmHtml(name = FIRST_FILM) {
         </div>
         <p class="ff-note"><small>You ask: </small>${asks}</p>
         <button class="ff-press" type="button" data-reel="${name}" data-kicker="Now showing" aria-label="Play with sound: ${asks}"></button>
-        <button class="ff-hold" type="button" aria-pressed="false"><span class="sr-only">Pause the picture</span></button>
       </div>
       <div class="ff-perch" aria-hidden="true"><span class="ff-stand"><canvas class="ff-reelie" width="31" height="33"></canvas></span><span class="ff-hello">Hello!</span></div>
     </div>`;
