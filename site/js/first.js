@@ -1,11 +1,11 @@
-// The film on the home page's first screen (service/first.mjs): a letter turns into its cartoon by itself, silent, and a press plays it over the page with its voice.
+// The film on the home page's first screen (service/first.mjs): the cartoon of a letter plays by itself, silent, and a press plays it over the page with its voice.
 // It moves before this script has come, as a picture (scripts/first-film.mjs), and is drawn from the end of that picture on, round and round, with its words under it.
-// Reelie rolls over the letter, and then stands on top of it all, where his eyes follow whoever is there.
+// Reelie stands on top of it all, where his eyes follow whoever is there.
 import { calm, onComfortChange } from './calm.js';
 import { hopHeight, lookAt, SAYINGS } from './landscape.js';
 import { paintReelie, SIZE } from './letter.js';
 import { loadReel } from './reels.js';
-import { BAKED_MS, filmAt, isLong, paintRoll, TURNED_MS, WAITS_MS } from './roll.js';
+import { BAKED_MS, HELD_MS, isLong } from './opening.js';
 import { createKit, H, W } from '../../src/kit.js';
 
 const FRAME_MS = 40, HOLD_MS = 2600;   // how long it stays on its last picture before it begins again
@@ -22,29 +22,29 @@ export function startFirst(holder = document.getElementById('first-film')) {
   const canvas = holder?.querySelector('.ff-film'), g = canvas?.getContext('2d');
   if (!g) return;
   const $ = (name) => holder.querySelector(`.ff-${name}`), says = $('says'), him = $('reelie'), face = him.getContext('2d'), perch = $('perch'), hello = $('hello'), hold = $('hold'), moves = holder.querySelector('.ff-moves > img');
-  const small = Object.assign(document.createElement('canvas'), { width: SIZE, height: 33 }), px = createKit(g), root = document.documentElement;
-  let show = null, t = null, last = 0, held = false, seen = true, frame = 0, drawn = false;   // `t`: how far into the whole of it, letter and all; `drawn`: here, not by the picture
+  const px = createKit(g), root = document.documentElement;
+  let show = null, t = null, last = 0, held = false, seen = true, frame = 0, drawn = false;   // `t`: how far into it; `drawn`: here, not by the picture
   let eyes = null, looked = 0, poked = -Infinity, pokes = 0, talks = null;
 
   const film = () => {
-    const { i, ms } = sceneAt(show.line.spans, filmAt(t)), scene = show.reel.scenes[i];
+    const { i, ms } = sceneAt(show.line.spans, t), scene = show.reel.scenes[i];
     scene.draw(ms / 1000, px, scene);
   };
   const paint = () => {
-    // whole pixels to each of the picture's own, as a reel's player draws (player.js): between two that met in the middle of one, the letter under it showed as faint lines
+    // whole pixels to each of the picture's own, as a reel's player draws (player.js): between two that met in the middle of one, what is under it showed as faint lines
     const scale = Math.max(1, Math.min(4, Math.ceil(canvas.offsetWidth * (devicePixelRatio || 1) / W)));
     if (!canvas.offsetWidth) return;
     if (canvas.width !== W * scale) Object.assign(canvas, { width: W * scale, height: H * scale });
     g.setTransform(scale, 0, 0, scale, 0, 0);
     g.imageSmoothingEnabled = false;
     g.clearRect(0, 0, W, H);
-    paintRoll(g, t, film, small);
+    film();
   };
   /** From the picture that came with the page to what is drawn here. */
   const takes = () => { drawn = true; holder.dataset.on = ''; paint(); };   // shown first: what is not has no size to be drawn at
   const puts = (words) => { says.textContent = words; says.toggleAttribute('data-long', isLong(words)); };
   const tell = () => {
-    const at = t < WAITS_MS ? 'letter' : t < TURNED_MS ? 'turning' : 'film', words = at === 'film' ? show.reel.scenes[sceneAt(show.line.spans, filmAt(t)).i].caption ?? '' : holder.dataset.opens;
+    const at = t < HELD_MS ? 'letter' : 'film', words = at === 'film' ? show.reel.scenes[sceneAt(show.line.spans, t).i].caption ?? '' : holder.dataset.opens;
     if (holder.dataset.p !== at) { holder.dataset.p = at; if (at === 'film' && talks === null) say(0); }
     if (says.textContent !== words) puts(words);
   };
@@ -70,7 +70,7 @@ export function startFirst(holder = document.getElementById('first-film')) {
     if (!document.hidden) looks(now);
     if (!runs()) { if (!drawn && !calm()) takes(); return; }   // the picture that came with the page would go on moving
     t += step;
-    if (t >= WAITS_MS + show.line.total + HOLD_MS) t = 0;
+    if (t >= show.line.total + HOLD_MS) t = 0;
     if (!drawn && t >= BAKED_MS) takes();
     else if (drawn) paint();
     tell();

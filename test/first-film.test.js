@@ -9,7 +9,7 @@ import { fakeContext } from './fake-canvas.js';
 
 const read = (path, how = 'utf8') => readFileSync(new URL(`../${path}`, import.meta.url), how), canvas = existsSync(new URL('../node_modules/@napi-rs/canvas', import.meta.url));
 const css = read('site/css/first.css'), reel = read(`reels/${FIRST_FILM.reel}/reel.json`), clips = read(`reels/${FIRST_FILM.reel}/audio/manifest.json`);
-const { sceneAt, startFirst } = await import('../site/js/first.js'), { BAKED_MS, TURNED_MS, WAITS_MS, filmAt, seamAt } = await import('../site/js/roll.js');
+const { sceneAt, startFirst } = await import('../site/js/first.js'), { BAKED_MS, TURNED_MS, WAITS_MS, filmAt, seamAt } = await import('../site/js/opening.js');
 
 /** What a moving WebP file is: { ms, loops }, how long it takes, and how many times it goes round. */
 function webpOf(file) {
@@ -28,18 +28,19 @@ describe('the film on the first screen', () => {
 
   it('is there before the box, one press on it playing the reel over the page, and is only on the home page', () => {
     assert.ok(home.indexOf('id="first-film"') < home.indexOf('id="mynotes-box"') && home.indexOf('id="first-film"') > home.indexOf('id="make"'));
-    assert.match(home, new RegExp(`<button class="ff-press" type="button" data-reel="${FIRST_FILM.reel}" data-kicker="[^"]+" aria-label="Watch it, read aloud: [^"]+"><span class="ff-key ff-comes">Watch it</span>`), 'named from the first, though the words on it come after the letter, and its voice begins at the beginning (theatre.js)');
+    assert.match(home, new RegExp(`<button class="ff-press" type="button" data-reel="${FIRST_FILM.reel}" data-kicker="[^"]+" aria-label="Play with sound: [^"]+"><span class="ff-key ff-comes">Play with sound</span>`), 'named from the first, though the words on it come after the letter, and its voice begins at the beginning (theatre.js)');
     assert.doesNotMatch(sitePage('how', 'https://reels.example'), /first-film|first\.css/);
     assert.ok(home.indexOf('/site/css/first.css') < home.indexOf('</head>'), 'and is never seen undressed');
     // a page of print is there before its picture has come: the letter's place was a blank box for a second or two, and looked as if it had not loaded (26 Dec 2026)
-    assert.match(css, /\n\.ff-letter \{ background: repeating-linear-gradient\(/);
+    assert.match(css, /\n\.ff-from \{[^}]*background: repeating-linear-gradient\(/);
+    assert.equal((home.match(/id="first-film"[\s\S]*?<aside/)[0].match(/<button/g) ?? []).length, 2, 'the whole of it, and a pause: with Feed me yours beside them it was too much at once');
   });
 
   it('is put there by one line, and says nothing that is only Dracula\'s anywhere else', () => {
     const other = firstFilmHtml({ reel: 'pension-letter', letter: 'x', whose: 'A pension letter', opens: 'A letter about a pension.' });
     assert.doesNotMatch(other, /[Dd]racula/);
     assert.match(other, /data-film="pension-letter" data-opens="A letter about a pension\."/);
-    for (const file of ['site/js/first.js', 'site/js/roll.js', 'site/css/first.css', 'site/pages/home.html']) assert.doesNotMatch(read(file), /dracula/i, file);
+    for (const file of ['site/js/first.js', 'site/js/opening.js', 'site/css/first.css', 'site/pages/home.html']) assert.doesNotMatch(read(file), /dracula/i, file);
   });
 
   it('can be followed in silence: its words are short enough for two lines on a phone (over 62 letters, set smaller), and its first scene is the letter\'s', () => {
@@ -64,9 +65,10 @@ describe('the film on the first screen', () => {
     assert.ok(off < 640 * 360 * 0.02, `${off} pixels are not as they are drawn now: npm run first-film`);
   });
 
-  it('is understood within three seconds: a letter, him over it, and the film', () => {
-    assert.ok(WAITS_MS >= 800 && TURNED_MS <= 3000, 'long enough to be seen to be a letter, and no longer');
-    assert.deepEqual([seamAt(0), seamAt(WAITS_MS), seamAt(TURNED_MS), filmAt(WAITS_MS)], [0, 0, 1, 0]);
+  it('is the cartoon from its first picture, with the letter small in it, which lands in its corner well within three seconds', () => {
+    // it stood alone for a second first, and 30 of 48 fresh readers took it for a real fine (26 Dec 2026)
+    assert.ok(HELD_MS >= 800 && HELD_MS <= 1500 && BAKED_MS > HELD_MS);
+    assert.match(css, new RegExp(`\\n\\.ff:not\\(\\[data-p\\]\\) \\.ff-from \\{ animation: ff-lands 0\\.4s ease-in ${HELD_MS / 1000}s backwards; \\}`), 'as long before the script has come as after');
     assert.deepEqual([sceneAt([1000, 500], 0), sceneAt([1000, 500], 1200), sceneAt([1000, 500], 9999)], [{ i: 0, ms: 0 }, { i: 1, ms: 200 }, { i: 1, ms: 499 }]);
   });
 
@@ -140,7 +142,7 @@ async function onThePage({ calm = false, late = 0, still = false } = {}) {
     back() { for (const [one, had] of was) { if (had) Object.defineProperty(globalThis, one, had); else delete globalThis[one]; } }
   };
 }
-const first = 7520, sceneOne = WAITS_MS + first;
+const sceneOne = 7520;
 
 describe('the film as it goes round', () => {
   const captions = reelFromData(JSON.parse(reel)).scenes.map(({ caption }) => caption);
@@ -154,8 +156,7 @@ describe('the film as it goes round', () => {
   it('leaves the picture that came with the page to move, says its words with it, and goes on from its end', () => page({}, (it) => {
     it.to(300);
     assert.deepEqual([it.holder.dataset.p, it.says.textContent, it.drew.length], ['letter', FIRST_FILM.opens, 0]);
-    it.to(WAITS_MS + 300); assert.equal(it.holder.dataset.p, 'turning');
-    it.to(TURNED_MS + 100);
+    it.to(HELD_MS + 100);
     assert.deepEqual([it.holder.dataset.p, it.says.textContent, it.drew.length, it.hello.textContent], ['film', captions[0], 0, 'Hello!']);
     it.to(sceneOne + 200);
     assert.deepEqual([it.holder.dataset.on, it.says.textContent], ['', captions[1]]);
@@ -175,7 +176,7 @@ describe('the film as it goes round', () => {
 
   it('sets a line too long for two on a phone smaller, and only that one', () => page({}, (it) => {
     assert.ok(captions[1].length > 62 && captions[0].length <= 62, 'the film\'s second line is one, and its first is not');
-    it.to(TURNED_MS + 100); assert.equal(it.marks.get('says data-long'), false);
+    it.to(HELD_MS + 100); assert.equal(it.marks.get('says data-long'), false);
     it.to(sceneOne + 200); assert.deepEqual([it.says.textContent, it.marks.get('says data-long')], [captions[1], true]);
     it.root.dataset.motion = 'off'; it.setting();
     assert.deepEqual([it.says.textContent, it.marks.get('says data-long')], [FIRST_FILM.opens, false], 'asked to hold still in the middle of it, its short line stayed small');
@@ -211,7 +212,7 @@ describe('the film as it goes round', () => {
   }));
 
   it('has him say hello once, and something else each time he is pressed', () => page({}, (it) => {
-    it.to(TURNED_MS + 100);
+    it.to(HELD_MS + 100);
     assert.deepEqual([it.perch.dataset.says, it.hello.textContent], ['', 'Hello!']);
     mock.timers.tick(3000); assert.equal(it.perch.dataset.says, undefined);
     it.press('perch'); assert.deepEqual([it.perch.dataset.says, it.hello.textContent], ['', 'Tea?']);

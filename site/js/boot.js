@@ -444,12 +444,12 @@
   let kept = null, rests = null;
   const loadsAgain = () => document.querySelector('.reload a')?.focus();
   addEventListener('click', (e) => {
-    const key = e.target?.closest?.('button[data-choose], button[data-open], button[data-reel], button[data-reels], button[data-starter], #mynotes-file, .munch-yours, #mynotes-turn, .mynotes-try-one, #mynotes-make, .today-who, .first-who, button[data-hear], button[data-accent]');
+    const key = e.target?.closest?.('button[data-choose], button[data-open], button[data-reel], button[data-reels], button[data-starter], #mynotes-file, #mynotes-turn, .mynotes-try-one, #mynotes-make, .today-who, .first-who, button[data-hear], button[data-accent]');
     if (!key || key.pixelreel) return;
     if (lost || (key === kept && root.dataset.lost)) { loadsAgain(); return; }
     if (key === kept) return;
     if (key.id === 'mynotes-make' && !document.getElementById('mynotes-box').value.trim() && !document.getElementById('mynotes-files').files?.length) { document.getElementById('mynotes-box').focus(); return; }   // nothing to make a reel of yet: here is where to write it
-    if (key.id === 'mynotes-file' || key.classList.contains('munch-yours')) { document.getElementById('mynotes-files').click(); return; }
+    if (key.id === 'mynotes-file') { document.getElementById('mynotes-files').click(); return; }
     kept?.pixelreelPressed();   // another one, pressed before: only one of them is meant
     kept = key;
     const says = document.getElementById(key.dataset.choose !== undefined ? 'plans-says' : key.dataset.open === 'account' ? 'you-out-says' : 'mynotes-try-says');

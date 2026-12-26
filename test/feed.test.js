@@ -389,7 +389,6 @@ describe('the box, while Reelie has the letter', () => {
     assert.match(notes, /\} catch \(err\) \{\n {6}tellPage\('boxunmade', err\);/);
   });
   it('asks for no letter where no reel can be had of one, nor under who to ring', () => {
-    assert.match(css, /\n#make:not\(\[data-here="on"\]\) \.munch-yours, #make:has\(> \.mynotes\[data-closed\]\) \.munch-yours \{ display: none; \}/);
     // and while he has it, or the page says who to ring, the film gives him its place, and plays nothing
     assert.match(css, /\n#make\[data-feeding\] > \.ff, :root\[data-account="in"\] #make > \.ff \{ display: none; \}/);
     assert.match(css, /\n:root\[data-ring\] :is\(\.ff, \.ff \*\) \{ visibility: hidden !important; \}/);

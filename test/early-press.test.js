@@ -213,7 +213,7 @@ describe('a key of the front page, pressed before its script has come', () => {
   });
 
   it('is told of by every script that hears one', () => {
-    for (const [file, how] of [['comfort', /hears\(opener,/], ['place', /hears\(opener,/], ['voice', /hears\(opener,/], ['letter', /key\.pixelreel = true;/], ['notes', /hears\(filer,[\s\S]*hears\(one,[\s\S]*if \(turn\) hears\(turn,/]]) assert.match(read(`site/js/${file}.js`), how, file);
+    for (const [file, how] of [['comfort', /hears\(opener,/], ['place', /hears\(opener,/], ['voice', /hears\(opener,/], ['notes', /hears\(filer,[\s\S]*hears\(one,[\s\S]*if \(turn\) hears\(turn,/]]) assert.match(read(`site/js/${file}.js`), how, file);
   });
 });
 

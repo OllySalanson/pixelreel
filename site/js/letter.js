@@ -1,5 +1,5 @@
 // Reelie, who is hungry, as he is drawn wherever he is a pixel to a pixel (on the home page's film, first.js, and among the examples), and the letters he eats:
-// somebody's own, given to him by "Feed me yours" on the home page or dropped on the film there. He holds it up, eats it, and out of the top of his head comes
+// somebody's own, dropped on the film on the home page. He holds it up, eats it, and out of the top of his head comes
 // what it says (feed.js, fetched as it is asked for).
 import { count } from './count.js';
 
@@ -132,16 +132,14 @@ export function sized(canvas, x) {
 }
 
 /**
- * Has him ready for somebody's own letter on the home page: a photo or a PDF of it, by "Feed me yours", which is the box's own key for one, or dropped on the
- * film. It waits in the box as any does, and Reelie holds it up in the film's place, to be fed to him. Where what holds it (`feeds`; a test has one of its own) is
+ * Has him ready for somebody's own letter on the home page: a photo or a PDF of it, dropped on the film. It waits in the box as any does, and Reelie holds it up in the film's place, to be fed to him. Where what holds it (`feeds`; a test has one of its own) is
  * not here as it comes, it is the box's, and shows there as any does: he was said to have it at once, so on a page left open over a release, whose feed.js was
- * gone, the photo was in the box with nothing to show it, and went with whatever was asked next (25 Dec 2026). With nothing chosen, on a computer the keyboard
- * is in the box, to paste into.
+ * gone, the photo was in the box with nothing to show it, and went with whatever was asked next (25 Dec 2026).
  */
 export function startLetter(holder = document.getElementById('munch'), feeds = () => import('./feed.js')) {
   const canvas = holder && document.createElement('canvas'), x = canvas?.getContext('2d');
   if (!x) return;
-  const small = Object.assign(document.createElement('canvas'), { width: SIZE, height: 33 }), hero = holder.parentElement, files = document.getElementById('mynotes-files');
+  const small = Object.assign(document.createElement('canvas'), { width: SIZE, height: 33 }), hero = holder.parentElement;
   canvas.setAttribute('aria-hidden', 'true');
   holder.append(canvas);
   let feeder = null, feeding = null, armed = null;
@@ -158,18 +156,7 @@ export function startLetter(holder = document.getElementById('munch'), feeds = (
       hero.dataset.feeding = 'held';
       feeding.hold(e.detail);
     }, { signal: mine.signal });
-    return mine.signal;
   };
-  for (const key of document.querySelectorAll('.munch-yours')) {
-    key.addEventListener('click', () => {
-      files?.addEventListener('cancel', () => {
-        armed.abort();
-        if (matchMedia('(hover: hover)').matches) document.getElementById('mynotes-box')?.focus({ preventScroll: true });
-      }, { signal: arm() });
-      files?.click();
-    });
-    key.pixelreel = true;   // it hears its own press from here (boot.js)
-  }
   for (const place of [holder, document.getElementById('first-film')]) {   // the box takes in whatever is dropped on this part of the page (notes.js)
     place?.addEventListener('dragenter', () => { feeds().catch(() => {}); }, { once: true });
     place?.addEventListener('drop', arm);

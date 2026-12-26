@@ -1,4 +1,4 @@
-// Somebody's own letter, fed to Reelie on the home page (24 Dec 2026). They press "Feed me yours" and choose a photo or a PDF (letter.js);
+// Somebody's own letter, fed to Reelie on the home page (24 Dec 2026). They drop a photo or a PDF on the film (letter.js);
 // he holds it up, big enough to see whether a thumb is over the name, and nothing is sent until they press again. Then he eats it as fast
 // as it is sent, and chews while its reel is made. Half a minute of chewing was a long time to be shown nothing, so the scenes come out of the
 // top of his head on the film before there is any voice to play: a picture out of their own reel, and what the letter says there. The moment it can be
@@ -304,7 +304,7 @@ export function startFeed({ holder, canvas, x, small }) {
   black.addEventListener('click', () => { black.focus(); penOf()?.click(); });   // focused first, as Safari does not by itself: it is where the pen gives the keyboard back to
   not.addEventListener('click', () => {
     document.querySelector('#mynotes-list .is-file .mynotes-x')?.click();   // the box's own X for it, which says that it is gone
-    [...document.querySelectorAll('.munch-yours')].find((key) => key.getClientRects().length)?.focus({ preventScroll: true });
+    document.getElementById('mynotes-box')?.focus({ preventScroll: true });
   });
   see.addEventListener('click', () => {
     try { askToPlay(sessionStorage, reel.id); } catch { /* it keeps nothing: it waits for Play */ }
