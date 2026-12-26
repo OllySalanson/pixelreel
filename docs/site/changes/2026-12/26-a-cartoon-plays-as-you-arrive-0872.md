@@ -6,6 +6,9 @@
 - **What this is stands over the film on a phone.** "Pixel Reel turns anything wordy into a short cartoon" was under the box, and an iPhone with its browser's bars on shows 664 of a screen's 844, which ended above it. With bigger or wider letters, or on a very short phone, it is under the box as before.
 - **One Reelie on the first screen.** He comes up behind the film once he has rolled through it, says hello, and looks at your mouse. On the hill, where a second one stood, three sheep graze, and one looks up now and then.
 - **The letter is a page of print from the first moment.** On a slow line its place was a blank box for a second or two, and looked as if it had not loaded.
+- **The box keeps its key on a phone's first screen at every reading setting.** Measured on five phones at all 27: with bigger or wider letters the film is smaller, and with OpenDyslexic, or big letters on a small phone, it is left out, as there it would be a sliver and the key under the screen.
+- **Nothing under the film moves as it plays.** The strip with its words is as tall from the first as its tallest line: a long one pushed the page down by up to 24 pixels, every round.
+- **An iPhone that stops at iOS 15 has the page without it.** It knows no nested styles, and the film stood over the box there and put it off the screen.
 - **What it costs is there from the start.** It waited to know whose money to say it in, came a second after the rest, and "makes me think there's a catch". On a clock set to London that is known at once.
 - **Asked to hold still, it is one picture out of the film.** With no scripts it moves once, and stops. Beside who to ring it is not there.
 - **Another film is one line.** `FIRST_FILM` in `service/first.mjs`, then `npm run first-film`.

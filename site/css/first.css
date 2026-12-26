@@ -92,7 +92,9 @@ html:not([data-scripts]) :is(.ff-press, .ff-hold) { display: none; }
 :root:is([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"]) .ff { --rest: 31rem; --least: 5rem; }
 /* OpenDyslexic's letters are so wide that a phone with its browser's bars on has room for the box alone: the key ended up to 239 pixels under the screen */
 @media (max-width: 30rem) and (max-height: 50rem) { :root[data-font="opendyslexic"] .ff { display: none; } }
-@media (max-width: 25rem) and (max-height: 38rem) { :root[data-size="3"] .ff { display: none; } }   /* a small phone with the biggest letters has room for the box alone */
+/* and so has a small phone with big letters: the film would be a sliver, and the key still under the screen */
+@media (max-width: 25rem) and (max-height: 42rem) { :root[data-size="3"] .ff { display: none; } }
+@media (max-width: 25rem) and (max-height: 38rem) { :root[data-size="2"] .ff { display: none; } }
 /* a screen wider than it is tall and still no computer (a phone or a small tablet on its side, a laptop with the biggest letters): beside the box here too, or the two of them were more than the first screen */
 @media (min-width: 40rem) and (min-aspect-ratio: 1/1) {
   @container hero (min-width: 38rem) and (max-width: 71.99rem) {

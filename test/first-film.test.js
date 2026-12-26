@@ -96,6 +96,7 @@ describe('the film on the first screen', () => {
   it('gives way to the box where letters are bigger, wider or OpenDyslexic, so its key is on a phone\'s first screen', () => {
     assert.match(css, /\n:root:is\(\[data-size="2"\], \[data-size="3"\], \[data-space="2"\], \[data-space="3"\]\) \.ff \{ --rest: 31rem; --least: 5rem; \}/);
     assert.match(css, /\n@media \(max-width: 30rem\) and \(max-height: 50rem\) \{ :root\[data-font="opendyslexic"\] \.ff \{ display: none; \} \}/);
+    for (const [high, size] of [[42, 3], [38, 2]]) assert.ok(css.includes(`\n@media (max-width: 25rem) and (max-height: ${high}rem) { :root[data-size="${size}"] .ff { display: none; } }\n`), `size ${size} on a small phone`);
   });
 
   it('gives a browser with no nested styles the plain page, and not half of this one', () => {
