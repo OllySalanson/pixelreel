@@ -1,7 +1,7 @@
 // Bigger, wider and OpenDyslexic letters on the first screen: is the box's key on it, and is the film there.
 import { chromium } from 'playwright';
 const [site, out] = process.argv.slice(2), browser = await chromium.launch(), rest = (ms) => new Promise((ok) => setTimeout(ok, ms)), jobs = [];
-for (const [w, h] of [[320, 568], [375, 553], [390, 664], [390, 844], [1280, 720]]) for (const set of [{}, { size: '2' }, { size: '3' }, { font: 'dyslexic' }, { space: '3' }, { size: '3', space: '3' }]) jobs.push([w, h, set]);
+for (const [w, h] of [[320, 568], [375, 553], [390, 664], [390, 844], [1280, 720]]) for (const set of [{}, { size: '2' }, { size: '3' }, { font: 'opendyslexic' }, { space: '3' }, { size: '3', space: '3' }]) jobs.push([w, h, set]);
 let at = 0;
 await Promise.all([1, 2, 3].map(async () => { while (at < jobs.length) {
   const [w, h, set] = jobs[at++], page = await browser.newPage({ viewport: { width: w, height: h }, locale: 'en-GB', timezoneId: 'Europe/London' });
