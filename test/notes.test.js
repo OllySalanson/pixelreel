@@ -3395,7 +3395,7 @@ describe('Make it, pressed by somebody who must sign in first', () => {
 
   it('is pressed again in a browser that keeps nothing for a tab, where nobody could say whose it is', () => {
     const { kept } = pressed();
-    keepWanted(kept, 'make', { notes, own: null, now: 1000 });
+    assert.equal(keepWanted(kept, 'make', { notes, own: null, now: 1000 }), false, 'and the panel says nothing of it');
     assert.equal(kept.getItem(WANTED), null);
     claimWanted(null, kept, null);
     assert.equal(takeWanted(kept, 'make', { notes, here: true, now: 2000 }), null);
@@ -3417,7 +3417,8 @@ describe('Make it, pressed by somebody who must sign in first', () => {
     assert.equal(takeWanted(kept, 'make', { notes, own, here: true, now: 1001 + SIGN_IN_KEEP_MS }), null);
     assert.equal(kept.getItem(WANTED), null, 'and it is let go');
     assert.equal(takeWanted(null, 'make'), null, 'a browser that keeps nothing: they press it again');
-    assert.doesNotThrow(() => { keepWanted(null, 'make'); dropWanted(null); });
+    assert.doesNotThrow(() => { assert.equal(keepWanted(null, 'make', { own: storage() }), false); dropWanted(null); });
+    assert.equal(keepWanted(kept, 'make', { notes, own, now: 1000 }), true);
   });
 });
 
