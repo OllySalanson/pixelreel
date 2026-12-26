@@ -722,7 +722,7 @@ html[data-asked] .watch .reel-big { visibility: hidden; }   /* its poster was pr
 /* the sound, and the key that fills the whole screen with the reel and puts it back: at the end of the bar that shows where you are, which is as tall as they
    are, and so easy to press. They were a wide key in words among those that play it, and one over the picture's corner, on the last thing's name (26 Dec 2026).
    Their words are there for a screen reader, and for a pointer that rests on one */
-:is(.reel-seek, .reel-corner) { --key: 2.25rem; }
+:is(.reel-seek, .reel-corner) { --key: 2rem; }
 @container reel (max-width: 31rem) { :is(.reel-seek, .reel-corner) { --key: 2.75rem; } }
 @media (pointer: coarse) { :is(.reel-seek, .reel-corner) { --key: 2.75rem; } }   /* a finger's size */
 .reel-corner { position: absolute; top: 100%; right: 0; z-index: 3; display: flex; }
@@ -796,6 +796,7 @@ html.reel-filling { overflow: hidden; }
    A whole scene's words (.all-words) are longer, and grow by less, or they would take the picture's room. A phone, upright or on its
    side, and a tablet stood up have their own sizes, and keep them. */
 .reel.is-full .reel-cap, .reel.is-full .reel-keys { width: min(100%, 60rem); margin-inline: auto; }
+.reel.is-full .reel-keys { grid-template-columns: var(--side) minmax(0, 22rem) var(--side); justify-content: center; }   /* in the middle, under the picture's: from side to side it was a bar 1,200 pixels wide */
 @media (min-width: 60rem) and (min-height: 34.01rem) {
   .reel.is-full .reel-cap, .reel.is-full .reel-keys { width: min(100%, max(60rem, min(133vh, 75vw))); }
   .reel.is-full .reel-title { font-size: max(2.125rem, min(4.9vh, 2.75vw)); }
@@ -1006,9 +1007,9 @@ html[data-made] .watch .reel:not(.is-full, .is-sorry) > .reel-cap:not(:has(> .re
 .sheet-line span { text-decoration: underline dotted var(--ink-soft) 2px; text-underline-offset: 0.3em; }
 .sheet-line .reel-pencil { margin-top: 0.2rem; fill: var(--gold-lip); }
 /* three keys, always on one row and always in the same places: the scene before, Play, Pause or Again, wide and gold, and the next scene. The two at the
-   sides are pictures, and as wide in any letters, so the one that matters has all the rest. There were four in words, of four widths, on one row, two or three as
+   sides are pictures, and never more than a sixth of the player in the biggest letters, so the one that matters has all the rest. There were four in words, of four widths, on one row, two or three as
    the letters let them, and beside a picture they stood as a ragged ladder (26 Dec 2026) */
-.reel-keys { display: grid; grid-template-columns: 3.25rem minmax(0, 1fr) 3.25rem; gap: calc(var(--u) * 3); padding: var(--u) calc(1.25rem + var(--u)) calc(1.25rem + var(--u) - var(--snug, 0px) / 2); }
+.reel-keys { --side: min(3.25rem, 17.5cqi); display: grid; grid-template-columns: var(--side) minmax(0, 1fr) var(--side); gap: calc(var(--u) * 3); padding: var(--u) calc(1.25rem + var(--u)) calc(1.25rem + var(--u) - var(--snug, 0px) / 2); }
 .reel-keys button, .reel-turn > button { flex: 1 0 auto; display: inline-grid; justify-items: center; align-items: center; min-height: 3rem; padding: 0.4rem 0.6rem; font-weight: 700; font-size: 1.125rem; line-height: 1.2; color: var(--cream); background: var(--dusk); border: 0; cursor: pointer;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--frame), 0 var(--u) 0 0 var(--frame), calc(var(--u) * -1) 0 0 0 var(--frame), var(--u) 0 0 0 var(--frame); }
 @media (hover: hover) { .reel-keys button:hover, .reel-turn > button:hover { background: #2f5d8a; } }
@@ -1025,6 +1026,8 @@ html[data-made] .watch .reel:not(.is-full, .is-sorry) > .reel-cap:not(:has(> .re
    row of keys to fresh markers, the speaker a volume key and the Play at the end a button to press (2 of 5 on a 390 phone),
    and short dashes between them, on a phone, a row of tabs (16 Dec 2026). Each step draws the line from its picture half
    way to the next on either side (under its picture, which keeps the panel's navy round it) */
+/* they are not there while the one Play is over the picture, before it has begun: there were two, one over the other (26 Dec 2026). Their room is kept, so nothing moves */
+.reel.big-shown:not(.is-over, .is-guessing) .reel-keys > button { visibility: hidden; }
 .reel-keys { position: relative; }
 .reel-steps { display: none; }
 .reel.is-waiting:not(.is-sorry) .reel-keys > button { visibility: hidden; }
@@ -1086,7 +1089,7 @@ html[data-sound="off"] .reel-words:has(> p.on[data-loud]) > p[data-hush] { visib
    Pressing the picture plays it too. Not for whoever made it, nor on a full screen, where the keys may be off the picture */
 html:not([data-made], [data-asked], [data-low]) .watch .reel.big-shown:not(.is-full, .play-low) {
   & :is(.reel-big, .reel-back, .reel-next) { display: none; }
-  & .reel-keys > .reel-play { grid-column: 1 / -1; color: #141b2d; background: var(--gold);
+  & .reel-keys > .reel-play { grid-column: 1 / -1; visibility: visible; color: #141b2d; background: var(--gold);
     box-shadow: 0 calc(var(--u) * -1) 0 0 #05080f, calc(var(--u) * -1) 0 0 0 #05080f, var(--u) 0 0 0 #05080f, 0 var(--u) 0 0 var(--gold-lip), calc(var(--u) * -1) var(--u) 0 0 #05080f, var(--u) var(--u) 0 0 #05080f, 0 calc(var(--u) * 2) 0 0 #05080f; }
   & .reel-keys:not(.no-long) > .reel-play > .on::after { content: attr(data-long); min-width: 4.9em; margin-inline-start: 0.2em; font-weight: 500; font-size: 0.775em; text-align: start; }   /* its room kept from the first */
   & .reel-keys:not(.no-long) > .reel-play > .on:not([data-long])::after { content: attr(data-room); visibility: hidden; }   /* and as wide as it will be, before the script says it */
@@ -1525,7 +1528,7 @@ html[data-app] [data-not-app] { display: none; }
    (.watch-what), which put Send 12 pixels under the screen's foot at 1280 x 800 (round P8 on a phone, Jo). And less by
    as much as the page measures it needs where the letters, their spacing or a reel's names take more (--fit, fitScreen in
    player.js) */
-.watch-in { --room: 28.625rem; width: min(100% - 2 * var(--gutter), 60rem, max(32rem + var(--u) * 4, (100svh - var(--room) - var(--fit, 0px)) * 16 / 9)); }   /* and 4 for its frame, so an example's player is as wide as one with the box beside it: 16 pixels narrower, its words took a line more, and on a 1366 x 650 screen its page moved as its reel came (23 Dec 2026) */
+.watch-in { --room: 28.375rem; width: min(100% - 2 * var(--gutter), 60rem, max(32rem + var(--u) * 4, (100svh - var(--room) - var(--fit, 0px)) * 16 / 9)); }   /* and 4 for its frame, so an example's player is as wide as one with the box beside it: 16 pixels narrower, its words took a line more, and on a 1366 x 650 screen its page moved as its reel came (23 Dec 2026) */
 /* where the screen's height sizes the player, less room above it, which is what is left to give
    (at 1280 x 800 it was 45 pixels); on a short screen (a 1366 x 768 laptop's, less the browser's
    bars) the player is as narrow as it goes, and there its foot and its frame were under the foot
@@ -1542,12 +1545,12 @@ html[data-app] [data-not-app] { display: none; }
    688, where a 1366 x 768 laptop's page is about 650 (23 Dec 2026). The rule in boot.js and --need are never further apart
    than the room can give (test/site.test.js). Said here, before anything is drawn, so nothing moves */
 @media (min-width: 62rem) and (orientation: landscape) {
-  .watch-in { --need: 40.475rem; --snug: clamp(0px, var(--need) + var(--name, 0rem) + var(--row, 0rem) - 100svh, 1.375rem); --less: clamp(0rem, (var(--need) + var(--row, 0rem) + 3.1rem - 100svh) * 100, 0.625rem); }
-  html[data-space="2"] .watch-in { --need: 41.225rem; }
-  html[data-space="3"] .watch-in { --need: 43.725rem; }
-  html[data-font="opendyslexic"] .watch-in { --need: 45.875rem; }
-  html[data-font="opendyslexic"][data-space="2"] .watch-in { --need: 47.025rem; }
-  html[data-font="opendyslexic"][data-space="3"] .watch-in { --need: 48.375rem; }
+  .watch-in { --need: 40.225rem; --snug: clamp(0px, var(--need) + var(--name, 0rem) + var(--row, 0rem) - 100svh, 1.375rem); --less: clamp(0rem, (var(--need) + var(--row, 0rem) + 3.1rem - 100svh) * 100, 0.625rem); }
+  html[data-space="2"] .watch-in { --need: 40.975rem; }
+  html[data-space="3"] .watch-in { --need: 43.475rem; }
+  html[data-font="opendyslexic"] .watch-in { --need: 45.625rem; }
+  html[data-font="opendyslexic"][data-space="2"] .watch-in { --need: 46.775rem; }
+  html[data-font="opendyslexic"][data-space="3"] .watch-in { --need: 48.125rem; }
   html[data-named="long"] .watch-in { --name: 1.65rem; }
   html[data-made] .watch-in { --row: 0.9rem; }   /* Change the words, for whoever made it: as much of it as is not over the room under the words */
   html[data-short] .watch-in { --snug: 0px; --less: 0rem; }   /* with its words beside its picture it has the room */
@@ -1560,15 +1563,14 @@ html[data-app] [data-not-app] { display: none; }
    under the screen's foot while a reel played: on a laptop that short no picture is small enough to keep words that big and
    the buttons under it (flow round, 16 Dec 2026, Maureen). The column has the width the picture leaves, and never less than
    the box's: as narrow as the box's, while a reel was made with the biggest letters its words and its steps were taller
-   than the picture, and stood a band under it. Its buttons stand at its foot, on one row where they fit and two by two
-   where not (pairKeys, player.js). The box goes under the player, in its frame, as on a phone, and for whoever was sent the
+   than the picture, and stood a band under it. Its buttons stand at its foot. The box goes under the player, in its frame, as on a phone, and for whoever was sent the
    reel under what is under it, in a frame of its own, as on a phone (under "For whoever was sent a reel"); a column taller than its picture even so
    (OpenDyslexic, the biggest and roomiest, on a narrow laptop) leaves the picture in the middle of its side, on the night,
    as a full screen does. Not on a full screen, which has its own way to fit (.is-full) */
 /* (twice, not as one list: a browser with no :has(), as Firefox 115 is, the last for Windows 7, throws a whole list away for one, and with it went
    the picture's room, so a reel played with its words, its buttons and no picture) */
-html[data-short] .watch-in { --over: 15.625rem; width: min(100% - 2 * var(--gutter), var(--page)); }
-html[data-short] .watch-in:has(> .watch-pair > .mynotes:not([hidden])) { --over: 15.625rem; width: min(100% - 2 * var(--gutter), var(--page)); }
+html[data-short] .watch-in { --over: 15.125rem; width: min(100% - 2 * var(--gutter), var(--page)); }
+html[data-short] .watch-in:has(> .watch-pair > .mynotes:not([hidden])) { --over: 15.125rem; width: min(100% - 2 * var(--gutter), var(--page)); }
 html[data-short] .watch .reel:not(.is-full) { display: grid; grid-template-columns: minmax(0, max(12rem, (100svh - var(--over) - var(--fit, 0px)) * 16 / 9)) minmax(calc(23rem - var(--u) * 4), 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
 html[data-short] .watch .reel:not(.is-full) > .reel-screen { display: grid; align-content: center; grid-area: 1 / 1 / 3 / 2; background: var(--night); }
 html[data-short] .watch .reel:not(.is-full) > .reel-seek { grid-area: 3 / 1; }
@@ -2239,7 +2241,7 @@ dialog { color: var(--ink); }
    screen of 1366, and the way to make one was under the foot of it. The picture is as tall as leaves its name over it and the foot under it (--around), and no wider than on a
    bigger screen. (.theatre twice, to have the last word over what the end of a reel says of its columns) */
 @media (min-width: 70rem) and (max-height: 60rem), (min-width: 62rem) and (max-height: 46rem) {
-  .theatre { --around: 14.875rem; --beside: 22rem; width: min(100vw - 1.5rem, min(60rem, (100dvh - var(--around)) * 16 / 9) + var(--beside) + 3.5rem); }
+  .theatre { --around: 14.375rem; --beside: 22rem; width: min(100vw - 1.5rem, min(60rem, (100dvh - var(--around)) * 16 / 9) + var(--beside) + 3.5rem); }
   html .theatre.theatre .reel:not(.is-full) { display: grid; grid-template-columns: minmax(0, 1fr) var(--beside); grid-template-rows: auto minmax(0, 1fr) auto; }
   html .theatre.theatre .reel:not(.is-full) > .reel-screen { display: grid; align-content: center; grid-area: 1 / 1 / 3 / 2; background: var(--night); }
   html .theatre.theatre .reel:not(.is-full) > .reel-seek { grid-area: 3 / 1; }

@@ -535,7 +535,7 @@ export function playerHtml(name = null, { titleHtml = null, waiting = null, held
     <button class="reel-big" type="button"${off ? ' hidden' : ''}>${PLAY_ICON}<span>Play</span></button>
     <div class="reel-corner">
       <button class="reel-sound" type="button"${keyOff}><span class="on">${keyIcon(SOUND_ICONS.on)}${SOUND_WORDS.on}</span><span>${keyIcon(SOUND_ICONS.off)}${SOUND_WORDS.off}</span></button>
-      <button class="reel-full" type="button" aria-label="Fill the screen" title="Fill the screen"${keyOff}>${FULL_ICONS}</button>
+      <button class="reel-full" type="button" aria-label="Fill the screen"${keyOff}>${FULL_ICONS}</button>
     </div>
   </div>
   <div class="reel-seek" role="slider" ${waiting ? 'tabindex="-1" aria-disabled="true"' : 'tabindex="0"'} aria-label="Where you are in the reel" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><div class="reel-seek-fill"></div></div>
@@ -548,9 +548,9 @@ export function playerHtml(name = null, { titleHtml = null, waiting = null, held
   </div>
   <p class="sr-only reel-live" aria-live="polite"></p>
   <div class="reel-keys">
-    <button class="reel-back" type="button" aria-label="The scene before" title="The scene before"${keyOff}>${SCENE_ICONS.before}</button>
+    <button class="reel-back" type="button" title="The scene before"${keyOff}>${SCENE_ICONS.before}</button>
     <button class="reel-play" type="button"${keyOff}><span class="on"${long ? ` data-room="${escapeHtml(long)}"` : ''}>${PLAY_ICON}Play</span><span>${PAUSE_ICON}Pause</span><span>${AGAIN_ICON}Again</span></button>
-    <button class="reel-next" type="button" aria-label="The next scene" title="The next scene"${keyOff}>${SCENE_ICONS.after}</button>${waiting ? `
+    <button class="reel-next" type="button" title="The next scene"${keyOff}>${SCENE_ICONS.after}</button>${waiting ? `
     ${stepsHtml(stepOf({ state: waiting.state }))}` : ''}
   </div>
   <noscript><p class="reel-off">This reel needs JavaScript switched on to play.</p></noscript>

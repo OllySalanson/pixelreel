@@ -595,8 +595,7 @@ export class ReelPlayer {
     this.root.classList.toggle('is-filling', on && over);
     document.documentElement.classList.toggle('reel-filling', on && over);   // the page under it holds still
     // its name says what it does, so it is never "pressed" as well: "Leave full screen, pressed" was said to have left it
-    this.fullKey.title = on ? 'Leave full screen' : 'Fill the screen';
-    this.fullKey.setAttribute('aria-label', this.fullKey.title);
+    this.fullKey.setAttribute('aria-label', on ? 'Leave full screen' : 'Fill the screen');
     for (const icon of this.fullKey.children) icon.classList.toggle('on', (icon === this.fullKey.firstElementChild) !== on);
     this.wake();
   }
@@ -1039,7 +1038,7 @@ export class ReelPlayer {
    * one marked pressed, which a screen reader would have read against them.
    */
   showSound(muted) {
-    [...this.soundKey.children].forEach((span, i) => { span.classList.toggle('on', i === (muted ? 1 : 0)); if (span.classList.contains('on')) this.soundKey.title = span.textContent; });   // and to a pointer that rests on it, as it is a picture
+    [...this.soundKey.children].forEach((span, i) => span.classList.toggle('on', i === (muted ? 1 : 0)));
   }
 
   /**
@@ -1155,9 +1154,11 @@ export class ReelPlayer {
     // Mia ask "which one?" and read as "make again" (flow rounds 1216f and 1216g). Before the focus is moved, as it is what shows
     // the keys, or the two that stand in their place (takeTurn)
     this.root.classList.toggle('end-shown', Boolean(this.end ?? this.turn) && state.ended);
+    // and the keys under the picture are there but while the big Play is over it before the reel begins (site.css): one Play at a time
+    this.root.classList.toggle('is-over', state.ended);
+    this.root.classList.toggle('big-shown', big);
     this.keepKeys(big, state.ended);
     this.big.hidden = !big;
-    this.root.classList.toggle('big-shown', !this.big.hidden);   // the Play key under the picture is plain then: one gold Play at a time
     this.big.lastElementChild.textContent = state.ended ? 'Play again' : 'Play';
     if (this.end) this.end.hidden = !state.ended;
     this.markEndOver();
