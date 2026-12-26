@@ -93,3 +93,18 @@ export function snowfall(px, s, hard = 40, wind = -14, fall = 26, c = '#ffffff')
     px.set(x, y, c); if (i % 4 === 0) px.set(x + 1, y, c);
   }
 }
+
+/** The same tools, with everything drawn `dx` cells to the right and `dy` down: for something that comes in, or a view that moves along. */
+export const moved = (px, dx, dy = 0) => ({
+  ...px,
+  set: (x, y, c) => px.set(x + dx, y + dy, c), rect: (x, y, w, h, c) => px.rect(x + dx, y + dy, w, h, c), ellipse: (x, y, a, b, c) => px.ellipse(x + dx, y + dy, a, b, c),
+  poly: (points, c) => px.poly(points.map(([x, y]) => [x + dx, y + dy]), c), line: (x0, y0, x1, y1, c, wide) => px.line(x0 + dx, y0 + dy, x1 + dx, y1 + dy, c, wide),
+  label: (text, x, y) => { const at = x + dx; if (at > 4 && at < px.W - 4) px.label(text, at, y + dy); }
+});
+
+/** A bubble with words in it, `w` cells wide, dark so that its words stand out, and its tail's end at tx, ty. */
+export function bubble(px, x, y, w, text, tx, ty) {
+  const at = Math.max(x - w / 2 + 4, Math.min(x + w / 2 - 4, tx)), c = '#26324a';
+  px.outlined(() => { px.poly([[at - 3, y], [at + 3, y], [tx, ty]], c); px.rect(x - w / 2 + 1, y - 5, w - 2, 10, c); px.rect(x - w / 2, y - 4, w, 8, c); }, '#ffffff');
+  px.label(text, x, y);
+}

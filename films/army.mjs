@@ -1,5 +1,5 @@
 // "Which army went to war with 80 men and came home with 81?" A film for somebody who came for fun.
-import { BLUE, GREY, K, R, bands, clamp, ease, land, lerp, mountain, number, snowfall, soldier, some } from './tools.mjs';
+import { BLUE, GREY, K, R, bands, clamp, ease, land, lerp, mountain, moved, number, snowfall, soldier, some } from './tools.mjs';
 
 const SKY = [[9, '#8ec9ea'], [9, '#a5d6ee'], [9, '#bfe3f1'], [10, '#d9eff2']];
 const ROCK = ['#7d8fae', '#64769a', '#ffffff', '#d5e2f2'];
@@ -348,14 +348,8 @@ function pegs(px, s) {
   }
   if (s < 2.9) px.label('1868', 92, 52);
   if (s > 5.1) px.label('ahead by one', 36, 53);
-  if (s > 5.5) clerk({ ...px, ...lower(px, R((1 - land(s, 5.5, 5.9)) * 62)) }, s, { look: s < 6.2 ? -1 : 1, down: 1, brow: s > 6.3 ? 3 : 0, blink: s > 6.55 && s < 6.7 });
+  if (s > 5.5) clerk(moved(px, 0, R((1 - land(s, 5.5, 5.9)) * 62)), s, { look: s < 6.2 ? -1 : 1, down: 1, brow: s > 6.3 ? 3 : 0, blink: s > 6.55 && s < 6.7 });
 }
-
-/** The same tools, with everything drawn `by` cells further down. */
-const lower = (px, by) => ({
-  rect: (x, y, w, h, c) => px.rect(x, y + by, w, h, c), ellipse: (x, y, a, b, c) => px.ellipse(x, y + by, a, b, c), set: (x, y, c) => px.set(x, y + by, c),
-  poly: (points, c) => px.poly(points.map(([x, y]) => [x, y + by]), c), line: (x0, y0, x1, y1, c, wide) => px.line(x0, y0 + by, x1, y1 + by, c, wide)
-});
 
 function smallHat(px, x, y) {
   x = R(x);
