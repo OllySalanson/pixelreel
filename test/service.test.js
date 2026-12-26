@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { Linter } from 'eslint';
-import { createBank, keptBank, shrunk, STAND_IN } from '../service/bank.mjs';
+import { bankOnceAsked, createBank, fill, keptBank, shrunk, STAND_IN } from '../service/bank.mjs';
 import { campaignDays, CLAUDE_ADDRESSES, dayFullSays, inRanges, LIMITS, limitProblems, limitSet, peterMs, RateLimit, reelMs, SearchAllowance, slipProblems } from '../service/limits.mjs';
 import { ONLY } from '../src/library.js';
 import { lastingOf } from '../service/lasting.mjs';
@@ -2360,7 +2360,10 @@ describe('the service over HTTP', async () => {
     for (const [name, note] of Object.entries(ONLY)) assert.ok(staged.includes(` ${name} (${note})`), `${name} is a library thing, and says what it is`);
     assert.match(staged, /A thing with a note is only that: name any other kind plainly \("computer keyboard", "letter A"/);
     assert.doesNotMatch(formatGuide([], [], { pictures: 'cards' }), /a piano's/, 'the cards are told what they always were');
-    assert.deepEqual(limitProblems(reelFromData(stageExample), stageExample), []);
+    // it names places and things the bank has, as a writer does, and plays with what the bank hands it
+    const { raw: played, missing, unplaced } = fill(stageExample, bankOnceAsked());
+    assert.deepEqual([missing, unplaced], [[], []]);
+    assert.deepEqual(limitProblems(reelFromData(played), stageExample), []);
     assert.ok(stageExample.scenes.filter((s) => s.picture.type === 'stage').length >= stageExample.scenes.length / 2, 'most of its scenes are a stage');
     for (const scene of stageExample.scenes) for (const m of scene.picture.moves ?? []) assert.ok(scene.say.includes(m.cue), `"${m.cue}" is said in scene "${scene.title}"`);
     // and with the cards alone, the cards' example, as before the stage
