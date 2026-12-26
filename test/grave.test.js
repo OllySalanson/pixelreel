@@ -449,6 +449,13 @@ describe('a real person', () => {
     assert.equal(hasSkin(both), false);
     // what is told calmly, of a war or of somebody who has died, is as it was: everybody in it is a plain grey figure
     assert.ok(clothes.every((c) => !drawn(told({ tone: 'calm' }), 0).colours.has(c)));
+    // whoever comes to attack has that plain head whoever else is there, as a skin by chance made all the invaders of one film black; and nobody beside them has
+    for (const label of ['Invaders', 'Raiders', 'The enemy']) {
+      const came = (more) => drawn(about('They came by sea.', [{ id: 'a', is: 'man', spot: 'left', label, wears: 'roman-soldier' }, ...more]), 0);
+      assert.equal(hasSkin(came([])), false, label);
+      assert.ok(clothes.every((c) => came([]).colours.has(c)), label);
+      assert.ok(hasSkin(came([{ id: 'b', is: 'woman', spot: 'right', label: 'Farmer' }])), 'and the farmer is somebody');
+    }
     // but one line of many dead makes its own scene quiet, and undresses nobody
     const once = { ...reel('The emu war', scene('One', 'In 1932, the major took on the birds.', stage(things)), scene('Two', 'He said 2,500 more died, which is likely too high.', stage(things)), scene('Three', 'Long fences kept them out.', stage(things))), real: ['Constantine'] };
     assert.deepEqual(moods(once), [null, 'calm', null]);
@@ -480,7 +487,8 @@ describe('a real person', () => {
     const named = (say, label) => namesOf(reel('A story', scene('One', say)))(label);
     for (const [say, label] of [['So King led a boycott in 1955.', 'King'], ['It was made in 1876.', 'Bell'], ['Hitler blamed others.', 'Hitler'], ['Later, Otis cut the rope.', 'Elisha Otis'], ['The war began in 1939.', 'Japan'], ['Martin Luther King led a boycott.', 'King'], ['Queen Boadicea fought them.', 'Boadicea'], ['She sang it.', 'Beyonc\u00e9']]) assert.equal(named(say, label), true, label);
     // the offices and firms in a letter are nobody: one of them greyed everybody in the film but You (26 Dec 2026)
-    for (const [say, label] of [['Citizens Advice can help.', 'Citizens Advice'], ['Ask the Energy Ombudsman.', 'Energy Ombudsman'], ['It came from Parkwell Solutions.', 'Parkwell'], ['Ask Fernhill. The Fernhill Support Fund may help.', 'Fernhill'], ['In 410 the invaders came.', 'Invaders'], ['In 410 Rome wrote to the Britons.', 'Britons'], ['In 1932 the gun jammed.', 'Gunner'], ['In 1932 the gun jammed.', 'Army']]) assert.equal(named(say, label), false, label);
+    for (const [say, label] of [['Citizens Advice can help.', 'Citizens Advice'], ['Ask the Energy Ombudsman.', 'Energy Ombudsman'], ['It came from Parkwell Solutions.', 'Parkwell'], ['Ask Fernhill. The Fernhill Support Fund may help.', 'Fernhill'], ['In 410 the invaders came.', 'Invaders'], ['In 410 Rome wrote to the Britons.', 'Britons'], ['In 1932 the gun jammed.', 'Gunner'], ['In 1932 the gun jammed.', 'Army'], ['In 410 Rome was raided.', 'Rome\u2019s army'], ["Hitler's soldiers came in 1940.", "Hitler's soldiers"]]) assert.equal(named(say, label), false, label);
+    assert.equal(named('Then Henry married in 1509.', "Henry's wife"), true, 'but one person of his is somebody');
     assert.equal(named('Your bill went up. Rachel Reeves set the budget.', 'Rachel Reeves'), true, 'but somebody named beside a bill is somebody');
     for (const [say, label] of [['The King ate it.', 'King'], ['You can see it.', 'You'], ['Ask your daughter.', 'Your daughter'], ['When you sneeze, it flies.', 'Sneezer'], ['They make cheese.', 'Cheesemaker'], ['A Roman ate it.', 'Romans'], ['It is for the shopkeeper.', 'Shopkeeper'], ['She woke him.', 'Knocker-upper'], ['He bites.', 'Count Dracula'], ['The policyholder pays.', 'Policyholder'], ['They were cold.', 'Chilly crew'], ['Ring them.', 'School office']]) assert.equal(named(say, label), false, label);
   });

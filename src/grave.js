@@ -65,7 +65,7 @@ const ANYBODY = new Set([
   king queen prince princess emperor pharaoh knight monk nun priest vicar bishop pope peasant servant lord lady viking vikings roman romans briton britons gaul gauls goth goths greek greeks egyptian egyptians victorian victorians tudor tudors norman normans saxon saxons celt celts aztec aztecs babylonian babylonians caveman cavewoman hunter gatherer trader merchant pirate explorer inventor
   academic archaeologist archer architect athlete ballerina barber beekeeper blacksmith bouncer boxer bride butcher butler caretaker clown conductor cowboy cowgirl cricketer decorator detective diver dj fairy fireman firewoman florist footballer forester gamer giant gladiator golfer guide guitarist hairdresser handyman hero hiker housekeeper inmate instructor janitor jester jockey journalist judo juggler librarian lifeguard lumberjack magician maid mermaid monarch musician ninja nutritionist pianist piper policeman policewoman politician porter potter presenter printer professor programmer ranger rapper reporter robber rower samurai scout sculptor security shepherd sheriff showman spy stall steward surfer superhero sweep swimmer tailor tenor trekker umpire usher vampire warden warrior weaver welder witch wizard zookeeper alien angel ghost robot
   bidder enemy critic critics astronomer rival rivals ally allies opponent ancestor ancestors follower followers
-  invader invaders raider raiders attacker attackers enemies army troops warrior warriors settler settlers villager villagers townsfolk citizen citizens
+  invader invaders raider raiders attacker attackers barbarian barbarians vandals huns enemies army troops warrior warriors settler settlers villager villagers townsfolk citizen citizens
   armies gunner gunners messenger rebel rebels mob tribe legion legionary centurion scribe priestess philosopher poet painter photographer spectator spectators juror jurors smuggler evacuee evacuees colonist colonists medic navigator stonemason nobles finder newcomer resident
   shop bank school office court government council hospital knocker-upper knocker upper iceman milkman lamplighter town crier supplier referee umpire goalkeeper goalie striker defender batter bowler runner swimmer climber skater diver astronaut winner loser leader voter mp minister mayor president councillor clerk official inspector spokesman spokeswoman spokesperson historian expert researcher volunteer crowd sender receiver receives maker campaigner campaigners protester protesters marcher marchers supporter supporters emigrant emigrants immigrant immigrants landowner refugee refugees survivor survivors
   young old older younger tall short big small little strong tired sleepy asleep awake happy sad angry worried scared calm busy hungry thirsty full hot cold warm wet dry ill poorly sick well better fine safe rich poor new first second third last next right left near far early late fast slow still moving waiting watching listening looking talking reading working sleeping resting settled retired injured shouting guesser watcher
@@ -118,6 +118,8 @@ function ownIn(raw, texts, paired) {
 
 /** A year or two beside a name, which leave it the name it was: "Rosa Parks, 1955". */
 const YEAR_BESIDE = /[,:]? \(?(?:1\d{3}|20\d\d)(?: ?[-\u2013] ?(?:1\d{3}|20\d\d))?\)?$/;
+/** A crowd that is somebody's, or somewhere's, is nobody by name: "Rome's army", but "Henry's wife" is Catherine. */
+const CROWD = /['\u2019]s? (?:army|armies|troops|soldiers|sailors|warriors|navy|forces|men|people|crew|enemies|allies|leaders|workers|farmers|citizens|followers|supporters|children|families|neighbours)$/i;
 /** Somebody's own ("Your daughter", "Her twin") is nobody by name. */
 /** "Nan Rose", in a film of somebody's own family. */
 const KIN = /^(?:nan\w*|nana|gran\w*|mum\w*|mom\w*|dad\w*|aunt\w*|uncle|cousin|baby|little|young|old|great)\s/i;
@@ -150,7 +152,7 @@ export function namesOf(raw) {
   const theirOwn = real !== null && raw.real.length === 0;
   return (label) => {
     const text = String(label ?? '').trim();
-    if (!text) return false;
+    if (!text || CROWD.test(text)) return false;
     if (real && words(text).some((word) => /^\p{Lu}./u.test(word) && real.has(plain(word)))) return true;
     if (theirs || OURS.has(text.toLowerCase()) || THEIRS.test(text) || (family && KIN.test(text))) return false;
     const [first, ...rest] = words(text);

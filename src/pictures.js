@@ -645,6 +645,9 @@ const UNKNOWN = '#aab0bb';
 /** A label without whose they are, or a "the", at its front ("your daughter" is `daughter`), or as it is with none. */
 const bare = (label) => label?.replace(/^(your|my|our|his|her|their|the)\s+(?=\S)/, '');
 
+/** Whoever is told as coming to do harm. */
+const FOES = /\b(?:invaders?|raiders?|attackers?|enem(?:y|ies)|barbarians?|goths?|vandals?|huns?)\b/i;
+
 /**
  * A reel's pictures (one a scene, or undefined) with each person on its stages known for who
  * they are all through: the same label, or the same id where it tells who (tellsWho), is the
@@ -668,6 +671,7 @@ const bare = (label) => label?.replace(/^(your|my|our|his|her|their|the)\s+(?=\S
  * told to be, over a plain head with eyes (`beside`), as who they were is part of what happened. Grey all over, as they were, a film about the
  * Romans that named one emperor was seven scenes of blank people (26 Dec 2026). They are so still in a film told quietly from end to end
  * (`quietly`), as of a war or of somebody who has died, but not where one line of it is. Only where both somebody's skin and their hair are told are they drawn so.
+ * Whoever attacks somebody has that plain head too, whoever else is there (FOES): a skin picked by chance made every invader of one film black.
  */
 export function samePeople(pictures, says = [], you = null, named = () => false, quietly = false) {
   const byLabel = new Map(), byId = new Map(), about = aboutWhom(says);
@@ -689,6 +693,7 @@ export function samePeople(pictures, says = [], you = null, named = () => false,
       who.skin ??= th.skin;
       who.hair ??= th.hair;
       if (th.wears && WEARS[th.wears]) who.dressed = true;
+      if (FOES.test(label ?? '')) who.foe = true;
       who.usual ??= usualLook(th) ?? undefined;
       if (lettersOf(th.id) === 'you' || IS_YOU.test(th.label?.trim() ?? '')) who.you = true;
       who.told ??= labelledAs(th.label) ?? undefined;
@@ -698,13 +703,13 @@ export function samePeople(pictures, says = [], you = null, named = () => false,
     });
   });
   // and where one real person is, so is everybody but whoever is watching: who the others were is part of what happened
-  const real = cast.some((all) => all.some((who) => who?.real)), grey = (who) => Boolean(who) && real && !who.you && !(who.skin && who.hair);
+  const real = cast.some((all) => all.some((who) => who?.real)), grey = (who) => Boolean(who) && (real || who.foe) && !who.you && !(who.skin && who.hair);
   /** A move that turns somebody into a real person, or a real person into somebody else (older, crowned), has them the plain grey figure too, unless their own look is told (Cassius Clay, as he becomes Muhammad Ali). */
   const turned = (p, i) => (move) => {
     if (move.do !== 'change' || !Object.hasOwn(PEOPLE, move.what)) return move;
     const at = p.things.findIndex((th) => th.id === move.who);
     const who = cast[i][at];
-    if (!grey(who) && (!named(move.label) || (who?.skin && who.hair))) return move;
+    if (!grey(who) && (!(named(move.label) || FOES.test(move.label ?? '')) || (who?.skin && who.hair))) return move;
     return { ...move, what: 'person', ...(quietly || who?.real || named(move.label) ? { wears: undefined } : { beside: true }), grey: true };
   };
   return pictures.map((p, i) => (p?.type !== 'stage' ? p : {

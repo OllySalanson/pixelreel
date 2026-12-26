@@ -10186,7 +10186,7 @@ const ANYBODY = new Set([
   king queen prince princess emperor pharaoh knight monk nun priest vicar bishop pope peasant servant lord lady viking vikings roman romans briton britons gaul gauls goth goths greek greeks egyptian egyptians victorian victorians tudor tudors norman normans saxon saxons celt celts aztec aztecs babylonian babylonians caveman cavewoman hunter gatherer trader merchant pirate explorer inventor
   academic archaeologist archer architect athlete ballerina barber beekeeper blacksmith bouncer boxer bride butcher butler caretaker clown conductor cowboy cowgirl cricketer decorator detective diver dj fairy fireman firewoman florist footballer forester gamer giant gladiator golfer guide guitarist hairdresser handyman hero hiker housekeeper inmate instructor janitor jester jockey journalist judo juggler librarian lifeguard lumberjack magician maid mermaid monarch musician ninja nutritionist pianist piper policeman policewoman politician porter potter presenter printer professor programmer ranger rapper reporter robber rower samurai scout sculptor security shepherd sheriff showman spy stall steward surfer superhero sweep swimmer tailor tenor trekker umpire usher vampire warden warrior weaver welder witch wizard zookeeper alien angel ghost robot
   bidder enemy critic critics astronomer rival rivals ally allies opponent ancestor ancestors follower followers
-  invader invaders raider raiders attacker attackers enemies army troops warrior warriors settler settlers villager villagers townsfolk citizen citizens
+  invader invaders raider raiders attacker attackers barbarian barbarians vandals huns enemies army troops warrior warriors settler settlers villager villagers townsfolk citizen citizens
   armies gunner gunners messenger rebel rebels mob tribe legion legionary centurion scribe priestess philosopher poet painter photographer spectator spectators juror jurors smuggler evacuee evacuees colonist colonists medic navigator stonemason nobles finder newcomer resident
   shop bank school office court government council hospital knocker-upper knocker upper iceman milkman lamplighter town crier supplier referee umpire goalkeeper goalie striker defender batter bowler runner swimmer climber skater diver astronaut winner loser leader voter mp minister mayor president councillor clerk official inspector spokesman spokeswoman spokesperson historian expert researcher volunteer crowd sender receiver receives maker campaigner campaigners protester protesters marcher marchers supporter supporters emigrant emigrants immigrant immigrants landowner refugee refugees survivor survivors
   young old older younger tall short big small little strong tired sleepy asleep awake happy sad angry worried scared calm busy hungry thirsty full hot cold warm wet dry ill poorly sick well better fine safe rich poor new first second third last next right left near far early late fast slow still moving waiting watching listening looking talking reading working sleeping resting settled retired injured shouting guesser watcher
@@ -10239,6 +10239,8 @@ function ownIn(raw, texts, paired) {
 
 /** A year or two beside a name, which leave it the name it was: "Rosa Parks, 1955". */
 const YEAR_BESIDE = /[,:]? \(?(?:1\d{3}|20\d\d)(?: ?[-\u2013] ?(?:1\d{3}|20\d\d))?\)?$/;
+/** A crowd that is somebody's, or somewhere's, is nobody by name: "Rome's army", but "Henry's wife" is Catherine. */
+const CROWD = /['\u2019]s? (?:army|armies|troops|soldiers|sailors|warriors|navy|forces|men|people|crew|enemies|allies|leaders|workers|farmers|citizens|followers|supporters|children|families|neighbours)$/i;
 /** Somebody's own ("Your daughter", "Her twin") is nobody by name. */
 /** "Nan Rose", in a film of somebody's own family. */
 const KIN = /^(?:nan\w*|nana|gran\w*|mum\w*|mom\w*|dad\w*|aunt\w*|uncle|cousin|baby|little|young|old|great)\s/i;
@@ -10271,7 +10273,7 @@ function namesOf(raw) {
   const theirOwn = real !== null && raw.real.length === 0;
   return (label) => {
     const text = String(label ?? '').trim();
-    if (!text) return false;
+    if (!text || CROWD.test(text)) return false;
     if (real && words(text).some((word) => /^\p{Lu}./u.test(word) && real.has(plain(word)))) return true;
     if (theirs || OURS.has(text.toLowerCase()) || THEIRS.test(text) || (family && KIN.test(text))) return false;
     const [first, ...rest] = words(text);
@@ -11785,6 +11787,9 @@ const UNKNOWN = '#aab0bb';
 /** A label without whose they are, or a "the", at its front ("your daughter" is `daughter`), or as it is with none. */
 const bare = (label) => label?.replace(/^(your|my|our|his|her|their|the)\s+(?=\S)/, '');
 
+/** Whoever is told as coming to do harm. */
+const FOES = /\b(?:invaders?|raiders?|attackers?|enem(?:y|ies)|barbarians?|goths?|vandals?|huns?)\b/i;
+
 /**
  * A reel's pictures (one a scene, or undefined) with each person on its stages known for who
  * they are all through: the same label, or the same id where it tells who (tellsWho), is the
@@ -11808,6 +11813,7 @@ const bare = (label) => label?.replace(/^(your|my|our|his|her|their|the)\s+(?=\S
  * told to be, over a plain head with eyes (`beside`), as who they were is part of what happened. Grey all over, as they were, a film about the
  * Romans that named one emperor was seven scenes of blank people (26 Dec 2026). They are so still in a film told quietly from end to end
  * (`quietly`), as of a war or of somebody who has died, but not where one line of it is. Only where both somebody's skin and their hair are told are they drawn so.
+ * Whoever attacks somebody has that plain head too, whoever else is there (FOES): a skin picked by chance made every invader of one film black.
  */
 function samePeople(pictures, says = [], you = null, named = () => false, quietly = false) {
   const byLabel = new Map(), byId = new Map(), about = aboutWhom(says);
@@ -11829,6 +11835,7 @@ function samePeople(pictures, says = [], you = null, named = () => false, quietl
       who.skin ??= th.skin;
       who.hair ??= th.hair;
       if (th.wears && WEARS[th.wears]) who.dressed = true;
+      if (FOES.test(label ?? '')) who.foe = true;
       who.usual ??= usualLook(th) ?? undefined;
       if (lettersOf(th.id) === 'you' || IS_YOU.test(th.label?.trim() ?? '')) who.you = true;
       who.told ??= labelledAs(th.label) ?? undefined;
@@ -11838,13 +11845,13 @@ function samePeople(pictures, says = [], you = null, named = () => false, quietl
     });
   });
   // and where one real person is, so is everybody but whoever is watching: who the others were is part of what happened
-  const real = cast.some((all) => all.some((who) => who?.real)), grey = (who) => Boolean(who) && real && !who.you && !(who.skin && who.hair);
+  const real = cast.some((all) => all.some((who) => who?.real)), grey = (who) => Boolean(who) && (real || who.foe) && !who.you && !(who.skin && who.hair);
   /** A move that turns somebody into a real person, or a real person into somebody else (older, crowned), has them the plain grey figure too, unless their own look is told (Cassius Clay, as he becomes Muhammad Ali). */
   const turned = (p, i) => (move) => {
     if (move.do !== 'change' || !Object.hasOwn(PEOPLE, move.what)) return move;
     const at = p.things.findIndex((th) => th.id === move.who);
     const who = cast[i][at];
-    if (!grey(who) && (!named(move.label) || (who?.skin && who.hair))) return move;
+    if (!grey(who) && (!(named(move.label) || FOES.test(move.label ?? '')) || (who?.skin && who.hair))) return move;
     return { ...move, what: 'person', ...(quietly || who?.real || named(move.label) ? { wears: undefined } : { beside: true }), grey: true };
   };
   return pictures.map((p, i) => (p?.type !== 'stage' ? p : {

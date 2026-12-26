@@ -34,7 +34,8 @@ Since 24 Dec 2026, in every reel however it was made (the website, Claude, the s
   own letter is (`LETTER`): their doctor, their landlord, Mr Patel at the school. Nor is an office or a firm (`OFFICES`: Citizens Advice, Parkwell Solutions). Whoever is
   beside a real person, but You, has no skin or face by chance either: they wear what they are told to (`wears`), over a plain grey head with
   eyes (`beside`, `samePeople` in `src/pictures.js`, 26 Dec 2026: all grey, a film about the Romans that named one emperor was seven scenes of
-  blank people). In a reel told calmly from end to end they are grey all over, as he is. Somebody whose
+  blank people). So has whoever attacks somebody (`FOES`: invaders,
+  raiders), whoever else is there, as a skin picked by chance made every invader of one film black. In a reel told calmly from end to end they are grey all over, as he is. Somebody whose
   skin **and** hair are both told is drawn so. A role that comes out grey wants its word in `ANYBODY`.
 - **Somebody we have drawn by hand is shown so instead**, as something made of them long ago (`src/busts.js`: Julius Caesar is a marble
   bust in his wreath). One goes in there only from what was made of them in their own time or soon after, with where it is said
