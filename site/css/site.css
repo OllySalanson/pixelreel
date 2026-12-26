@@ -2590,9 +2590,13 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
   .seat:not(.seat-mine) > .seat-price { font-size: min(0.9375rem, 3.7cqi); }
 }
 @container plans (22rem <= width < 40rem) { .sofa-lead { font-size: min(0.9375rem, 3.9cqi); } }
+/* on a phone a cartoon is small enough to be over the cat, the lowest of them, and not over everybody: the prices come up the screen by as much */
+@container plans (22rem <= width < 30rem) { .sofa { --film: 1.15px; --tall: 120; } }
+@container plans (24rem <= width < 30rem) { .sofa { --film: 1.25px; } }
 /* a phone whose browser's own bars leave little of it: every key still on the first screen */
+@media (max-height: 44rem) { @container plans (width < 22rem) { .sofa { --film: 1.5px; --tall: 156; } } @container plans (30rem <= width < 40rem) { .sofa { --film: 1.5px; --tall: 156; } } }
 @media (max-height: 44rem) { @container plans (width < 40rem) {
-  .sofa { --film: 1.5px; --tall: 156; --hangs: 0.8rem; --tag: 0.35rem; padding-top: 0.4rem; }
+  .sofa { --hangs: 0.8rem; --tag: 0.35rem; padding-top: 0.4rem; }
   .sofa-asks > figcaption { font-size: 0.9375rem; }
   #plans-title { font-size: clamp(2rem, 10cqi, 3.4rem); }
   .seat-price { margin-top: 0.3rem; }
