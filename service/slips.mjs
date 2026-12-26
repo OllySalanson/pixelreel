@@ -5,13 +5,25 @@ import { marksIn } from '../site/js/slip.js';
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 const MONTH = `(${MONTHS.join('|')}|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)`;
 const monthOf = (word) => MONTHS.findIndex((one) => one.startsWith(word.toLowerCase().slice(0, 3))) + 1;
-const SMALL = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty', 'twenty-one'];
-const count = (word) => (/^\d/.test(word) ? Number(word) : SMALL.indexOf(word.toLowerCase()));
-const NUMBER = `(\\d{1,3}|${SMALL.slice(1).join('|')})`;
+const SMALL = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'], TENS = ['twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+const count = (word) => {
+  if (/^\d/.test(word)) return Number(word);
+  const [first, one] = word.toLowerCase().split(/[ -]/), tens = TENS.indexOf(first);
+  return tens < 0 ? SMALL.indexOf(first) : (tens + 2) * 10 + (one ? SMALL.indexOf(one) : 0);
+};
+/** "28", or "twenty-eight", the whole of it: its last word was read as 8 days (25 Dec 2026), and "a hundred and twenty" as twenty. */
+const NUMBER = `((?<!\\b(?:hundred|thousand)(?: and)? )(?:\\d{1,3}|(?:${TENS.join('|')})(?:[ -](?:${SMALL.slice(1, 10).join('|')}))?|(?<!\\b(?:${TENS.join('|')})[ -])(?:${SMALL.slice(1).join('|')})))`;
 
 /** A sum in any of the ways it is written ("1,234.50", "1.234,50", "45", and before its sign "1 234,50 €"), the whole of it, never the "4" of "45 million". Its length has an end, or a page of numbers and commas is read from every one of them. */
 const sum = (gaps) => String.raw`(\d{1,3}(?:[${gaps}]\d{3}){1,4}|\d{1,9})(?:[.,](\d{1,2}))?(?![.,]?\d)`;
 const sumOf = (sign, whole, part) => `${sign}${Number(whole.replace(/\D/g, '')) * 100 + Number((part ?? '').padEnd(2, '0'))}`;
+/** Whether "one month" (`m`, a match), or "a month", is how long there is for something, by the words on either side of it. */
+function isALength(m) {
+  const before = m.input.slice(Math.max(0, m.index - 24), m.index).toLowerCase(), after = m.input.slice(m.index + m[0].length, m.index + m[0].length + 18).toLowerCase(), long = m[2].toLowerCase() !== 'day';
+  if (/\bwithin (?:just |only )?$/.test(before) || /^ notice\b/.test(after)) return true;
+  if (m[1].toLowerCase() !== 'one') return long && /\b(?:have|gives? you) $/.test(before) && /^ (?:to|from)\b/.test(after);
+  return !/s$/i.test(m[0]) && (long && (/^ (?:(?:from|of|after) (?:the|this|that|today|your|you|when|receiving|getting)|to (?!the |ano|or ))\b/.test(after) || /\b(?:have|only|gives? you|got|least|than|for|in|after|is|of|a further) $/.test(before)));
+}
 /** Each kind of figure: how it is written, and what it comes to, so that "£1,200.00" and "1200 pounds", or "31st March" and "31/3/2027", are the same. */
 const KINDS = [
   [new RegExp(`([£€$]) ?${sum(',.')}(?! ?(?:thousand|million|billion|[km]\\b|bn\\b))`, 'g'), (m) => sumOf(m[1], m[2], m[3])],
@@ -23,7 +35,9 @@ const KINDS = [
   [/\b(\d{1,2})(?:[.:](\d\d))? ?([ap])\.?m\b\.?/gi, (m) => `time ${(Number(m[1]) % 12) + (/p/i.test(m[3]) ? 12 : 0)}:${m[2] ?? '00'}`],
   [/\b([01]?\d|2[0-3]):([0-5]\d)\b(?! ?[ap]\.?m)/gi, (m) => `time ${Number(m[1])}:${m[2]}`],
   [/\b(noon|midday|midnight)\b/gi, (m) => `time ${/midnight/i.test(m[1]) ? 0 : 12}:00`],
-  [new RegExp(`\\b${NUMBER}[ -](?:(working|calendar)[ -])?(day|week|month|year)s?\\b`, 'gi'), (m) => (count(m[1]) > 1 || /^\d/.test(m[1]) ? `for ${m[3].toLowerCase() === 'week' ? `${count(m[1]) * 7} day` : `${count(m[1])} ${m[3].toLowerCase()}`}${/working/i.test(m[2] ?? '') ? ' working' : ''}` : null)],
+  [new RegExp(`\\b${NUMBER}(?: \\(\\d{1,3}\\))?[ -](?:(working|calendar|clear)[ -])?(day|week|month|year)s?\\b`, 'gi'), (m) => (count(m[1]) > 1 || /^\d/.test(m[1]) ? `for ${m[3].toLowerCase() === 'week' ? `${count(m[1]) * 7} day` : `${count(m[1])} ${m[3].toLowerCase()}`}${/working/i.test(m[2] ?? '') ? ' working' : ''}` : null)],
+  // "within one month of the date of this letter", which is how long there is to ask a benefits office again; never "one day you may", nor "£40 a month"
+  [/\b(one|a)(?: (?:calendar|full))? (day|week|month|year)(?:['’]?s\b)?\b/gi, (m) => (isALength(m) ? `for ${{ day: '1 day', week: '7 day', month: '1 month', year: '1 year' }[m[2].toLowerCase()]}` : null)],
   [/\b(\d{1,2}(?:\.\d)?|\d{1,2}½) (?:basic |contracted )?hours?\b(?! (?:and )?\d{1,2} ?min)/gi, (m) => `for ${m[1].replace('½', '.5')} hour`],
   [/\b(\d+(?:\.\d+)?) ?(?:%|per ?cent\b)/gi, (m) => `% ${Number(m[1])}`],
   [/(?<![\d£])0\d(?:[ -]?\d){8,9}\b/g, (m) => `ring ${m[0].replace(/\D/g, '')}`],
@@ -494,11 +508,19 @@ export function readPaper(paper) {
   return { all, said };
 }
 
+/** "Ask again within one month": how long there is to do it, which "one month's notice" is not. */
+const WITHIN = /\bwithin (?:just |only )?(?:one|an?|1) /i;
+
+/** What a film says of a letter that is a trick: "This is a scam", "It looks like a fake". Nothing of such a letter is shown: "To stop your arrest you must pay £2,998.45 before 4pm today." stood under "Do not pay" (25 Dec 2026). */
+const A_SCAM = /(^|[^\p{L}])(?:this|it|that|(?:this|the|your) (?:letter|message|text|email|call|bill|notice))(?:['’]s| is| looks| may| could| might| sounds| seems| must| has)(?: [\p{L}]+){0,4}? (scam|fraud|fake|con|trick)(?![\p{L}])/giu;
+const callsItAScam = (words, paper) => [...String(words).matchAll(A_SCAM)].some((m) => !/\b(?:not|never|no|about|after|because|against|from)\b|n['’]t\b/i.test(m[0]) && !/\b(?:if|when|whether|think|unless)\b[^.!?]*$|\b(?:if you (?:ever )?(?:get|see) an?|(?:any|some)(?:body|one) (?:who|asks|rings|calls|does))\b/i.test(words.slice(0, m.index + m[1].length)) && !new RegExp(`\\b${m[2]}(?:s|mers?|sters?|ulent)?\\b`, 'i').test(paper));
+
 /**
  * For each of `scenes`, what `paper` itself says of its figures: { said, marks }, `said` cut out of the paper and `marks` the figures of it that the scene says too (with `at`, placesOf), or null where the scene says
  * none that the paper has. The caption's figures count for three times the line's, as they are what is on the screen. The paper is read here, unless it has been (readPaper).
  */
 export function quotesFor(scenes, paper, { all, said } = readPaper(paper)) {
+  if (scenes.some(({ title = '', caption = '', say = '' }) => [title, caption, say].some((words) => callsItAScam(words, paper)))) return scenes.map(() => null);
   return scenes.map(({ title = '', caption = '', say = '' }) => {
     const shown = new Set(figuresIn(`${title}. ${caption}`).map((one) => one.is)), heard = new Set(figuresIn(say || '').map((one) => one.is)), words = meant(`${title} ${caption} ${say}`), days = daysIn(`${title} ${caption} ${say}`);
     const flat = caption.replace(/[^.!?]*\?|yes or no/gi, ''), kept = flat.replace(LATE, ' '), denied = SAYS_NO.test(flat) || DENIES.test(flat), dayOff = SAYS_NO.test(kept) || DENIES.test(kept.replace(/\bmissed\b/gi, '')), sums = [...shown].filter((is) => '£€$'.includes(is[0]) && said.has(is)), stands = sums.length && !(FOR_NOW.test(caption) && standing(caption).is === 'clear') ? standing(caption) : { is: '' }, on = [...shown].filter((is) => is.startsWith('day') && said.has(is));
@@ -523,7 +545,7 @@ export function quotesFor(scenes, paper, { all, said } = readPaper(paper)) {
       }
       const alike = [...one.words].filter((word) => words.has(word)).length;
       // a day, a time or a length is often said of two things in one letter: it must be of the same thing, or a line of a list, or be said only once. So must any figure that is only heard
-      const sure = shared.some(({ is }) => shown.has(is) && '£€$r%'.includes(is[0])) || (shared.some(({ is }) => shown.has(is)) ? alike > 0 || different.size > 1 || (one.said.split(' ').length < 8 && !/[.!?]$/.test(one.said)) || shared.some(({ is }) => shown.has(is) && said.get(is) === 1) : alike > 1);
+      const sure = shared.some(({ is }) => shown.has(is) && '£€$r%'.includes(is[0])) || (shared.some(({ is }) => shown.has(is)) ? alike > 0 || different.size > 1 || (one.said.split(' ').length < 8 && !/[.!?]$/.test(one.said)) || shared.some(({ is, said: as }) => shown.has(is) && said.get(is) === 1 && (!/^(?:one|a) /i.test(as) || (WITHIN.test(caption) && WITHIN.test(one.said) && String(paper).match(new RegExp(`(?<!\\b(?:each|every|per) |\\d a )\\b${/day|week|month|year/i.exec(as)[0]}\\b`, 'gi'))?.length === 1))) : alike > 1 || (alike > 0 && different.size > 1));
       if (!sure) continue;
       const worth = [...different].reduce((sum, is) => sum + WEIGHT[is[0]] * (shown.has(is) ? 3 : 1), 0) + Math.min(4, alike) + (one.said.split(' ').length < 5 ? -1 : 0) + ([...one.days].some((day) => days.has(day)) ? 1.5 : 0) - (amiss ? 0.5 : 0);
       if (best && (worth < best.worth || (worth === best.worth && !one.unsure))) continue;
