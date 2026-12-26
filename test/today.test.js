@@ -12,9 +12,9 @@ import { Reels } from '../service/reels.mjs';
 import { createService } from '../service/server.mjs';
 import { sitePage, TRY_ONE } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { askedOn, dayIn, DAYS, todayHtml } from '../service/today.mjs';
+import { askedOn, dayIn, DAYS, firstGuessHtml, todayHtml } from '../service/today.mjs';
 import { isThingName } from '../src/stage.js';
-import { ASKS_AGAIN_MS, freshToday, keepsToday, londonDay, nextAt, saysWhen, startToday, TODAY } from '../site/js/today.js';
+import { ASKS_AGAIN_MS, freshToday, keepsToday, londonDay, nextAt, oneOfTwo, saysWhen, startBoth, startToday, TODAY } from '../site/js/today.js';
 
 const canvas = await import('@napi-rs/canvas').catch(() => null);
 
@@ -99,6 +99,28 @@ describe('a question a day', () => {
     assert.doesNotMatch(sitePage('home', 'https://reels.example', { values: {} }), /promise-today/, 'and not where there is none');
     assert.match(css, /\n:root:not\(\[data-begun\]\) \.promise-today, :root\[data-begun\] #make :is\(\.promise-start, \.promise-new\) \{ display: none; \}/);
   });
+  it('stands under the box on a phone, small, under the letter and in the place of two of the things to try', () => {
+    // it was three screens down there, and nobody new to the site came to it (25 Dec 2026)
+    const day = '2026-12-27', guess = firstGuessHtml({ day, lasts: new Map([['Why is the sea salty?', 52]]) }), css = readFileSync(new URL('../site/css/today.css', import.meta.url), 'utf8');
+    const page = sitePage('home', 'https://reels.example', { values: { here: 'on', guess, today: todayHtml({ day, alone: true }) } });
+    assert.match(page, /id="munch-ask"[\s\S]{0,900}?<\/button>\n {4}<div class="first-guess" data-day="2026-12-27">[\s\S]*?\n {4}<\/div>\n {4}<ul class="mynotes-try-list"/);
+    assert.match(guess, /<span id="first-says" role="status">Today's guess\. A new one every day\.<\/span><\/p>\s*<h2 class="first-asks" id="first-asks">Why is the sea salty\?<\/h2>/);
+    assert.match(guess, /<a class="first-why" href="\/watch\/why-is-the-sea-salty" aria-describedby="first-says" data-still="[a-z-]+" data-it="It was the rivers\." hidden><svg[\s\S]*?<\/svg><span>Watch why <small>52 seconds<\/small><\/span><\/a>/, 'which whoever has the keyboard is taken to, and is read what was said with it');
+    for (let n = 0; n < DAYS.length; n++) {
+      const all = firstGuessHtml({ day: dayIn(Date.UTC(2026, 11, 26 + n, 12)) });
+      assert.deepEqual([all.match(/<button class="first-who"/g).length, all.match(/ data-did>/g).length, all.match(/<svg/g).length], [3, 1, 5], DAYS[n]);
+      assert.doesNotMatch(all.match(/data-it="([^"]+)"/)[1], /, /, `${DAYS[n]}: who did it, and not why, which is what is watched`);
+      assert.doesNotMatch(all, /undefined|null|NaN/, DAYS[n]);
+    }
+    assert.equal((page.match(/id="([^"]+)"/g) ?? []).length, new Set(page.match(/id="([^"]+)"/g)).size, 'no two of anything on the page by one name');
+    // what a press left there is not to be seen or pressed behind the two the arrow brings up: nothing in it is shown again under what is hidden
+    assert.doesNotMatch(css.slice(css.indexOf('.first-guess {')), /visibility: visible/);
+    // laid out only where the browser knows how: one without :has() drew it and the two others on top of each other, and one without containers lost the question from the page
+    assert.doesNotMatch(css.slice(css.indexOf('.first-guess {')), /:has\(/);
+    const letter = /\n@container hero not \(min-width: 34rem\) \{\n {2}(\S+ \S+ > \S+) \.munch-ask \{ display: flex; \}/.exec(readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8'))[1];
+    assert.ok(css.includes(`@container hero not (min-width: 34rem) {\n  ${letter} .first-guess { display: block; }`));
+    assert.doesNotMatch(sitePage('home', 'https://reels.example', { values: { here: 'on' } }), /first-guess/, 'and none where there is no question');
+  });
   it('is asked of nobody who cannot answer it: with no scripts, or on paper, which has yesterday\'s', () => {
     const css = readFileSync(new URL('../site/css/today.css', import.meta.url), 'utf8');
     assert.match(css, /\n:root:not\(\[data-scripts\]\) \.today-says \{ visibility: hidden; \}/);
@@ -115,7 +137,7 @@ describe('a question a day', () => {
 /** The stage as its script finds it, of stand-ins: which of the three did it, and what has been put on them. */
 function stand(did = 1) {
   const made = (dataset = {}) => { const on = new Set(), heard = {}; return { dataset, heard, on, classList: { toggle: (name, yes) => (yes ? on.add(name) : on.delete(name)) }, addEventListener: (what, how) => { heard[what] = how; }, focus() { this.focused = true; } }; };
-  const three = [0, 1, 2].map((i) => made({ says: i === did ? 'You got it.' : `Not ${'abc'[i]}.`, ...(i === did ? { did: '' } : {}) })), says = { textContent: 'Have a guess: which one?', removeAttribute(name) { this.off = name; } }, why = made({ it: 'It was b.', still: 'why-b' }), stage = { dataset: {}, contains: (one) => three.includes(one), querySelectorAll: () => three, querySelector: (one) => ({ '#today-says': says, '.asked-why': why })[one] };
+  const three = [0, 1, 2].map((i) => made({ says: i === did ? 'You got it.' : `Not ${'abc'[i]}.`, ...(i === did ? { did: '' } : {}) })), says = { textContent: 'Have a guess: which one?', removeAttribute(name) { this.off = name; } }, why = made({ it: 'It was b.', still: 'why-b' }), stage = { dataset: {}, contains: (one) => three.includes(one), querySelectorAll: () => three, querySelector: (one) => ({ '[role="status"]': says, '.asked-why, .first-why': why })[one] };
   globalThis.document.activeElement = null;
   return { wall: { dataset: { day: '2026-12-27' }, querySelector: () => stage }, three, says, why, stage };
 }
@@ -153,7 +175,7 @@ describe('a press on one of the three', () => {
     startToday(wall, { storage: storageOf(), wait: async () => {} });
     await new Promise((ok) => { setTimeout(ok, 5); });
     assert.deepEqual([let_go, says.textContent], [['awake'], 'Not c. It was b.']);
-    assert.match(readFileSync(new URL('../site/js/boot.js', import.meta.url), 'utf8'), /closest\?\.\('[^']*#mynotes-make, \.today-who[^']*'\)/);
+    assert.match(readFileSync(new URL('../site/js/boot.js', import.meta.url), 'utf8'), /closest\?\.\('[^']*#mynotes-make, \.today-who, \.first-who[^']*'\)/);
   });
   it('is still answered on the way back in the same tab, and asks afresh the day after', async () => {
     calmly(false);
@@ -271,7 +293,7 @@ describe('the front page', () => {
   });
 
   it('goes without it where its script is lost, and the page is not loaded again for it, which took a photo out of the box', () => {
-    assert.match(readFileSync(new URL('../site/js/examples.js', import.meta.url), 'utf8'), /import\('\.\/today\.js'\)\.catch\(\(\) => \{ today\.hidden = true; document\.querySelector\('\.promise-today'\)\?\.remove\(\); \}\);/);
+    assert.match(readFileSync(new URL('../site/js/examples.js', import.meta.url), 'utf8'), /import\('\.\/today\.js'\)\.catch\(\(\) => \{ today\.hidden = true; document\.querySelector\('\.promise-today'\)\?\.remove\(\); document\.getElementById\('mynotes-try'\)\?\.setAttribute\('data-turned', ''\); \}\);/, 'and the two that stand where the small one is on a phone are back');
   });
 
   it('is told of under the box to whoever has made a reel, and to nobody who was only sent one', () => {
@@ -282,6 +304,59 @@ describe('the front page', () => {
     assert.ok(!DAYS.some((question) => TRY_ONE.includes(question)), 'and none is one of the four that always stand by the box');
   });
 
+  it('is over the wall whenever it is not to be seen under the box, and never goes from whoever looks at it, nor moves whoever is under it', () => {
+    const names = ['MutationObserver', 'ResizeObserver', 'requestAnimationFrame', 'innerHeight', 'scrollBy'], had = names.map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]), told = [];
+    // the page as it is laid out: the question 500 high, 2,000 down, and the films under it
+    let at = 0;
+    const wall = { hidden: false, getBoundingClientRect: () => (wall.hidden ? { top: 0, bottom: 0 } : { top: 2000 - at, bottom: 2500 - at }), nextElementSibling: { getBoundingClientRect: () => ({ top: (wall.hidden ? 2000 : 2500) - at }) } };
+    class Watch { constructor(look) { this.look = look; } observe(one, { attributeFilter = ['its size'] } = {}) { told.push([one.is, attributeFilter, this.look]); } }
+    for (const [name, value] of Object.entries({ MutationObserver: Watch, ResizeObserver: Watch, requestAnimationFrame: (run) => run(), innerHeight: 700, scrollBy: ({ top }) => { at += top; } })) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+    try {
+      const first = { is: 'first', parentElement: { is: 'trying', parentElement: { is: 'box' } } };
+      let seen = true;
+      oneOfTwo(wall, first, { seen: () => seen });
+      assert.deepEqual([wall.hidden, at], [true, 0]);
+      assert.deepEqual(told.map(([is, what]) => [is, what]), [['first', ['its size']], ['trying', ['hidden', 'data-turned']], ['box', ['hidden', 'data-closed']]]);
+      for (const [, , look] of told) { seen = !seen; look(); assert.deepEqual([wall.hidden, at], [seen, 0]); }
+      const look = told[0][2];
+      // among the films, 300 under the bar: they stay where they are on the screen, whichever way it goes
+      [seen, wall.hidden, at] = [false, true, 1700];
+      look();
+      assert.deepEqual([wall.hidden, wall.nextElementSibling.getBoundingClientRect().top], [false, 300]);
+      [seen, at] = [true, 2600];
+      look();
+      assert.deepEqual([wall.hidden, wall.nextElementSibling.getBoundingClientRect().top], [true, -100]);
+      // and any of the question on the screen, it stays
+      for (const from of [1310, 2000, 2490]) { [wall.hidden, at] = [false, from]; look(); assert.deepEqual([wall.hidden, at], [false, from]); }
+    } finally { for (const [name, was] of had) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; } }
+  });
+  it('gives the way on the place of one that was not pressed, and crosses out the one that was', async () => {
+    calmly(true);
+    for (const [did, at, gives] of [[2, 0, 1], [2, 1, 0], [1, 1, 2], [0, 2, 1]]) {
+      const { wall, three, why, stage } = stand(did), put = [];
+      stage.dataset.gives = '';
+      why.hidden = true;
+      three.forEach((one, i) => { one.before = (what) => put.push([i, what === why]); });
+      await startToday(wall, { storage: storageOf() }).press(at);
+      assert.deepEqual([put, why.hidden, three.map((one) => Boolean(one.hidden)), three.map((one) => 'picked' in one.dataset)], [[[gives, true]], false, [0, 1, 2].map((i) => i === gives), [0, 1, 2].map((i) => i === at)]);
+    }
+    const css = readFileSync(new URL('../site/css/today.css', import.meta.url), 'utf8');
+    assert.match(css, /\n\.first-three > \[hidden\] \{ display: none; \}/);
+    assert.match(css, /\n\.first-who\[data-picked\]:not\(\[data-did\]\) > span \{ text-decoration: line-through 2px; \}/);
+  });
+  it('answers both places on the front page that ask it, as the arrow round brings the other up under the box', async () => {
+    calmly(true);
+    for (const which of [0, 1]) {
+      const both = [stand(), stand()], storage = storageOf();
+      await startBoth(both[0].wall, both[1].wall, { storage })[which].press(2);
+      assert.deepEqual(both.map(({ says }) => says.textContent), ['Not c. It was b.', 'Not c. It was b.']);
+      assert.deepEqual(storage.kept, { [TODAY]: '2026-12-27 2' });
+    }
+    const alone = stand();
+    await startBoth(alone.wall, null, { storage: storageOf() })[0].press(1);
+    assert.equal(alone.says.textContent, 'You got it. It was b.');
+  });
+
   it('puts the next day\'s in its place without loading the page again, as somebody may have a letter in the box', async () => {
     calmly(true);
     const { wall } = stand(), next = stand(2).wall, put = [], swapped = [];
@@ -290,11 +365,16 @@ describe('the front page', () => {
     wall.nextElementSibling = under('a', 'b', null); next.nextElementSibling = under('a', 'c', null);
     next.dataset.day = '2026-12-28'; next.children = ['the next three'];
     Object.assign(wall, { replaceChildren: (...what) => { put.push(...what); wall.querySelector = next.querySelector; } });
-    const read = () => ({ querySelector: () => next }), ask = async (url) => { put.push(url); return { ok: true, text: async () => 'the page' }; };
-    assert.equal(await freshToday(wall, { ask, read }), true);
+    // and the small one under the box, which is on the same page
+    const { wall: first } = stand(), small = stand(2).wall;
+    small.dataset.day = '2026-12-28'; small.children = ['the small three'];
+    Object.assign(first, { replaceChildren: (...what) => { first.put = what; first.querySelector = small.querySelector; } });
+    const read = () => ({ querySelector: (which) => (which === '.first-guess' ? small : next) }), ask = async (url) => { put.push(url); return { ok: true, text: async () => 'the page' }; };
+    assert.equal(await freshToday(wall, { ask, read, first }), true);
+    assert.deepEqual([first.put, first.dataset.day], [['the small three'], '2026-12-28']);
     assert.deepEqual([put, wall.dataset.day, swapped], [['/', 'the next three'], '2026-12-28', [['b', 'c']]]);
-    assert.equal(await freshToday(wall, { ask, read }), false, 'the same day is left as it is');
-    assert.equal(await freshToday(wall, { ask: async () => { throw new Error('no line'); }, read }), false);
+    assert.equal(await freshToday(wall, { ask, read, first }), false, 'the same day is left as it is');
+    assert.equal(await freshToday(wall, { ask: async () => { throw new Error('no line'); }, read, first }), false);
     assert.match(readFileSync(new URL('../site/js/today.js', import.meta.url), 'utf8'), /keepsToday\(wall, wall\.closest\('\.asked-cut'\) \? \{ storage: \{ getItem: \(name\) => asks\.get\(name\) \?\? null, setItem: \(name, at\) => asks\.set\(name, at\) \}, again: \(\) => freshToday\(wall\) \} : \{\}\);/);
   });
 });

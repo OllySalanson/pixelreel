@@ -366,7 +366,7 @@ export class Door {
 
   /**
    * What the page is told of the reel just begun for a visitor without an account: `last`, when more come (as `back` says it), if it
-   * was the last their device may make until then, so that they are asked to join beside it (askHtml, joining.mjs), else null.
+   * was the last their device may make until then, so that the box beside it says what the next asks of them (askHtml, joining.mjs), else null.
    */
   told(admitted) {
     if (!admitted.device) return {};
@@ -445,18 +445,27 @@ export class Door {
     if (admitted.ticket) this.money.end(admitted.ticket);
   }
 
-  /** Gives back what `admitted` counted against the visitor: its reel was begun, but failed through no doing of theirs. A device's cookie leaves it out by itself (givenBack, Reels.fail). Resolves to whether it could be. `id` is the reel's, once it has one. */
+  /**
+   * Gives back what `admitted` counted against the visitor: its reel was begun, but failed through no doing of theirs. A device's cookie leaves it out by itself (givenBack, Reels.fail). Resolves to whether it could be. `id` is the reel's, once it has one:
+   * where its account cannot be reached just then, it is tried again behind until it can be, and the reel says so then. It was asked once, and a member was left
+   * a reel short for one that nobody could watch (25 Dec 2026). An account is given a reel back once, however often it is asked (Accounts.giveBack).
+   */
   async giveBack(admitted, id = null) {
     if (!admitted) return true;
     const { account, taken, connection } = admitted;
     Object.assign(admitted, { taken: null, connection: null, back: true });
     if (connection) this.connections.remove(connection);
     if (!taken) return true;
+    const give = () => this.accounts.giveBack(account, taken, id);
     try {
-      await this.accounts.giveBack(account, taken, id);
+      await give();
       return true;
     } catch (err) {
-      this.log(`door: a reel could not be given back to its account: ${err.message}`);
+      this.log(`door: a reel could not be given back to its account${id ? ', and is tried again until it can' : ''}: ${err.message}`);
+      if (id) {
+        this.during('a reel being given back', this.reels.untilTaken(give, this.reels.againMs).then(() => this.reels.update(id, { givenBack: true })).then(() => this.log(`${id}: given back to its account now`),
+          (last) => this.log(`${id}: could not be given back to its account: ${last.message}`)));
+      }
       return false;
     }
   }

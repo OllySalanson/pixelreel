@@ -273,7 +273,7 @@ describe('the box', () => {
     // nothing can be made from the box at all (no credit, the day's or the hour's reels all made), but a link that did not
     // work leaves words that still make one, so its promises stay
     assert.match(offer, /\{ paused: none = false, hour = false, busy: crowded = false, robot = false, still = false, open = false, ready = null \} = \{\}/);
-    assert.match(offer, /panel\.toggleAttribute\('data-closed', !open\);\n\s+if \(!trying\) \{[\s\S]+offering = true;\n\s+offerOnly\(ready\);/);
+    assert.match(offer, /panel\.toggleAttribute\('data-closed', !open\);\n\s+if \(!trying\) \{[\s\S]+offering = true;\n[^\n]*turned = ''[^\n]*\n\s+offerOnly\(ready\);/);
     assert.match(notes, /offerReady\(LINK_SAYS, \{ open: true \}\);/);
     const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
     assert.match(css, /\n\.mynotes\[data-closed\] > \.promises \{ display: none; \}/);
@@ -310,13 +310,10 @@ describe('the box', () => {
     assert.deepEqual(cameBack(s), ['https://petalandstem.example/']);
   });
 
-  it('keeps Make it out of sight beside a reel still being made, in its place, and there from the start beside one made', () => {
-    const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(notes, /make\.disabled = busy \|\| !followable;\n {4}panel\.classList\.toggle\('is-followable', followable\);/);
-    // out of sight from the first moment, by the state the page was drawn with, which the script never changes, and keeping its
-    // room, so nothing moves when it comes (out of the page's flow, the box above it jumped a button's height once the reel was made)
-    const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
-    assert.match(css, /\n#watch:not\(\[data-state="ready"\]\) \.mynotes:not\(\.is-followable\) \.mynotes-make \{ visibility: hidden; \}/);
+  it('has Make it in the box from the start beside a reel still being made, as beside one made', () => {
+    // out of sight until the last line was read, it left a box with no way to send what was in it: five strangers of five asked where it was (25 Dec 2026)
+    assert.match(readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8'), /make\.disabled = busy;/);
+    assert.doesNotMatch(readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8'), /\.mynotes-make \{[^}]*visibility/);
     const reel = (state) => sitePage('reel', 'https://reels.example', { values: { reelid: 'abc', reelstate: state, reeltitle: 'Tea', here: 'on' } });
     for (const state of ['writing', 'ready']) assert.match(reel(state), new RegExp(`<div class="wrap watch-in" id="watch" data-watch="abc" data-state="${state}"[^>]*>[\\s\\S]*<button class="btn btn-gold mynotes-make" id="mynotes-make" type="submit"`));
     assert.doesNotMatch(readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8'), /dataset\.state =(?!=)/);   // it is read, never set
@@ -507,7 +504,7 @@ describe('the box', () => {
     const making = sitePage('reel', 'https://reels.example', { values: { here: 'on', reelid: 'abcdefghijklmnopqrstuv', reeltitle: 'Tea', reelstate: 'writing' } });
     for (const id of lookedIn('notes.js')) {
       if (id === 'mynotes-wait') { assert.ok(making.includes(` id="${id}"`) && !page.includes(` id="${id}"`) && !make.includes(` id="${id}"`), 'only while a reel is made'); continue; }
-      if (id === 'mynotes-ask') { assert.ok(doorPage.includes(` id="${id}"`) && !page.includes(` id="${id}"`) && !doorMake.includes(` id="${id}"`), 'only beside a reel, where somebody may be asked to join'); continue; }
+      if (id === 'watch') { assert.ok(page.includes(' id="watch"') && !make.includes(' id="watch"'), 'the reel it is beside'); continue; }
       assert.ok((door.includes(id) ? doorMake : make).includes(` id="${id}"`), `notes.js: the home page has nothing called ${id}`);
       if (!own.includes(id)) assert.ok((door.includes(id) ? doorPage : page).includes(` id="${id}"`), `notes.js: a reel's page has nothing called ${id}`);
       if (door.includes(id)) assert.ok(!make.includes(` id="${id}"`) && !page.includes(` id="${id}"`), `${id} only where the front door is on`);
@@ -718,8 +715,8 @@ describe('typing and pasting anywhere on the page', () => {
 
   it('presses Make it for it, from the line or the page, so what is in the box goes', () => {
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(notes, /box\.addEventListener\('keydown', \(e\) => \{\n {4}if \(e\.key !== 'Enter' \|\| e\.shiftKey \|\| e\.altKey \|\| e\.isComposing\) return;\n {4}if \(goesOn\(e, box\.value\.slice\(0, box\.selectionStart\)\)\) return;.*\n {4}e\.preventDefault\(\);\n {4}if \(!makesReel\(e, \{ inBox: true \}\)\) return;.*\n {4}if \(!followable\) sayIn\(says, WAIT_SAYS\);.*\n {4}else pressWithKeys\(\);/, 'Enter starts a new line in the box only after a colon or a comma');
-    assert.match(notes, /if \(e\.defaultPrevented \|\| !makesReel\(e\) \|\| !usable\(\) \|\| make\.disabled \|\| takesKeys\(e\.target\)\) return;\n {4}e\.preventDefault\(\);\n {4}pressWithKeys\(\);/, 'the button itself is pressed');
+    assert.match(notes, /box\.addEventListener\('keydown', \(e\) => \{\n {4}if \(e\.key !== 'Enter' \|\| e\.shiftKey \|\| e\.altKey \|\| e\.isComposing\) return;\n {4}if \(goesOn\(e, box\.value\.slice\(0, box\.selectionStart\)\)\) return;.*\n {4}e\.preventDefault\(\);\n {4}if \(!makesReel\(e, \{ inBox: true \}\)\) return;.*\n {4}pressWithKeys\(\);/, 'Enter starts a new line in the box only after a colon or a comma');
+    assert.match(notes, /if \(e\.defaultPrevented \|\| !makesReel\(e\) \|\| !usable\(\) \|\| make\.disabled \|\| !followable \|\| takesKeys\(e\.target\)\) return;\n {4}e\.preventDefault\(\);\n {4}pressWithKeys\(\);/, 'the button itself is pressed');
     const site = readFileSync(new URL('../service/site.mjs', import.meta.url), 'utf8');
     assert.match(site, /id="mynotes-make" type="submit" disabled>/, 'and a screen reader reads out its name alone, not three ways to press it each time (24 Dec 2026)');
     assert.match(site, /enterkeyhint="send"/, 'and a phone\'s keyboard calls its Enter key send');
@@ -2691,9 +2688,8 @@ describe('the box beside a reel still being made', () => {
     }
   });
 
-  // whole-jobs bug hunt, 12 Dec 2026 (Sam): Enter in Ask more about it while the reel was still being made pressed a
-  // Make it that was out of sight (site.css), and nothing happened or was said. The words stay in the box for later.
-  it('says, when Enter is pressed before the reel can be followed, that it is still being made, and makes nothing', async () => {
+  // whole-jobs bug hunt, 12 Dec 2026 (Sam): Enter in Ask more about it while the reel was still being made did nothing, and nothing was said.
+  it('says, when Make it is pressed before the reel can be followed, that it is still being made, and makes nothing', async () => {
     const { startNotes, WAIT_SAYS } = await import('../site/js/notes.js');
     const { parts, heard, document } = page();
     const was = ['document', 'getComputedStyle', 'addEventListener', 'MutationObserver'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
@@ -2710,9 +2706,12 @@ describe('the box beside a reel still being made', () => {
       const press = enter();
       heard.get('mynotes-box:keydown')(press);
       assert.equal(press.stopped, true, 'no new line in the box');
+      assert.equal(make.pressed, true, 'Enter is Make it');
+      assert.equal(make.disabled, false);
+      heard.get('mynotes-add:submit')({ preventDefault() {} });
       assert.equal(says.textContent, WAIT_SAYS);
-      assert.equal(make.pressed, undefined, 'Make it was not pressed');
       assert.equal(box.value, 'make it shorter please', 'the words stay in the box');
+      make.pressed = undefined;
       notes.ready();
       assert.equal(says.textContent, '', 'once it can be followed, the line has said what it had to');
       heard.get('mynotes-box:keydown')(enter());
@@ -3396,7 +3395,7 @@ describe('Make it, pressed by somebody who must sign in first', () => {
 
   it('is pressed again in a browser that keeps nothing for a tab, where nobody could say whose it is', () => {
     const { kept } = pressed();
-    keepWanted(kept, 'make', { notes, own: null, now: 1000 });
+    assert.equal(keepWanted(kept, 'make', { notes, own: null, now: 1000 }), false, 'and the panel says nothing of it');
     assert.equal(kept.getItem(WANTED), null);
     claimWanted(null, kept, null);
     assert.equal(takeWanted(kept, 'make', { notes, here: true, now: 2000 }), null);
@@ -3418,7 +3417,8 @@ describe('Make it, pressed by somebody who must sign in first', () => {
     assert.equal(takeWanted(kept, 'make', { notes, own, here: true, now: 1001 + SIGN_IN_KEEP_MS }), null);
     assert.equal(kept.getItem(WANTED), null, 'and it is let go');
     assert.equal(takeWanted(null, 'make'), null, 'a browser that keeps nothing: they press it again');
-    assert.doesNotThrow(() => { keepWanted(null, 'make'); dropWanted(null); });
+    assert.doesNotThrow(() => { assert.equal(keepWanted(null, 'make', { own: storage() }), false); dropWanted(null); });
+    assert.equal(keepWanted(kept, 'make', { notes, own, now: 1000 }), true);
   });
 });
 

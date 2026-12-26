@@ -6,7 +6,7 @@ import { after, describe, it } from 'node:test';
 import { reelFromData } from '../src/format.js';
 import { PEOPLE, WEARS } from '../src/library.js';
 import { DRAWN_MAX, drawingsProblems, isPlaceDrawing, PLACES, PLACE_SIZE } from '../src/stage.js';
-import { bankName, bankPlaces, builtIn, BUILT_IN_PLACES, BUILT_IN_WORDS, builtInFor, createBank, fill, flagsNow, keptBank, keysOf, namesIt, nameFaults, NO_PLACE, pictureFaults, PLACE_COLOURS, PLACE_GROUP, placesFilled, readNames, readPictures, readTwoMeanings, renamedFrom, shrunk, somebodyFor, SPELLINGS, STAND_IN, trimmed, wishedFor, withPictures, withPicturesThatFit } from '../service/bank.mjs';
+import { bankName, bankPlaces, builtIn, BUILT_IN_PLACES, BUILT_IN_WORDS, builtInFor, createBank, FACE_LEFT_TOO, fill, flagsNow, keptBank, keysOf, namesIt, nameFaults, NO_PLACE, pictureFaults, PLACE_COLOURS, PLACE_GROUP, placesFilled, readNames, readPictures, readTwoMeanings, renamedFrom, shrunk, somebodyFor, SPELLINGS, STAND_IN, trimmed, wishedFor, withPictures, withPicturesThatFit } from '../service/bank.mjs';
 import { CALLED, CLOTHES, NOT_A_NAME, WORN_BY } from '../service/somebody.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { bankCounts, bankFaults, brief, FAIR, flag, gaveUp, home, listNames, placeBrief, printOf, readCoverage, readFlags, readTray, sheetPng, stagedPng, take, leftOut, readTried, TRIES } from '../scripts/bank.mjs';
@@ -279,6 +279,10 @@ describe('a reel and the bank', () => {
     assert.equal(turned('bee', 'left', []), undefined);
     assert.equal(turned('bee', 'left', ['right'], { flip: false }), false, 'a reel that says for itself is left alone');
     assert.equal(turned('honey jar', 'left', ['right']), undefined, 'a jar has no front');
+    const past = readPictures(), all = createBank(past), sames = (rows) => rows.every((row) => row.replace(/ /g, '.') === [...row.replace(/ /g, '.')].reverse().join(''));
+    const walks = (is) => fill(reel(stage([{ id: 'a', is, spot: 'left' }], [{ do: 'walk', who: 'a', to: 'right' }])), all).raw.scenes[0].picture.things[0].flip;
+    assert.deepEqual(['velociraptor', 'dragon', 'wheelchair', 'castle', 'minotaur'].map(walks), [true, true, true, undefined, undefined], 'a dinosaur walked tail first');
+    for (const name of FACE_LEFT_TOO) assert.ok(past.some((one) => one.name === name && !sames(one.rows)), `${name} is in the bank, and has a front`);
     assert.equal(turned('car', 'left', ['right']), undefined, 'and the player\'s own car faces right');
   });
 

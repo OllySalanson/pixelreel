@@ -690,6 +690,42 @@ describe('the things to try, kept ready', () => {
     assert.equal((await ask(made['how do trams work'].id, 'play.json')).named, true);
   });
 
+  it('asks what kind of moment a question with a kept reel is thirty times in a day, however many press it, and then the gravest answer stands', async () => {
+    let now = Date.now(), says = 'ordinary';
+    const asks = [], { reels, server } = service('pressed', { kept: { typed: true }, general: () => true, momentOf: async (words, { made = false } = {}) => { if (made) return 'ordinary'; asks.push(words); return says; } });
+    const local = await listening(server), press = async (words) => { const one = await (await tryWith(local, { notes: [words] })).json(); await server.written(); await reels.idle(); return one; };
+    server.saved.now = () => now;
+    const told = async (words) => { const one = await press(words); return (await (await fetch(`${local}/r/${one.id}/play.json`, { headers: { 'x-reel-key': one.key } })).json()).moment; };
+    await press('how do trams work');
+    await server.saved.settled();
+    assert.ok(await server.saved.found('how do trams work', 'GB'), 'it is kept');
+    // the first of them are each told what was said of theirs
+    asks.length = 0;
+    assert.equal(await told('How do trams work'), 'ordinary');
+    says = 'unsure';
+    assert.equal(await told('how  do trams work.'), 'unsure');
+    says = 'ordinary';
+    assert.equal(await told('how do trams work'), 'ordinary');
+    assert.equal(asks.length, 3);
+    // the thirty-first is told the gravest of them all, and nobody is asked, unless only one of them was anything but fine: that may be a misreading, so each is asked about still
+    const once = (said, words = 'HOW DO TRAMS WORK') => server.saved.heardOnce(words, async () => { asks.push(words); if (said instanceof Error) throw said; return said; });
+    while (asks.length < 30) assert.equal(await once('ordinary'), 'ordinary');
+    assert.deepEqual([await told('how do trams work'), await told('how do trams work'), asks.length], ['ordinary', 'ordinary', 32]);
+    const many = async (words, all) => { const each = await Promise.all(all.map((said) => once(said, words))), before = asks.length; return [each, await once('talk', words), asks.length - before]; };
+    assert.deepEqual(await many('why do cats purr', Array(30).fill('ordinary')), [Array(30).fill('ordinary'), 'ordinary', 0]);
+    assert.deepEqual((await many('why do owls hoot', [...Array(28).fill('ordinary'), 'child', 'unsure'])).slice(1), ['child', 0]);
+    assert.deepEqual((await many('why do owls hoot?', [...Array(29).fill('ordinary'), 'child'])).slice(1), ['talk', 1], 'with its question mark it is another, as only words with none are asked what they hint at');
+    // where nobody could say, that is none of the thirty
+    const lost = Array.from({ length: 30 }, (_, i) => (i % 2 ? null : new Error('away')));
+    assert.deepEqual(await many('why do dogs bark', lost), [Array(30).fill(null), 'talk', 1]);
+    // and nobody waits for somebody else's
+    const late = server.saved.once('why do bees hum', () => new Promise(() => {}));
+    assert.equal(await Promise.race([late, once('ordinary', 'why do bees hum')]), 'ordinary');
+    // and the next day they are asked again
+    now += 86_400_000;
+    assert.equal(await told('how do trams work'), 'ordinary');
+  });
+
   it('from a document tells its maker who to ring where somebody wrote in it what is done to them, whatever Claude makes of it, and nobody it is sent to', async () => {
     // "my dad hits me" at the foot of a school's letter, sent as a Word file or a PDF, was heard by nobody but Claude, who may be away (24 Dec 2026)
     let kind = 'ordinary';
