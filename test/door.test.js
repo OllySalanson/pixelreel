@@ -446,6 +446,14 @@ describe('sign-in links', () => {
     assert.ok(await signIns.ask(email), 'and by then it may');
   });
 
+  it('are waited for as long as the longer of the hour\'s limit and the day\'s', async () => {
+    let now = DAY;
+    const signIns = new SignIns({ db: new MemoryDb(), secret: SECRET, now: () => now }), email = emailOf('jo@example.org');
+    const three = async () => { for (let i = 0; i < 3; i++) { await signIns.ask(email); now += 60_000; } };
+    await three(); now += 23 * 60 * 60_000 + 47 * 60_000; await three();
+    await assert.rejects(signIns.ask(email), { message: 'We sent 3 emails. Use the newest, or try again in 57 minutes.' }, 'the first of the day\'s six runs out in 7');
+  });
+
   // Maureen (24 Dec 2026): three emails and five slips, and "Use the newest" led to "Too many tries. Send another.", which led back, for an hour
   it('give each number tries of its own, so the newest, typed rightly, always works', async () => {
     let now = DAY;
@@ -1640,11 +1648,11 @@ describe('the website with the front door on', () => {
     assert.deepEqual([one['left-says'], one['plan-name'], one['plan-most'], one['plan-period'], paid.paid, paid.more], ['1 reel left this month', 'Big', '20', 'month', true, false], 'a plan paid for, by its name');
     // fresh eyes 6, 23 Dec 2026: somebody who had stopped paying was still told that a hundred more came
     const last = (left) => { const { says } = leftHere({ left, most: 20, period: 'paid', back, called: 'Big', then: 3 }, at); return [says['left-says'], says['left-more'], says.refilled]; };
-    assert.deepEqual(last(20), ['20 reels left, until 1 January', '', '3 more on 1 January']);
+    assert.deepEqual(last(20), ['20 reels left, until the end of 31 December', '', '3 more on 1 January']);
     assert.deepEqual(last(0), ['No reels left this month', '3 more on 1 January.', '3 more on 1 January']);
     // "until 5 February" was read on that morning as all of that day, and it was over at 10:13; and "from 4 pm tomorrow" was drawn from here the next morning (25 Dec 2026)
     const ending = Date.parse('2026-12-21T10:13:00Z'), stopped = (then) => leftHere({ left: 5, most: 20, period: 'paid', back: ending, called: 'Big', then: 3 }, { now: then, zone: 'Europe/London' });
-    assert.deepEqual([now - 3 * 86_400_000, now, ending - 3_600_000].map((then) => stopped(then).says['left-says']), ['5 reels left, until 21 December', '5 reels left, until 10:13 am tomorrow', '5 reels left, until 10:13 am']);
+    assert.deepEqual([now - 3 * 86_400_000, now, ending - 3_600_000].map((then) => stopped(then).says['left-says']), ['5 reels left, until 10:13 am on 21 December', '5 reels left, until 10:13 am tomorrow', '5 reels left, until 10:13 am']);
     assert.deepEqual([now, ending - 3_600_000].map((then) => [stopped(then).until, stopped(then).turns]), [[ending, new Date(now).setHours(24, 0, 0, 0)], [ending, undefined]], 'and "tomorrow" is kept no longer than today, though what is left is');
     const sold = [2, 1, 0].map((left) => leftHere({ left, most: 3, period: 'month', back, more: { reels: 20, price: '£1' } }, at));
     assert.deepEqual(sold.map(({ says, more }) => [says['left-says'], says['plan-more'], more]), [['2 free reels left this month', 'Get 20 for £1 a month.', true], ['1 free reel left this month', 'Get 20 for £1 a month.', true], ['No free reels left this month', 'Get 20 for £1 a month.', true]], 'and what more costs, where there is more to buy');
