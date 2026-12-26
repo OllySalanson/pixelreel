@@ -77,12 +77,12 @@ function lands(px, sec, at) {
     reminder(px, X, y, { his: true, days: false }); return;
   }
   // under it: only his eyes come out
-  const one = at(1.05, 1.3), two = at(1.4, 1.65), top = y0 + shake, read = sec > 2.55 && sec < 3.9, sag = at(4.2, 4.6), alarm = sec > 2.1 && sec < 2.55;
+  const one = at(1.05, 1.3), two = at(1.4, 1.65), top = y0 + shake, read = sec > 2.3 && sec < 4.3, sag = at(5.3, 5.7), alarm = sec > 4.3 && sec < 5.25;
   px.outlined(() => px.poly([[X + 20, 53], [X - 13, 53], [X - 8, 50], [X + 20, 49]], SKIN)); px.outlined(() => px.poly([[X + 40, 53], [X + 83, 53], [X + 80, 49], [X + 40, 49]], SKIN));
   const eye = (x, up, k) => {
     if (up <= 0) return; const ex = x + (k ? 2 : -2) + sag * (k ? 5 : -5), ey = top + 5 - 15 * up + sag * 9;
     px.outlined(() => px.line(x, top + 2, ex, ey, SKIN, 2)); const r = alarm ? 4.6 : 3.8; px.outlined(() => px.ellipse(ex, ey, r, r, WH));
-    const q = sec < 2.1 ? (k ? -1 : 1) : 0, sweep = read ? ((sec - 2.55) * 1.6) % 1 * 2 - 1 : 0; px.ellipse(ex + (read ? sweep * 2 : q * 2), ey + (read || sag ? 1.6 : 0), 1.4, 1.6, K);
+    const q = sec < 2.1 ? (k ? -1 : 1) : 0, sweep = read ? ((sec - 2.3) * 1.5) % 1 * 2 - 1 : 0; px.ellipse(ex + (read ? sweep * 2 : q * 2), ey + (read || sag ? 1.6 : 0), 1.4, 1.6, K);
     if (sag > 0.4) { px.ellipse(ex, ey - 3, r, 1.6, SKIN); px.line(ex - r, ey - 1, ex + r, ey - 1, K); }
   };
   if (sag < 0.5) { eye(47, one, 0); eye(61, two, 1); } reminder(px, X, top, { his: true, days: false }); if (sag >= 0.5) { eye(47, one, 0); eye(61, two, 1); }
@@ -90,7 +90,7 @@ function lands(px, sec, at) {
 }
 
 /** When, in "He had seven days to pay it, or they'd want the whole year's. Sixteen hundred pounds", the race is on, and the last two are said. */
-const YEAR = { off: 1.75, whole: 2.6, pounds: 3.8 };
+const YEAR = { off: 1.75, whole: 2.4, pounds: 3.85 };
 function race(px, sec) { (sec < YEAR.off ? sevenDays : days)(px, sec); }
 function sevenDays(px, sec) {
   // seven of them, one by one, and then the wind up of somebody very fast
@@ -132,7 +132,7 @@ function days(px, all) {
 /** An old telephone's handset, its middle at x, y. */
 function handset(px, x, y, z = 1) { px.outlined(() => { px.rect(x - 9 * z, y - 2 * z, 18 * z, 4 * z, RED); px.rect(x - 11 * z, y - 1 * z, 6 * z, 7 * z, RED); px.rect(x + 5 * z, y - 1 * z, 6 * z, 7 * z, RED); }); px.rect(x - 8 * z, y - 2 * z, 16 * z, 1, RED1); px.rect(x - 10 * z, y + 5 * z, 4 * z, 1, RED2); px.rect(x + 6 * z, y + 5 * z, 4 * z, 1, RED2); }
 /** When the number, the ringing, home, being on hold, the hour and how quick that is are said, in seconds. */
-const RING = { number: 0.55, letter: 1.3, ring: 2.2, home: 2.8, hold: 3.8, hour: 4.7, quick: 6.2 };
+const RING = { number: 0.55, letter: 1.3, ring: 2.7, home: 3.4, hold: 5.4, hour: 5.85, quick: 7.9 };
 function fromHome(px, sec, at) {
   // he reads the number, and then it dawns on him: he has a telephone, in his own house, which is on his back
   const { number, letter, ring: call, home, hold, hour, quick } = RING, x = 40, y = 57, dawns = letter + 0.45, open = at(call - 0.05, call + 0.15), out = at(call + 0.15, call + 0.55), up = at(number - 0.45, number - 0.1) * (1 - at(call + 0.15, call + 0.4));
@@ -166,10 +166,10 @@ function indoors(px, sec, { look = [0, 0], mood = 'smile', wide = 1, lid = 0 } =
   px.outlined(() => { px.rect(x + 4, y - 6, 5, 16, RED); px.rect(x - 1, y - 7, 9, 6, RED); px.rect(x - 1, y + 6, 9, 6, RED); }); px.rect(x + 8, y - 5, 1, 14, RED2); px.rect(x - 1, y - 7, 9, 1, RED1);
   let a = [x + 6, y + 11]; for (let i = 1; i < 9; i++) { const b = [x + 6 + i + (i % 2 ? 2 : -2), y + 11 + i * 2.2]; px.line(a[0], a[1], b[0], b[1], K); a = b; }
 }
-/** When he is told to ask, and to pay over twelve, in seconds. */
-const MONTHS = { ask: 1.2, twelve: 1.9 };
+/** When he is told to ask, to pay over twelve, and that it is less each time, in seconds. */
+const MONTHS = { ask: 1.84, twelve: 2.55, less: 4.5 };
 /** When he is told to ask, for a quarter off, and what that is for him, in seconds. */
-const OWN = { again: 1.35, quarter: 1.8, sum: 3.9 };
+const OWN = { again: 1.25, quarter: 1.75, sum: 4.3 };
 function room(px) {
   // inside his house: round, lit, and for one
   px.rect(0, 0, 107, 61, SHELL2); px.ellipse(53, 32, 62, 34, SHELL); px.ellipse(53, 33, 58, 31, '#f7dcae'); px.rect(0, 50, 107, 11, '#a8673c'); px.rect(0, 50, 107, 1, '#c98a55');
@@ -183,7 +183,7 @@ function money(px, sec, at) {
   for (let i = 0; i < n; i++) { const h = go > 0.05 ? 26 - 5 * go : 26, up = i > 9 ? clamp(go * 1.6 - 0.3) : 1, x = x0 + i * (w + (go > 0.05 ? 0.35 : 0.4)), H = Math.round(h * up); if (H < 1) continue; px.rect(x, 45 - H, w - 1, H, COIN); px.rect(x, 45 - H, w - 1, 1, COIN1); px.rect(x + w - 2, 45 - H, 1, H, COIN2); }
   const relief = go > 0.6, tag = go > 0.5 ? '£133' : '£160'; px.outlined(() => px.poly([[22, 26], [56, 24], [57, 37], [23, 39]], YEL)); words(px, tag, 39.5, 28, go > 0.5 ? GREEN : RED2, { middle: true });
   indoors(px, sec, { look: [-1, relief ? 0.5 : 0], mood: relief ? 'smile' : sec > MONTHS.ask && Math.floor(sec * 7) % 2 ? 'oh' : 'sad' });
-  px.label(sec < MONTHS.ask ? 'Money tight?' : 'Ask for longer', 39, 55);
+  px.label(sec < MONTHS.ask ? 'Money tight?' : sec < MONTHS.less ? 'Ask for longer' : 'Less each time', 39, 55);
 }
 function alone(px, sec, at) {
   room(px); const s = sec, cut = at(OWN.quarter - 0.3, OWN.quarter);

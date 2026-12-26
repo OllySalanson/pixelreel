@@ -276,7 +276,7 @@ function gran(px, cx, cy, look, sec) {   // and somebody who has brought her kni
   const k = Math.floor(sec * 6) % 2; px.outlined(() => px.rect(cx - 6, cy + 20, 12, 8, YEL)); for (let i = 0; i < 6; i++) px.rect(cx - 6 + i * 2, cy + 20 + (i % 2), 1, 8, '#d99a1c'); px.line(cx - 9, cy + 15 + k, cx + 2, cy + 21, '#c9ced8'); px.line(cx + 9, cy + 16 - k, cx - 2, cy + 21, '#c9ced8');
 }
 /** When each thing in the line about what it costs is said, in seconds. */
-const COSTS = { pounds: 0.6, points: 1.6, or: 3.45, none: 4.6 };
+const COSTS = { pounds: 0.6, points: 1.3, or: 2.5, none: 3.4 };
 const wall = (px) => { px.rect(0, 0, 107, 61, '#e9b9a0'); for (let i = 0; i < 14; i++) px.rect(i * 8 + 3, 0, 1, 61, '#dfa78b'); };
 function marks(px, sec, at) {   // the cat gives him his marks, as they do for skating
   wall(px); const n = [COSTS.pounds, COSTS.points].filter((s) => sec >= s).length, jolt = [COSTS.pounds, COSTS.points].some((s) => sec >= s && sec < s + 0.12) ? 1 : 0;
@@ -314,7 +314,7 @@ function course(px, sec, at) {
 
 // ---------- the drawer, and who is in it ----------
 /** When, in the line about the drawer, it opens by itself, the days are said, and the court. */
-const DRAWER = { open: 2.4, days: 3.7, wig: 5, court: 6.2 };
+const DRAWER = { open: 2.2, days: 3.75, wig: 5, court: 5.65 };
 function drawer(px, sec, at) {
   const { open: opens, days, wig, court } = DRAWER, shut = at(1.35, 1.5) * (1 - at(opens, opens + 0.25)), bang = [court, court + 0.3].some((s) => sec >= s && sec < s + 0.14), y = 32 + 9 * (1 - shut) + (bang ? 1 : 0), out = at(opens + 0.3, opens + 0.6), put1 = at(0.3, 1.05);
   wall(px); px.outlined(() => px.rect(4, 28, 70, 40, DESK)); px.rect(4, 28, 70, 2, DESK1); px.outlined(() => px.rect(8, 51, 62, 20, DESK1), DESK2); px.outlined(() => px.ellipse(39, 58, 3, 2, YEL));
@@ -337,7 +337,7 @@ function drawer(px, sec, at) {
   // him: pleased with himself, then not
   const fright = sec > opens + 0.4 && sec < opens + 0.85, jump = fright ? 4 : bang ? 2 : 0, sorry = sec > opens + 0.4; dogSit(px, 91, 28 - jump, 0);
   const push = sec < 1.5 ? at(0.05, 0.4) : 1 - at(1.55, 1.8), py = 14 + 19 * put1 + (sec > 1.35 ? 3 : 0); if (push > 0) { const a = 80 - 24 * push; px.line(84, 47, a, py + 1, K, 7); px.line(84, 47, a, py + 1, FUR1, 5); px.outlined(() => px.ellipse(a - 3, py, 4, 4, BIB)); }
-  dogHead(px, 91, 28 - jump, { ear: fright ? [0.9, 0.9] : bang ? [0.6, 0.6] : sorry ? [0, 0] : [0.05, 0.05], mouth: !sorry ? (sec > 1.5 ? 'smile' : 'gulp') : fright ? 'gulp' : 'sad', look: [sec > 1.7 && sec < opens ? 0 : -1, fright ? 0 : sorry && sec > days ? -1 : 0], brow: sorry ? 2 : 0, shut: sec > 1.6 && sec < 2.2 });
+  dogHead(px, 91, 28 - jump, { ear: fright ? [0.9, 0.9] : bang ? [0.6, 0.6] : sorry ? [0, 0] : [0.05, 0.05], mouth: !sorry ? (sec > 1.5 ? 'smile' : 'gulp') : fright ? 'gulp' : 'sad', look: [(sec > 1.7 && sec < opens) || sec > court + 0.7 ? 0 : -1, fright || sec > court + 0.7 ? 0 : sorry && sec > days ? -1 : 0], brow: sorry ? 2 : 0, shut: (sec > 1.6 && sec < opens) || (sec > court + 1.15 && sec < court + 1.3) });
 }
 
 // ---------- so: send it, and home again ----------
@@ -346,7 +346,7 @@ function envelope(px, x, y, w, h, full) {
   if (full) { words(px, 'POLICE', x + 4, y + 4, BLUE, { small: true }); px.rect(x + 4, y + 11, 18, 1, '#9aa3ad'); px.rect(x + 4, y + 13, 13, 1, '#9aa3ad'); px.outlined(() => px.rect(x + w - 10, y + 2, 7, 8, '#7a4bb0')); px.rect(x + w - 8, y + 4, 3, 4, '#e6d8ff'); }
 }
 /** When, in the last line, he posts it, and the cat drives. */
-const END = { post: 1.3, cat: 2.9, click: 4.35 };
+const END = { post: 1.15, cat: 2.7, click: 4.1 };
 function owns(px, sec) {   // the form again, and the truth
   const n = Math.max(0, Math.floor((sec - 0.1) / 0.09) + 1); paper(px); words(px, 'THE DOG', 13, 20, '#2a3a72', { size: 2, upTo: n }); print(px, 44, 49, '#2a3a72');
   px.outlined(() => px.ellipse(100, 66, 18, 22, CAT)); catHead(px, 88, 44 + (sec > 0.85 && sec < 1.05 ? 1 : 0), { lid: sec > 0.85 && sec < 1.1 ? 4 : 2, look: [sec < 0.8 ? -1 : 0, 0] });
