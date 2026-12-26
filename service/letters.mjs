@@ -263,9 +263,9 @@ export class Post {
     return this.#send(to, { ...this.letters.news({ ...given, stops: 'nobody' }), tag: null }, 'other', 'a trial of something new');
   }
 
-  /** To the site's owner, at `to`: what they asked to be told (`given`, what letters.owner says). What needs them (`now`) goes on while most emails have stopped, as it may be of that, and waits once all have; and the same said twice in a day, as by two copies of the service, goes once. */
-  owner(to, given, { now = false } = {}) {
-    return now ? this.#surely({ to, which: 'owner', given }, '') : this.#send(to, this.letters.owner(given), 'other', 'what the owner asked to be told');
+  /** To the site's owner, at `to`: what they asked to be told (`given`, what letters.owner says). What needs them (`now`) goes on while most emails have stopped, as it may be of that, and waits once all have; and the same said twice in a day, as by two copies of the service, goes once, but where it is of something else that happened (`once`, its own): a second card refused the same day was told in the first one's very words, and never came. */
+  owner(to, given, { now = false, once = '' } = {}) {
+    return now ? this.#surely({ to, which: 'owner', given }, once) : this.#send(to, { ...this.letters.owner(given), once }, 'other', 'what the owner asked to be told');
   }
 
   /** Whoever pays had stopped, and started again (Till.keep): told when the next is taken (`given`, letters.again), and counted for the owner, who is not told of it. */

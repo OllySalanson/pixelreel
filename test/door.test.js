@@ -238,13 +238,16 @@ describe('accounts', () => {
     const on = (day, given) => { now = Date.parse(`${day}T12:00:00Z`); return accounts.reeled(id, given); }, kept = async () => { const { reel, again, uncounted } = await accounts.find(id); return { reel, again, uncounted }; };
     assert.deepEqual([await on('2026-12-18'), await on('2026-12-18'), await on('2026-12-20')], [Infinity, 0, 2]);
     assert.deepEqual(await kept(), { reel: { free: '2026-12-20' }, again: [], uncounted: undefined }, 'the week they joined in is not one after it');
-    // the next week, from its Monday, and the fourth
-    assert.deepEqual([await on('2026-12-21'), await on('2026-12-29', { paid: true }), await on('2027-01-17')], [1, Infinity, 27]);
-    assert.deepEqual(await kept(), { reel: { free: '2027-01-17', paid: '2026-12-29' }, again: [1, 4], uncounted: undefined });
+    // three days later is no week after, though it is another Monday to Sunday (25 Dec 2026)
+    assert.deepEqual([await on('2026-12-21'), (await kept()).again], [1, []]);
+    // the week after, from its first day, and the fourth, to its last
+    assert.deepEqual([await on('2026-12-25', { paid: true }), (await kept()).again], [Infinity, [1]]);
+    assert.deepEqual([await on('2026-12-29', { paid: true }), await on('2027-01-21')], [4, 31]);
+    assert.deepEqual(await kept(), { reel: { free: '2027-01-21', paid: '2026-12-29' }, again: [1, 4], uncounted: undefined });
     // somebody who is not to be counted: that alone is kept, until they are
-    assert.deepEqual([await on('2027-01-20', { counted: false }), await on('2027-01-21', { counted: false })], [null, null]);
+    assert.deepEqual([await on('2027-01-22', { counted: false }), await on('2027-01-23', { counted: false })], [null, null]);
     assert.deepEqual(await kept(), { reel: undefined, again: undefined, uncounted: true });
-    assert.deepEqual([await on('2027-01-22'), (await kept()).uncounted, await accounts.reeled('x'.repeat(32))], [Infinity, undefined, null]);
+    assert.deepEqual([await on('2027-01-24'), (await kept()).uncounted, await accounts.reeled('x'.repeat(32))], [Infinity, undefined, null]);
   });
 
   it('take two reels counted at once as two', async () => {
