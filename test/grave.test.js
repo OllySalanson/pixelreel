@@ -478,7 +478,10 @@ describe('a real person', () => {
     for (const [label, more] of [["Henry VIII's children", {}], ["Kennedy's children", { real: ['John Kennedy'] }], ["Shackleton's men", { real: ['Ernest Shackleton'] }], ['Painter', {}]]) {
       const { colours } = drawn({ ...about('In 1915 they all lived.', [{ id: 'a', is: 'man', spot: 'left', label, wears: 'roman-soldier' }]), ...more }, 0), { C } = outfitOn('man', 'roman-soldier');
       assert.ok(colours.has(C) && !hasSkin({ colours }), label);
+      // and whoever is with them, known by what he is alone, is the one they are of: the King with Henry VIII's children
+      assert.equal(hasSkin(drawn({ ...about('In 1915 they all lived.', [{ id: 'a', is: 'girl', spot: 'left', label }, { id: 'b', is: 'man', spot: 'right', label: 'The King', wears: 'royal-robe' }]), ...more }, 0)), false, `the King with ${label}`);
     }
+    assert.ok(hasSkin(drawn(about('Some teenagers wear black.', [{ id: 'a', is: 'girl', spot: 'left', label: 'Goth girl' }]), 0)), 'and somebody of today who likes black is anybody');
   });
 
   it('leaves a film told calmly from end to end as it was, with no red mouth in it (26 Dec 2026)', () => {

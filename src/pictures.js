@@ -646,7 +646,7 @@ const UNKNOWN = '#aab0bb';
 const bare = (label) => label?.replace(/^(your|my|our|his|her|their|the)\s+(?=\S)/, '');
 
 /** Whoever is told as coming to do harm. */
-const FOES = /\b(?:invaders?|raiders?|attackers?|enem(?:y|ies)|barbarians?|goths?|vandals?|huns?)\b/i;
+const FOES = /\b(?:invaders?|raiders?|attackers?|enem(?:y|ies)|barbarians?|goths|vandals|huns)\b/i;
 
 /**
  * A reel's pictures (one a scene, or undefined) with each person on its stages known for who
@@ -672,14 +672,14 @@ const FOES = /\b(?:invaders?|raiders?|attackers?|enem(?:y|ies)|barbarians?|goths
  * Romans that named one emperor was seven scenes of blank people (26 Dec 2026). They are so still in a film told quietly from end to end
  * (`quietly`), as of a war or of somebody who has died, but not where one line of it is. Only where both somebody's skin and their hair are told are they drawn so.
  * Whoever attacks somebody has that plain head too, whoever else is there (FOES): a skin picked by chance made every invader of one film black.
- * So has whoever may be somebody real (`named.unsure`): Henry VIII's children, or a Painter who may have been William.
+ * So has whoever may be somebody real (`named.unsure`: Henry VIII's children, or a Painter who may have been William), and whoever is with them.
  * In a film told quietly throughout, an outline has no face (`known.hushed`): a red mouth was the brightest thing in a film about grief.
  */
 export function samePeople(pictures, says = [], you = null, named = () => false, quietly = false) {
   const byLabel = new Map(), byId = new Map(), about = aboutWhom(says);
   // a film told quietly is as it always was: whoever may be somebody real is taken for them
   const isReal = (label) => (quietly && named.maybe ? named.maybe : named)(label);
-  const isPlain = (label) => !quietly && (FOES.test(label ?? '') || Boolean(named.unsure?.(label)));
+  const isFoe = (label) => !quietly && FOES.test(label ?? ''), isUnsure = (label) => !quietly && Boolean(named.unsure?.(label));
   const cast = pictures.map((p, i) => {
     if (p?.type !== 'stage') return [];
     const labels = p.things.map((th) => (Object.hasOwn(PEOPLE, th.is) ? th.label?.trim().toLowerCase() : undefined));
@@ -695,7 +695,8 @@ export function samePeople(pictures, says = [], you = null, named = () => false,
       if (label && !byLabel.has(label)) byLabel.set(label, who);
       if (!byId.has(th.id)) byId.set(th.id, { who, label: th.label });
       if (isReal(th.label)) who.real = true;
-      if (isPlain(th.label)) who.plain = true;
+      if (isFoe(th.label)) who.foe = true;
+      if (isUnsure(th.label)) who.unsure = true;
       who.skin ??= th.skin;
       who.hair ??= th.hair;
       if (th.wears && WEARS[th.wears]) who.dressed = true;
@@ -708,13 +709,14 @@ export function samePeople(pictures, says = [], you = null, named = () => false,
     });
   });
   // and where one real person is, so is everybody but whoever is watching: who the others were is part of what happened
-  const real = cast.some((all) => all.some((who) => who?.real)), grey = (who) => Boolean(who) && (real || who.plain) && !who.you && !(who.skin && who.hair);
+  // (whoever may be somebody real counts too: the King with Henry VIII's children is Henry)
+  const real = cast.some((all) => all.some((who) => who?.real || who?.unsure)), grey = (who) => Boolean(who) && (real || who.foe) && !who.you && !(who.skin && who.hair);
   /** A move that turns somebody into a real person, or a real person into somebody else (older, crowned), has them the plain grey figure too, unless their own look is told (Cassius Clay, as he becomes Muhammad Ali). */
   const turned = (p, i) => (move) => {
     if (move.do !== 'change' || !Object.hasOwn(PEOPLE, move.what)) return move;
     const at = p.things.findIndex((th) => th.id === move.who);
     const who = cast[i][at];
-    if (!grey(who) && (!(isReal(move.label) || isPlain(move.label)) || (who?.skin && who.hair))) return move;
+    if (!grey(who) && (!(isReal(move.label) || isUnsure(move.label) || isFoe(move.label)) || (who?.skin && who.hair))) return move;
     return { ...move, what: 'person', ...(quietly || who?.real || isReal(move.label) ? { wears: undefined } : { beside: true }), grey: true };
   };
   return pictures.map((p, i) => (p?.type !== 'stage' ? p : {
