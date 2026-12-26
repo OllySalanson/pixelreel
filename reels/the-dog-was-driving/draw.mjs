@@ -261,55 +261,40 @@ function form(px, sec, at) {
 // ---------- the course ----------
 const DESK = '#c98a4e', DESK1 = '#e0a868', DESK2 = '#9c6230';
 function specs(px, cx, cy, gap = 5) { for (const s of [-1, 1]) { px.rect(cx + s * gap - 3, cy - 3, 7, 1, K); px.rect(cx + s * gap - 3, cy + 3, 7, 1, K); px.rect(cx + s * gap - 3, cy - 3, 1, 7, K); px.rect(cx + s * gap + 3, cy - 3, 1, 7, K); } px.rect(cx - 1, cy - 1, 3, 1, K); }
-function man(px, cx, cy, look) {   // somebody who would sooner be anywhere else
-  const S0 = '#e8b48c', S1 = '#f6cfae', H0 = '#a8542a';
-  px.outlined(() => px.poly([[cx - 13, cy + 30], [cx - 11, cy + 13], [cx + 11, cy + 13], [cx + 13, cy + 30]], '#4c6a94')); px.rect(cx - 9, cy + 14, 5, 14, '#6786b2');
-  px.outlined(() => { px.ellipse(cx, cy, 9, 10, S0); px.ellipse(cx, cy + 7, 8, 5, H0); px.rect(cx - 9, cy - 9, 19, 5, H0); px.ellipse(cx, cy - 8, 8, 3, H0); }); px.ellipse(cx - 2, cy - 1, 6, 5, S1); px.ellipse(cx, cy, 6, 4, S0); px.rect(cx - 7, cy - 5, 15, 1, S0);
-  for (const s of [-1, 1]) { const x = cx + s * 4; px.rect(x - 2, cy - 2, 4, 3, WH); px.rect(x - 1 + look, cy - 1, 2, 2, K); px.rect(x - 2, cy - 3, 4, 1, '#c98d66'); px.rect(x - 2, cy - 5, 5, 1, H0); } px.rect(cx - 1, cy + 2, 3, 1, '#c98d66'); px.rect(cx - 2, cy + 6, 5, 1, '#5e2a16');
-}
-function gran(px, cx, cy, look, sec) {   // and somebody who has brought her knitting
-  const S0 = '#6b4029', S1 = '#8a5638', H0 = '#d9dbe4', H1 = '#ffffff';
-  px.outlined(() => px.poly([[cx - 12, cy + 30], [cx - 10, cy + 12], [cx + 10, cy + 12], [cx + 12, cy + 30]], '#a04a8e')); px.rect(cx - 8, cy + 13, 4, 14, '#c46ab0');
-  px.outlined(() => { for (const [x, y] of [[-8, -4], [-6, -9], [0, -11], [6, -9], [8, -4], [-9, 1], [9, 1]]) px.ellipse(cx + x, cy + y, 4, 4, H0); }); px.ellipse(cx - 5, cy - 10, 3, 1, H1);
-  px.outlined(() => px.ellipse(cx, cy, 8, 9, S0)); px.ellipse(cx - 3, cy + 1, 3, 5, S1); px.ellipse(cx + 1, cy, 6, 8, S0);
-  for (const s of [-1, 1]) { const x = cx + s * 4; px.rect(x - 2, cy - 2, 4, 4, WH); px.rect(x - 1 + look, cy - 1, 2, 3, K); px.rect(x - 2, cy - 5, 4, 1, H0); } specs(px, cx, cy, 4); px.rect(cx - 2, cy + 6, 5, 1, '#33180f');
-  const k = Math.floor(sec * 6) % 2; px.outlined(() => px.rect(cx - 6, cy + 20, 12, 8, YEL)); for (let i = 0; i < 6; i++) px.rect(cx - 6 + i * 2, cy + 20 + (i % 2), 1, 8, '#d99a1c'); px.line(cx - 9, cy + 15 + k, cx + 2, cy + 21, '#c9ced8'); px.line(cx + 9, cy + 16 - k, cx - 2, cy + 21, '#c9ced8');
-}
 /** When each thing in the line about what it costs is said, in seconds. */
-const COSTS = { pounds: 0.6, points: 1.3, or: 2.5, none: 3.4 };
+const COSTS = { pounds: 0.8, points: 2.06, or: 3.9, course: 6.15, paw: 7.05 };
 const wall = (px) => { px.rect(0, 0, 107, 61, '#e9b9a0'); for (let i = 0; i < 14; i++) px.rect(i * 8 + 3, 0, 1, 61, '#dfa78b'); };
 function marks(px, sec, at) {   // the cat gives him his marks, as they do for skating
   wall(px); const n = [COSTS.pounds, COSTS.points].filter((s) => sec >= s).length, jolt = [COSTS.pounds, COSTS.points].some((s) => sec >= s && sec < s + 0.12) ? 1 : 0;
-  px.outlined(() => px.ellipse(13, 50, 11, 16, CAT)); px.ellipse(13, 47, 5, 9, '#e8eaf2'); catHead(px, 13, 28 - jolt, { lid: sec > COSTS.points + 1 && sec < COSTS.points + 1.2 ? 4 : 1, look: [n > 1 ? 1 : 0, 0] });
+  px.outlined(() => px.ellipse(13, 50, 11, 16, CAT)); px.ellipse(13, 47, 5, 9, '#e8eaf2'); catHead(px, 13, 28 - jolt, { lid: [COSTS.pounds + 0.6, COSTS.points + 1].some((s) => sec > s && sec < s + 0.2) ? 4 : 1, look: [n > 1 ? 1 : 0, 0] });
   const card = (from, x, y, w, h, text, size, c) => { const up = at(from - 0.14, from); if (up === 0) return; const Y = y + 60 * (1 - up); px.outlined(() => px.rect(x + w / 2 - 1, Y + h, 3, 40, '#c98a4e')); px.outlined(() => px.rect(x, Y, w, h, WH)); px.rect(x, Y + h - 2, w, 2, '#d5dae3'); words(px, text, x + w / 2 + 0.5, Y + 3, c, { middle: true, size }); };
   card(COSTS.pounds, 25, 4, 54, 21, '£100', 2, RED); card(COSTS.points, 25, 28, 54, 14, '3 POINTS', 1, K);
   px.outlined(() => px.rect(-2, 51, 84, 14, BLUE)); px.rect(-2, 51, 84, 2, BLUE1);
   if (n > 0) { px.line(20, 45, 46, 49, K, 7); px.line(20, 45, 46, 49, CAT1, 5); px.outlined(() => px.ellipse(51, 49, 5, 3, '#e8eaf2')); }
   const y = 28 + n + jolt; dogSit(px, 92, y, 0);   // and he had thought it went rather well
-  dogHead(px, 92, y, { ear: n < 1 ? [0.35, 0.35] : jolt ? [0.6, 0.6] : [0, 0], mouth: n < 1 ? 'smile' : n < 2 ? 'gulp' : 'sad', look: sec > COSTS.points + 0.6 && sec < COSTS.or - 0.3 ? [0, 0] : [-1, 0], brow: n < 1 ? 0 : 2, shut: n < 1 ? sec > 0.15 && sec < 0.4 : sec > COSTS.points + 1.2 && sec < COSTS.points + 1.35 });
+  dogHead(px, 92, y, { ear: n < 1 ? [0.35, 0.35] : jolt ? [n < 2 ? 0.6 : 0, 0.6] : [0, 0], mouth: n < 1 ? 'smile' : n < 2 ? 'gulp' : 'sad', look: sec > COSTS.points + 0.6 && sec < COSTS.or - 0.3 ? [0, 0] : [-1, 0], brow: n < 1 ? 0 : 2, shut: n < 1 ? sec > 0.15 && sec < 0.4 : sec > COSTS.points + 1.2 && sec < COSTS.points + 1.35 });
 }
 function course(px, sec, at) {
   if (sec < COSTS.or) { marks(px, sec, at); return; }
   sec -= COSTS.or; const was = at; at = (a, b) => was(a + COSTS.or, b + COSTS.or);
   px.rect(0, 0, 107, 61, '#cfe0c4'); px.rect(0, 0, 107, 13, '#b8cfae'); px.rect(0, 13, 107, 1, '#a3bd98');
-  // the board, and who is taking it
-  px.outlined(() => px.rect(2, 2, 34, 33, '#8a93a6')); px.rect(4, 4, 30, 29, WH);
-  px.ellipse(19, 17, 11, 11, RED); px.ellipse(19, 17, 8, 8, WH); words(px, '30', 19.5, 14, K, { middle: true });
-  // the row
-  const roll = sec > 1.35 && sec < 2.7;
-  man(px, 49, 30, roll ? 1 : 0); gran(px, 97, 31, roll ? -1 : 0, sec);
-  const lift = at(0.8, 1.05), wave = lift ? Math.round(Math.sin(sec * 15) * 2) : 0, hop = lift ? (Math.floor(sec * 5) % 2) : 0;
-  px.outlined(() => { px.ellipse(73, 49 - hop, 9, 11, FUR); }); px.ellipse(73, 47 - hop, 5, 8, BIB);
-  if (lift > 0) { const y = 38 - Math.round(21 * lift); px.line(81, 44, 84 + wave, y + 3, K, 7); px.line(81, 44, 84 + wave, y + 3, FUR1, 5); px.outlined(() => px.ellipse(84 + wave, y, 4, 4, BIB)); px.rect(83 + wave, y - 2, 1, 2, BIB2); px.rect(86 + wave, y - 2, 1, 2, BIB2); }
-  dogHead(px, 72, 31 - hop, { ear: [0, 0], mouth: 'pant', wag: Math.round(Math.sin(sec * 11)), look: [-1, 0], brow: lift ? 1 : 0 }); specs(px, 72, 28 - hop);
-  px.outlined(() => px.rect(36, 51, 74, 12, DESK)); px.rect(36, 51, 74, 2, DESK1); for (const x of [60, 85]) px.rect(x, 53, 1, 8, DESK2);
-  // the cat, with a pointer
-  const tap = Math.floor(sec * 4) % 2 ? 1 : 0;
-  px.outlined(() => { px.ellipse(12, 65, 13, 13, CAT); }); px.ellipse(12, 62, 5, 8, '#e8eaf2'); px.rect(7, 54, 11, 2, RED);
-  px.line(23, 55, 29, 34 - tap * 3, '#7a4a28', 2); px.outlined(() => px.ellipse(23, 55, 3, 2.6, '#e8eaf2'));
-  catHead(px, 12, 47, { lid: sec > 2.15 ? 4 : 2, look: [sec > 1.5 ? 1 : 0, 0] }); specs(px, 12, 46);
-  if (sec > 1.25) { px.outlined(() => { px.ellipse(58, 15, 12, 6, WH); px.poly([[62, 19], [67, 19], [69, 24]], WH); }); px.ellipse(58, 15, 12, 6, WH); words(px, '38?', 58.5, 12, K, { middle: true }); }
-  px.label(sec + COSTS.or > COSTS.none ? 'First in 3 years?' : 'A course', 71, 4);
+  // the board says all there is to know
+  px.outlined(() => px.rect(21, 2, 42, 38, '#8a93a6')); px.rect(23, 4, 38, 34, WH);
+  const chalk = Math.ceil(clamp((sec - (COSTS.course - COSTS.or)) / 0.45) * 6); if (chalk > 0) words(px, 'COURSE'.slice(0, chalk), 25, 6, BLUE);   // written up as it is said
+  px.ellipse(42, 24, 11, 11, RED); px.ellipse(42, 24, 8, 8, WH); words(px, '30', 42.5, 21, K, { middle: true });
+  // one pupil, very keen
+  const paw = COSTS.paw - COSTS.or, lift = at(paw - 0.1, paw + 0.15), both = at(paw + 1.1, paw + 1.3), wave = lift ? Math.round(Math.sin(sec * 15) * 2) : 0, hop = lift ? Math.floor(sec * 5) % 2 : 0;
+  px.outlined(() => px.ellipse(85, 49 - hop, 9, 11, FUR)); px.ellipse(85, 47 - hop, 5, 8, BIB);
+  const arm = (side, up, sway) => { if (up <= 0) return; const x = 85 + side * 12 + sway, y = 38 - Math.round(20 * up); px.line(85 + side * 8, 44, x, y + 3, K, 7); px.line(85 + side * 8, 44, x, y + 3, FUR1, 5); px.outlined(() => px.ellipse(x, y, 4, 4, BIB)); px.rect(x - 1, y - 2, 1, 2, BIB2); px.rect(x + 2, y - 2, 1, 2, BIB2); };
+  arm(1, lift, wave); arm(-1, both, -wave);
+  dogHead(px, 84, 32 - hop, { ear: [0, 0], mouth: lift ? 'pant' : 'smile', wag: Math.round(Math.sin(sec * 11)), look: [sec > 0.7 && sec < 1.6 ? 1 : -1, 0], brow: lift ? 1 : 0, shut: sec > 1.6 && sec < 1.75 }); specs(px, 84, 29 - hop);
+  px.outlined(() => px.rect(62, 51, 48, 12, DESK)); px.rect(62, 51, 48, 2, DESK1); px.rect(85, 53, 1, 8, DESK2);
+  if (sec > paw + 0.3) { px.outlined(() => { px.ellipse(84, 9, 13, 6, WH); px.poly([[80, 13], [86, 13], [84, 19]], WH); }); px.ellipse(84, 9, 13, 6, WH); words(px, '38?', 84.5, 6, K, { middle: true }); }
+  // the cat, who has pointed at it twice
+  const tap = sec < paw + 0.4 && Math.floor(sec * 4) % 2 ? 1 : 0;
+  px.outlined(() => px.ellipse(12, 65, 13, 13, CAT)); px.ellipse(12, 62, 5, 8, '#e8eaf2'); px.rect(7, 54, 11, 2, RED);
+  px.line(23, 55, 32, 34 - tap * 3, '#7a4a28', 2); px.outlined(() => px.ellipse(23, 55, 3, 2.6, '#e8eaf2'));
+  catHead(px, 12, 47, { lid: sec > paw + 0.9 ? 4 : 2, look: [sec > paw + 0.1 ? 1 : 0, 0] }); specs(px, 12, 46);
 }
 
 // ---------- the drawer, and who is in it ----------
