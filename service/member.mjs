@@ -109,11 +109,10 @@ const THEM = 'reels';
 
 /**
  * The plans page's own part (`door`, Door.page): one long sofa with a cat, somebody who cannot sleep and a four-year-old on it, whose seats are the free ones and the
- * plans on sale, each with how many, how much and its key; on the wall over them, what one of them asked, playing (service/wall.mjs), so that nobody has to be told
- * what is sold; and the step before paying. Whoever is on it is drawn by site/js/sofa.js: the words and keys are here, and stand without it. Each plan is drawn at its
+ * plans on sale, each with how many, how much and its key; on the wall over them, what one of them asked, as its cartoon (service/wall.mjs), so that nobody has to be
+ * told what is sold; and the step before paying. Whoever is on it is drawn by site/js/sofa.js: the words and keys are here, and stand without it. Each plan is drawn at its
  * first price (Till.page), with its price in every country it is sold in (`data-prices`) and the time zones of each (`data-zones`), so that boot.js puts it right
- * before the page is first drawn: in Ohio £1 became $2
- * as it was looked at (24 Dec 2026). till.js has the last word, once it has asked.
+ * before the page is first drawn: in Ohio £1 became $2 as it was looked at (24 Dec 2026). till.js has the last word, once it has asked.
  */
 export function plansHtml({ free, till }, { escape }) {
   // whose seat a price is: the cat asks least and pays nothing, and the four-year-old asks most. A plan more than there are people is Reelie's own
@@ -125,10 +124,10 @@ export function plansHtml({ free, till }, { escape }) {
   return `<div id="plans-pick">
       <div class="sofa" id="sofa" data-seats="${Math.min(till.plans.length + 1, 4)}">
         <canvas aria-hidden="true"></canvas>
-        <h1 id="plans-title">Who's asking?</h1>
-        <p class="sofa-lead">You ask. A cartoon answers.</p>
+        <h1 id="plans-title">Prices</h1>
+        <p class="sofa-lead"><span>You ask.</span> <span>A cartoon answers.</span> <span>One reel, about a minute.</span></p>
         <p class="account-says" id="plans-says" role="status"></p>
-        <figure class="sofa-screen"><canvas width="107" height="61" aria-hidden="true"></canvas><figcaption>${escape(WALL[0].words)}</figcaption></figure>
+        <figure class="sofa-asks" hidden><canvas width="107" height="61" aria-hidden="true"></canvas><figcaption>${escape(WALL[0].words)}</figcaption></figure>
         <ul class="seats" id="plans-list" role="list"${till.plans[0]?.prices ? ` data-zones="${escape(JSON.stringify(Object.fromEntries(Object.keys(till.plans[0].prices).map((country) => [country, ZONES[country]]))))}"` : ''}>
           <li class="seat for-out" data-seat="cat"><p class="seat-many"><b>${free.most}</b> ${THEM}</p><p class="seat-price"><strong>Free</strong> every ${free.period}</p><a class="btn btn-gold" href="/#make">Start free</a>${note('No card.')}</li>
           <li class="seat for-in" id="plans-now" data-seat="cat" hidden data-styled><p class="seat-many"><b data-plan-most>${free.most}</b> ${THEM}</p><p class="seat-price"><strong id="plans-now-price">Free</strong> <span id="plans-now-each">every ${free.period}</span></p><p class="seat-have" id="plans-now-have">You have this now.</p></li>${till.plans.map(offer).join('')}
