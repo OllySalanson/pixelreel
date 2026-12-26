@@ -437,7 +437,7 @@
   let kept = null, rests = null;
   const loadsAgain = () => document.querySelector('.reload a')?.focus();
   addEventListener('click', (e) => {
-    const key = e.target?.closest?.('button[data-choose], button[data-open], button[data-reel], button[data-reels], button[data-starter], #mynotes-file, #mynotes-turn, .mynotes-try-one, #munch-ask, #mynotes-make, .today-who, button[data-hear], button[data-accent]');
+    const key = e.target?.closest?.('button[data-choose], button[data-open], button[data-reel], button[data-reels], button[data-starter], #mynotes-file, #mynotes-turn, .mynotes-try-one, #munch-ask, #mynotes-make, .today-who, .first-who, button[data-hear], button[data-accent]');
     if (!key || key.pixelreel) return;
     if (lost || (key === kept && root.dataset.lost)) { loadsAgain(); return; }
     if (key === kept) return;
