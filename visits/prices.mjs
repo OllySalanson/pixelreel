@@ -4,7 +4,7 @@ const [site, out, engine = 'chromium', which = 'phone,small,side,laptop,window,s
 let play; try { play = await import('playwright'); } catch { play = createRequire('/work/visit.mjs')('playwright'); }
 const browser = await (play[engine] ?? play.default[engine]).launch(), tag = process.env.TAG ?? engine;
 const touch = { isMobile: engine !== 'firefox', hasTouch: true, deviceScaleFactor: 2 };
-const LOOKS = { phone: { viewport: { width: 390, height: 844 }, ...touch }, small: { viewport: { width: 375, height: 667 }, ...touch }, side: { viewport: { width: 844, height: 390 }, ...touch }, laptop: { viewport: { width: 1280, height: 720 } }, window: { viewport: { width: 1366, height: 600 } }, still: { viewport: { width: 390, height: 844 }, ...touch, reducedMotion: 'reduce' }, stilllap: { viewport: { width: 1280, height: 720 }, reducedMotion: 'reduce' } };
+const LOOKS = { phone: { viewport: { width: 390, height: 844 }, ...touch }, small: { viewport: { width: 360, height: 640 }, ...touch }, side: { viewport: { width: 844, height: 390 }, ...touch }, laptop: { viewport: { width: 1280, height: 720 } }, window: { viewport: { width: 1366, height: 600 } }, still: { viewport: { width: 390, height: 844 }, ...touch, reducedMotion: 'reduce' }, stilllap: { viewport: { width: 1280, height: 720 }, reducedMotion: 'reduce' } };
 const rest = (ms) => new Promise((ok) => setTimeout(ok, ms));
 for (const name of which.split(',')) {
   const look = LOOKS[name], context = await browser.newContext({ ...look, locale: 'en-GB', timezoneId: 'Europe/London' }), page = await context.newPage(), faults = [];
