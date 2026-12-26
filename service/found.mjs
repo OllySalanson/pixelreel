@@ -11,12 +11,12 @@
 export const SEARCHED = {
   'pixel-reel': { since: '2026-11-22', says: 'Give it a question, a letter or a link, and it comes back as a short cartoon, read aloud to you. This one explains itself.' },
   'gas-meter': { since: '2026-11-22', says: 'Find the meter, write the numbers down from left to right, and stop at a red one or a dot. A short cartoon, read aloud.' },
-  'pension-letter': { since: '2026-11-22', search: 'Your pension statement explained, in plain words', says: 'The letter your pension sends once a year: what is in the pot, what went in, what you might get, and what to do. A short cartoon, read aloud.' },
-  volcano: { since: '2026-11-22', search: 'How does a volcano work?', says: 'Deep down it is so hot that rock melts. The gas in it pushes up, harder and harder, until it bursts out of the top. A short cartoon, read aloud.' },
+  'pension-letter': { since: '2026-11-22', search: 'Your pension statement explained, in plain words', says: 'The letter your pension sends once a year: what is in the pot, what went in, what you might get. Usually there is nothing you need to do. A short cartoon, read aloud.' },
+  volcano: { since: '2026-11-22', search: 'How does a volcano work?', says: 'Deep down it is so hot that rock melts. Gas pushes the melted rock up, harder and harder, until it bursts out of the top. A short cartoon, read aloud.' },
   'cup-of-tea': { since: '2026-11-22', says: 'Fresh water, properly boiling, the bag in first, three whole minutes, and the milk last. A short cartoon, read aloud. No arguments.' },
   'offside-rule': { since: '2026-11-22', search: 'The offside rule explained', says: 'It is where you are when the ball is played, not where you are when you get it. A short cartoon, read aloud, for anybody who has to explain it.' },
   'blue-sky': { since: '2026-11-22', search: 'Why is the sky blue?', says: 'Sunlight is every colour at once. Air bounces the blue about far more than the red, so blue comes at you from all over the sky. A short cartoon, read aloud.' },
-  'electric-wire': { since: '2026-12-24', search: 'How fast do electrons move in a wire?', says: 'Slower than a snail. The light comes on at once because the wire is full of them already, like a pipe full of marbles. A short cartoon, read aloud.' },
+  'electric-wire': { since: '2026-12-24', search: 'How fast do electrons move in a wire?', says: 'Electrons, and they go slower than a snail. The light comes on at once because the wire is full of them already, like a pipe full of marbles. A short cartoon, read aloud.' },
   'time-slows-down': { since: '2026-12-24', search: 'The twin paradox explained', says: 'One twin flies off in a very fast rocket, and comes home younger than her sister. Why time slows when you go fast, in a short cartoon, read aloud.' },
   'the-big-bang': { since: '2026-12-24', says: 'Right where you are sitting, and everywhere else there is. Space swells like dough full of raisins, and nothing flew out of one spot. A short cartoon, read aloud.' },
   'how-chatgpt-talks': { since: '2026-12-24', search: 'How does ChatGPT work?', says: 'It guesses the next word, then the next, by how well each one fits. So it can be wrong, and sound just as certain. A short cartoon, read aloud.' },
@@ -24,7 +24,7 @@ export const SEARCHED = {
   'butterfly-tornado': { since: '2026-12-24', says: 'Not by itself. The butterfly effect, and why the weather a month from now is anybody\'s guess. A short cartoon, read aloud.' },
   'bigger-infinities': { since: '2026-12-24', search: 'Are some infinities bigger than others?', says: 'Yes, and a hotel that never ends can show you: a coach with no back to it fits in, and one crowd in scarves never can. A short cartoon, read aloud.' },
   'what-bitcoin-is': { since: '2026-12-24', search: 'What is Bitcoin and how does it work?', says: 'There is no coin. There is a notebook of who has paid who, kept by thousands of computers, and bitcoins are lines in it. A short cartoon, read aloud.' },
-  'dracula-letter': { since: '2026-12-24', says: 'He drove over the Dartford Crossing and forgot to pay. What his long, cross letter says, and the one thing to do. A short cartoon, read aloud.' }
+  'dracula-letter': { since: '2026-12-24', says: 'He drove over the Dartford Crossing and forgot to pay. What his long, cross letter says, and what he can do about it. A short cartoon, read aloud.' }
 };
 
 /** The day the answers' own pages began (lasting.mjs). */

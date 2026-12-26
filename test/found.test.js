@@ -44,6 +44,16 @@ describe('what a search engine is told in its own form', () => {
     assert.ok(!('duration' in told(lastingPage(name, BASE, { listed: true }))[0]), 'and no length where it is not known');
   });
 
+  it('is the words that are heard: where there is a till its own copy of a reel is played, and its page says that one, under it too', () => {
+    const door = { sitekey: 'k', ways: ['google'], signUp: true, free: { most: 3, period: 'month' }, till: { seller: { name: 'A Seller', email: 'help@example.org' }, from: ['£2'], least: '£2' } };
+    const html = watchPage('pixel-reel', BASE, { listed: true, door }), [facts] = told(html), shown = unescaped(html);
+    for (const { say } of reel('pixel-reel-till').scenes) assert.ok(facts.transcript.includes(say) && shown.includes(`<p class="on-screen">${say}</p>`), say);
+    const before = reel('pixel-reel').scenes.map(({ say }) => say).filter((say) => !reel('pixel-reel-till').scenes.some((one) => one.say === say));
+    assert.ok(before.length);
+    for (const say of before) assert.ok(!facts.transcript.includes(say) && !shown.includes(say), say);
+    assert.notEqual(facts.duration, told(watchPage('pixel-reel', BASE, { listed: true }))[0].duration);
+  });
+
   it('is what the site is called, on the front page alone', () => {
     const [{ '@graph': [site, who] }] = told(sitePage('home', BASE, { listed: true }));
     assert.deepEqual([site['@type'], site.name, site.alternateName, site.url], ['WebSite', 'Pixel Reel', 'reels.example', `${BASE}/`]);

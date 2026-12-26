@@ -1,6 +1,6 @@
 # A search says what each page answers
 
-- **Each of the site's own reels says its answer under its name in a search.** Fifteen of the sixteen said "A short cartoon with voice and captions. Free, and no
+- **Each of the site's own reels says its answer under its name in a search.** All sixteen said "A short cartoon with voice and captions. Free, and no
   need to sign in", which is no answer to anything. Now "Why is the sky blue?" has "Sunlight is every colour at once. Air bounces the blue about far more than the red...".
 - **They are called what people type.** Google and Bing were asked, on 26 December 2026, what they offer as each is typed: "offside rule explained", "how does a volcano work",
   "pension statement explained", "twin paradox explained", "how fast do electrons move in a wire". Nine titles were in words of ours. On its page a reel keeps its own name.

@@ -1235,7 +1235,8 @@ export const addToClaudeLink = (baseUrl) =>
   `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=${encodeURIComponent('Pixel Reel')}&connectorUrl=${encodeURIComponent(`${baseUrl}/mcp`)}`;
 
 /** One of the site's own reels in reels/, or another of its files. */
-const siteReel = (name, file = 'reel.json') => JSON.parse(readFileSync(new URL(`../reels/${name}/${file}`, import.meta.url), 'utf8'));
+/** A file of the site's own reel `name`: of the copy that is played in its place where there is a till (tillFile). */
+const siteReel = (name, { file = 'reel.json', till = false } = {}) => { const path = `/reels/${name}/${file}`; return JSON.parse(readFileSync(new URL(`..${till ? tillFile(path) : path}`, import.meta.url), 'utf8')); };
 const reelTitle = (name) => siteReel(name).title;
 
 /** An everyday icon as the first screen for somebody signed in has it (front.mjs). */
@@ -1603,8 +1604,7 @@ export function sitemapXml(baseUrl, door = null, { lasting = false } = {}) {
  * said over it, and on paper its number, title and few words. A watch page has them from the start, so the part is there when the page
  * first shows, rather than pushing what is under it down when the reel has loaded.
  */
-function sheetStepsHtml(name) {
-  const reel = JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8'));
+function sheetStepsHtml(reel) {
   return reel.scenes.map((scene, i) => `<li class="step"><canvas class="shot" width="960" height="540" aria-hidden="true"></canvas><p class="step-n" aria-hidden="true">${i + 1}</p><h3>${escapeHtml(scene.title ?? '')}</h3><p class="on-screen">${escapeHtml(scene.say ?? scene.caption ?? '')}</p>${onlyShown(scene) ? `<p class="on-screen strip-shown">${escapeHtml(scene.caption)}</p>` : ''}<p class="on-paper">${escapeHtml(scene.caption ?? '')}</p></li>`).join('');
 }
 
@@ -1642,7 +1642,7 @@ export function watchTitle(name) {
 }
 
 export function watchPage(name, baseUrl, { listed = false, here = false, mic = false, counting = null, door = null } = {}) {
-  const reel = siteReel(name), { title } = reel, next = WATCH[(WATCH.indexOf(name) + 1) % WATCH.length], { says, since } = SEARCHED[name];
+  const till = Boolean(door?.till), reel = siteReel(name, { till }), { title } = reel, next = WATCH[(WATCH.indexOf(name) + 1) % WATCH.length], { says, since } = SEARCHED[name];
   return sitePage('watch', baseUrl, {
     listed,
     counting,
@@ -1650,14 +1650,14 @@ export function watchPage(name, baseUrl, { listed = false, here = false, mic = f
     path: `/watch/${name}`,
     title: watchTitle(name),
     description: says,
-    told: cartoonFacts(baseUrl, { name, title, says, since, scenes: reel.scenes, seconds: lengthOf(reel, siteReel(name, 'audio/manifest.json')) }),
+    told: cartoonFacts(baseUrl, { name, title, says, since, scenes: reel.scenes, seconds: lengthOf(reel, siteReel(name, { file: 'audio/manifest.json', till })) }),
     image: `${baseUrl}/watch/${name}/card.png`,
     imagealt: reelPictureAlt(title),
     fetch: `/reels/${name}/reel.json /reels/${name}/audio/manifest.json`,
     values: {
       here: here ? 'on' : 'off', mic: here && mic ? 'on' : 'off',   // whether the service makes reels itself, for the box in the comic's last square, or where "Want one of your own?" leads; and whether it hears
       ownshown: here ? ' hidden' : '',
-      reeltitle: escapeHtml(title), theplayer: playerHtml(name), others: postersHtml({ links: true, except: name }), sheetsteps: sheetStepsHtml(name),
+      reeltitle: escapeHtml(title), theplayer: playerHtml(name), others: postersHtml({ links: true, except: name }), sheetsteps: sheetStepsHtml(reel),
       // when it ends it offers the next one round: after the last example, the reel that explains Pixel Reel
       nextname: next, nexttitle: escapeHtml(reelTitle(next))
     }
