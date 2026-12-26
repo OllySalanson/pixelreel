@@ -1,0 +1,235 @@
+{
+ "format": "pixelreel/1",
+ "title": "Your gas bill",
+ "transition": "wipe",
+ "scenes": [
+  {
+   "title": "Your gas bill",
+   "caption": "You owe £81, and they want a reading.",
+   "say": "Your gas bill says you owe eighty one pounds, and it asks you for a meter reading.",
+   "picture": {
+    "type": "title",
+    "text": "GAS BILL",
+    "sub": "You owe £81"
+   }
+  },
+  {
+   "title": "It arrives",
+   "caption": "The bill covers three months.",
+   "say": "Every three months, the gas company sends you a bill for the gas you used.",
+   "picture": {
+    "type": "stage",
+    "place": "street",
+    "things": [
+     {
+      "id": "home",
+      "is": "house",
+      "spot": "left",
+      "label": "Your home"
+     },
+     {
+      "id": "meter",
+      "is": "gas-meter",
+      "spot": "middle"
+     },
+     {
+      "id": "gas",
+      "is": "bank",
+      "spot": "right",
+      "label": "Gas company"
+     },
+     {
+      "id": "reelie",
+      "is": "reelie",
+      "spot": "far-right"
+     }
+    ],
+    "moves": [
+     {
+      "do": "flow",
+      "from": "gas",
+      "to": "home",
+      "cue": "gas you used"
+     },
+     {
+      "do": "send",
+      "what": "bill",
+      "from": "gas",
+      "to": "home",
+      "cue": "sends you a bill"
+     }
+    ]
+   }
+  },
+  {
+   "title": "You owe",
+   "caption": "You paid less than you used.",
+   "say": "You paid a hundred and eighty pounds over the three months, but used more gas than that covered.",
+   "picture": {
+    "type": "stage",
+    "place": "street",
+    "things": [
+     {
+      "id": "home",
+      "is": "house",
+      "spot": "left",
+      "label": "Your home"
+     },
+     {
+      "id": "gas",
+      "is": "bank",
+      "spot": "right",
+      "label": "Gas company"
+     }
+    ],
+    "moves": [
+     {
+      "do": "send",
+      "what": "banknote",
+      "from": "home",
+      "to": "gas",
+      "again": true,
+      "cue": "You paid"
+     },
+     {
+      "do": "count",
+      "on": "home",
+      "to": 81,
+      "before": "£",
+      "cue": "used more gas"
+     }
+    ]
+   }
+  },
+  {
+   "title": "The lines",
+   "caption": "What makes up the bill.",
+   "say": "The gas came to two hundred and twenty, the standing charge to twenty nine, and VAT to twelve.",
+   "picture": {
+    "type": "table",
+    "columns": [
+     "What",
+     "Cost"
+    ],
+    "rows": [
+     [
+      "Gas",
+      "£219.91"
+     ],
+     [
+      "Standing charge",
+      "£28.80"
+     ],
+     [
+      "VAT",
+      "£12.44"
+     ]
+    ]
+   }
+  },
+  {
+   "title": "Read the meter",
+   "caption": "Send a real reading by 20 November.",
+   "say": "The reading was a guess. Send them a real one by the twentieth, and the bill is put right.",
+   "picture": {
+    "type": "stage",
+    "place": "home",
+    "things": [
+     {
+      "id": "you",
+      "is": "woman",
+      "spot": "left",
+      "label": "You"
+     },
+     {
+      "id": "meter",
+      "is": "gas-meter",
+      "spot": "middle"
+     },
+     {
+      "id": "phone",
+      "is": "phone",
+      "spot": "right",
+      "up": true
+     },
+     {
+      "id": "gas",
+      "is": "bank",
+      "spot": "far-right",
+      "label": "Gas company"
+     }
+    ],
+    "moves": [
+     {
+      "do": "mark",
+      "on": "meter",
+      "with": "question",
+      "cue": "was a guess"
+     },
+     {
+      "do": "send",
+      "what": "document",
+      "from": "you",
+      "to": "gas",
+      "cue": "Send them a real one"
+     },
+     {
+      "do": "mark",
+      "on": "gas",
+      "with": "tick",
+      "cue": "put right"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Talk to them",
+   "caption": "Hard to pay? Ring them.",
+   "say": "Finding it hard to pay? Ring them. They can spread the cost, so don't wait.",
+   "picture": {
+    "type": "stage",
+    "place": "home",
+    "things": [
+     {
+      "id": "reelie",
+      "is": "reelie",
+      "spot": "far-left"
+     },
+     {
+      "id": "you",
+      "is": "woman",
+      "spot": "left",
+      "label": "You"
+     },
+     {
+      "id": "gas",
+      "is": "woman",
+      "wears": "suit",
+      "spot": "far-right",
+      "label": "Gas company"
+     }
+    ],
+    "moves": [
+     {
+      "do": "wave",
+      "from": "you",
+      "to": "gas",
+      "cue": "Ring them"
+     },
+     {
+      "do": "say",
+      "who": "gas",
+      "text": "We can help",
+      "cue": "spread the cost"
+     },
+     {
+      "do": "say",
+      "who": "reelie",
+      "text": "Don't wait!",
+      "cue": "don't wait"
+     }
+    ]
+   }
+  }
+ ]
+}
