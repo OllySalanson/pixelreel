@@ -1,0 +1,148 @@
+{
+  "engine": "pocket",
+  "voice": "peter_yearsley",
+  "clips": [
+    {
+      "text": "A letter from the police. Your car did thirty eight, in a thirty.",
+      "file": "afff2e73335cb024.mp3",
+      "seconds": 4.72,
+      "said": [
+        0.23,
+        0.3,
+        0.6,
+        0.8,
+        0.96,
+        2.55,
+        2.78,
+        2.96,
+        3.14,
+        3.47,
+        3.93,
+        4.06,
+        4.14
+      ]
+    },
+    {
+      "text": "And it only asks one thing. Who was driving?",
+      "file": "1f205e45ce0da624.mp3",
+      "seconds": 3.36,
+      "said": [
+        0.21,
+        0.43,
+        0.58,
+        0.86,
+        1.14,
+        1.35,
+        2.36,
+        2.54,
+        2.72
+      ]
+    },
+    {
+      "text": "So write the driver's name on the form, and sign it. The real name. No blaming the cat.",
+      "file": "fc50fc1eddb85ad9.mp3",
+      "seconds": 5.6,
+      "said": [
+        0.25,
+        0.37,
+        0.61,
+        0.78,
+        1.16,
+        1.36,
+        1.48,
+        1.64,
+        2,
+        2.16,
+        2.36,
+        3.1,
+        3.26,
+        3.47,
+        4.41,
+        4.55,
+        4.94,
+        5.13
+      ]
+    },
+    {
+      "text": "He'd pay a hundred pounds, and get three points, at least. Or, if he's lucky, a course. He'd have his paw up all day.",
+      "file": "dfa57999ffd6c8fd.mp3",
+      "seconds": 7.76,
+      "said": [
+        0.26,
+        0.51,
+        0.71,
+        0.8,
+        1.22,
+        1.72,
+        1.89,
+        2.06,
+        2.33,
+        3.18,
+        3.28,
+        3.97,
+        4.4,
+        4.59,
+        4.91,
+        6.19,
+        6.27,
+        6.72,
+        6.87,
+        7.01,
+        7.13,
+        7.25,
+        7.33,
+        7.44
+      ]
+    },
+    {
+      "text": "He tried hiding it in a drawer. But it has to go back in twenty eight days, or it could end up in court.",
+      "file": "af10264077a4f8c3.mp3",
+      "seconds": 6.08,
+      "said": [
+        0.34,
+        0.47,
+        0.75,
+        1.08,
+        1.21,
+        1.34,
+        1.42,
+        2.61,
+        2.79,
+        2.92,
+        3.1,
+        3.23,
+        3.36,
+        3.59,
+        3.72,
+        4.05,
+        4.33,
+        4.7,
+        4.81,
+        4.93,
+        5.17,
+        5.33,
+        5.44,
+        5.56
+      ]
+    },
+    {
+      "text": "So he owned up, and posted it. And now, the cat drives.",
+      "file": "4b22efc99fc9a922.mp3",
+      "seconds": 4.56,
+      "said": [
+        0.25,
+        0.37,
+        0.49,
+        0.76,
+        1.15,
+        1.32,
+        1.64,
+        2.63,
+        2.88,
+        3.33,
+        3.58,
+        3.83
+      ]
+    }
+  ]
+}
