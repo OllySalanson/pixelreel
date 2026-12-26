@@ -4,9 +4,9 @@
  "transition": "cut",
  "scenes": [
   {
-   "title": "A reminder",
-   "caption": "You missed £160.",
-   "say": "Council Tax. You missed a payment. A hundred and sixty pounds.",
+   "title": "The snail's letter",
+   "caption": "He missed £160.",
+   "say": "The snail got a letter. Council Tax. He'd missed a payment. A hundred and sixty pounds.",
    "picture": {
     "type": "drawn",
     "colours": [
@@ -120,8 +120,8 @@
   },
   {
    "title": "Seven days",
-   "caption": "7 days to pay it.",
-   "say": "You have seven days to pay it. Seven.",
+   "caption": "7 days, or all £1,600.",
+   "say": "He had seven days to pay it, or they'd want the whole year's. Sixteen hundred pounds.",
    "picture": {
     "type": "drawn",
     "colours": [
@@ -238,9 +238,9 @@
    }
   },
   {
-   "title": "The whole year",
-   "caption": "Then it's the whole £1,600.",
-   "say": "Miss that, and they'll want the whole year's. Sixteen hundred pounds, all in one go.",
+   "title": "From home",
+   "caption": "So he rang them.",
+   "say": "But the number was on the letter. So he rang them, from home. They kept him on hold an hour. For a snail, that's quick.",
    "picture": {
     "type": "drawn",
     "colours": [
@@ -374,9 +374,9 @@
    }
   },
   {
-   "title": "From home",
-   "caption": "Ring them, from home.",
-   "say": "But you don't have to go anywhere. The number's on the letter. Just ring them, from home.",
+   "title": "Money tight?",
+   "caption": "Ask for 12 months.",
+   "say": "Money tight? Ask to pay over twelve months, not ten. It's less each time.",
    "picture": {
     "type": "drawn",
     "colours": [
@@ -509,9 +509,9 @@
    }
   },
   {
-   "title": "What to ask",
-   "caption": "Ask for longer, or 25% off.",
-   "say": "Money tight? Ask to pay over twelve months, not ten. Live on your own? Ask for a quarter off.",
+   "title": "On your own?",
+   "caption": "Ask for 25% off.",
+   "say": "Live on your own? Ask for a quarter off. For him, that's four hundred pounds.",
    "picture": {
     "type": "drawn",
     "colours": [

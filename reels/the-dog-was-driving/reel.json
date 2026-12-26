@@ -417,9 +417,9 @@
    }
   },
   {
-   "title": "Or a course",
+   "title": "The cost",
    "caption": "£100 and 3 points. Or a course.",
-   "say": "It's a hundred pounds and three points, at least. Or, they might offer you a course instead.",
+   "say": "That's a hundred pounds and three points, at least. Or maybe a course, if you've not done one in three years.",
    "picture": {
     "type": "drawn",
     "colours": [
@@ -566,9 +566,9 @@
    }
   },
   {
-   "title": "28 days",
-   "caption": "Send it back in 28 days.",
-   "say": "But send it back within twenty eight days. Leave it in a drawer, and you could end up in court.",
+   "title": "The drawer",
+   "caption": "28 days. Then maybe court.",
+   "say": "He tried hiding it in a drawer. But it has to go back in twenty eight days, or it could end up in court.",
    "picture": {
     "type": "drawn",
     "colours": [
@@ -711,9 +711,9 @@
    }
   },
   {
-   "title": "Send it back",
-   "caption": "Say who. Send it back.",
-   "say": "So, say who was driving, and send it back. And next time, he goes in the back.",
+   "title": "Post it",
+   "caption": "Own up, and post it.",
+   "say": "So he owned up, and posted it. And now, the cat drives.",
    "picture": {
     "type": "drawn",
     "colours": [

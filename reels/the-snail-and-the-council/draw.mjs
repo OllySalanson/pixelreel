@@ -58,10 +58,10 @@ function bell(px, x, y, c = K) { px.rect(x, y, 9, 2, c); px.rect(x, y + 2, 3, 3,
 /** Somebody's pen, round a thing on a letter: k of the way round. */
 function ring(px, x, y, rx, ry, k, c = RED) { if (k > 0) for (let a = 0; a < k * 6.6; a += 0.02) for (const s of [0, 1]) px.set(Math.round(x + Math.cos(a - 2) * (rx + s * 0.8 + a * 0.15)), Math.round(y + Math.sin(a - 2) * (ry + s * 0.8)), c); }
 /** The letter, big, its top left at x, y. */
-function reminder(px, x, y, { w = 72, h = 35, days = true, number = false, marks = [0, 0, 0] } = {}) {
+function reminder(px, x, y, { w = 72, h = 35, days = true, number = false, marks = [0, 0, 0], his = false } = {}) {
   px.outlined(() => px.rect(x, y, w, h, CREAM)); px.rect(x + w - 2, y, 2, h, '#dfd3bd'); px.rect(x, y, w, 10, GREEN); px.rect(x, y, w, 1, GREEN1);
   [[11, 11], [22, 11], [34, 8]].forEach(([a, b], i) => px.rect(x + 1, y + a, (w - 4) * marks[i], b, YEL));   // somebody's yellow pen, along what matters
-  words(px, 'COUNCIL TAX', x + w / 2, y + 2, WH, { middle: true }); words(px, '£160 MISSED', x + w / 2, y + 13, RED, { middle: true });
+  words(px, 'COUNCIL TAX', x + w / 2, y + 2, WH, { middle: true }); if (his) words(px, 'MR SNAIL', x + w / 2, y + 13, K, { middle: true }); words(px, '£160 MISSED', x + w / 2, y + (his ? 24 : 13), RED, { middle: true });
   if (days) words(px, '7 DAYS LEFT', x + w / 2, y + 24, K, { middle: true });
   if (number) { bell(px, x + 7, y + 36); for (const [a, n] of [[20, 4], [36, 3], [48, 4]]) for (let i = 0; i < n; i++) px.rect(x + a + i * 3, y + 36, 2, 4, '#5b6472'); }
 }
@@ -74,7 +74,7 @@ function lands(px, sec, at) {
   if (sec < HIT) {
     if (sec > 0.12) px.ellipse(56, 52, 14 + 20 * fell, 2, GRASS3);
     snail(px, 54, 51, 1, { smoke: sec, look: sec > 0.36 ? [0, -1] : [1, 0], mood: sec > 0.36 ? 'oh' : 'smile' });
-    reminder(px, X, y); return;
+    reminder(px, X, y, { his: true, days: false }); return;
   }
   // under it: only his eyes come out
   const one = at(1.05, 1.3), two = at(1.4, 1.65), top = y0 + shake, read = sec > 2.55 && sec < 3.9, sag = at(4.2, 4.6), alarm = sec > 2.1 && sec < 2.55;
@@ -85,22 +85,20 @@ function lands(px, sec, at) {
     const q = sec < 2.1 ? (k ? -1 : 1) : 0, sweep = read ? ((sec - 2.55) * 1.6) % 1 * 2 - 1 : 0; px.ellipse(ex + (read ? sweep * 2 : q * 2), ey + (read || sag ? 1.6 : 0), 1.4, 1.6, K);
     if (sag > 0.4) { px.ellipse(ex, ey - 3, r, 1.6, SKIN); px.line(ex - r, ey - 1, ex + r, ey - 1, K); }
   };
-  if (sag < 0.5) { eye(47, one, 0); eye(61, two, 1); } reminder(px, X, top); if (sag >= 0.5) { eye(47, one, 0); eye(61, two, 1); }
+  if (sag < 0.5) { eye(47, one, 0); eye(61, two, 1); } reminder(px, X, top, { his: true, days: false }); if (sag >= 0.5) { eye(47, one, 0); eye(61, two, 1); }
   if (sec < HIT + 0.45) { const k = (sec - HIT) / 0.45; for (const [s, a] of [[-1, 0], [1, 0], [-1, 1], [1, 1]]) px.ellipse(57 + s * (36 + k * 13 + a * 4), 51 - a * 5 - k * 4, 3.4 * (1 - k) + 1, 2.6 * (1 - k) + 1, '#e9e2cf'); }
 }
 
-function setsOff(px, sec, at) {
-  // the wind up of somebody very fast, and then a snail
-  const wind = sec > 2.1 && sec < 3.05, go = Math.max(0, sec - 3.05), x = 34 - (sec > 2.1 ? (wind ? 5 * at(2.1, 2.3) : 5 * (1 - at(3.05, 3.2))) : 0) + go * 1.5, buzz = wind ? [0, 1, 0, -1][Math.floor(sec * 24) % 4] : 0;
+/** When, in "He had seven days to pay it, or they'd want the whole year's. Sixteen hundred pounds", the race is on, and the last two are said. */
+const YEAR = { off: 1.75, whole: 2.6, pounds: 3.8 };
+function race(px, sec) { (sec < YEAR.off ? sevenDays : days)(px, sec); }
+function sevenDays(px, sec) {
+  // seven of them, one by one, and then the wind up of somebody very fast
+  const wind = sec > 1.05, x = 34 - (wind ? 5 * clamp((sec - 1.05) / 0.2) : 0), buzz = wind ? [0, 1, 0, -1][Math.floor(sec * 24) % 4] : 0;
   lawn(px, sec); daisy(px, 72, 53, 9);
-  if (sec > 1.95) { const up = 52 * (1 - at(1.95, 2.15)); px.outlined(() => { px.rect(94, 14 + up, 4, 40, '#9a6a3e'); }); px.rect(94, 14 + up, 1, 40, '#bd8a58'); px.outlined(() => px.poly([[58, 4 + up], [96, 4 + up], [104, 10 + up], [96, 16 + up], [58, 16 + up]], '#fff0c8')); words(px, 'COUNCIL', 79, 7 + up, K, { middle: true }); }
-  px.rect(0, 50, 107, 11, GRASS); px.rect(0, 50, 107, 1, GRASS1); for (let i = 0; i < 14; i++) px.rect((i * 23) % 107, 53 + (i * 5) % 7, 3, 1, i % 2 ? GRASS1 : GRASS2);
-  if (sec < 1.95) for (let i = 0; i < 7; i++) {   // seven of them, one by one
-    const g = clamp((sec - 0.36 - i * 0.075) / 0.12); if (g <= 0) continue; const a = 5 + i * 14, y = 3 - 3 * Math.sin(g * Math.PI); px.outlined(() => px.rect(a, y, 12, 12, WH)); px.rect(a, y, 12, 3, RED); words(px, String(i + 1), a + 6.5, y + 4, K, { middle: true });
-  }
-  snail(px, x + buzz, 52, 1, { smoke: sec < 1.95 ? null : sec, stretch: sec > 3.05 ? Math.round(1 + Math.sin(go * 5)) : 0, lean: wind ? -3 : 0, back: wind ? 1 : 0, look: sec < 1.5 ? [0.4, -1] : sec < 4.3 ? [1, 0] : [0, 0], mood: wind ? 'grit' : sec < 0.6 ? 'flat' : sec < 2.1 ? 'oh' : sec < 4.3 ? 'grit' : 'flat', wide: sec > 0.7 && sec < 1.95 ? 1.2 : 1, lid: sec > 4.3 ? 0.9 : 0 });
+  for (let i = 0; i < 7; i++) { const g = clamp((sec - 0.3 - i * 0.075) / 0.12); if (g <= 0) continue; const a = 5 + i * 14, y = 3 - 3 * Math.sin(g * Math.PI); px.outlined(() => px.rect(a, y, 12, 12, WH)); px.rect(a, y, 12, 3, RED); words(px, String(i + 1), a + 6.5, y + 4, K, { middle: true }); }
+  snail(px, x + buzz, 52, 1, { lean: wind ? -3 : 0, back: wind ? 1 : 0, look: wind ? [1, 0] : [0.4, -1], mood: wind ? 'grit' : sec < 0.45 ? 'flat' : 'oh', wide: sec > 0.5 && !wind ? 1.2 : 1 });
   if (wind) { for (let i = 0; i < 5; i++) { const u = (sec * 3 + i / 5) % 1; px.ellipse(x - 17 - u * 13, 50 - u * 9 - (i % 2) * 3, 1.5 + u * 4, 1.5 + u * 3.4, i % 2 ? '#f0ead8' : '#fffaf0'); } stars(px, [[2, 24, 10, 24], [0, 31, 7, 31]]); }
-  if (sec > 3.3) px.label('Top speed', 33, 5);
 }
 
 const COIN = '#f5b82e', COIN1 = '#ffe07a', COIN2 = '#b97a12';
@@ -110,48 +108,51 @@ function tortoise(px, x, sec) {
   px.outlined(() => { px.ellipse(x, 48, 10, 8, '#5f9a4a'); px.rect(x - 11, 50, 23, 3, '#a9c46a'); px.ellipse(x + 14, 45, 4, 3.4, '#a9c46a'); for (const s of [-7, 6]) px.rect(x + s + Math.round(Math.sin(sec * 14 + s) * 1.5), 52, 4, 4, '#a9c46a'); });
   for (const [a, b] of [[-4, 45], [3, 44], [0, 49]]) px.ellipse(x + a, b, 2, 1.6, '#86bd62'); px.rect(x + 15, 43, 2, 2, K); px.line(x + 15, 47, x + 17, 47, K); px.outlined(() => px.rect(x - 4, 37, 9, 5, '#8a5a34')); px.rect(x - 1, 36, 3, 1, K);
 }
-/** When "the whole year's" and "Sixteen hundred pounds" are said, in seconds. */
-const YEAR = { whole: 1.6, pounds: 3.0 };
-function days(px, sec) {
-  // the days go over his head, and behind him it adds up
-  const day = Math.min(6, 1 + Math.floor(sec / 0.62)), part = sec < 3.72 ? (sec / 0.62) % 1 : 0.35, x = 52 + sec * 2.1;
+function days(px, all) {
+  // off he goes, at top speed; the days go over his head, and behind him it adds up
+  const sec = all - YEAR.off, { whole, pounds } = YEAR, day = Math.min(6, 1 + Math.floor(sec / 0.52)), part = sec < 3.12 ? (sec / 0.52) % 1 : 0.35, x = 54 + sec * 2.1;
   lawn(px, sec, { dx: 0 });
   px.rect(0, 0, 107, 14, SKY); px.rect(0, 14, 107, 1, SKY);
   if (part < 0.72) { const u = part / 0.72, sx = 40 + u * 66, sy = 13 - Math.sin(u * Math.PI) * 6; px.outlined(() => px.ellipse(sx, sy, 5, 5, YEL), '#f0a72e'); } else { const u = (part - 0.72) / 0.28, sx = 40 + u * 66, sy = 13 - Math.sin(u * Math.PI) * 6; px.ellipse(sx, sy, 4, 4, '#eef0ff'); px.ellipse(sx + 2, sy - 1, 3.4, 3.4, SKY); }
   daisy(px, 76, 53, 11);
   // the whole year, coin on coin
-  const n = sec < 1 ? 0 : Math.min(12, Math.floor((sec - 1) / 0.165) + 1);
-  for (let i = 0; i < n; i++) { const t0 = 1 + i * 0.165, f = clamp((sec - t0) / 0.14), rest = 50 - i * 4, lurch = Math.round(Math.sin(sec * 5 + i * 0.25) * i * 0.16); coin(px, 5 + (i % 3) - 1 + lurch, -6 + (rest + 6) * f * f, 17); }
+  const from = whole - YEAR.off - 0.2, step = (pounds - whole) / 13, n = sec < from ? 0 : Math.min(12, Math.floor((sec - from) / step) + 1);
+  for (let i = 0; i < n; i++) { const t0 = from + i * step, f = clamp((sec - t0) / 0.14), rest = 50 - i * 4, lurch = Math.round(Math.sin(sec * 5 + i * 0.25) * i * 0.16); coin(px, 5 + (i % 3) - 1 + lurch, -6 + (rest + 6) * f * f, 17); }
   // everybody goes by him
-  const lady = 20 + sec * 46, tort = -30 + (sec - 1.7) * 46;
-  if (sec > 1.7) tortoise(px, tort, sec);
-  snail(px, x, 52, 1, { smoke: sec, stretch: Math.round(1 + Math.sin(sec * 6)), look: sec > 3.1 ? [1, 0] : sec > 1.05 && sec < 2.5 ? [-1, 0] : [1, 0], mood: 'grit', wide: sec > 1.05 && sec < 2.5 ? 1.2 : 1 });
+  const lady = 20 + sec * 46, tort = -30 + (sec - 0.9) * 46;
+  if (sec > 0.9) tortoise(px, tort, sec);
+  snail(px, x, 52, 1, { smoke: sec, stretch: Math.round(1 + Math.sin(sec * 6)), look: sec > 3.1 ? [1, 0] : sec > from + 0.1 && sec < from + 1.5 ? [-1, 0] : [1, 0], mood: 'grit', wide: sec > from + 0.1 && sec < from + 1.5 ? 1.2 : 1 });
   for (let i = 0; i < 2; i++) { const u = (sec * 1.6 + i / 2) % 1; px.rect(x + 9 - u * 6, 30 - u * 5 + i * 3, 1, 2, '#4aa3e0'); }
   if (sec < 2) { px.outlined(() => { px.ellipse(lady, 55, 4, 3, RED); }); px.rect(lady - 1, 53, 1, 5, K); px.rect(lady - 3, 54, 1, 1, K); px.rect(lady + 1, 55, 1, 1, K); px.ellipse(lady + 4, 55, 1.4, 1.6, K); }
   px.outlined(() => px.rect(30, 1, 35, 11, WH)); px.rect(30, 1, 35, 2, RED); words(px, `DAY ${day}`, 48, 4, K, { middle: true });
-  if (sec > YEAR.whole) px.label('The whole year', 25, 56);
-  if (sec > YEAR.pounds) { const up = sec < YEAR.pounds + 0.12 ? 2 : 0; px.outlined(() => px.poly([[1, 27 - up], [40, 25 - up], [41, 37 - up], [2, 39 - up]], YEL)); words(px, '£1,600', 21, 29 - up, RED2, { middle: true }); }
+  if (all > whole) px.label('The whole year', 25, 56);
+  if (all > pounds) { const up = all < pounds + 0.12 ? 2 : 0; px.outlined(() => px.poly([[1, 27 - up], [40, 25 - up], [41, 37 - up], [2, 39 - up]], YEL)); words(px, '£1,600', 21, 29 - up, RED2, { middle: true }); }
 }
 
 /** An old telephone's handset, its middle at x, y. */
 function handset(px, x, y, z = 1) { px.outlined(() => { px.rect(x - 9 * z, y - 2 * z, 18 * z, 4 * z, RED); px.rect(x - 11 * z, y - 1 * z, 6 * z, 7 * z, RED); px.rect(x + 5 * z, y - 1 * z, 6 * z, 7 * z, RED); }); px.rect(x - 8 * z, y - 2 * z, 16 * z, 1, RED1); px.rect(x - 10 * z, y + 5 * z, 4 * z, 1, RED2); px.rect(x + 6 * z, y + 5 * z, 4 * z, 1, RED2); }
-/** When he is told he need not go, where the number is, and to ring it, in seconds. */
-const RING = { stop: 0.6, letter: 1.9, number: 2.4, ring: 3.35, home: 4.1 };
+/** When the number, the ringing, home, being on hold, the hour and how quick that is are said, in seconds. */
+const RING = { number: 0.55, letter: 1.3, ring: 2.2, home: 2.8, hold: 3.8, hour: 4.7, quick: 6.2 };
 function fromHome(px, sec, at) {
-  // he stops, reads the number, and then it dawns on him: he has a telephone, in his own house, which is on his back
-  const { stop, letter, number, ring: call, home } = RING, x = 40, y = 57, open = at(call + 0.1, call + 0.3), out = at(call + 0.3, call + 0.75), up = at(letter - 0.3, letter) * (1 - at(call + 0.35, call + 0.6));
+  // he reads the number, and then it dawns on him: he has a telephone, in his own house, which is on his back
+  const { number, letter, ring: call, home, hold, hour, quick } = RING, x = 40, y = 57, dawns = letter + 0.45, open = at(call - 0.05, call + 0.15), out = at(call + 0.15, call + 0.55), up = at(number - 0.45, number - 0.1) * (1 - at(call + 0.15, call + 0.4));
   lawn(px, sec, { y: 56 });
-  const look = sec < stop ? [1, 0] : sec < letter - 0.2 ? [0, 0] : sec < number + 0.45 ? [1, 0.4] : sec < call + 0.4 ? [-1, 0.5] : sec < home + 0.2 ? [0, -1] : sec < home + 0.6 ? [0, 0] : [0, 0];
-  snail(px, x, y, 1.32, { smoke: sec + 3, look, mood: sec < stop ? 'grit' : sec < letter ? 'flat' : sec < number + 0.5 ? 'flat' : sec < call + 0.4 ? 'oh' : sec > home + 0.9 ? 'smile' : 'flat', door: open, wide: sec > number + 0.45 && sec < call + 0.5 ? 1.15 : 1, back: 0.5 * at(number + 0.45, number + 0.65) * (1 - at(call + 0.4, call + 0.6)), lid: sec > home + 0.1 && sec < home + 0.9 ? 0.95 : 0 });
+  const look = sec < 0.2 ? [0, 0] : sec < dawns ? [1, 0.4] : sec < call + 0.25 ? [-1, 0.5] : sec < home + 0.3 ? [0, -1] : sec < hold ? [0, 0] : sec < quick - 0.4 ? [1, -0.3] : [0, 0];
+  snail(px, x, y, 1.32, { smoke: sec + 3, look, mood: sec < dawns ? 'flat' : sec < call + 0.2 ? 'oh' : sec < quick - 0.1 ? 'flat' : 'smile', door: open, wide: sec > dawns && sec < call + 0.3 ? 1.15 : 1, back: 0.5 * at(dawns, dawns + 0.2) * (1 - at(call + 0.2, call + 0.4)), lid: sec > hold + 0.5 && sec < quick - 0.3 ? 0.6 : sec > quick + 0.7 && sec < quick + 0.9 ? 0.95 : 0 });
   if (up > 0) {   // the bottom of the letter, where the number is
     const lx = 72, ly = 61 - 44 * up; px.outlined(() => px.rect(lx, ly, 40, 50, CREAM)); px.rect(lx, ly, 40, 6, GREEN); px.rect(lx, ly, 40, 1, GREEN1); for (const k of [10, 13]) px.rect(lx + 4, ly + k, 27, 1, GREY);
-    bell(px, lx + 13, ly + 19); for (let i = 0; i < 9; i++) px.rect(lx + 5 + i * 3, ly + 27, 2, 4, '#5b6472'); ring(px, lx + 18, ly + 25, 16, 11, at(number - 0.1, number + 0.4));
+    bell(px, lx + 13, ly + 19); for (let i = 0; i < 9; i++) px.rect(lx + 5 + i * 3, ly + 27, 2, 4, '#5b6472'); ring(px, lx + 18, ly + 25, 16, 11, at(letter - 0.5, letter));
   }
   if (out > 0) {   // the telephone comes out of the front door, on its curly wire, to his ear
     const hx = 46 + 18 * out, hy = 44 - 14 * out + Math.sin(out * 3.1) * -5; let a = [44, 49]; for (let i = 1; i <= 16; i++) { const u = i / 16, b = [44 + (hx - 8 - 44) * u, 49 + (hy + 3 - 49) * u + Math.sin(u * 3.1) * 6 + (i % 2 ? 1.4 : -1.4)]; px.line(a[0], a[1], b[0], b[1], K); a = b; }
     handset(px, hx, hy, 0.9);
   }
-  if (sec > call + 0.5 && sec < home) px.label('Ring them', 88, 24); else if (sec >= home) px.label('From home', 88, 24);
+  if (sec > hold - 0.2) {   // on hold: their tune, and an hour of it
+    const g = at(hold - 0.2, hold), t = clamp((sec - hold) / (hour + 0.3 - hold)) * Math.PI * 2 - Math.PI / 2, cx = 91, cy = 24 - 40 * (1 - g); px.outlined(() => px.ellipse(cx, cy, 12, 12, WH)); for (let i = 0; i < 12; i++) px.set(Math.round(cx + Math.cos(i * Math.PI / 6) * 10), Math.round(cy + Math.sin(i * Math.PI / 6) * 10), GREY);
+    px.line(cx, cy, cx + Math.cos(t) * 9, cy + Math.sin(t) * 9, K); px.line(cx, cy, cx + Math.cos(t / 12 + 0.4) * 5, cy + Math.sin(t / 12 + 0.4) * 5, RED, 2);
+    if (sec < quick - 0.1) for (let i = 0; i < 3; i++) { const u = (sec * 0.5 + i / 3) % 1, nx = 74 + u * 10 + Math.sin(u * 9 + i) * 2, ny = 33 - u * 26; px.ellipse(nx, ny, 1.6, 1.2, K); px.rect(nx + 1, ny - 5, 1, 5, K); px.rect(nx + 1, ny - 5, 3, 1, K); }
+    px.label(sec < hour ? 'On hold' : 'An hour', 91, 40);
+  } else if (sec > home) px.label('From home', 88, 24);
 }
 
 /** Him at home, his house round him and so not on his back: facing left, in his dressing gown, on the telephone. */
@@ -165,8 +166,10 @@ function indoors(px, sec, { look = [0, 0], mood = 'smile', wide = 1, lid = 0 } =
   px.outlined(() => { px.rect(x + 4, y - 6, 5, 16, RED); px.rect(x - 1, y - 7, 9, 6, RED); px.rect(x - 1, y + 6, 9, 6, RED); }); px.rect(x + 8, y - 5, 1, 14, RED2); px.rect(x - 1, y - 7, 9, 1, RED1);
   let a = [x + 6, y + 11]; for (let i = 1; i < 9; i++) { const b = [x + 6 + i + (i % 2 ? 2 : -2), y + 11 + i * 2.2]; px.line(a[0], a[1], b[0], b[1], K); a = b; }
 }
-/** When he is told to ask, to pay over twelve; whether he is on his own, to ask again, and for a quarter off: in seconds. */
-const ASK = { ask: 1.36, twelve: 2.15, own: 4.1, again: 5.4, quarter: 5.95 };
+/** When he is told to ask, and to pay over twelve, in seconds. */
+const MONTHS = { ask: 1.2, twelve: 1.9 };
+/** When he is told to ask, for a quarter off, and what that is for him, in seconds. */
+const OWN = { again: 1.35, quarter: 1.8, sum: 3.9 };
 function room(px) {
   // inside his house: round, lit, and for one
   px.rect(0, 0, 107, 61, SHELL2); px.ellipse(53, 32, 62, 34, SHELL); px.ellipse(53, 33, 58, 31, '#f7dcae'); px.rect(0, 50, 107, 11, '#a8673c'); px.rect(0, 50, 107, 1, '#c98a55');
@@ -175,26 +178,26 @@ function room(px) {
 function money(px, sec, at) {
   room(px);
   // ten tall months become twelve shorter ones
-  const go = at(ASK.twelve, ASK.twelve + 0.6), n = go > 0.05 ? 12 : 10, w = go > 0.05 ? 5 : 6, x0 = 8;
+  const go = at(MONTHS.twelve, MONTHS.twelve + 0.6), n = go > 0.05 ? 12 : 10, w = go > 0.05 ? 5 : 6, x0 = 8;
   px.outlined(() => px.rect(5, 6, 68, 41, WH)); px.rect(5, 6, 68, 9, GREEN); px.rect(5, 6, 68, 1, GREEN1); words(px, go > 0.5 ? '12 MONTHS' : '10 MONTHS', 39, 7, WH, { middle: true });
   for (let i = 0; i < n; i++) { const h = go > 0.05 ? 26 - 5 * go : 26, up = i > 9 ? clamp(go * 1.6 - 0.3) : 1, x = x0 + i * (w + (go > 0.05 ? 0.35 : 0.4)), H = Math.round(h * up); if (H < 1) continue; px.rect(x, 45 - H, w - 1, H, COIN); px.rect(x, 45 - H, w - 1, 1, COIN1); px.rect(x + w - 2, 45 - H, 1, H, COIN2); }
   const relief = go > 0.6, tag = go > 0.5 ? '£133' : '£160'; px.outlined(() => px.poly([[22, 26], [56, 24], [57, 37], [23, 39]], YEL)); words(px, tag, 39.5, 28, go > 0.5 ? GREEN : RED2, { middle: true });
-  indoors(px, sec, { look: [-1, relief ? 0.5 : 0], mood: relief ? 'smile' : sec > ASK.ask && Math.floor(sec * 7) % 2 ? 'oh' : 'sad' });
-  px.label(sec < ASK.ask ? 'Money tight?' : 'Ask for longer', 39, 55);
+  indoors(px, sec, { look: [-1, relief ? 0.5 : 0], mood: relief ? 'smile' : sec > MONTHS.ask && Math.floor(sec * 7) % 2 ? 'oh' : 'sad' });
+  px.label(sec < MONTHS.ask ? 'Money tight?' : 'Ask for longer', 39, 55);
 }
 function alone(px, sec, at) {
-  room(px); const s = sec - ASK.own, cut = at(ASK.quarter - 0.3, ASK.quarter);
+  room(px); const s = sec, cut = at(OWN.quarter - 0.3, OWN.quarter);
   // one of everything
   px.outlined(() => px.rect(8, 15, 26, 2, '#8f5531')); px.outlined(() => px.rect(12, 9, 6, 6, '#5a9ad8')); px.rect(18, 10, 2, 1, K); px.rect(20, 10, 1, 4, K); px.rect(18, 13, 2, 1, K); px.outlined(() => px.rect(25, 8, 3, 7, GREEN1)); px.rect(26, 4, 1, 5, WH);
   px.line(3, 25, 40, 25, K); px.outlined(() => px.poly([[16, 26], [22, 26], [22, 35], [29, 37], [28, 41], [16, 40]], '#c65a8e')); for (const y of [29, 33]) px.rect(16, y, 6, 1, '#f0a5c6');
   px.outlined(() => { px.rect(5, 41, 6, 12, '#7a4bb0'); px.rect(5, 48, 20, 5, '#7a4bb0'); px.rect(6, 53, 2, 4, '#7a4bb0'); px.rect(22, 53, 2, 4, '#7a4bb0'); }); px.rect(6, 48, 18, 1, '#a67ad6');
   // the bill, and a quarter of it off
   const X = 42, Y = 5; px.outlined(() => { px.rect(X, Y, 34, 40, CREAM); }); px.rect(X, Y, 34, 8, GREEN); px.rect(X, Y, 34, 1, GREEN1); for (let i = 0; i < 9; i++) px.rect(X + 4, Y + 11 + i * 3, i % 3 === 2 ? 18 : 26, 1, GREY);
-  if (cut > 0) { px.rect(X + 17, Y + 20, 18, 21, '#f7dcae'); for (let i = 0; i < 10; i++) { px.set(X + 17, Y + 21 + i * 2, K); px.set(X + 18 + i * 2 - 1, Y + 20, K); } const f = clamp((sec - ASK.quarter - 0.1) / 0.5), dx = 2 * cut, dy = 2 * cut + 44 * f * f; if (Y + 20 + dy < 60) { px.outlined(() => px.rect(X + 18 + dx, Y + 21 + dy, 16, 19, CREAM)); for (let i = 0; i < 4; i++) px.rect(X + 21 + dx, Y + 24 + dy + i * 4, 10, 1, GREY); } }
-  indoors(px, sec, { look: cut > 0 ? [-1, cut === 1 && sec < ASK.quarter + 0.6 ? 1 : 0] : [Math.floor(s * 1.6) % 2 ? 0 : -1, s < 0.8 ? -0.5 : 0.4], mood: cut > 0 ? 'smile' : sec > ASK.again ? 'oh' : 'flat', wide: cut > 0 && sec < ASK.quarter + 0.6 ? 1.15 : 1, lid: 0 });
+  if (cut > 0) { px.rect(X + 17, Y + 20, 18, 21, '#f7dcae'); for (let i = 0; i < 10; i++) { px.set(X + 17, Y + 21 + i * 2, K); px.set(X + 18 + i * 2 - 1, Y + 20, K); } const f = clamp((sec - OWN.quarter - 0.1) / 0.5), dx = 2 * cut, dy = 2 * cut + 44 * f * f; if (Y + 20 + dy < 60) { px.outlined(() => px.rect(X + 18 + dx, Y + 21 + dy, 16, 19, CREAM)); for (let i = 0; i < 4; i++) px.rect(X + 21 + dx, Y + 24 + dy + i * 4, 10, 1, GREY); } }
+  indoors(px, sec, { look: cut > 0 ? [-1, cut === 1 && sec < OWN.quarter + 0.6 ? 1 : 0] : [Math.floor(s * 1.6) % 2 ? 0 : -1, s < 0.8 ? -0.5 : 0.4], mood: cut > 0 ? 'smile' : sec > OWN.again ? 'oh' : 'flat', wide: cut > 0 && sec < OWN.quarter + 0.6 ? 1.15 : 1, lid: 0 });
   words(px, cut === 1 ? '£1200' : '£1600', X + 17.5, Y + 1.2, WH, { small: true, middle: true });
-  if (sec > ASK.quarter + 0.45) { px.outlined(() => px.poly([[X - 9, Y + 13], [X + 33, Y + 11], [X + 34, Y + 23], [X - 8, Y + 25]], YEL)); words(px, '25% OFF', X + 13, Y + 15, RED2, { middle: true }); }
-  px.label(sec < ASK.again ? 'Live on your own?' : sec < ASK.quarter ? 'Ask' : 'A quarter off', 51, 56);
+  if (sec > OWN.quarter + 0.45) { px.outlined(() => px.poly([[X - 9, Y + 13], [X + 33, Y + 11], [X + 34, Y + 23], [X - 8, Y + 25]], YEL)); words(px, sec > OWN.sum ? '£400' : '25% OFF', X + 13, Y + 15, sec > OWN.sum ? GREEN : RED2, { middle: true }); }
+  px.label(sec < OWN.again ? 'Live on your own?' : sec < OWN.quarter ? 'Ask' : sec < OWN.sum ? 'A quarter off' : 'Off his bill', 51, 56);
 }
 
 const SLUG = '#a8b36a', SLUG1 = '#c6d088', SLUG2 = '#7f8a4a';
@@ -227,5 +230,5 @@ function last(px, sec, at) {
 
 export function draw(scene, t, px) {
   const sec = px.seconds, at = (a, b) => { const k = clamp((sec - a) / (b - a)); return k * k * (3 - 2 * k); };
-  if (scene === 4) (sec < ASK.own ? money : alone)(px, sec, at); else [lands, setsOff, days, fromHome, null, last][scene](px, sec, at);
+  [lands, race, fromHome, money, alone, last][scene](px, sec, at);
 }
