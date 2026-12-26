@@ -93,6 +93,11 @@ describe('the film on the first screen', () => {
     assert.match(css, /:is\(\.ff-says, \.ff-room > span\) \{/, 'in the same letters');
   });
 
+  it('gives way to the box where letters are bigger, wider or OpenDyslexic, so its key is on a phone\'s first screen', () => {
+    assert.match(css, /\n:root:is\(\[data-size="2"\], \[data-size="3"\], \[data-space="2"\], \[data-space="3"\]\) \.ff \{ --rest: 31rem; --least: 5rem; \}/);
+    assert.match(css, /\n@media \(max-width: 30rem\) and \(max-height: 50rem\) \{ :root\[data-font="opendyslexic"\] \.ff \{ display: none; \} \}/);
+  });
+
   it('gives a browser with no nested styles the plain page, and not half of this one', () => {
     assert.match(css, /\n\.ff \{ display: none; \}\n@supports selector\(&\) \{ \.ff \{ display: block; \} \}\n/, 'on an iPhone that stops at iOS 15 the film stood over the box, which began at 630 of 553');
     // Firefox 115, the last for Windows 7: a column for the film and none for the words had them down the page a letter to a line

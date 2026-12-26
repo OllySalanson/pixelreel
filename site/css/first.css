@@ -67,7 +67,7 @@ html:not([data-scripts]) :is(.ff-press, .ff-hold) { display: none; }
   .ff-hold::before { left: 0.4rem; bottom: 0.4rem; width: 1.8rem; height: 1.8rem; }
   .ff-from { left: -0.5rem; top: -0.75rem; width: 3.6rem; height: 3.4rem; }
   /* as large as leaves the box and its key on the first screen: on a short one its sides are dark, as a cinema's are */
-  .ff-frame { width: min(100%, max(var(--least, 8.5rem), var(--tall) - 27rem) * 16 / 9); }
+  .ff-frame { width: min(100%, max(var(--least, 8.5rem), var(--tall) - var(--rest, 27rem)) * 16 / 9); }
   .hero-in > .hero-words { padding-right: 11rem; }
   :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] { row-gap: 0; }
   :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] > .hero-lead { margin-bottom: 0.5rem; }
@@ -88,6 +88,10 @@ html:not([data-scripts]) :is(.ff-press, .ff-hold) { display: none; }
     }
   }
 }
+/* bigger or wider letters make the box taller, so the film gives way to it */
+:root:is([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"]) .ff { --rest: 31rem; --least: 5rem; }
+/* OpenDyslexic's letters are so wide that a phone with its browser's bars on has room for the box alone: the key ended up to 239 pixels under the screen */
+@media (max-width: 30rem) and (max-height: 50rem) { :root[data-font="opendyslexic"] .ff { display: none; } }
 @media (max-width: 25rem) and (max-height: 38rem) { :root[data-size="3"] .ff { display: none; } }   /* a small phone with the biggest letters has room for the box alone */
 /* a screen wider than it is tall and still no computer (a phone or a small tablet on its side, a laptop with the biggest letters): beside the box here too, or the two of them were more than the first screen */
 @media (min-width: 40rem) and (min-aspect-ratio: 1/1) {
