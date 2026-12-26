@@ -89,7 +89,7 @@ async function onThePage({ calm = false, late = 0, still = false } = {}) {
   let clock = 1000 + late, seen = null, dialog = null;
   const face = Object.assign(fakeContext(), { clearRect: () => eyes.clear(), fillRect(x, y, w, h) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) eyes.set(`${i},${j}`, this.fillStyle); } });
   const node = (name, more = {}) => ({
-    name, dataset: {}, style: {}, textContent: '', toggleAttribute() {}, setAttribute: (mark, said) => { marks.set(`${name} ${mark}`, String(said)); }, addEventListener: (type, fn) => { heard.set(`${name} ${type}`, fn); },
+    name, dataset: {}, style: {}, textContent: '', toggleAttribute: (mark, on) => { marks.set(`${name} ${mark}`, on); }, setAttribute: (mark, said) => { marks.set(`${name} ${mark}`, String(said)); }, addEventListener: (type, fn) => { heard.set(`${name} ${type}`, fn); },
     offsetHeight: 225, get offsetWidth() { return name === 'film' && !('on' in holder.dataset) ? 0 : 400; }, getBoundingClientRect: () => ({ left: 900, top: 40, width: 62, height: 66 }), getContext: () => (name === 'reelie' ? face : Object.assign(fakeContext(), { rect() {}, clip() {}, clearRect: () => { drew.push(clock); } })), ...more
   });
   let holder = null;
@@ -147,6 +147,14 @@ describe('the film as it goes round', () => {
   it('goes on from its end at once where that picture had come to it', () => page({ late: 30_000 }, (it) => {
     it.to(30_200); assert.deepEqual([it.says.textContent, it.holder.dataset.on], [captions[0], '']);
     it.to(30_000 + sceneOne - BAKED_MS + 200); assert.equal(it.says.textContent, captions[1]);
+  }));
+
+  it('sets a line too long for two on a phone smaller, and only that one', () => page({}, (it) => {
+    assert.ok(captions[1].length > 62 && captions[0].length <= 62, 'the film\'s second line is one, and its first is not');
+    it.to(TURNED_MS + 100); assert.equal(it.marks.get('says data-long'), false);
+    it.to(sceneOne + 200); assert.deepEqual([it.says.textContent, it.marks.get('says data-long')], [captions[1], true]);
+    it.root.dataset.motion = 'off'; it.setting();
+    assert.deepEqual([it.says.textContent, it.marks.get('says data-long')], [FIRST_FILM.opens, false], 'asked to hold still in the middle of it, its short line stayed small');
   }));
 
   it('comes round to the letter again', () => page({}, (it) => {

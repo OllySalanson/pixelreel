@@ -43,10 +43,11 @@ export function startFirst(holder = document.getElementById('first-film')) {
   };
   /** From the picture that came with the page to what is drawn here. */
   const takes = () => { drawn = true; holder.dataset.on = ''; paint(); };   // shown first: what is not has no size to be drawn at
+  const puts = (words) => { says.textContent = words; says.toggleAttribute('data-long', words.length > LONG); };
   const tell = () => {
     const at = t < WAITS_MS ? 'letter' : t < TURNED_MS ? 'turning' : 'film', words = at === 'film' ? show.reel.scenes[sceneAt(show.line.spans, filmAt(t)).i].caption ?? '' : holder.dataset.opens;
     if (holder.dataset.p !== at) { holder.dataset.p = at; if (at === 'film' && talks === null) say(0); }
-    if (says.textContent !== words) { says.textContent = words; says.toggleAttribute('data-long', words.length > LONG); }
+    if (says.textContent !== words) puts(words);
   };
   const say = (nth) => {
     clearTimeout(talks);
@@ -80,7 +81,7 @@ export function startFirst(holder = document.getElementById('first-film')) {
     if (calm()) {   // the still picture that came with the page, and Reelie, looking ahead
       delete holder.dataset.on; delete holder.dataset.p;
       drawn = false; t = null;
-      says.textContent = holder.dataset.opens;
+      puts(holder.dataset.opens);
       looks(0);
       return;
     }
