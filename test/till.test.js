@@ -695,9 +695,10 @@ describe('the till, as a visitor pays at it', () => {
       assert.equal(leftHere(await jo.get('/account').then((res) => res.json()), { now, zone: 'Asia/Tokyo' }).says.refilled, `3 more on ${next}`);
       const stopped = await jo.post('stop');
       await settled();
-      assert.equal(paySays(stopped.pay, { now }), `You have stopped. Nothing more will be taken. What you paid for lasts until ${hourSays(sub.items.data[0].current_period_end * 1000, zone)} on ${next}. Want your £1 back? Email help@example.org by ${back}. Your plan then ends at once.`);
+      const ends = sub.items.data[0].current_period_end * 1000, hour = hourSays(ends, zone);   // the page says the hour only where its own clock has the same: from another, with no place named, it would be hours out
+      assert.equal(paySays(stopped.pay, { now }), `You have stopped. Nothing more will be taken. What you paid for lasts until ${hour === hourSays(ends) ? `${hour} on ` : ''}${next}. Want your £1 back? Email help@example.org by ${back}. Your plan then ends at once.`);
       assert.ok(before.includes(`Changed your mind? Email us by ${back} and you get your £1 back.`), before);
-      assert.ok(last().includes(`${hourSays(sub.items.data[0].current_period_end * 1000, zone)} on ${next}.`) && last().includes(`Reply to this email by ${back} and`), last());
+      assert.ok(last().includes(`${hour} on ${next}.`) && last().includes(`Reply to this email by ${back} and`), last());
     });
   }
 
