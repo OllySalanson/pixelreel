@@ -121,7 +121,12 @@ describe('a film on the wall whose lines were put right', () => {
     assert.deepEqual([noted.seconds, noted.at, noted.question], [9, '1', question], 'and the rest of what is known of it is as it was');
     reels.mended = { mark: () => '', respoken: (raw) => raw };
     await saved.review();
-    assert.equal((await entry()).lasts, undefined, 'with nothing put right it is as long as it was recorded');
+    assert.deepEqual((await entry()).lasts, { mark: '.calm', seconds: 16 }, 'with nothing put right too, as its lines are slowed');
+    const { saved: again, store: same } = await onTheWall('length-none', { as: now, here: [] }), puts = [];
+    await again.review();
+    same.put = async (key) => { puts.push(key); };
+    await again.review();
+    assert.deepEqual(puts.filter((key) => key.endsWith('/entry.json')), [], 'and it is noted once');
   });
 
   it('is Peter\'s at once for whoever chose him, and is read afresh for whoever chose somebody else', async () => {
@@ -221,7 +226,8 @@ describe('a film on the wall whose lines were put right', () => {
     assert.deepEqual([waits.length, recorded, louder.length], [1, [], 2], 'after the reel somebody was waiting for, with nothing read');
     assert.match(said.join('\n'), /1 reading of what is kept put together at a calm pace/);
     const kept = JSON.parse(await store.get(`${at}${mark}.peter.calm/reading.json`));
-    assert.equal((await saved.lengths('GB')).get(question), kept.seconds, 'and the wall says how long it is now');
+    await saved.measure();
+    assert.equal((await saved.lengths()).get(question), kept.seconds, 'and the wall says how long it is now');
     assert.deepEqual([await saved.calmed(), louder.length], [0, 2], 'the next start only looks');
     const given = await saved.give(question, { chosen: false });
     assert.deepEqual([given.state, await heard(given.id), louder.length], ['ready', BY_PETER, 2], 'and the press makes nothing');
