@@ -75,6 +75,13 @@
   } catch {
     // nothing saved, or nowhere to save it: the page keeps its usual look
   }
+  // What more reels cost is drawn in pounds, and held back until place.js has said whose money it is to be (site.css, data-costs): on a clock set to London, with no
+  // country chosen, that is known already. A second late, it looked like a catch (26 Dec 2026)
+  try {
+    if (!localStorage.getItem('pixelreel-place') && Intl.DateTimeFormat().resolvedOptions().timeZone === 'Europe/London') root.dataset.place = 'GB';
+  } catch {
+    // no telling: it is said once place.js has come
+  }
   // A phone (or computer) set to dark gets Dark paper, wherever no paper has been chosen in Easier reading: a choice made
   // there always wins. Left cream, the page was the brightest thing on a dark phone, and a browser that darkens pages
   // itself turned the gold buttons' letters pale and the pictures' colours inside out (round P21 on a phone). Dark paper
@@ -437,12 +444,12 @@
   let kept = null, rests = null;
   const loadsAgain = () => document.querySelector('.reload a')?.focus();
   addEventListener('click', (e) => {
-    const key = e.target?.closest?.('button[data-choose], button[data-open], button[data-reel], button[data-reels], button[data-starter], #mynotes-file, #mynotes-turn, .mynotes-try-one, #munch-ask, #mynotes-make, .today-who, .first-who, button[data-hear], button[data-accent]');
+    const key = e.target?.closest?.('button[data-choose], button[data-open], button[data-reel], button[data-reels], button[data-starter], #mynotes-file, .munch-yours, #mynotes-turn, .mynotes-try-one, #mynotes-make, .today-who, .first-who, button[data-hear], button[data-accent]');
     if (!key || key.pixelreel) return;
     if (lost || (key === kept && root.dataset.lost)) { loadsAgain(); return; }
     if (key === kept) return;
     if (key.id === 'mynotes-make' && !document.getElementById('mynotes-box').value.trim() && !document.getElementById('mynotes-files').files?.length) { document.getElementById('mynotes-box').focus(); return; }   // nothing to make a reel of yet: here is where to write it
-    if (key.id === 'mynotes-file') { document.getElementById('mynotes-files').click(); return; }
+    if (key.id === 'mynotes-file' || key.classList.contains('munch-yours')) { document.getElementById('mynotes-files').click(); return; }
     kept?.pixelreelPressed();   // another one, pressed before: only one of them is meant
     kept = key;
     const says = document.getElementById(key.dataset.choose !== undefined ? 'plans-says' : key.dataset.open === 'account' ? 'you-out-says' : 'mynotes-try-says');

@@ -49,7 +49,7 @@ async function onThePage({ calm = false, plays = [], pen = false } = {}) {
   })) set(one, value);
   mock.timers.enable({ apis: ['setTimeout'] });
   const { startFeed } = await import('../site/js/feed.js');
-  const feed = startFeed({ holder, canvas, x: Object.assign(canvasOf(), { drawImage: (what) => { if (what.of) seen.push(what.of); } }), small: canvas, leave: () => { did.push('as he was'); } });
+  const feed = startFeed({ holder, canvas, x: Object.assign(canvasOf(), { drawImage: (what) => { if (what.of) seen.push(what.of); } }), small: canvas });
   const settled = async () => { for (let i = 0; i < 20; i++) await new Promise(setImmediate); };
   const by = (className) => made.find((one) => one.className?.split(' ').includes(className));
   return {
@@ -260,7 +260,6 @@ describe('a letter of their own, fed to Reelie', () => {
       page.tell('boxsending', 0);
       page.tell('boxunmade', { full: true });
       assert.equal(page.holder.dataset.own, undefined);
-      assert.ok(page.did.includes('as he was'));
     } finally { page.back(); }
   });
 
@@ -342,6 +341,21 @@ describe('a letter of their own, fed to Reelie', () => {
     }
   });
 
+  it('is a second one\'s own answer that comes, and not the first one\'s again', async () => {
+    const page = await onThePage({ plays: [{ state: 'ready', title: 'Zoo', reel: { scenes: SCENES } }] });
+    try {
+      await page.feed.hold(file());
+      page.tell('boxsending', 1);
+      page.tell('boxbegun', { id: 'r1', watch: '/r/r1' });
+      await page.pass(EATS_MS + 300);
+      assert.equal(page.holder.dataset.own, 'out');
+      await page.feed.hold(file());
+      page.tell('boxsending', 1);   // all of it sent, and nobody has said yet which reel it is
+      await page.pass(3000);
+      assert.equal(page.holder.dataset.own, 'going');
+    } finally { page.back(); }
+  });
+
   it('is gone from the page once they have left it, for whoever presses Back on it', async () => {
     const page = await onThePage({ plays: [{ state: 'ready', title: 'Zoo', reel: { scenes: SCENES } }] });
     try {
@@ -351,7 +365,7 @@ describe('a letter of their own, fed to Reelie', () => {
       await page.pass(EATS_MS + 300);
       assert.equal(page.holder.dataset.own, 'out');
       page.goes();
-      assert.deepEqual([page.holder.dataset.own, page.by('munch-own-answer')[1].textContent, page.did.at(-1)], [undefined, '', 'as he was']);
+      assert.deepEqual([page.holder.dataset.own, page.by('munch-own-answer')[1].textContent], [undefined, '']);
     } finally { page.back(); }
   });
 
@@ -368,13 +382,16 @@ describe('a letter of their own, fed to Reelie', () => {
 });
 
 describe('the box, while Reelie has the letter', () => {
-  const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8'), css = readFileSync(new URL('../site/css/letter.css', import.meta.url), 'utf8');
+  const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8'), css = readFileSync(new URL('../site/css/first.css', import.meta.url), 'utf8');
   it('tells the page of a file, how it is sent, and how it went, and stays where it is if he has it', () => {
     assert.match(notes, /if \(clipped !== shown\) \{ shown = clipped; taken = tellPage\('boxfile', clipped\); \}/);
     assert.match(notes, /if \(tellPage\('boxbegun', answer\)\) \{ busy = false; says\.textContent = ''; over\(all\); return; \}\n {6}addEventListener\('pagehide', \(\) => over\(left\), \{ once: true \}\);\n {6}location\[offWall \? 'replace' : 'assign'\]\(answer\.watch\);/);
     assert.match(notes, /\} catch \(err\) \{\n {6}tellPage\('boxunmade', err\);/);
   });
   it('asks for no letter where no reel can be had of one, nor under who to ring', () => {
-    assert.match(css, /\n#make:not\(\[data-here="on"\]\) \.munch-yours, \.mynotes\[data-closed\] ~ \.munch > \.munch-yours \{ display: none; \}/);
+    assert.match(css, /\n#make:not\(\[data-here="on"\]\) \.munch-yours, #make:has\(> \.mynotes\[data-closed\]\) \.munch-yours \{ display: none; \}/);
+    // and while he has it, or the page says who to ring, the film gives him its place, and plays nothing
+    assert.match(css, /\n#make\[data-feeding\] > \.ff, :root\[data-account="in"\] #make > \.ff \{ display: none; \}/);
+    assert.match(css, /\n:root\[data-ring\] :is\(\.ff, \.ff \*\) \{ visibility: hidden !important; \}/);
   });
 });

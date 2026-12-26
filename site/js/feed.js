@@ -133,10 +133,10 @@ function pictureOf(draw) {
 }
 
 /**
- * Reelie, for somebody's own letter: { hold(clip) }, given what is in the box (notes.js). `holder` is where he stands, `canvas` and `x` what he is drawn on and
- * `small` he himself (letter.js), and `leave` has him as he was before it.
+ * Reelie, for somebody's own letter: { hold(clip) }, given what is in the box (notes.js). `holder` is where he stands, `canvas` and `x` what he is drawn on,
+ * and `small` he himself (letter.js).
  */
-export function startFeed({ holder, canvas, x, small, leave }) {
+export function startFeed({ holder, canvas, x, small }) {
   const hero = document.getElementById('make'), make = document.getElementById('mynotes-make'), filer = document.getElementById('mynotes-file');
   const own = el('div', 'munch-own'), says = el('p', 'munch-bubble', '', { id: 'munch-bubble', role: 'status' }), asks = el('span'), reads = el('small', '', FILE_SAYS.join(' '));
   const go = el('button', 'btn btn-gold munch-go', 'Feed me this', { type: 'button' }), more = el('button', 'btn btn-paper munch-more', 'Add another page', { type: 'button' });
@@ -190,7 +190,6 @@ export function startFeed({ holder, canvas, x, small, leave }) {
     holder.style.removeProperty('--needs');
     canvas.width = 0;   // and nothing of it is left on the film (sized, letter.js)
     now(null);
-    leave();
   };
   /** To the reel's own page, which plays it, or says what must be said. */
   const open = () => { keeper.keep(false); location.assign(reel.watch); };
@@ -365,6 +364,7 @@ export function startFeed({ holder, canvas, x, small, leave }) {
     async hold(clip) {
       if (at && at !== 'out' && at !== 'held') return;   // his mouth is full
       if (!await holds(clip)) return;
+      reel = null;   // of the letter before this one, or its answer came out of him for this one too
       holder.append(answer, own, not);
       now('held');
       fits(clip);

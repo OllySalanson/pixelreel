@@ -97,7 +97,6 @@
 .first-guess { display: none; container-type: inline-size; }
 @container hero not (min-width: 34rem) {
   :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] > .mynotes:not([data-closed]) .first-guess { display: block; }
-  :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] > .mynotes:not([data-closed]) .mynotes-try > .munch-ask { grid-row: 2; }
   :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] > .mynotes:not([data-closed]) .mynotes-try > :is(.first-guess, .mynotes-try-list) { grid-area: 3 / 1; }
   :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] > .mynotes:not([data-closed]) .mynotes-try:not([data-turned]) > .first-guess ~ .mynotes-try-list { visibility: hidden; }
   .mynotes-try[data-turned] > .first-guess { visibility: hidden; }

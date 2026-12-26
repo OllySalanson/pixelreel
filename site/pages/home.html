@@ -1,7 +1,7 @@
 <!--
 title: Pixel Reel - Ask anything. Watch the answer as a short cartoon.
 description: Ask a question, or show it a letter, and get a short pixel cartoon read in a warm voice. {{freehome}} anyone who would rather watch than read.
-fetch: /reels/pension-letter/reel.json /reels/pension-letter/audio/manifest.json
+fetch: first-film
 -->
 
 <!-- The first screen is the box, alone on its sky (the site flow report's Direction A, chosen on 11 Dec 2026):
@@ -15,13 +15,14 @@ fetch: /reels/pension-letter/reel.json /reels/pension-letter/audio/manifest.json
       <h1 id="hero-title">{{herotitle}}</h1>
       <p class="hero-lead">Pixel Reel turns anything wordy into <mark>a short cartoon</mark>, read to you in a warm voice.</p>
     </div>{{heropaid}}
+    <!-- what Pixel Reel does, seen as they arrive: a letter that turns into its cartoon by itself (service/first.mjs, first.js), over the box on a phone and
+         beside it on a computer (first.css) -->
+    <link rel="stylesheet" href="/site/css/first.css">
+    {{firstfilm}}
     {{mynotes:first}}
     <p class="make-elsewhere" id="make-elsewhere"><a class="btn btn-gold btn-big" href="/claude">Add Pixel Reel to Claude</a></p>
-    <!-- what Pixel Reel does, done to a real letter by whoever presses it (service/letter.mjs, letter.js): on a computer beside
-         the box, on a phone a strip over it (letter.css) -->
-    <link rel="stylesheet" href="/site/css/letter.css">
-    {{letter}}
-    <script type="module" src="/site/js/letter.js"></script>{{herosignedin}}
+    {{ownletter}}
+    <script type="module" src="/site/js/first.js"></script><script type="module" src="/site/js/letter.js"></script>{{herosignedin}}
     <!-- on paper, where there is nothing to type in: where to make one -->
     <div class="on-paper">
       <h2>Make a pixel reel</h2>

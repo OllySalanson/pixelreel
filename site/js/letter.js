@@ -1,21 +1,12 @@
-// The letter at the top of the home page, which is Count Dracula's and nobody else's, and Reelie, who is hungry. Somebody presses it, Reelie
-// eats it, chews, and out of the top of his head comes the film of what it says. Nobody could show what Pixel Reel does in fewer
-// words, and whoever pressed it did it themselves (24 Dec 2026). The page has every word of it already (service/letter.mjs),
-// for a screen reader, for still pictures and for a browser with no scripts; this only draws.
-import { calm } from './calm.js';
+// Reelie, who is hungry, as he is drawn wherever he is a pixel to a pixel (on the home page's film, first.js, and among the examples), and the letters he eats:
+// somebody's own, given to him by "Feed me yours" on the home page or dropped on the film there. He holds it up, eats it, and out of the top of his head comes
+// what it says (feed.js, fetched as it is asked for).
 import { count } from './count.js';
-import { lookAt } from './landscape.js';
-import { hears } from './onepress.js';
 
-const OPENS_MS = 220, LOOKS_MS = 6000;   // how long his mouth takes to open, and how long he looks at a pointer that has stopped
-/** How long the letter's two pictures (68 KB) may take before whoever asked for it is told, in ms; and what the key says then, still a key. */
-export const LATE_MS = 20_000, LOST_SAYS = 'That did not come. Try again.';
-/** How long the whole of it takes, and where in it the letter is gone, the chewing done, and the film out: parts of 1. */
-export const LASTS_MS = 4600, GONE = 0.38, CHEWED = 0.68, OUT = 0.86;
 export const INK = '#141a2e', SIZE = 31;   // and Reelie, in his own pixels: how many of the page's each is is `s` in placesOf
 export const clamp = (v) => Math.max(0, Math.min(1, v));
-const CREAM = '#fffdf2', smooth = (v) => (v < 0.5 ? 2 * v * v : 1 - (2 - 2 * v) ** 2 / 2), quick = (v) => 1 - (1 - v) ** 3;
-const R = 14, MID = 15, FRAMES = 16;
+const CREAM = '#fffdf2', smooth = (v) => (v < 0.5 ? 2 * v * v : 1 - (2 - 2 * v) ** 2 / 2);
+const R = 14, MID = 15;
 
 /**
  * His mouth, from the smile he has on the hills to as wide as it goes: how far under the middle of his face each starts, and its rows. k is ink, d the dark of
@@ -64,47 +55,11 @@ export function placesOf(w, h) {
     : { tall, reelie, mouth, letter: { x: wide + s * 2, y: 0, w: w - wide - s * 2 }, film: { x: wide * 0.5, y: 0, w: w - wide * 0.5, h } };
 }
 
-/** How big his words may be on the tall film, biggest first: as they were drawn, and then smaller (letter.css, --fit). */
-export const SAYS_FIT = [1, 0.92, 0.85, 0.78, 0.71, 0.64];
-
-/**
- * Makes `words`, on the tall film, as big as leaves all of them clear of him and of the keys: `fits` says whether they are, as they stand. Where the third
- * size is still too big, the last of them goes, whose letter it was, which the credits say too: somebody who asked for easier letters is not given little ones to keep a link. In OpenDyslexic on any computer, and in every letter on an iPad on
- * its side, the end of what the letter said was written across his face (24 Dec 2026).
- */
-export function fitWords(words, fits) {
-  for (const less of [false, true]) {
-    words.toggleAttribute('data-less', less);
-    for (const fit of less ? SAYS_FIT : SAYS_FIT.slice(0, 3)) {
-      words.style.setProperty('--fit', String(fit));
-      words.toggleAttribute('data-tight', fit < 1);
-      if (fits()) return;
-    }
-  }
-}
-
 /** Where the film's picture is, once it is out: { x, y, w, h }. Pressed there, the letter plays as a reel. `under`: its words are under the film, not beside it. */
 export function pictureIn({ tall, film: f, reelie: r }, under = false) {
   const x = tall ? f.x + 15 : r.wide - r.s * 2;
   const h = tall ? ((f.w - 30) * 61) / 107 : Math.min(f.h - 22, ((f.x + f.w - x - (under ? 14 : 108)) * 61) / 107);   // on a narrow phone it gives way to the words beside it, which went over the film's holes
   return { x, y: f.y + (tall ? 10 : (f.h - h) / 2), w: (h * 107) / 61, h };
-}
-
-/** Everything as it is `p` of the way through (0 the letter, 1 its answer), `now` ms on the clock, `hungry` for how far his mouth is open at rest, `look` for where his eyes are then. */
-export function paintLetter(x, { w, h, p, now = 0, hungry = 0, letter, answer, small, sharp = 1, still = false, under = false, look = null }) {
-  const at = placesOf(w, h), { reelie: r } = at, chewing = p > GONE && p < CHEWED;
-  x.clearRect(0, 0, w, h);
-  // the film, up out of the top of his head, or on a phone out from behind him
-  const out = p >= 1 ? 1 : quick(clamp((p - CHEWED - 0.02) / (OUT - CHEWED - 0.02)));
-  if (out > 0) paintFilm(x, at, out, clamp((p - OUT) / (1 - OUT)), answer, under);
-  const hop = still ? 0 : Math.round(Math.sin(clamp((p - CHEWED) / 0.07) * Math.PI) * r.s * 4) + (p > 0 && p < 0.05 ? Math.round(Math.sin((p / 0.05) * Math.PI) * r.s * 2) : 0);
-  const munch = chewing ? Math.sin((p - GONE) * 105) : 0, open = p > 0 && p < GONE ? 1 : chewing ? Math.max(0, munch) * 0.45 : p >= CHEWED && p < CHEWED + 0.06 ? 0.3 : p === 0 ? hungry : 0;
-  const g = small.getContext('2d'), squash = chewing ? Math.round(munch * r.s * 0.6) : 0;
-  paintReelie(g, { turn: p === 0 || p >= 1 ? 0 : p * 26, open, shut: chewing || (p === 0 && now % 3700 > 3560), full: chewing, side: chewing ? chewSide(munch, (p - GONE) * 52.5) : 0, look: p === 0 ? look : null });
-  x.imageSmoothingEnabled = false;
-  if (!(p > 0 && p < GONE)) x.drawImage(small, 0, 0, SIZE, 33, r.x - squash / 2, r.y - hop + squash, r.wide + squash, r.high - squash);
-  if (p < GONE) paintEating(x, at, { gone: p > 0 ? smooth(clamp((p - 0.03) / (GONE - 0.03))) : null, letter, small, hop, sharp });
-  if (chewing) paintCrumbs(x, at, (p - GONE) * 9);
 }
 
 /** The letter, `gone` of it eaten (0 to 1, or null while he only holds it), and Reelie, as he stands on `small`: drawn into his mouth, narrower the nearer it is. */
@@ -152,12 +107,6 @@ function paintGoing(x, { tall, letter: sheet, mouth, film }, gone, letter, line,
   x.restore();
 }
 
-/** The film, `out` of it showing, its picture `t` of the way through its one move (`answer`, its moments one under another). What it says is the page's own words, over it. */
-function paintFilm(x, at, out, t, answer, under) {
-  const still = pictureIn(at, under);
-  paintStrip(x, at, out, (dx, dy) => x.drawImage(answer, 0, 61 * Math.round(t * (FRAMES - 1)), 107, 61, still.x + dx, still.y + dy, still.w, still.h));
-}
-
 /** A strip of film, `out` of it out of him (0 to 1), wound on by `on` pixels, and what is on it: `picture(dx, dy)`, how far from its place it is yet. */
 export function paintStrip(x, { tall, film: f }, out, picture, on = 0) {
   x.save(); x.imageSmoothingEnabled = false;
@@ -182,161 +131,49 @@ export function sized(canvas, x) {
   return { box, sharp };
 }
 
-/** Wakes the letter on the home page, where there is one. `feeds` fetches what holds somebody's own (a test has one of its own). */
+/**
+ * Has him ready for somebody's own letter on the home page: a photo or a PDF of it, by "Feed me yours", which is the box's own key for one, or dropped on the
+ * film. It waits in the box as any does, and Reelie holds it up in the film's place, to be fed to him. Where what holds it (`feeds`; a test has one of its own) is
+ * not here as it comes, it is the box's, and shows there as any does: he was said to have it at once, so on a page left open over a release, whose feed.js was
+ * gone, the photo was in the box with nothing to show it, and went with whatever was asked next (25 Dec 2026). With nothing chosen, on a computer the keyboard
+ * is in the box, to paste into.
+ */
 export function startLetter(holder = document.getElementById('munch'), feeds = () => import('./feed.js')) {
-  const page = holder?.querySelector('.munch-page'), answer = new Image(), canvas = document.createElement('canvas'), x = canvas.getContext('2d');
-  if (!page || !x) return;
-  const small = Object.assign(document.createElement('canvas'), { width: SIZE, height: 33 }), said = holder.querySelectorAll('[data-fed-only]');
+  const canvas = holder && document.createElement('canvas'), x = canvas?.getContext('2d');
+  if (!x) return;
+  const small = Object.assign(document.createElement('canvas'), { width: SIZE, height: 33 }), hero = holder.parentElement, files = document.getElementById('mynotes-files');
   canvas.setAttribute('aria-hidden', 'true');
-  const watch = holder.querySelector('.munch-watch'), words = holder.querySelector('.munch-answer');
-  let began = null, over = false, frame = 0, woke = 0, mouth = 0, drew = 0, eyes = null, forget = 0;
-  const tell = (fed) => {
-    if (fed === holder.hasAttribute('data-fed')) return;
-    holder.toggleAttribute('data-fed', fed);
-    for (const part of said) part.hidden = !fed;
-  };
-  // what he says as it was last fitted: looked at again as the film, the words or the letters somebody reads in change, and not at each picture of him
-  let fitted = '';
-  const fit = (reelie, box) => {
-    const stands = () => [box.width, box.height, words.offsetWidth, words.offsetHeight, words.firstElementChild.offsetWidth].join(' ');
-    if (!words.offsetHeight || stands() === fitted) return;
-    const yours = holder.querySelector('.munch-yours')?.getBoundingClientRect(), foot = Math.min(box.top + reelie.y, yours?.height ? yours.top : Infinity) - 4;
-    const play = watch.querySelector('.munch-play').getBoundingClientRect();
-    fitWords(words, () => words.getBoundingClientRect().bottom <= foot && words.firstElementChild.getBoundingClientRect().right < play.left - 6);
-    fitted = stands();
-  };
-  const draw = (now) => {
-    if ('own' in holder.dataset) return;   // he has somebody's own (feed.js)
-    const { box, sharp } = sized(canvas, x), under = getComputedStyle(words).position === 'static';
-    if (!box.width) return;
-    const p = over ? 1 : began === null ? 0 : clamp((now - began) / LASTS_MS), since = (now - woke) / 1000;
-    // he smiles; as the page opens he opens his mouth for it, twice; then only while a mouse or the keyboard is on it. Held still, it is a little open
-    const hungry = calm() ? 0.55 : holder.matches(':hover, :focus-within') ? 1 : since < 4 ? Math.max(0, Math.sin(since * 3.1)) : 0;
-    const step = Math.min(50, now - drew) / OPENS_MS;   // open or shut a bit at a time: in one jump, it was another face
-    mouth = calm() ? hungry : mouth + Math.max(-step, Math.min(step, hungry - mouth));
-    drew = now;
-    paintLetter(x, { w: box.width, h: box.height, p, now, hungry: mouth, letter: page, answer, small, sharp, still: calm(), under, look: calm() ? null : eyes });
-    const at = placesOf(box.width, box.height), picture = pictureIn(at, under);
-    for (const [side, long] of [['left', picture.x], ['top', picture.y], ['width', picture.w], ['height', picture.h]]) watch.style.setProperty(side, `${long}px`);
-    words.style.setProperty('left', at.tall ? '' : `${picture.x + picture.w + 10}px`);   // under the picture, or beside it
-    holder.style.setProperty('--by', `${at.reelie.wide}px`);   // where he ends, and what he says begins
-    tell(p >= OUT);
-    if (p >= OUT && at.tall && !under) fit(at.reelie, box);
-    if (p >= OUT) delete holder.dataset.going;
-    if (p >= 1 && !over) { began = null; over = true; }
-    if (began !== null || (!over && !calm() && (since < 4.2 || mouth !== hungry))) again();
-  };
-  const again = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(draw); };
-  // his eyes follow a mouse, or a finger wherever it goes, as they do on the hills (landscape.js), and look ahead again once it has been still a while
-  const follow = ({ clientX, clientY }) => {
-    if (!woke || calm()) return;
-    const box = canvas.getBoundingClientRect(), { x: left, y: top, s } = placesOf(box.width, box.height).reelie, looks = lookAt(0, 0, (clientX - box.left - left) / s - MID, (clientY - box.top - top) / s - MID);
-    clearTimeout(forget);
-    forget = setTimeout(() => { eyes = null; again(); }, LOOKS_MS);
-    if (String(looks) !== String(eyes)) { eyes = looks; again(); }
-  };
-  for (const kind of ['pointermove', 'pointerdown']) document.addEventListener(kind, follow, { passive: true });
-  document.addEventListener('touchmove', (e) => follow(e.touches[0]), { passive: true });
-  // On a phone the letter waits out of sight until it is asked for, and its two pictures, 68 KB, shared the line with the scripts: on a slow one the keys worked a
-  // quarter of a second later for them. So there they are fetched once the page has come, or as somebody asks for the letter, whichever is first
-  /** Asks for a picture's file, again where it was lost, and gives a promise of it. */
-  const inHand = (image, src, again) => {
-    const got = () => image.complete && image.naturalWidth > 0;
-    if (!image.src || (again && !got())) image.src = src;
-    return got() ? Promise.resolve() : new Promise((done, lost) => { image.addEventListener('load', done, { once: true }); image.addEventListener('error', lost, { once: true }); });
-  };
-  let coming = null, asked = false;
-  /** Both of them, asked for once, and once more by whoever comes after they were lost or long on the way. He wakes as they come, however late that is. */
-  const fetches = () => {
-    if (coming) return coming;
-    page.loading = 'eager';
-    const mine = coming = Promise.all([inHand(page, page.src, asked), inHand(answer, page.dataset.answer, asked)]).then(wakes), forget = () => { if (coming === mine) coming = null; };
-    asked = true;
-    mine.catch(forget);   // nothing is said of it here: whoever asked for the letter is told, and with no letter the page is as it is
-    setTimeout(forget, LATE_MS);
-    return mine;
-  };
-  /** The same for somebody who waits for it, LATE_MS from their press at the most. */
-  const fetched = () => new Promise((done, lost) => {
-    const late = setTimeout(() => lost(new Error('too long on the way')), LATE_MS);
-    fetches().then(done, lost).finally(() => clearTimeout(late));
-  });
-  const press = holder.querySelector('.munch-press'), feed = () => {
-    if (began !== null || !woke || 'own' in holder.dataset) return;
-    tell(false);
-    holder.dataset.going = '';
-    over = calm();   // with pictures kept still, straight to what it said
-    began = over ? null : performance.now();
-    count('letter_fed');
-    again();
-  };
-  press.addEventListener('click', feed);
-  // on a phone, where it is the first of the things to try (letterKeyHtml): the letter comes there in place of its key, with the keyboard
-  // on it, and he eats it. The key gives way only to a letter in hand, and says One moment. until then: it went at once, and on a line that
-  // dropped it left a hole there, with nothing in it to press and nothing said, until the page was loaded again (25 Dec 2026)
-  const ask = document.getElementById('munch-ask'), hero = holder.parentElement, asks = ask?.lastElementChild, says = document.getElementById('mynotes-try-says');
-  let touched = null;
-  document.addEventListener('pointerdown', ({ target }) => { touched = target; }, { passive: true });
-  if (ask) hears(ask, () => fetched().then(() => {
-    const at = document.activeElement, elsewhere = (at && at !== document.body && at !== ask) || (touched && !ask.contains(touched));
-    ask.replaceWith(holder);
-    if (!elsewhere) {   // gone on meanwhile to write, or to play something, they keep the keyboard, and the page stays
-      press.focus({ preventScroll: true });
-      holder.scrollIntoView({ block: 'nearest', behavior: calm() ? 'instant' : 'smooth' });
-    }
-    feed();
-  }, () => {
-    asks.textContent = LOST_SAYS;   // the words it has back in a moment (waits)
-    if (says) says.textContent = LOST_SAYS;
-  }));
-  // Their own: a photo or a PDF of it, by the box's own key for one. It waits in the box as any does, and Reelie holds it up, to be fed to him (feed.js,
-  // fetched as it is asked for). Where that or his own pictures are not here as it comes, it is the box's, and shows there as any does: he was said to have it
-  // at once, so on a page left open over a release, whose feed.js was gone, the photo was in the box with nothing to show it, and went with whatever was asked
-  // next (25 Dec 2026). With nothing chosen, on a computer the keyboard is in the box, to paste into
+  holder.append(canvas);
   let feeder = null, feeding = null, armed = null;
-  const files = document.getElementById('mynotes-files');
   const arm = () => {
     count('letter_yours');
-    fetches().catch(() => {});
-    feeder ??= feeds().then(({ startFeed }) => { feeding = startFeed({ holder, canvas, x, small, leave: again }); }).catch(() => { feeder = null; });
+    feeder ??= feeds().then(({ startFeed }) => { feeding = startFeed({ holder, canvas, x, small }); }).catch(() => { feeder = null; });
     armed?.abort();
     const mine = armed = new AbortController();
     document.addEventListener('boxfile', (e) => {
       if (!e.detail) return;
       mine.abort();
-      if (!feeding || !woke || ['going', 'chewing'].includes(holder.dataset.own)) return;   // or his mouth is full: a second one went out of sight in the box, and with whatever was asked next
+      if (!feeding || ['going', 'chewing'].includes(holder.dataset.own)) return;   // or his mouth is full: a second one went out of sight in the box, and with whatever was asked next
       e.preventDefault();   // he has it: the box says nothing of it, and stays as it was
       hero.dataset.feeding = 'held';
       feeding.hold(e.detail);
     }, { signal: mine.signal });
     return mine.signal;
   };
-  for (const key of document.querySelectorAll('.munch-yours')) key.addEventListener('click', () => {
-    files?.addEventListener('cancel', () => {
-      armed.abort();
-      if (matchMedia('(hover: hover)').matches) document.getElementById('mynotes-box')?.focus({ preventScroll: true });
-    }, { signal: arm() });
-    files?.click();
-  });
-  holder.addEventListener('dragenter', () => { feeds().catch(() => {}); }, { once: true });
-  holder.addEventListener('drop', arm);   // or dropped straight on him: the box takes in whatever is dropped on this part of the page (notes.js)
-  const wakes = () => {
-    if (says?.textContent === LOST_SAYS) says.textContent = '';
-    if (woke) return;
-    holder.append(canvas);
-    holder.dataset.on = '';
-    woke = performance.now();
-    for (const kind of ['pointerenter', 'pointerleave', 'focusin', 'focusout']) holder.addEventListener(kind, again);
-    const sizes = new ResizeObserver(again);
-    sizes.observe(holder);
-    sizes.observe(words);   // other letters, chosen or only just come, make it another size
-    again();
-  };
-  const early = () => { fetches().catch(() => {}); };   // before anybody asks for it
-  page.addEventListener('load', early, { once: true });   // come into sight by itself, as a phone is turned: the one brings the other
-  addEventListener('online', () => { if (asked && !woke && holder.offsetWidth) early(); });   // on show, with nothing in it
-  if (holder.offsetWidth || document.readyState === 'complete') early();
-  else if (!navigator.connection?.saveData) addEventListener('load', () => setTimeout(early, 500), { once: true });
+  for (const key of document.querySelectorAll('.munch-yours')) {
+    key.addEventListener('click', () => {
+      files?.addEventListener('cancel', () => {
+        armed.abort();
+        if (matchMedia('(hover: hover)').matches) document.getElementById('mynotes-box')?.focus({ preventScroll: true });
+      }, { signal: arm() });
+      files?.click();
+    });
+    key.pixelreel = true;   // it hears its own press from here (boot.js)
+  }
+  for (const place of [holder, document.getElementById('first-film')]) {   // the box takes in whatever is dropped on this part of the page (notes.js)
+    place?.addEventListener('dragenter', () => { feeds().catch(() => {}); }, { once: true });
+    place?.addEventListener('drop', arm);
+  }
 }
 
-if (globalThis.document) startLetter();   // test/ draws it without a page
+if (globalThis.document) startLetter();   // test/ draws him without a page

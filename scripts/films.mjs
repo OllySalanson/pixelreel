@@ -5,9 +5,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { crc32, deflateSync, inflateSync } from 'node:zlib';
 import { drawn, DRAWN } from '../src/drawn.js';
-import { momentsOf } from '../answers/grid.mjs';
 import { FILM, filmName, filmOf } from '../service/tries.mjs';
-import { drawLetter } from './letter-film.mjs';
 
 const ROOT = new URL('../', import.meta.url), { wide, high } = FILM;
 
@@ -39,12 +37,6 @@ export function readFilm(png) {
   const rows = inflateSync(parts.IDAT), cells = new Uint8Array(wide * high);
   for (let y = 0; y < high; y++) cells.set(rows.subarray(y * (wide + 1) + 1, (y + 1) * (wide + 1)), y * wide);
   return { cells, colours: parts.PLTE.toString('hex').match(/.{6}/g).map((c) => `#${c}`) };
-}
-
-/** The letter's own picture, as the others are. */
-export function letterStill() {
-  const cells = momentsOf(drawLetter, 0, 1).at(-1).cells, colours = [...new Set(cells)];
-  return { cells: Uint8Array.from(cells, (colour) => colours.indexOf(colour)), colours };
 }
 
 /** The drawn picture that `film` (filmOf) is a still of. */
@@ -86,7 +78,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     writeFileSync(fileOf(film), png);
     all += png.length; n += 1;
   }
-  writeFileSync(new URL('site/art/film-letter.png', ROOT), pngOf(letterStill()));
   writeFileSync(new URL('site/art/share-examples.png', ROOT), await linkPicture());
   console.log(`${n} pictures, ${Math.round(all / 1024)} KB in all, ${(all / n / 1024).toFixed(1)} KB each`);
 }
