@@ -21,10 +21,7 @@
   .answer-says { font-size: 1.125rem; }
 }
 @media (min-width: 62rem) and (orientation: landscape) {
-  html[data-short] .answer .watch-in { --over: 23rem; }   /* what is over and under the picture (site.css), and the answer */
-  /* beside a picture as big as a whole laptop's screen leaves them, the two keys stand one over the other from the first, as the script finds they must (pairKeys, player.js): it was the one thing that jumped as the page woke */
-  html[data-short] .answer .reel:not(.is-full) > .reel-keys { container: keys / inline-size; }
-  @container keys (width < 27rem) { html[data-short] .answer .reel:not(.is-full) > .reel-keys:not(.as-four) > :is(.reel-play, .reel-sound) { grid-column: 1 / -1; } }
+  html[data-short] .answer .watch-in { --over: 23.625rem; }   /* what is over and under the picture (site.css), and the answer */
 }
 
 /* the strip: a page of a comic, black round every picture and its words in a cream box under it; the last is empty. Its squares are a screen's: on
