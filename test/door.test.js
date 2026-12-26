@@ -1204,8 +1204,8 @@ describe('Continue with Google', () => {
 describe('the website with the front door off', () => {
   it('is as it was, to the letter: no robot check, no account, no word of either', () => {
     for (const [path, name] of Object.entries(SITE_PAGES)) {
-      const page = sitePage(name, 'https://reels.example', { values: { here: 'on' } }).replace(/<div class="hero-peek munch" id="munch">[\s\S]*?\n {4}<\/div>/, '');   // the letter's Feed me yours is a way to begin too, for anybody
-      if (name === 'home') assert.doesNotMatch(page, /id="munch"|munch-yours/, 'the letter, whole');
+      const page = sitePage(name, 'https://reels.example', { values: { here: 'on' } }).replace(/<div class="ff" id="first-film"[\s\S]*?\n {4}<\/div>/, '');   // the film's Feed me yours is a way to begin too, for anybody
+      if (name === 'home') assert.doesNotMatch(page, /first-film|munch-yours/, 'the film, whole');
       assert.doesNotMatch(page, /data-door|id="account"|Free account|mynotes-check|challenges\.cloudflare|\{\{door/, path);
       assert.doesNotMatch(page, /for-in|for-used|left-tag|starter|next-reel|used-now|mynotes-ask|\{\{hero|\{\{just/, `${path}: nothing of the front page for somebody signed in`);
     }

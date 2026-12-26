@@ -1086,7 +1086,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       if (!['own-maybe', 'own-talk'].includes(urgent?.dataset.kind)) sayTrouble(urgent, null);   // (its key pressed, who to ring stays)
       sayMaybe(urgent, currentPlace(storage));
     } else sayUrgentToo(urgent, stands, callsNow(stands) ? alsoIn(box.value) : null, currentPlace(storage));
-    urgent?.ownerDocument?.documentElement.toggleAttribute('data-ring', ringing());   // and while it stands nothing on the page plays: the letter, its jokes and who eats it (letter.css, scenery.js), or a reel's faces (watch.js)
+    urgent?.ownerDocument?.documentElement.toggleAttribute('data-ring', ringing());   // and while it stands nothing on the page plays: the letter, its jokes and who eats it (first.css, scenery.js), or a reel's faces (watch.js)
     keep();   // or keeps nothing of it, now that who to ring shows
     if (told !== before) { raise(); if (told) makeInSight({ grew: true }); }
     return own ? told : kind;

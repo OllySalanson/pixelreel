@@ -156,7 +156,7 @@ label:has([type="checkbox"], [type="radio"]) { -webkit-user-select: none; user-s
 html { -webkit-tap-highlight-color: transparent; }
 a, button, summary, label, input, select, textarea { -webkit-tap-highlight-color: initial; }
 /* and a drawing that answers a press for itself is never shaded, nor picked up as if to copy it, held or pressed twice */
-.scene, .reel canvas, .munch-press, .munch-watch, .daft-screen { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.scene, .reel canvas, .ff-press, .daft-screen { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 :focus-visible { outline: var(--u) solid var(--focus); outline-offset: var(--u); }
 :is(p, h2)[tabindex="-1"]:focus-visible { outline-offset: 0; }   /* words the keyboard rests on (restsOn, onepress.js): the ring clear of the line above */
 .reel:focus { outline: none; }   /* a reel given the keyboard by a press of the mouse (pressedFull in player.js) is nothing to press itself: no ring round the whole player */
@@ -186,7 +186,7 @@ a, button, summary, label, input, select, textarea { -webkit-tap-highlight-color
 @media (hover: hover) { .btn:hover { filter: brightness(1.06); } }
 .btn:is(:active, .is-pressed) { transform: translateY(var(--u)); box-shadow: 0 calc(var(--u) * -1) 0 0 var(--edge), calc(var(--u) * -1) 0 0 0 var(--edge), var(--u) 0 0 0 var(--edge), 0 var(--u) 0 0 var(--edge); }
 :is(.btn, .plain-btn).is-pressed { padding-inline: 0; cursor: progress; }   /* it says One moment. in its own place until it is done (waits, onepress.js) */
-:is(.plain-btn, .foot-key, .place-key, .mynotes-key, .mynotes-comfort, .mynotes-try-one, .munch-ask, .munch-watch, .starter, .poster, .today-who, .first-who, .voicing-accents button).is-pressed { animation: starting 1s step-end infinite; }
+:is(.plain-btn, .foot-key, .place-key, .mynotes-key, .mynotes-comfort, .mynotes-try-one, .starter, .poster, .today-who, .first-who, .voicing-accents button).is-pressed { animation: starting 1s step-end infinite; }
 [data-hear].is-coming { cursor: progress; animation: starting 1s step-end infinite; }   /* its voice is on the way (startHearing, theatre.js) */
 /* for whoever wants pages still, no blink says so: it is dimmed */
 html[data-motion="off"] :is(.is-pressed:not(.btn, .reel), .is-coming) { opacity: 0.6; }
@@ -357,30 +357,17 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
 /* where the service cannot write a reel itself, the way to make one is through Claude, in the box's place, from the start */
 .make-elsewhere { max-width: none; }
 #make[data-here="on"] .make-elsewhere { display: none; }
-/* On a computer, beside the box: the letter, for Reelie to eat (letter.css), so that the first screen shows what comes back; all three
-   markers of a flow round marked it down for showing no reel (15 Dec 2026). The words and the box take the first column, as wide as
-   they were alone where there is room, the box starting on the page's line, under the name in the bar; the letter has the rest, up to
-   a small poster's width, at the box's top and ending on the page's line, under Aa. Where the box would have to narrow for it, it goes
-   over the box instead. That is measured in the reader's own letters (a container's rem is Easier reading's size, a media query's the
-   browser's): 1152 pixels at the usual size, where at 1024 its things to try broke onto two lines each, and 1498 at the biggest, where
-   at 1280 the box lost a third of its width to a word a line */
+/* On a computer, beside the box: a film that shows what comes back (first.css); all three markers of a flow round marked the first screen down for showing no
+   reel (15 Dec 2026). Where the box would have to narrow for it, it goes over the box instead. That is measured in the reader's own letters (a container's rem is
+   Easier reading's size, a media query's the browser's): 1152 pixels at the usual size, where at 1024 its things to try broke onto two lines each, and 1498 at the
+   biggest, where at 1280 the box lost a third of its width to a word a line. These two are what a browser with no nested styles has */
 .hero { container: hero / inline-size; }
-.hero-peek { display: none; }
 @container hero (min-width: 72rem) {
   .hero > .hero-in { grid-template-columns: minmax(0, 46rem) minmax(15rem, 1fr); column-gap: clamp(2rem, 3vw, 3.5rem); width: min(100% - 2 * var(--gutter), var(--page)); }
   .hero > .hero-in > * { grid-column: 1; }   /* no :has() in these two: Firefox 115, the last for Windows 7, has containers and not that, and drew the big words down the page a letter to a line */
-  .hero-in > .hero-peek { display: block; grid-column: 2; grid-row: 2; align-self: start; justify-self: end; width: min(100%, 22rem); }
 }
-/* Where the box is alone in its column (a phone, a tablet, a narrow window, the biggest letters), what stands beside it is over it,
-   lower, so the box and Make it stay on the first screen of a phone. With the box alone, a fresh marker gave a phone's first screen 3
-   of 5 for showing nothing of what comes back (flow round, 16 Dec 2026). */
-@container hero not (min-width: 72rem) {
-  .hero-in > :first-child { order: -2; }   /* the big words, then it, then the box */
-  .hero-in > .hero-peek { display: block; order: -1; width: min(100%, 30rem); margin-block: -0.5rem; }   /* closer to the words and the box than they are to each other, as they go together */
-}
-/* and not on a phone 320 wide, nor with bigger letters on a phone (narrower than 22 of the reader's own rem), where it
-   pushed the box and Make it under the first screen */
-@container hero not (min-width: 22rem) { .hero-in > .hero-peek { display: none; } }
+/* Where the box is alone in its column (a phone, a tablet, a narrow window, the biggest letters), what stands beside it is over it, and the big words over that */
+@container hero not (min-width: 72rem) { .hero-in > :first-child { order: -2; } }
 /* a laptop's screen, less the browser's bars, is short: less room above the words and between them, so that the box and
    Make it are on the first screen */
 @media (max-height: 51rem) and (min-width: 60.0625rem) {
@@ -439,7 +426,6 @@ html:is(.translated-ltr, .translated-rtl) :is(.hero-lead, .mynotes-get) > font:h
 @container hero (min-width: 72rem) {
   :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] { grid-template-rows: auto 1fr; }
 }
-@container hero not (min-width: 72rem) { :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] > .munch { order: 1; } }
 @container hero not (min-width: 34rem) {
   :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] {
     --say: min(2.6rem, 10.5cqi); row-gap: 0.9rem;
@@ -459,7 +445,7 @@ html:is(.translated-ltr, .translated-rtl) :is(.hero-lead, .mynotes-get) > font:h
    (data-account and data-left on <html>). What Pixel Reel is, its promises and the example are for somebody new to it */
 #hero-title > :is(.for-out, .for-in, .for-used, .for-paid) { width: auto; max-width: none; margin: 0; padding: 0; color: inherit; background: none; box-shadow: none; }   /* only Watch the answer. has the gold mark */
 :root:not([data-account="in"]) .for-in, #hero-title > :is(.for-used, .for-paid), .just-paid, .starters, .used-now, .watch-joined { display: none; }
-:root[data-account="in"] :is(.for-out, #make > .hero-peek, #make .hero-lead, #make .mynotes-title, #make .mynotes-head) { display: none; }
+:root[data-account="in"] :is(.for-out, #make .hero-lead, #make .mynotes-title, #make .mynotes-head) { display: none; }
 :root[data-account="in"][data-left="none"] :is(#hero-title > .for-in, #make > .mynotes, #make > .front-start) { display: none; }
 :root[data-account="in"][data-left="none"] #hero-title > .for-used { display: block; }
 :root[data-account="in"]:not([data-left="none"]) #make > .front-start,
@@ -2094,12 +2080,6 @@ html[data-paper="night"] .mynotes { --box: var(--navy); --box-ink: var(--cream);
   .mynotes-try-list > li:nth-child(n + 3) > [data-x]:not([aria-pressed='true'])::before { background-image: none; }
 }
 .mynotes-try-one:disabled { opacity: 0.6; cursor: progress; }
-/* "What does this letter want?", the first of them on a phone alone, where the letter itself is out of sight (letter.css). Said here, as that file comes after the box:
-   a computer drew the box with this in it, and took it out again, in one visit of six, and the list under it jumped a row (24 Dec 2026) */
-.mynotes-try-one.munch-ask { display: none; }
-@container hero not (min-width: 34rem) {
-  :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] > .mynotes:not([data-closed]) .munch-ask { display: flex; }
-}
 @media (max-width: 61.99rem) { .mynotes-try-list > li:nth-child(n + 3) { visibility: hidden; } }
 /* where the box is narrow, the arrow in its own small room, the words with all they can have. The list is as wide as the box and its frame */
 .mynotes-try { container-type: inline-size; }
@@ -2890,7 +2870,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption, legend
   /* and the parts of the home page and How it works that are only things to press or to watch */
   #examples, #first, .voices { display: none !important; }
   /* and the box: there is nothing to type in on paper */
-  .mynotes, .make-elsewhere, .hero-peek { display: none !important; }
+  .mynotes, .make-elsewhere { display: none !important; }
   .sheet-line { display: block !important; min-height: 0; padding: 0; }   /* a scene's words are a button to whoever made the reel (line.js), and words on their paper too */
   .sheet-line .reel-pencil { display: none; }
   .sheet-line span { text-decoration: none; }

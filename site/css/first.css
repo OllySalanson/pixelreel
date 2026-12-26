@@ -1,0 +1,168 @@
+/* The film on the home page's first screen (service/first.mjs, first.js): a letter that turns into its cartoon, with its words under it. It is one thing with
+   the box: over it on a phone, beside it on a computer, in the same frame, with Reelie on top. */
+.ff { --edge: var(--line); position: relative; isolation: isolate; min-width: 0; color: #fffdf2; }
+html[data-paper="night"] .ff { --edge: var(--frame); }
+:is(.ff, .munch) { --tall: 100vh; }
+@supports (height: 100svh) { :is(.ff, .munch) { --tall: 100svh; } }
+.ff-set { position: relative; background: #141a2e; box-shadow: 0 0 0 var(--u) var(--edge); }
+.ff-frame { position: relative; margin-inline: auto; aspect-ratio: 16 / 9; overflow: hidden; background: #141a2e; }
+.ff-frame > :is(img, picture, canvas), .ff-moves > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ff-frame :is(.ff-moves > img, .ff-still) { image-rendering: pixelated; }
+/* a page of print from the first moment: on a slow line the place it comes to was a dark box that looked as if nothing had loaded */
+.ff-letter { background: repeating-linear-gradient(transparent 0 0.9rem, #c9c4b4 0 1.2rem) 50% 60% / 84% 62% no-repeat #fbf8ee; }
+.ff-still, .ff-film, .ff[data-on] .ff-moves { display: none; }
+.ff[data-on] .ff-film { display: block; }
+.ff-press { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+/* its two keys stand where nothing is in any of its scenes: past the small letter, and in the near corner at the foot (at its right they were over the moon, and the camera that saw him) */
+.ff-key { position: absolute; left: 5.4rem; top: 0.75rem; display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.7rem; font-size: 1.125rem; font-weight: 700; line-height: 1.25; color: #141b2d; background: var(--key, #fffdf2); box-shadow: 0 0 0 var(--u) #141b2d, 0 calc(var(--u) * 2) 0 0 #141b2d; }
+.ff-key::before { content: ''; width: 0.6rem; height: 0.8rem; background: currentColor; clip-path: polygon(0 0, 28.6% 0, 28.6% 12.5%, 57.2% 12.5%, 57.2% 25%, 85.8% 25%, 85.8% 37.5%, 100% 37.5%, 100% 62.5%, 85.8% 62.5%, 85.8% 75%, 57.2% 75%, 57.2% 87.5%, 28.6% 87.5%, 28.6% 100%, 0 100%); }
+.ff-press:active > .ff-key { translate: 0 var(--u); box-shadow: 0 0 0 var(--u) #141b2d; }
+@media (hover: hover) { .ff-press:hover > .ff-key { --key: #ffcb47; } }
+.ff-press:focus-visible { outline: 0; }
+:root:not([data-ring]) .ff-press:focus-visible > .ff-key { visibility: visible !important; animation: none; }   /* whoever is on it by keyboard sees where they are, letter or not */
+.ff-press:focus-visible > .ff-key, .ff-hold:focus-visible::before { outline: var(--u) solid #ffffff; outline-offset: var(--u); }
+.ff-hold { position: absolute; left: 0; bottom: 0; width: 3.1rem; height: 3.1rem; padding: 0; border: 0; background: none; cursor: pointer; }
+.ff-hold:focus-visible { outline: 0; }
+.ff-hold::before { content: ''; position: absolute; left: 0.6rem; bottom: 0.6rem; width: 2.15rem; height: 2.15rem; background: linear-gradient(90deg, transparent 34%, #fffdf2 0 45%, transparent 0 57%, #fffdf2 0 68%, transparent 0) 0 50% / 100% 46% no-repeat, #141b2d; }
+.ff-hold[aria-pressed="true"]::before { background: linear-gradient(#fffdf2, #fffdf2) 38% 50% / 14% 46% no-repeat, linear-gradient(#fffdf2, #fffdf2) 53% 50% / 14% 28% no-repeat, linear-gradient(#fffdf2, #fffdf2) 66% 50% / 12% 12% no-repeat, #141b2d; }
+/* the letter it was, kept in sight at the corner */
+.ff-from { position: absolute; z-index: 1; left: -0.75rem; top: -1rem; width: 5.5rem; height: 5rem; object-fit: cover; object-position: 0 0; border: var(--u) solid #141b2d; rotate: -4deg; pointer-events: none; }
+.ff-foot { position: relative; display: flex; align-items: center; gap: 1rem; padding: 0.35rem 0.75rem; background: #141a2e; box-shadow: 0 0 0 var(--u) var(--edge); }
+.ff-says { flex: 1; min-height: calc(var(--rows, 2.6) * 1em); display: grid; align-content: center; margin: 0; max-width: none; font-size: 1rem; font-weight: 700; line-height: 1.3; text-wrap: balance; }
+.ff-says[data-long] { min-height: calc(var(--rows, 2.6) * 1em / 0.875); font-size: 0.875em; }   /* smaller, in the same room: the box under it stays where it is */
+.ff .ff-yours { display: none; }
+/* Reelie comes up from behind it once he is through the letter, and stands there */
+.ff-perch { position: absolute; right: 1.25rem; bottom: calc(100% + var(--u)); cursor: pointer; }
+.ff-stand { display: block; box-sizing: content-box; height: 48px; padding-top: 16px; overflow: hidden; }
+.ff-reelie { display: block; width: 62px; height: 66px; image-rendering: pixelated; transition: margin-top 0.35s steps(7); }
+.ff-hello { position: absolute; right: calc(100% + 1rem); top: 0.35rem; padding: 0.1rem 0.6rem 0.2rem; font: 1.625rem/1.2 var(--pixel); white-space: nowrap; color: #141b2d; background: #fffdf2; box-shadow: 0 0 0 var(--u) #141b2d; visibility: hidden; }
+.ff-hello::after { content: ''; position: absolute; left: 100%; bottom: 0.4rem; width: calc(var(--u) * 3); height: calc(var(--u) * 3); background: #141b2d; clip-path: polygon(0 0, 66.7% 0, 66.7% 33.4%, 100% 33.4%, 100% 66.7%, 66.7% 66.7%, 66.7% 100%, 0 100%); }
+.ff-perch[data-says] > .ff-hello { visibility: visible; }
+/* While it is the letter there is nothing over it: the keys, the small letter and Reelie come as he is through it. first.js says when (data-p), and until it is here, a clock */
+.ff:not([data-p]) .ff-comes { animation: ff-comes 1ms 2.7s both; }
+.ff:not([data-p]) .ff-reelie { animation: ff-rises 0.35s steps(7) 2.7s both; }
+.ff:is([data-p="letter"], [data-p="turning"]) .ff-comes { visibility: hidden; }
+.ff:is([data-p="letter"], [data-p="turning"]) .ff-reelie { margin-top: 66px; }
+@keyframes ff-comes { from { visibility: hidden; } to { visibility: visible; } }
+@keyframes ff-rises { from { margin-top: 66px; } to { margin-top: 0; } }
+/* asked to hold still, it is one picture out of the film, with the letter at its corner, and has nothing to pause */
+:root[data-motion="off"] :is(.ff-moves, .ff-hold) { display: none; }
+:root[data-motion="off"] .ff-still { display: block; }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion="on"]) .ff-hold { display: none; } }
+/* with no scripts a press plays nothing: it moves, and that is all */
+html:not([data-scripts]) :is(.ff-press, .ff-hold) { display: none; }
+
+/* on a phone or a tablet it stands on the box, as one with it */
+@container hero not (min-width: 72rem) {
+  .hero-in > :is(.ff, .munch) { order: -1; }
+  .hero-in > .ff { margin: 2.6rem var(--u) 0; }
+  /* past the small letter, or nearer where the film is narrower than what it stands in (below) */
+  .ff-key { left: max(0.5rem, 3.6rem - (100cqw - 2 * var(--gutter) - 2 * var(--u) - 100%) / 2); top: 0.6rem; gap: 0.4rem; padding: 0.25rem 0.5rem; font-size: 0.9375rem; }
+  .ff-hold::before { left: 0.4rem; bottom: 0.4rem; width: 1.8rem; height: 1.8rem; }
+  .ff-from { left: -0.5rem; top: -0.75rem; width: 3.6rem; height: 3.4rem; }
+  /* as large as leaves the box and its key on the first screen: on a short one its sides are dark, as a cinema's are */
+  .ff-frame { width: min(100%, max(var(--least, 8.5rem), var(--tall) - 27rem) * 16 / 9); }
+  .hero-in > .hero-words { padding-right: 11rem; }
+  :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] { row-gap: 0; }
+  :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] > .hero-lead { margin-bottom: 0.5rem; }
+}
+@container hero not (min-width: 34rem) { .hero-in > .hero-words { padding-right: 0; } .ff-perch { right: 5.5rem; } }   /* there the sun is at its right */
+@container hero not (min-width: 22rem) { .ff { --least: 5.5rem; --rows: 3.9; } }
+@media (max-width: 25rem) and (max-height: 38rem) { :root[data-size="3"] .ff { display: none; } }   /* a small phone with the biggest letters has room for the box alone */
+/* a screen wider than it is tall and still no computer (a phone or a small tablet on its side, a laptop with the biggest letters): beside the box here too, or the two of them were more than the first screen */
+@media (min-width: 40rem) and (min-aspect-ratio: 1/1) {
+  @container hero (min-width: 38rem) and (max-width: 71.99rem) {
+    :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] {
+      & { width: min(100% - 2 * var(--gutter), var(--page)); grid-template-columns: 42% minmax(0, 1fr); padding-top: 0.75rem; row-gap: 0.75rem; }
+      & > .hero-words { grid-column: 1 / 3; padding-right: var(--by-him, 12rem); }
+      & .hero-lead { font-size: 1.125rem; }
+      & > .ff { grid-column: 1; grid-row: 2; align-self: start; margin: var(--u); }
+      & > .mynotes { grid-column: 2; grid-row: 2; }
+      & > .munch { grid-column: 1; grid-row: 2; }
+      & .ff-frame { width: 100%; }
+      & .ff-perch { right: auto; left: calc(100vw - 2 * var(--gutter) - 6rem); }
+      & .ff-hello { top: 0.9rem; }
+      & .ff-key { left: 3.6rem; }
+    }
+  }
+}
+@media (min-width: 40rem) and (min-aspect-ratio: 1/1) and (max-height: 30rem) { .hero-in { --by-him: 7rem; } .ff-hello { display: none; } }
+
+/* on a computer, beside it: the film as large as leaves the hills on the first screen, and what is under the box to its right */
+@container hero (min-width: 72rem) {
+  .hero-in > .ff { grid-column: 2; grid-row: 1 / 4; align-self: start; margin: var(--u); }
+  .ff-foot { padding: 0.6rem 1rem; }
+  .ff-says { font-size: 1.125rem; }
+  .ff-stand { height: 66px; }
+  :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] {
+    & {   /* so that a browser with no nested styles has none of it, and not half */
+      --tall: 100vh; --wide: min(100vw - 2 * var(--gutter), var(--page)); --film: max(min(var(--wide) * 0.56, (var(--tall) - 25rem) * 16 / 9), 28rem);
+      --say: min(4.4rem, (var(--wide) - var(--film) - 3.6rem) / 7.1);   /* "Ask anything." on one line, whatever the film leaves the box */
+      --hills: calc(14rem + var(--u) * 4); --tries: 7.75rem;
+      position: relative; grid-template-columns: var(--film) minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 0; row-gap: 0.9rem; padding-block: 1rem calc(var(--hills) + var(--tries));
+    }
+    & > .hero-words { grid-column: 1 / 3; padding-right: 12rem; }   /* he stands at the end of its line, and says Hello! there */
+    & .hero-lead { font-size: clamp(1.25rem, 1.75cqw, 1.625rem); }
+    & > .ff { z-index: 1; grid-column: 1; grid-row: 2; }
+    & > .ff > .ff-foot { box-shadow: 0 0 0 var(--u) var(--edge), calc(var(--u) * 4) calc(var(--u) * 4) 0 var(--u) var(--cast); }
+    & > .mynotes { position: static; grid-column: 2; grid-row: 2; align-self: start; }
+    & > .mynotes > .mynotes-add { grid-template-rows: auto 1fr auto; min-height: calc(var(--film) * 0.4); margin: var(--u) var(--u) calc(var(--u) * 4) 0; }
+    & > .mynotes > :not(.mynotes-add, .mynotes-try) { margin-left: 1.75rem; }
+    /* the things to try in a row of their own under both: beside the film, two by two, half of whoever looked found that side crammed (26 Dec 2026) */
+    & > .mynotes > .mynotes-try { position: absolute; inset: calc(100% - var(--hills) - var(--tries) + 1.1rem) 0 auto; }
+    & .mynotes-try-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    & .mynotes-try-list > li:nth-child(4n + 1) { grid-area: 1 / 1; }
+    & .mynotes-try-list > li:nth-child(4n + 2) { grid-area: 1 / 2; }
+    & .mynotes-try-list > li:nth-child(4n + 3) { grid-area: 1 / 3; }
+    & .mynotes-try-list > li:nth-child(4n) { grid-area: 1 / 4; }
+    & > .munch { grid-column: 1; grid-row: 2; }
+    &:not(:has(> .mynotes[data-closed])) .ff-yours { position: static; display: block; margin: 0; min-height: 0; padding: 0.5rem 0.9rem; font-size: 1.125rem; line-height: 1.25; white-space: nowrap; }
+    & .ff-perch { right: auto; left: calc(var(--wide) - 6rem); bottom: calc(100% + var(--u)); }
+    & .ff-hello { top: 1.9rem; }
+  }
+}
+
+/* not beside somebody's own letter in his hands (feed.js), for somebody signed in, who has their own things there, or on paper */
+#make[data-feeding] > .ff, :root[data-account="in"] #make > .ff { display: none; }
+@media print { .ff { display: none; } }
+/* while the page says who to ring (data-ring: notes.js) nothing plays: on a computer its side of the page is plain sky, so that the box stays where it is under
+   somebody's hands, and on a phone what is said has its place */
+:root[data-ring] :is(.ff, .ff *) { visibility: hidden !important; }   /* his Hello! and the keys too, which show themselves */
+@container hero not (min-width: 72rem) { :root[data-ring] .hero-in > .ff { display: none; } }
+
+/* Somebody's own letter in Reelie's hands (feed.js), in the place of the film on the home page's first screen: the same tall stage on every screen, on a phone nearly all of it. What is
+   beside the box waits */
+.munch { display: none; position: relative; isolation: isolate; color: var(--cream); }
+.munch > canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.munch-answer p { max-width: none; margin: 0; color: inherit; }
+.munch-answer > .munch-kicker { font: 1.5rem/1.1 var(--pixel); color: var(--gold); }
+.munch-says { font-weight: 800; line-height: 1.2; text-wrap: balance; }
+.munch[data-own] { display: block; width: min(100%, 22rem); height: max(clamp(27rem, var(--tall) - 6rem, 33.75rem), var(--needs, 0px)); margin: 0 auto calc(var(--u) * 4); }
+@container hero (min-width: 72rem) { .munch[data-own] { filter: drop-shadow(calc(var(--u) * 4) calc(var(--u) * 4) 0 var(--cast)); } }
+#make[data-feeding]:not([data-feeding="out"]) .mynotes-try > * { visibility: hidden; }
+#make[data-feeding]:not([data-feeding="chewing"]) #mynotes-list { display: none; }   /* a second one, given as he chews the first, is the box's (letter.js) */
+.munch[data-film] > .munch-own { right: 1.75rem; }
+#make[data-feeding] .mynotes-make:disabled { --bg: var(--gold); --lip: var(--gold-lip); --fg: #141b2d; --edge: #141b2d; opacity: 1; }
+.munch[data-own="chewing"]:not([data-film]) { filter: none; }   /* what goes up over him as he reads had a shadow each, and was read as two */
+.munch-own { position: absolute; right: 0.75rem; bottom: 1.25rem; left: calc(var(--by, 9rem) + 0.75rem); display: grid; justify-items: end; gap: calc(var(--u) * 3); outline: 0; }
+.munch-own > [hidden], .munch-not[hidden], .munch-own-answer[hidden] { display: none !important; }
+.munch-own > .btn { width: 100%; min-height: 0; margin: 0; padding: 0.6rem 0.5rem; font-size: 1.1875rem; line-height: 1.2; }
+.munch-own > .munch-more { padding-block: 0.45rem; font-size: 1rem; }
+@media (max-width: 23rem) { .munch-own > .munch-go { padding-inline: 0.2rem; font-size: 1.0625rem; } }   /* on one line */
+.munch-bubble { position: relative; max-width: none; margin: 0 auto 0 0; padding: 0.45rem 0.7rem; font-size: 1rem; font-weight: 700; line-height: 1.25; text-wrap: balance; color: var(--deep); background: #fffdf2; box-shadow: 0 0 0 var(--u) var(--deep); }
+.munch-bubble > small { display: block; margin-top: 0.2rem; font-size: 0.875rem; font-weight: 400; }
+.munch-bubble > [hidden] { display: none; }
+.munch-bubble::before { content: ''; position: absolute; right: 100%; bottom: 0.5rem; width: calc(var(--u) * 4); height: calc(var(--u) * 5); background: var(--deep); clip-path: polygon(100% 0, 100% 100%, 50% 100%, 50% 80%, 0 80%, 0 60%, 50% 60%, 50% 0); }
+.munch-bubble::after { content: ''; position: absolute; right: calc(100% - var(--u)); bottom: calc(0.5rem + var(--u) * 2); width: calc(var(--u) * 2); height: calc(var(--u) * 2); background: #fffdf2; }
+.munch-not > .ico { width: 1.1rem; height: 1.1rem; fill: currentColor; }
+.munch-not { position: absolute; top: var(--u); right: var(--u); display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; color: #fffdf2; background: var(--deep); cursor: pointer; }
+.munch-not:focus-visible { outline: var(--u) solid var(--gold); }
+.munch-own-answer { position: absolute; bottom: auto; left: 1.75rem; right: 1.75rem; align-content: normal; }   /* under its picture: in the middle of the room, as beside a strip, it was across his head */
+.munch-own-answer > .munch-says { margin-top: 0.5rem; font-size: 1.375rem; }
+/* his key for it is on the film (first.css). With no reel to be had of one, none is asked for */
+#make:not([data-here="on"]) .munch-yours, #make:has(> .mynotes[data-closed]) .munch-yours { display: none; }
+@media print { .munch { display: none !important; } }
+/* while the page says who to ring (data-ring: notes.js), nothing beside it jokes: on a computer its side of the page is plain sky, so that the box stays where it is
+   under somebody's hands, and on a phone it is gone */
+:root[data-ring] .hero-in > .munch { visibility: hidden; }
+@container hero not (min-width: 72rem) { :root[data-ring] .hero-in > .munch { display: none; } }

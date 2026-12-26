@@ -133,7 +133,7 @@ describe('a key of the front page, pressed before its script has come', () => {
     }
     for (const [file, how] of [['theatre', /\n {4}wakes\(button\);/], ['voice', /for \(const accent of accents\) hears\(accent, /]]) assert.match(read(`site/js/${file}.js`), how);
     const blinks = /\n:is\(([^)]+)\)\.is-pressed \{ animation: starting/.exec(read('site/css/site.css'))[1].split(', ');
-    for (const one of ['.mynotes-comfort', '.mynotes-key', '.foot-key', '.mynotes-try-one', '.munch-ask', '.starter', '.poster']) assert.ok(blinks.includes(one), one);
+    for (const one of ['.mynotes-comfort', '.mynotes-key', '.foot-key', '.mynotes-try-one', '.starter', '.poster']) assert.ok(blinks.includes(one), one);
   });
 
   it('is kept beside the box of somebody signed in too, to begin with or to watch', async () => {
@@ -213,7 +213,7 @@ describe('a key of the front page, pressed before its script has come', () => {
   });
 
   it('is told of by every script that hears one', () => {
-    for (const [file, how] of [['comfort', /hears\(opener,/], ['place', /hears\(opener,/], ['voice', /hears\(opener,/], ['letter', /if \(ask\) hears\(ask,/], ['notes', /hears\(filer,[\s\S]*hears\(one,[\s\S]*if \(turn\) hears\(turn,/]]) assert.match(read(`site/js/${file}.js`), how, file);
+    for (const [file, how] of [['comfort', /hears\(opener,/], ['place', /hears\(opener,/], ['voice', /hears\(opener,/], ['letter', /key\.pixelreel = true;/], ['notes', /hears\(filer,[\s\S]*hears\(one,[\s\S]*if \(turn\) hears\(turn,/]]) assert.match(read(`site/js/${file}.js`), how, file);
   });
 });
 
