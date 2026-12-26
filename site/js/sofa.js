@@ -194,12 +194,16 @@ export async function startSofa(room) {
   const turns = (from, to) => box.animate([from, to].map((n) => ({ transform: `scaleX(${n})` })), { duration: 130 }).finished.catch(() => {});
   /** Has `who` ask for `film`: in words first, where there is time for them. */
   const askFor = (who, film, state = 'asked') => { one = { who, film, state, since: performance.now(), moment: -1, at: null }; put(); if (!one.at) one.state = 'gone'; if (state === 'asked' && !calm()) turns(0.3, 1); again(); };
+  /** What is on the wall goes at once, and is asked again later: somebody has pointed at one of them, or there is something to say. */
+  const waits = () => { if (one.state !== 'gone' && !left.includes(one.who)) left.unshift(one.who); Object.assign(one, { state: 'gone', since: performance.now() }); box.hidden = true; chosen = false; drawn = ''; };
+  /** Whether anybody still to ask has room for it. Where nobody has, what is there stays. */
+  const next = () => left.some((who) => L.up[who] && placeFor(one.at.w, one.at.h, mouthsOf(who), L.taken, L.wall));
   /** Moves what is on the wall on, at `now`: the words turn over into their film, which plays once, and goes, and then the next of them asks. */
   const paintOne = (now) => {
     const gone = now - one.since;
     if (one.state === 'asked' && gone > ASKED && one.film.strip) { one.state = 'on'; one.since = now; const turning = one; turns(1, 0.02).then(() => { if (one !== turning) return; box.toggleAttribute('data-asked', false); turns(0.02, 1); }); }
-    else if (one.state === 'on' && !chosen && left.length && gone > STAYS && !calm()) { const ending = one; one.state = 'gone'; one.since = now; drawn = ''; turns(1, 0.02).then(() => { if (one === ending) box.hidden = true; }); }
-    else if (one.state === 'gone' && !few && left.length && gone > QUIET) { const who = left.shift(); if (L.up[who] && films[TURN[who]].strip) askFor(who, films[TURN[who]], one.film && !calm() ? 'asked' : 'on'); else if (L.up[who]) left.unshift(who); }
+    else if (one.state === 'on' && !chosen && gone > STAYS && !calm() && next()) { const ending = one; one.state = 'gone'; one.since = now; drawn = ''; turns(1, 0.02).then(() => { if (one === ending) box.hidden = true; }); }
+    else if (one.state === 'gone' && !few && left.length && gone > QUIET && !says.textContent) { const who = left.shift(); if (L.up[who] && films[TURN[who]].strip) askFor(who, films[TURN[who]], one.film && !calm() ? 'asked' : 'on'); else if (L.up[who]) left.unshift(who); }
     if (one.state !== 'on') return;
     const moment = calm() ? one.film.frames - 1 : momentOf(now - one.since, one.film.frames);
     if (moment !== one.moment) { one.moment = moment; const sg = shows.getContext('2d'); sg.imageSmoothingEnabled = false; sg.drawImage(one.film.strip, 0, moment * FILM.high, FILM.wide, FILM.high, 0, 0, shows.width, shows.height); }
@@ -278,8 +282,7 @@ export async function startSofa(room) {
     const taken = [...L.taken], [w, h] = L.small, all = [];
     for (const [words, film] of ASKS[name]) { const at = placeFor(w, h, mouthsOf(name), taken, L.wall, 260); if (!at) break; taken.push({ ...at, r: at.x + w, b: at.y + h }); all.push({ film: films[film], im: chip(words, L.thin ? 8 : 6, L.s), ...at, w, h, wait: all.length * NEXT, turned: 0 }); }
     if (!all.length) return;
-    one.state = 'gone'; box.hidden = true; chosen = false; drawn = '';
-    few = { who: name, began: performance.now(), going: 0, all }; load(40); again();
+    waits(); few = { who: name, began: performance.now(), going: 0, all }; load(40); again();
   };
   const hush = () => { clearTimeout(resting); resting = 0; if (!few || few.going) return; few.going = performance.now(); if (calm()) few = null; again(); };
   /** A key is pressed: all that was flying is gone at once, so that nothing is in the way of what comes next. */
@@ -310,7 +313,7 @@ export async function startSofa(room) {
     if (finger && name) { if (few?.who === name) hush(); else ask(name); } else if (finger) hush();
   });
 
-  const anew = () => { if (!room.offsetWidth) return; measure(); few = null; if (one.film && one.state !== 'gone') { put(); if (!one.at) one.state = 'gone'; } else box.hidden = true; again(); };
+  const anew = () => { if (!room.offsetWidth) return; measure(); few = null; if (one.film && one.state !== 'gone') { put(); if (!one.at) waits(); } else box.hidden = true; again(); };
   new ResizeObserver(anew).observe(room);
   const changed = new MutationObserver(anew);
   changed.observe(list, { subtree: true, attributeFilter: ['hidden', 'data-seat'] }); changed.observe(pick, { attributeFilter: ['data-late', 'data-mine'] }); changed.observe(says, { childList: true, characterData: true, subtree: true });

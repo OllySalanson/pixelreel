@@ -1,4 +1,5 @@
 // The sofa on the prices page (site/js/sofa.js): that nothing anybody asks is ever over a face, a word or the prices. What it looks like is looked at.
+// Took the place of the tests of the heap that fell on everybody, and of the screen Reelie threw a film on, which went from the page on 26 Dec 2026.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
