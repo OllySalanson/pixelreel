@@ -31,3 +31,6 @@ export function paintRoll(g, t, film, small) {
   g.imageSmoothingEnabled = false;
   g.drawImage(small, 0, 0, SIZE, 33, Math.round(x - (SIZE * S) / 2), H - 33 * S, SIZE * S, 33 * S);
 }
+
+/** Whether a line under the film would be three on a phone: it is set smaller. */
+export const isLong = (line) => line.length > 62;

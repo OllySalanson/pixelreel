@@ -5,11 +5,10 @@ import { calm, onComfortChange } from './calm.js';
 import { hopHeight, lookAt, SAYINGS } from './landscape.js';
 import { paintReelie, SIZE } from './letter.js';
 import { loadReel } from './reels.js';
-import { BAKED_MS, filmAt, paintRoll, TURNED_MS, WAITS_MS } from './roll.js';
+import { BAKED_MS, filmAt, isLong, paintRoll, TURNED_MS, WAITS_MS } from './roll.js';
 import { createKit, H, W } from '../../src/kit.js';
 
 const FRAME_MS = 40, HOLD_MS = 2600;   // how long it stays on its last picture before it begins again
-const LONG = 62;   // letters of a line that would be three on a phone, and push the box down: it is set smaller
 const SAY_MS = 2600, LOOKS_MS = 6000;  // how long what he says is up, and how long he looks at a pointer that has stopped
 
 /** Which scene it is `ms` into the film, and how far into that. */
@@ -43,7 +42,7 @@ export function startFirst(holder = document.getElementById('first-film')) {
   };
   /** From the picture that came with the page to what is drawn here. */
   const takes = () => { drawn = true; holder.dataset.on = ''; paint(); };   // shown first: what is not has no size to be drawn at
-  const puts = (words) => { says.textContent = words; says.toggleAttribute('data-long', words.length > LONG); };
+  const puts = (words) => { says.textContent = words; says.toggleAttribute('data-long', isLong(words)); };
   const tell = () => {
     const at = t < WAITS_MS ? 'letter' : t < TURNED_MS ? 'turning' : 'film', words = at === 'film' ? show.reel.scenes[sceneAt(show.line.spans, filmAt(t)).i].caption ?? '' : holder.dataset.opens;
     if (holder.dataset.p !== at) { holder.dataset.p = at; if (at === 'film' && talks === null) say(0); }

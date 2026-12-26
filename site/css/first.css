@@ -2,6 +2,9 @@
    the box: over it on a phone, beside it on a computer, in the same frame, with Reelie on top. */
 .ff { --edge: var(--line); position: relative; isolation: isolate; min-width: 0; color: #fffdf2; }
 html[data-paper="night"] .ff { --edge: var(--frame); }
+/* a browser with no nested styles (an iPhone that stops at iOS 15) lays none of this out: there the film stood over the box and put it off the screen, so it has the page without */
+.ff { display: none; }
+@supports selector(&) { .ff { display: block; } }
 :is(.ff, .munch) { --tall: 100vh; }
 @supports (height: 100svh) { :is(.ff, .munch) { --tall: 100svh; } }
 .ff-set { position: relative; background: #141a2e; box-shadow: 0 0 0 var(--u) var(--edge); }
@@ -28,8 +31,11 @@ html[data-paper="night"] .ff { --edge: var(--frame); }
 /* the letter it was, kept in sight at the corner */
 .ff-from { position: absolute; z-index: 1; left: -0.75rem; top: -1rem; width: 5.5rem; height: 5rem; object-fit: cover; object-position: 0 0; border: var(--u) solid #141b2d; rotate: -4deg; pointer-events: none; }
 .ff-foot { position: relative; display: flex; align-items: center; gap: 1rem; padding: 0.35rem 0.75rem; background: #141a2e; box-shadow: 0 0 0 var(--u) var(--edge); }
-.ff-says { flex: 1; min-height: calc(var(--rows, 2.6) * 1em); display: grid; align-content: center; margin: 0; max-width: none; font-size: var(--said, 1rem); font-weight: 700; line-height: 1.3; text-wrap: balance; }
-.ff-says[data-long] { min-height: calc(var(--rows, 2.6) * 1em / 0.875); font-size: calc(var(--said, 1rem) * 0.875); }   /* smaller, in the same room: the box under it stays where it is */
+.ff-line { flex: 1; display: grid; align-items: center; }
+.ff-line > *, .ff-room > span { grid-area: 1 / 1; }
+.ff-room { display: grid; visibility: hidden; pointer-events: none; }   /* every line of the film, one on another: the strip is as tall as the tallest from the first, and the page under it stands still */
+:is(.ff-says, .ff-room > span) { margin: 0; max-width: none; font-size: var(--said, 1rem); font-weight: 700; line-height: 1.3; text-wrap: balance; }
+:is(.ff-says, .ff-room > span)[data-long] { font-size: calc(var(--said, 1rem) * 0.875); }
 .ff .ff-yours { display: none; }
 /* Reelie comes up from behind it once he is through the letter, and stands there */
 .ff-perch { position: absolute; right: 1.25rem; bottom: calc(100% + var(--u)); cursor: pointer; }
@@ -67,7 +73,7 @@ html:not([data-scripts]) :is(.ff-press, .ff-hold) { display: none; }
   :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] > .hero-lead { margin-bottom: 0.5rem; }
 }
 @container hero not (min-width: 34rem) { .hero-in > .hero-words { padding-right: 0; } .ff-perch { right: 5.5rem; } }   /* there the sun is at its right */
-@container hero not (min-width: 22rem) { .ff { --least: 5.5rem; --rows: 3.9; } }
+@container hero not (min-width: 22rem) { .ff { --least: 5.5rem; } }
 /* what this is, in the sky over the film, where a phone's first screen with its browser's bars on it ended before the line came under the box. With bigger or wider letters, or on a short phone, there is no room for it there, and it is under the box as before */
 @media (min-height: 38rem) {
   @container hero (min-width: 19.9rem) and (max-width: 33.99rem) {

@@ -6,11 +6,17 @@
 // saw it took the fine for their own, or the page for a trick (24 Dec 2026), so a yellow note is stuck over its heading, "Penalty charge notice (PCN) - do not ignore",
 // and says "Not yours. Phew."
 
+import { readFileSync } from 'node:fs';
+import { isLong } from '../site/js/roll.js';
+
 /**
  * The film, the letter it was made from, whose it is, and what is said while the letter is there. To put another in: change this line, and `npm run first-film`.
  * The letter is a picture 704 by 985, of which the top is seen; the film's first scene must move from its first moment, as the letter turns into that.
  */
 export const FIRST_FILM = { reel: 'dracula-letter', letter: 'site/art/letter.webp', whose: 'Count Dracula\u2019s letter', opens: 'Count Dracula got this letter.' };
+
+/** The words under each of its scenes. All of them hold the strip under the film open, unseen: as tall as its tallest line from the first, it moves nothing under it as the lines change. */
+const linesOf = (reel) => JSON.parse(readFileSync(new URL(`../reels/${reel}/reel.json`, import.meta.url), 'utf8')).scenes.map(({ caption }) => caption).filter(Boolean).map((line) => line.replace(/&/g, '&amp;').replace(/</g, '&lt;'));
 
 /**
  * It moves with no scripts, as a picture (npm run first-film: the letter, Reelie rolling over it, and the first scene), and first.js draws it from there on. For
@@ -29,7 +35,7 @@ export const firstFilmHtml = ({ reel, whose, opens } = FIRST_FILM) => `<div clas
         <img class="ff-from ff-comes" src="/site/art/first-letter.webp" width="704" height="396" alt="">
       </div>
       <div class="ff-foot">
-        <p class="ff-says">${opens}</p>
+        <div class="ff-line"><p class="ff-says">${opens}</p><div class="ff-room" aria-hidden="true">${[opens, ...linesOf(reel)].map((line) => `<span${isLong(line) ? ' data-long' : ''}>${line}</span>`).join('')}</div></div>
         <button class="btn btn-paper ff-yours munch-yours" type="button">Feed me yours<span class="sr-only">: a photo or a PDF of a letter</span></button>
       </div>
       <div class="ff-perch" aria-hidden="true"><span class="ff-stand"><canvas class="ff-reelie" width="31" height="33"></canvas></span><span class="ff-hello">Hello!</span></div>

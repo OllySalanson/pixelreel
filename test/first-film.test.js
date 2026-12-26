@@ -84,7 +84,17 @@ describe('the film on the first screen', () => {
     assert.equal(words(/<p class="hero-lead">([\s\S]*?)<\/p>/), words(/<p class="mynotes-get"[^>]*>([\s\S]*?)<\/p>/), 'the one is the other, in another place');
   });
 
+  it('holds the strip under it open for the tallest of its lines, unseen and unread, so nothing under it moves as they change', () => {
+    const [, room] = home.match(/<p class="ff-says">[^<]+<\/p><div class="ff-room" aria-hidden="true">([\s\S]*?)<\/div>/), held = [...room.matchAll(/<span( data-long)?>([^<]*)<\/span>/g)];
+    const said = [FIRST_FILM.opens, ...JSON.parse(reel).scenes.map(({ caption }) => caption)];
+    assert.deepEqual(held.map(([, , line]) => line), said);
+    assert.deepEqual(held.map(([, long]) => Boolean(long)), said.map((line) => line.length > 62), 'each as big as it is when it is said');
+    assert.match(css, /\.ff-room \{ display: grid; visibility: hidden;/);
+    assert.match(css, /:is\(\.ff-says, \.ff-room > span\) \{/, 'in the same letters');
+  });
+
   it('gives a browser with no nested styles the plain page, and not half of this one', () => {
+    assert.match(css, /\n\.ff \{ display: none; \}\n@supports selector\(&\) \{ \.ff \{ display: block; \} \}\n/, 'on an iPhone that stops at iOS 15 the film stood over the box, which began at 630 of 553');
     // Firefox 115, the last for Windows 7: a column for the film and none for the words had them down the page a letter to a line
     for (const [, block] of css.matchAll(/#make\[data-here="on"\] \{\n([\s\S]*?)\n {2,4}\}/g)) assert.match(block, /^ {4,6}& /, 'nothing outside a nest');
     assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').filter((rule) => /grid-(?:template-)?column/.test(rule)).join('\n'), /:has\(/, 'and no column of it leans on :has()');
