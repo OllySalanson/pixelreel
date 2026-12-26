@@ -1440,7 +1440,7 @@ describe('the pages, with the till off and on', () => {
     assert.match(seats[0], /^ for-out" data-seat="cat"><p class="seat-many"><b>2<\/b> reels<\/p><p class="seat-price"><strong>Free<\/strong> every month<\/p><a class="btn btn-gold" href="\/#make">Start free<\/a><p class="seat-more">No card\.<\/p>$/, 'the free ones first, for somebody signed out');
     assert.deepEqual(seats.map((seat) => /data-seat="(\w+)"/.exec(seat)?.[1]), ['cat', 'cat', 'adult', 'child', undefined], 'each price is somebody\'s seat on the sofa');
     // none of 22 readings of the prices alone said what is sold: a reel plays over them, with its question, which is there before any script (a test of our own, 24 Dec 2026)
-    assert.match(html, /<figure class="sofa-screen"><canvas width="107" height="61" aria-hidden="true"><\/canvas><figcaption>Why does popcorn pop\?<\/figcaption><\/figure>/);
+    assert.match(html, /<figure class="sofa-asks" hidden><canvas width="107" height="61" aria-hidden="true"><\/canvas><figcaption>Why does popcorn pop\?<\/figcaption><\/figure>/);
     assert.match(html, /<link rel="ahead" as="image" fetchpriority="high" href="[^"]*\/site\/art\/sofa\.png">\n<link rel="ahead" as="fetch" crossorigin fetchpriority="high" href="[^"]*\/site\/art\/wall-3\.films">\n<link rel="ahead"[\s\S]*<script type="module" src="[^"]*\/site\/js\/sofa\.js"><\/script>\n<script type="module" src="[^"]*\/site\/js\/main\.js">/, 'and everybody on it is asked for before the rest of the page is awake');
     // the numbers, the prices and the keys, and nothing about us: the money back, Stripe and who sells are said on the step before Pay, and in the terms (24 Dec 2026)
     const [pick, step] = html.split('id="plans-pick"')[1].split('id="till-pay"');

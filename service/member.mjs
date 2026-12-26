@@ -125,10 +125,10 @@ export function plansHtml({ free, till }, { escape }) {
   return `<div id="plans-pick">
       <div class="sofa" id="sofa" data-seats="${Math.min(till.plans.length + 1, 4)}">
         <canvas aria-hidden="true"></canvas>
-        <h1 id="plans-title">Who's asking?</h1>
-        <p class="sofa-lead">You ask. A cartoon answers.</p>
+        <h1 id="plans-title">Prices</h1>
+        <p class="sofa-lead"><span>You ask.</span> <span>A cartoon answers.</span> <span>That's one reel.</span></p>
         <p class="account-says" id="plans-says" role="status"></p>
-        <figure class="sofa-screen"><canvas width="107" height="61" aria-hidden="true"></canvas><figcaption>${escape(WALL[0].words)}</figcaption></figure>
+        <figure class="sofa-asks" hidden><canvas width="107" height="61" aria-hidden="true"></canvas><figcaption>${escape(WALL[0].words)}</figcaption></figure>
         <ul class="seats" id="plans-list" role="list"${till.plans[0]?.prices ? ` data-zones="${escape(JSON.stringify(Object.fromEntries(Object.keys(till.plans[0].prices).map((country) => [country, ZONES[country]]))))}"` : ''}>
           <li class="seat for-out" data-seat="cat"><p class="seat-many"><b>${free.most}</b> ${THEM}</p><p class="seat-price"><strong>Free</strong> every ${free.period}</p><a class="btn btn-gold" href="/#make">Start free</a>${note('No card.')}</li>
           <li class="seat for-in" id="plans-now" data-seat="cat" hidden data-styled><p class="seat-many"><b data-plan-most>${free.most}</b> ${THEM}</p><p class="seat-price"><strong id="plans-now-price">Free</strong> <span id="plans-now-each">every ${free.period}</span></p><p class="seat-have" id="plans-now-have">You have this now.</p></li>${till.plans.map(offer).join('')}
