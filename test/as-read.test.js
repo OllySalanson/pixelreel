@@ -114,6 +114,33 @@ describe('a line as the voice is given it', () => {
     ['Contracts for the year ending 2027.', 'Contracts for the year ending twenty twenty-seven.'], ['111 people came.', 'one hundred and eleven people came.'], ['It is 105 degrees.', 'It is one hundred and five degrees.']
   ]));
 
+  it('has what is measured or counted as a sum, and never as a year is said', () => reads([
+    ['Your loan is 1250 pounds.', 'Your loan is one thousand two hundred and fifty pounds.'],   // "twelve fifty pounds" is £12.50 to whoever hears it
+    ['Drink 1250ml a day.', 'Drink one thousand two hundred and fifty millilitres a day.'],
+    ['1250 people came, 1250 years ago.', 'one thousand two hundred and fifty people came, one thousand two hundred and fifty years ago.'],
+    ['In 1945 people danced in the streets.', 'In nineteen forty-five people danced in the streets.'],
+    ['From 1 April 2026 customers will pay more.', 'From the first of April twenty twenty-six customers will pay more.'],
+    ['From 1914 to 1918 women worked. The 1966 winners. 1500 people came.', 'From nineteen fourteen to nineteen eighteen women worked. The nineteen sixty-six winners. fifteen hundred people came.'],
+    ['In 1952 days of smog hid London. It is worth 40 pounds in 1990 dollars.', 'In nineteen fifty-two days of smog hid London. It is worth 40 pounds in nineteen ninety dollars.'],
+    ['After 1066 people had a new king, seen by 1250 people. In June 1480 pounds is due.', 'After ten sixty-six people had a new king, seen by one thousand two hundred and fifty people. In June one thousand four hundred and eighty pounds is due.'],
+    ['Eat nothing after 2200. By 2100 the sea is higher.', 'Eat nothing after twenty-two hundred. By twenty-one hundred the sea is higher.'],
+    ['In the US the number is 988, and in Australia the emergency number is 000.', 'In the US the number is nine eight eight, and in Australia the emergency number is oh oh oh.'],
+    ['In 1724 Fahrenheit made his scale. Iron melts at 1538 Celsius.', 'In seventeen twenty-four Fahrenheit made his scale. Iron melts at one thousand five hundred and thirty-eight Celsius.'],
+    ['Arrive by 2130, or at 2105.', 'Arrive by twenty-one thirty, or at twenty-one oh five.']
+  ]));
+
+  it('has the figures of a card or an account as they are written, and no reading, sum or date taken for a name', () => reads([
+    ['Your card ending in 4821 was used.', 'Your card ending in four eight two one was used.'],
+    ['Your NHS number is 943 476 5919.', 'Your NHS number is nine four three, four seven six, five nine one nine.'],
+    ['Your fixed deal, ending 2027, is safe.', 'Your fixed deal, ending twenty twenty-seven, is safe.'],
+    ['If the top number is 140 or more, see your GP.', 'If the top number is one hundred and forty or more, see your GP.'],
+    ['The Atlantic began to form 180 million years ago.', 'The Atlantic began to form one hundred and eighty million years ago.'],
+    ['Diamonds form 150 to 200 kilometres down.', 'Diamonds form one hundred and fifty to two hundred kilometres down.'],
+    ['It is a flat 500 pound fee, but Flat 204.', 'It is a flat five hundred pound fee, but Flat two oh four.'],
+    ['Use a box 120cm wide.', 'Use a box one hundred and twenty centimetres wide.'],
+    ['Call (212) 555-0190.']
+  ]));
+
   it('has no number so that is rung, is money, or stands with something it goes with', () => reads([
     ['You owe £180 by 1 May.', 'You owe one hundred and eighty pounds by the first of May.'], ['Ring 0300 123 1809.', 'Ring oh three hundred, one two three, one eight oh nine.'],
     ['Ring 159, or 0800 1111.', 'Ring one five nine, or oh eight hundred, one one one one.'], ['The 999 operator asks where you are.'], ['The NHS 111 website says so.'],
