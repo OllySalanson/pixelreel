@@ -31,7 +31,7 @@
   html[data-way="2"] .reel-play > .on::before { content: none !important; } html[data-way="2"] .reel-play > .on::after { content: attr(data-long) !important; visibility: visible !important; min-width: 0 !important; margin: 0 !important; font-weight: 500; font-size: 1.0625rem; }
   html[data-way="2"] .reel.is-playing .reel-play > .on::after, html[data-way="2"] .reel:not(.big-shown) .reel-play > .on::after { content: none !important; }`;
   const set = () => {
-    document.documentElement.dataset.way = way; document.head.append(Object.assign(document.createElement('style'), { textContent: css }));
+    document.documentElement.dataset.way = way; const sheet = new CSSStyleSheet(); sheet.replaceSync(css); document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
     const reel = document.querySelector('main .reel'); if (!reel) return;
     const f = (s) => reel.querySelector(s), keys = f('.reel-keys'), screen = f('.reel-screen'), play = f('.reel-play');
     const bar = way === '1' ? keys : document.createElement('div'); bar.classList.add('w-bar'); screen.after(bar);
