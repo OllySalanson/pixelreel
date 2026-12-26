@@ -24,6 +24,10 @@ await Promise.all(Object.entries(WAYS).map(async ([way, [kind, look]]) => {
     if (right) well++; else wrong++;
     if (!right || way === 'iphone') console.log(`${way} ${right ? 'right' : 'WRONG'} ${what}: ${line.slice(0, 50)} -> ${says.slice(0, 130) || 'nothing'}`);
   }
-  await box.fill(''); console.log(`${way}: ${well} of ${LINES.length} right; the page complained of ${[...new Set(faults)].join(' / ') || 'nothing'}`); await browser.close();
+  await box.fill(''); await page.goto(new URL('/plans', site).href); await page.waitForTimeout(6000); await page.screenshot({ path: `${out}/prices-${way}.png` });
+  const plans = await page.evaluate(() => ({ title: document.querySelector('h1').innerText, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, seats: [...document.querySelectorAll('.seat')].filter((el) => el.checkVisibility()).map((el) => el.innerText.replace(/\s+/g, ' ').trim()) }));
+  await page.locator('.seat [data-choose]').first().click(); const opened = await page.locator('#account-address').waitFor({ state: 'visible', timeout: 15000 }).then(() => true, () => false);
+  const good = plans.title === 'Prices' && plans.wide <= 0 && plans.seats.length === 3 && opened; if (!good) wrong++; console.log(`${way} ${good ? 'right' : 'WRONG'} prices: ${JSON.stringify(plans)}, a plan's key opens sign-in: ${opened}`);
+  console.log(`${way}: ${well} of ${LINES.length} right; the page complained of ${[...new Set(faults)].join(' / ') || 'nothing'}`); await browser.close();
 }));
 console.log(`${wrong} wrong`); process.exit(wrong ? 1 : 0);
