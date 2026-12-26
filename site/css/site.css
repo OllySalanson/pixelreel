@@ -2521,6 +2521,7 @@ html[data-paper="night"] .plans-page { --wall: #2a2547; --wall-line: #332d55; }
 .plans-page > .wrap { padding-block: clamp(1.75rem, 4vw, 3.5rem) clamp(3rem, 6vw, 5rem); }
 .sofa { --edge: 2px; --hangs: 1.05rem; --tag: 0.45rem; --more: calc(max(0px, 1rem - 16px) * 12); --cell: 2px; --film: 2px; --tall: 174; --ends: 1.1rem; --seats: 3; position: relative; display: grid; grid-template: auto auto auto minmax(calc(var(--cell) * var(--tall) + var(--more)), auto) auto / auto minmax(0, 1fr); padding: 0.6rem var(--ends) 3.25rem; }
 :root[data-font="opendyslexic"] .sofa { --more: calc(1.75rem + max(0px, 1rem - 16px) * 14); }   /* what they ask takes more lines, and so more of the wall, in wider letters or bigger ones */
+.sofa[data-seats="1"] { --seats: 1; }
 .sofa[data-seats="2"] { --seats: 2; }
 .sofa[data-seats="4"] { --seats: 4; }
 .sofa > canvas { position: absolute; top: 0; left: 0; pointer-events: none; }
@@ -2613,10 +2614,10 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
   :is(#plans-title, .sofa-lead) { grid-column: 1; justify-self: start; max-width: 42cqi; }
   #plans-title { font-size: 4rem; }
   .sofa-lead { grid-row: 2; margin: 0.35rem 0 0; font-size: min(1.6cqi, 1.5rem); }
-  #plans-says { grid-column: 1; max-width: 34rem; }
+  #plans-says { grid-column: 1; max-width: min(34rem, 37cqi); }   /* over the cat, and never as far as the one beside it */
   [data-late] .sofa > #plans-title#plans-title { max-width: none; font-size: 4.6cqi; }
 }
-@media (max-height: 47rem) { @container plans (width >= 1000px) { .sofa { --film: 1.5px; --tall: 102; padding-top: 1rem; } .sofa-asks > figcaption { font-size: 0.9375rem; } .sofa { --hangs: 1.3rem; --tag: 0.45rem; } } }   /* a laptop's window: what they ask is beside their heads */
+@media (max-height: 47rem) { @container plans (width >= 1000px) { .sofa { --film: 1.5px; --tall: 102; padding-top: 1rem; } .sofa-asks > figcaption { font-size: 0.9375rem; } .sofa { --hangs: 1.3rem; --tag: 0.45rem; } .sofa:has(> #plans-says:not(:empty)) { --tall: 116; } .sofa:has(> #plans-says:not(:empty)) > .sofa-lead { display: none; } } }   /* a laptop's window: what they ask is beside their heads */
 @media (min-height: 54rem) { @container plans (width >= 1360px) { .sofa { --cell: 4px; --tall: 126; } } }
 @media (min-height: 60rem) { @container plans (width >= 1760px) {
   .sofa { --cell: 5px; --film: 3px; --tall: 130; --ends: 6rem; }

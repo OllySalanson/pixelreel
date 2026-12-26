@@ -3184,9 +3184,9 @@ second is ended and the owner emailed to give it back.
 
 **On the plans page**, `/plans` (`service/member.mjs`, `startPlans` in `site/js/till.js`), there only while the till is on: one
 long sofa, whose seats are what is free (or what they have now) and each plan at its price where its visitor is, each with its key, for anybody to read. On it, drawn by
-`site/js/sofa.js`, sit whoever each is for: a cat (free), somebody awake at three in the morning, and a four-year-old. One of them at a time asks
-something, over their own head, and it turns over into its cartoon, one of our own reels (`service/wall.mjs`), plays once and goes; each of them once, and then the last stays there, still. Point at
-one, or tap them, and they ask a few at once, each of which turns over into the very thing. Press one of those and it plays big, with its question. Nothing asked is ever over a face, a word, a
+`site/js/sofa.js`, sit whoever each is for: a cat (free), somebody awake at three in the morning, and a four-year-old. How many each has and what it costs hang on the seat,
+on a paper price tag. What the first of them who is awake asked is over their own head as its cartoon, one of our own reels (`service/wall.mjs`): it plays once and stays there, still, and nothing else moves by itself. Point at
+any of them, or tap them, and they ask a few at once, each of which turns over into the very thing, and all of it goes again. Press one of those and it plays big, with its question. Nothing asked is ever over a face, a word, a
 price or a key (`placeFor`): where there is no room for it, it is not asked. Whoever has no price to press
 is asleep: all but the one who pays, while a card has not paid, and all but the cat where nothing is sold. While there is anything to say (`plans-says`) nobody asks anything. With less
 movement asked for, nothing moves and everything is there. Press a key and a ticket tears off out of it (`site/js/ticket.js`), in the words of the seat it is the

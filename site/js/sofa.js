@@ -1,7 +1,6 @@
 // The picture on the prices page (plansHtml, service/member.mjs): a cat, somebody who cannot sleep and a four-year-old on one long sofa, whose three
-// seats are the three prices. One of them at a time asks something, and what they asked turns over into its cartoon, there over their head (films.js), and
-// goes; then the next. Point at one, or tap them, and they ask a few at once, each of which turns over into its own; press one and it plays big. Nothing is
-// ever over a face, a price or a key (`placeFor`). Whoever's price is not for them, or not for sale, is asleep. Everybody is drawn in whole cells, on one
+// seats are the three prices. What one of them asked is there over their head as its cartoon (films.js), which plays once and stays. Point at any of them,
+// or tap them, and they ask a few at once, each of which turns over into its own cartoon; press one and it plays big. Nothing is ever over a face, a price or a key (`placeFor`). Whoever's price is not for them, or not for sale, is asleep. Everybody is drawn in whole cells, on one
 // canvas over another: the sofa and whoever is on it; what is in the air; and the front of the sofa, where the words are.
 
 import { calm, onComfortChange } from './calm.js';
@@ -122,8 +121,8 @@ export function placeFor(w, h, mouths, taken, room, most = 60, gap = 3) {
   return best;
 }
 
-/** How long, in ms, a word is in the air, lies there, and takes to turn over into its film; how long after the one before it the next is thrown; how long they all stay; and how long they take to go. */
-const FLIES = 520, LIES = 220, TURNS = 280, NEXT = 240, LASTS = 8600, GOES = 260;
+/** How long, in ms, a word is in the air, lies there, and takes to turn over into its film; how long after the one before it the next is thrown; how long they all stay once the last has turned over, or where their films are still on the way; and how long they take to go. */
+const FLIES = 520, LIES = 220, TURNS = 280, NEXT = 240, LASTS = 6900, WAITS = 30000, GOES = 260;
 /** Who asks for what is on the wall when the page opens, and which of the first three films it is (films.js): the first of these who is awake and has room for it. It plays once and stays, still, and nobody else asks for anything till they are pointed at: a picture that changed by itself took the eye off the prices. */
 const FIRST = { child: 0, cat: 1, adult: 2 };
 /** How long, in ms, a pointer rests on somebody before they begin: one on its way to a key wakes nobody. */
@@ -192,7 +191,7 @@ export async function startSofa(room) {
   const clear = () => { one.on = false; box.hidden = true; drawn = ''; };
   /** Paints the moment of the film on the wall that it has got to by `now`, and has the first of them who can ask where nothing is there. */
   const paintOne = (now) => {
-    if (!one.on && !few && !L.nobody && films[0].strip) L.nobody = !Object.entries(FIRST).some(([who, film]) => askFor(who, films[film]));
+    if (!one.on && !few && !L.nobody && films.slice(0, 3).every((film) => film.strip)) L.nobody = !Object.entries(FIRST).some(([who, film]) => askFor(who, films[film]));
     if (!one.on) return;
     const moment = calm() ? one.film.frames - 1 : Math.max(0, momentOf(now - one.since, one.film.frames));
     if (moment !== one.moment) { one.moment = moment; const sg = shows.getContext('2d'); sg.imageSmoothingEnabled = false; sg.drawImage(one.film.strip, 0, moment * FILM.high, FILM.wide, FILM.high, 0, 0, shows.width, shows.height); }
@@ -234,7 +233,7 @@ export async function startSofa(room) {
     if (!few) return false;
     ag.setTransform(s, 0, 0, s, 0, 0);
     const t = now - few.began, going = few.going ? (now - few.going) / GOES : 0;
-    if (!few.going && t > LASTS && !still) few.going = now;
+    if (!few.going && !still && now - Math.max(few.began, ...few.all.map((p) => p.turned)) > (few.all.every((p) => p.turned) ? LASTS : WAITS)) few.going = now;
     if (going >= 1) { few = null; one.since = now; return false; }
     let moving = Boolean(few.going);
     for (const p of few.all) {
@@ -283,7 +282,7 @@ export async function startSofa(room) {
   const filmAt = ({ x, y }) => (few && !few.going ? few.all.find((p) => p.turned && x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.h) ?? null : null);
 
   addEventListener('pointermove', (e) => {
-    if (!L || under()) return;
+    if (!L || !room.offsetWidth || under()) return;
     look = at(e); moved = performance.now();
     if (e.pointerType === 'touch') return;
     look.on = filmAt(look);
@@ -308,6 +307,7 @@ export async function startSofa(room) {
   changed.observe(list, { subtree: true, attributeFilter: ['hidden', 'data-seat'] }); changed.observe(pick, { attributeFilter: ['data-late', 'data-mine'] }); changed.observe(says, { childList: true, characterData: true, subtree: true });
   new IntersectionObserver(([one]) => { seen = one.isIntersecting; if (seen) again(); }).observe(room);
   onComfortChange(anew);
+  document.fonts?.addEventListener('loadingdone', () => { thrown.clear(); anew(); });   // the letters came after the words were measured and drawn in others
   anew();
   room.dataset.drawn = '';
   // the prices wait for none of the films: three come now, and the rest once all is quiet, or, on a slow or a counted line, only as they are asked for

@@ -109,11 +109,10 @@ const THEM = 'reels';
 
 /**
  * The plans page's own part (`door`, Door.page): one long sofa with a cat, somebody who cannot sleep and a four-year-old on it, whose seats are the free ones and the
- * plans on sale, each with how many, how much and its key; on the wall over them, what one of them asked, playing (service/wall.mjs), so that nobody has to be told
- * what is sold; and the step before paying. Whoever is on it is drawn by site/js/sofa.js: the words and keys are here, and stand without it. Each plan is drawn at its
+ * plans on sale, each with how many, how much and its key; on the wall over them, what one of them asked, as its cartoon (service/wall.mjs), so that nobody has to be
+ * told what is sold; and the step before paying. Whoever is on it is drawn by site/js/sofa.js: the words and keys are here, and stand without it. Each plan is drawn at its
  * first price (Till.page), with its price in every country it is sold in (`data-prices`) and the time zones of each (`data-zones`), so that boot.js puts it right
- * before the page is first drawn: in Ohio £1 became $2
- * as it was looked at (24 Dec 2026). till.js has the last word, once it has asked.
+ * before the page is first drawn: in Ohio £1 became $2 as it was looked at (24 Dec 2026). till.js has the last word, once it has asked.
  */
 export function plansHtml({ free, till }, { escape }) {
   // whose seat a price is: the cat asks least and pays nothing, and the four-year-old asks most. A plan more than there are people is Reelie's own
