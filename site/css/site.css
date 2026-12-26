@@ -702,7 +702,8 @@ html:is(.translated-ltr, .translated-rtl) :is(.hero-lead, .mynotes-get) > font:h
 /* at the end of the site's own reels, Again and what to do next in the place of the keys, under the last words said, which stay with the
    last picture (takeTurn, player.js): nothing lies over it, and nothing under the player moves. Eight fresh readers of eight, on a phone
    and on a laptop, would rather have them here than over whoever stands in the picture (24 December 2026) */
-.reel-turn { display: none; scroll-margin-bottom: calc(var(--u) * 4); }
+.reel-turn { display: none; }
+:is(.reel-keys, .reel-turn) { scroll-margin-bottom: calc(var(--u) * 4); }
 .reel.has-turn.end-shown { display: grid; }
 .reel.has-turn.end-shown:not(.is-full) { grid-template-columns: minmax(0, 1fr); }
 .reel.has-turn.end-shown > .reel-keys, .reel.has-turn.end-shown > .reel-keys * { visibility: hidden !important; }   /* Turn sound on is made visible by name, and showed through what stands over it */
