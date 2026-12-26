@@ -77,12 +77,12 @@ function lands(px, sec, at) {
     reminder(px, X, y, { his: true, days: false }); return;
   }
   // under it: only his eyes come out
-  const one = at(1.05, 1.3), two = at(1.4, 1.65), top = y0 + shake, read = sec > 2.3 && sec < 4.3, sag = at(5.3, 5.7), alarm = sec > 4.3 && sec < 5.25;
+  const one = at(1.05, 1.3), two = at(1.4, 1.65), top = y0 + shake, read = sec > 1.9 && sec < 3.65, sag = at(4.75, 5.15), alarm = sec > 3.65 && sec < 4.7;
   px.outlined(() => px.poly([[X + 20, 53], [X - 13, 53], [X - 8, 50], [X + 20, 49]], SKIN)); px.outlined(() => px.poly([[X + 40, 53], [X + 83, 53], [X + 80, 49], [X + 40, 49]], SKIN));
   const eye = (x, up, k) => {
     if (up <= 0) return; const ex = x + (k ? 2 : -2) + sag * (k ? 5 : -5), ey = top + 5 - 15 * up + sag * 9;
     px.outlined(() => px.line(x, top + 2, ex, ey, SKIN, 2)); const r = alarm ? 4.6 : 3.8; px.outlined(() => px.ellipse(ex, ey, r, r, WH));
-    const q = sec < 2.1 ? (k ? -1 : 1) : 0, sweep = read ? ((sec - 2.3) * 1.5) % 1 * 2 - 1 : 0; px.ellipse(ex + (read ? sweep * 2 : q * 2), ey + (read || sag ? 1.6 : 0), 1.4, 1.6, K);
+    const q = sec < 1.9 ? (k ? -1 : 1) : 0, sweep = read ? ((sec - 1.9) * 1.5) % 1 * 2 - 1 : 0; px.ellipse(ex + (read ? sweep * 2 : q * 2), ey + (read || sag ? 1.6 : 0), 1.4, 1.6, K);
     if (sag > 0.4) { px.ellipse(ex, ey - 3, r, 1.6, SKIN); px.line(ex - r, ey - 1, ex + r, ey - 1, K); }
   };
   if (sag < 0.5) { eye(47, one, 0); eye(61, two, 1); } reminder(px, X, top, { his: true, days: false }); if (sag >= 0.5) { eye(47, one, 0); eye(61, two, 1); }
@@ -132,7 +132,7 @@ function days(px, all) {
 /** An old telephone's handset, its middle at x, y. */
 function handset(px, x, y, z = 1) { px.outlined(() => { px.rect(x - 9 * z, y - 2 * z, 18 * z, 4 * z, RED); px.rect(x - 11 * z, y - 1 * z, 6 * z, 7 * z, RED); px.rect(x + 5 * z, y - 1 * z, 6 * z, 7 * z, RED); }); px.rect(x - 8 * z, y - 2 * z, 16 * z, 1, RED1); px.rect(x - 10 * z, y + 5 * z, 4 * z, 1, RED2); px.rect(x + 6 * z, y + 5 * z, 4 * z, 1, RED2); }
 /** When the number, the ringing, home, being on hold, the hour and how quick that is are said, in seconds. */
-const RING = { number: 0.55, letter: 1.3, ring: 2.7, home: 3.4, hold: 5.4, hour: 5.85, quick: 7.9 };
+const RING = { number: 0.5, letter: 1, ring: 1.55, home: 1.95, hold: 3.2, hour: 3.56, quick: 5.9 };
 function fromHome(px, sec, at) {
   // he reads the number, and then it dawns on him: he has a telephone, in his own house, which is on his back
   const { number, letter, ring: call, home, hold, hour, quick } = RING, x = 40, y = 57, dawns = letter + 0.45, open = at(call - 0.05, call + 0.15), out = at(call + 0.15, call + 0.55), up = at(number - 0.45, number - 0.1) * (1 - at(call + 0.15, call + 0.4));
@@ -148,10 +148,10 @@ function fromHome(px, sec, at) {
     handset(px, hx, hy, 0.9);
   }
   if (sec > hold - 0.2) {   // on hold: their tune, and an hour of it
-    const g = at(hold - 0.2, hold), t = clamp((sec - hold) / (hour + 0.3 - hold)) * Math.PI * 2 - Math.PI / 2, cx = 91, cy = 24 - 40 * (1 - g); px.outlined(() => px.ellipse(cx, cy, 12, 12, WH)); for (let i = 0; i < 12; i++) px.set(Math.round(cx + Math.cos(i * Math.PI / 6) * 10), Math.round(cy + Math.sin(i * Math.PI / 6) * 10), GREY);
+    const g = at(hold - 0.2, hold), t = clamp((sec - hold) / (quick - 0.5 - hold)) * Math.PI * 2 - Math.PI / 2, cx = 93, cy = 24 - 40 * (1 - g); px.outlined(() => px.ellipse(cx, cy, 12, 12, WH)); for (let i = 0; i < 12; i++) px.set(Math.round(cx + Math.cos(i * Math.PI / 6) * 10), Math.round(cy + Math.sin(i * Math.PI / 6) * 10), GREY);
     px.line(cx, cy, cx + Math.cos(t) * 9, cy + Math.sin(t) * 9, K); px.line(cx, cy, cx + Math.cos(t / 12 + 0.4) * 5, cy + Math.sin(t / 12 + 0.4) * 5, RED, 2);
-    if (sec < quick - 0.1) for (let i = 0; i < 3; i++) { const u = (sec * 0.5 + i / 3) % 1, nx = 74 + u * 10 + Math.sin(u * 9 + i) * 2, ny = 33 - u * 26; px.ellipse(nx, ny, 1.6, 1.2, K); px.rect(nx + 1, ny - 5, 1, 5, K); px.rect(nx + 1, ny - 5, 3, 1, K); }
-    px.label(sec < hour ? 'On hold' : 'An hour', 91, 40);
+    if (sec < quick - 0.1) for (let i = 0; i < 3; i++) { const u = (sec * 0.5 + i / 3) % 1, nx = 79 + u * 24, ny = 54 + Math.sin(u * 9 + i) * 2; px.ellipse(nx, ny, 1.6, 1.2, K); px.rect(nx + 1, ny - 5, 1, 5, K); px.rect(nx + 1, ny - 5, 3, 1, K); }
+    px.label(sec < hour ? 'On hold' : 'An hour', 88, 40);
   } else if (sec > home) px.label('From home', 88, 24);
 }
 
@@ -167,7 +167,7 @@ function indoors(px, sec, { look = [0, 0], mood = 'smile', wide = 1, lid = 0 } =
   let a = [x + 6, y + 11]; for (let i = 1; i < 9; i++) { const b = [x + 6 + i + (i % 2 ? 2 : -2), y + 11 + i * 2.2]; px.line(a[0], a[1], b[0], b[1], K); a = b; }
 }
 /** When he is told to ask, to pay over twelve, and that it is less each time, in seconds. */
-const MONTHS = { ask: 1.84, twelve: 2.55, less: 4.5 };
+const MONTHS = { ask: 1.3, twelve: 2.05, less: 3.4 };
 /** When he is told to ask, for a quarter off, and what that is for him, in seconds. */
 const OWN = { again: 1.25, quarter: 1.75, sum: 4.3 };
 function room(px) {
