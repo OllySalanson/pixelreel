@@ -116,6 +116,18 @@ describe('a line as the voice is given it', () => {
 
   it('has what is measured or counted as a sum, and never as a year is said', () => reads([
     ['Your loan is 1250 pounds.', 'Your loan is one thousand two hundred and fifty pounds.'],   // "twelve fifty pounds" is £12.50 to whoever hears it
+    // a dose, and what is owed or paid with no sign for its money, were read as twelve and a half (26 Dec 2026)
+    ['It is 1250 units of insulin.', 'It is one thousand two hundred and fifty units of insulin.'],
+    ['Take 1250 milligrams, or 1500 micrograms.', 'Take one thousand two hundred and fifty milligrams, or one thousand five hundred micrograms.'],
+    ['Take 1250 twice a day.', 'Take one thousand two hundred and fifty twice a day.'],
+    ['You owe 1250 by Friday.', 'You owe one thousand two hundred and fifty by Friday.'],
+    ['The total is 1950, and you paid about 1175.', 'The total is one thousand nine hundred and fifty, and you paid about one thousand one hundred and seventy-five.'],
+    ['Your reading was 1845.', 'Your reading was one thousand eight hundred and forty-five.'],
+    ['Contact the 988 Lifeline. 988 people did.', 'Contact the 988 Lifeline. nine hundred and eighty-eight people did.'],
+    ['The rent is 1250 a month.', 'The rent is one thousand two hundred and fifty a month.'],
+    // but a year is a year
+    ['He paid in 1950. By 1950 every person had a fine 1950 car.', 'He paid in nineteen fifty. By nineteen fifty every person had a fine nineteen fifty car.'],
+    ['You will pay 1950 prices.', 'You will pay nineteen fifty prices.'],
     ['Drink 1250ml a day.', 'Drink one thousand two hundred and fifty millilitres a day.'],
     ['1250 people came, 1250 years ago.', 'one thousand two hundred and fifty people came, one thousand two hundred and fifty years ago.'],
     ['In 1945 people danced in the streets.', 'In nineteen forty-five people danced in the streets.'],

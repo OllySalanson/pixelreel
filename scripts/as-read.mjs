@@ -56,11 +56,15 @@ const TIME_WORD = '(?:by|until|till|before|after|about|around)';
 
 /** What a sum is paid by, as a letter writes it: "£73.90pw" was read as seventy-three pounds and then point ninety p w (25 Dec 2026). "pm" only where it stands on the sum, as "£5 pm" may be a time. */
 const EVERY = { pw: 'a week', 'p/w': 'a week', pcm: 'a month', pm: 'a month', 'p/m': 'a month', ph: 'an hour', 'p/h': 'an hour', pa: 'a year', 'p.a.': 'a year', 'p/a': 'a year' };
-/** What is measured, or counted in days: straight after a number it says that it is no year. "Your loan is 1250 pounds" was "twelve fifty pounds", which is heard as £12.50 (25 Dec 2026). */
-const MEASURES = 'degrees|metres?|miles?|kilometres?|centimetres?|millimetres?|litres?|millilitres?|grams?|kilograms?|feet|foot|yards?|pounds?|dollars?|euros?|calories|steps|words|minutes|hours|days|weeks|months|years|times';
+/** What is measured, or counted in days: straight after a number it says that it is no year. "Your loan is 1250 pounds" was "twelve fifty pounds", which is heard as £12.50 (25 Dec 2026), and "1250 units of insulin" as twelve and a half (26 Dec 2026). */
+const MEASURES = 'degrees|metres?|miles?|kilometres?|centimetres?|millimetres?|litres?|millilitres?|grams?|kilograms?|feet|foot|yards?|pounds?|dollars?|euros?|milligrams?|micrograms?|(?:international )?units?|IU|kcal|kilocalories|kilojoules|calories|watts|volts|steps|words|minutes|hours|days|weeks|months|years|times';
 const MEASURED = new RegExp(`^ ?(?:°|(?:${MEASURES}|Celsius|Fahrenheit|Kelvin|centigrade)\\b)`, 'i');
+/** What is owed or paid with no sign for its money, and what comes every so often, is no year either: "You owe 1250 by Friday" was "twelve fifty" (26 Dec 2026). But "you will pay 2026 prices". */
+const OWING = new RegExp('\\b(?:(?:owe|owes|owed|owing|(?:re)?pay(?:s|ing)?|(?:re)?paid|costs?|charged?|fined|earns?|earned)(?: (?:you|us|them|me|him|her|it))?|(?:balance|total|amount|sum|fine|loan|rent|deposit|refund|debt|arrears|dose|reading)(?: (?:due|owed|owing|left|now))?(?: (?:is|was|are|of|comes to)|(?=:))):?'
+  + '(?: (?:only|just|about|around|nearly|almost|over|at least|up to|another|a further|still))? $', 'i');
+const AS_IT_WAS = /^ (?:prices?|rates?|money|tax|wages?|levels?|terms)\b/i, EVERY_SO_OFTEN = /^ (?:(?:once |twice |(?:three|four) times )?(?:an?|per|each|every) (?:day|night|week|fortnight|month|year|hour)|(?:a|per) (?:person|head))\b/i, FROM_THEN = /\b(?:by|before|after|until|till|from|to) $/i;
 /** The numbers of a service, which are rung: they are said figure by figure above, where the words show it. */
-const SERVICE = '999|911|1(?:01|05|11|12|16|59)';
+const SERVICE = '999|988|911|1(?:01|05|11|12|16|59)';
 /** What there are so many of, straight after its number: known words only, as any word that ends in s took "Error 404 means" and "Room 204 has" for sums. */
 const MANY = `${COUNTED}|children|passengers|letters|characters|pages|stairs|seats|dogs|birds`;
 const SO_MANY = ` (?:${MANY}|${MEASURES}|hundred|thousand|million|billion|to \\d+)\\b`;
@@ -92,6 +96,7 @@ function counted(n, before, after) {
   const whole = () => inWords(Number(n.replace(/,/g, ''))), late = /^(?:1[5-9]|20)\d\d$/.test(n), old = /^1[0-4]\d\d$/.test(n);
   const dated = IN.test(before) || (IN_A_MONTH.test(before) && !MONEY.test(after));
   if (MEASURED.test(after) && !(late && dated)) return whole();
+  if ((OWING.test(before) && !AS_IT_WAS.test(after)) || (EVERY_SO_OFTEN.test(after) && !dated && !FROM_THEN.test(before))) return whole();
   if (PEOPLED.test(after) && !late && !(old && (dated || BY.test(before)))) return whole();
   if (/^2[1-3][0-5][1-9]$|^2[1-3][1-5]0$/.test(n) && /\b(?:at|by|from|until|till|before|after) $/i.test(before)) return time(n.slice(0, 2), n.slice(2));
   if (/^2[1-3]00$/.test(n) && /\b(?:at|by|from|until|till|before|after) $/i.test(before)) return `${inWords(Number(n.slice(0, 2)))} hundred`;   // the hour, or the year
@@ -142,7 +147,7 @@ export function asRead(say, { plain = true } = {}) {
     .replace(new RegExp(`(?<!\\d (?:and|to|or) |[-–/.\\d])(\\b[Tt]he )?\\b(\\d{1,2})(?:st|nd|rd|th)? (${MONTHS})\\b`, 'g'), (all, the, day, month) => (day > 0 && day < 32 ? `${the ?? 'the '}${nth(Number(day))} of ${month}` : all))
     // a number that is a name, and every plain one that is left, from a hundred up
     .replace(NAMED, (n) => (plain ? rung(n) : n))
-    .replace(PLAIN, (n, _, at, all) => (plain ? counted(n, all.slice(Math.max(0, at - 12), at), all.slice(at + n.length, at + n.length + 24)) : n))
+    .replace(PLAIN, (n, _, at, all) => (plain ? counted(n, all.slice(Math.max(0, at - 40), at), all.slice(at + n.length, at + n.length + 24)) : n))
     .replace(/(?<=\p{L}) ?°([CF]\b)?/gu, (_, by) => ` degrees${by ? { C: ' Celsius', F: ' Fahrenheit' }[by] : ''}`)   // with the sign for how hot it is, which stood on its figures
     .replace(/ {2,}/g, ' ').replace(/ (?=[.,!?])/g, '');
 }
