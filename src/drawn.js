@@ -11,7 +11,7 @@ const CELLS = DRAWN.cols * DRAWN.rows, INK = PALETTE.k, LIGHT = '#fffdf2';
  * A colour's letter, by its place in the picture's `colours`: every sign on a keyboard that is no digit (a digit says how
  * many), no quote or backslash (JSON writes those as two) and no "~" (a run of cells left as they were).
  */
-export const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+,-./:;<=>?@[]^_`{|}\u00a1\u00a2\u00a3\u00a4\u00a5\u00a6\u00a7';
+export const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+,-./:;<=>?@[]^_`{|}\u00a1\u00a2\u00a3\u00a4\u00a5\u00a6\u00a7\u00a9';
 const SAME = '~';
 
 /**

@@ -82,11 +82,11 @@ const HARD = [
 /** The reel that explains Pixel Reel, on How it works, and as a poster among the examples on a reel's own page. */
 const EXPLAINER = { name: 'pixel-reel', scene: 3, kind: 'Start here' };
 
-/** The film on the home page's first screen (first.mjs), as a reel: a page of its own to be sent, and no poster. */
+/** A penalty notice that is Count Dracula's, as a reel, whose letter is the one How private it is shreds (credits.md); and the film on the home page's first screen (first.mjs). Each has a page of its own to be sent, and no poster. */
 const LETTER = 'dracula-letter';
 
-/** Every reel with a page of its own to send to someone (/watch/<name>): the one that explains Pixel Reel, the examples, the hard questions and the letter. */
-export const WATCH = [...[EXPLAINER, ...EXAMPLES, ...HARD].map((reel) => reel.name), LETTER];
+/** Every reel with a page of its own to send to someone (/watch/<name>): the one that explains Pixel Reel, the examples, the hard questions, the letter and the first screen's film. */
+export const WATCH = [...[EXPLAINER, ...EXAMPLES, ...HARD].map((reel) => reel.name), LETTER, ...[FIRST_FILM].filter((name) => ![...EXAMPLES, ...HARD].some((reel) => reel.name === name))];
 
 /**
  * The addresses people guess, and the page that has what they are after: a stranger with a question types /faq or /help before they

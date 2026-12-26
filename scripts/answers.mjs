@@ -7,7 +7,7 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { momentsOf } from '../answers/grid.mjs';
-import { written } from '../src/drawn.js';
+import { DRAWN, written } from '../src/drawn.js';
 import { pictureProblems } from '../src/pictures.js';
 
 const FOLDER = join(fileURLToPath(new URL('.', import.meta.url)), '..', 'answers'), DRAW = join(FOLDER, 'draw');
@@ -37,9 +37,21 @@ export function labelsOf(moments) {
   return all.map(({ text, x, y, from, to }) => ({ text, x, y, ...(from ? { from: round((from - 0.5) / last) } : {}), ...(to < last ? { to: round((to + 0.49) / last) } : {}) }));
 }
 
-/** One scene as a drawn picture (src/drawn.js), checked. */
-export function pictureOf(draw, scene, seconds, title = null) {
-  const moments = momentsOf(draw, scene, seconds), colours = [...new Set(moments.flatMap(({ cells }) => [...new Set(cells)]))], place = new Map(colours.map((c, i) => [c, i]));
+const apart = (a, b) => [1, 3, 5].reduce((sum, at) => sum + (parseInt(a.slice(at, at + 2), 16) - parseInt(b.slice(at, at + 2), 16)) ** 2, 0);
+/**
+ * The colours of `moments` and the place of each: where there are more than a picture may have, those least used are drawn as the nearest of the rest. One fewer than it may have, as a
+ * page left open since before 26 Dec 2026 has no letter for the last, and would not play it.
+ */
+export function coloursOf(moments, most = DRAWN.colours - 1) {
+  const used = new Map();
+  for (const { cells } of moments) for (const c of cells) used.set(c, (used.get(c) ?? 0) + 1);
+  const all = [...used.keys()], kept = new Set([...all].sort((a, b) => used.get(b) - used.get(a)).slice(0, most)), colours = all.filter((c) => kept.has(c));
+  return { colours, place: new Map(all.map((c) => [c, colours.indexOf(kept.has(c) ? c : colours.reduce((best, one) => (apart(one, c) < apart(best, c) ? one : best)))])) };
+}
+
+/** One scene as a drawn picture (src/drawn.js), checked, drawn at `pace` moments a second. */
+export function pictureOf(draw, scene, seconds, title = null, pace = undefined) {
+  const moments = momentsOf(draw, scene, seconds, pace), { colours, place } = coloursOf(moments);
   const cells = moments.map((m) => Uint8Array.from(m.cells, (c) => place.get(c))), labels = labelsOf(moments);
   const picture = { type: 'drawn', colours, moments: cells.map((now, i) => written(now, cells[i - 1] ?? null)), ...(labels.length ? { labels } : {}), ...(title ? { title } : {}) };
   const problems = pictureProblems(picture);

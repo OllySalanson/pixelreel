@@ -10,7 +10,7 @@ describe('a drawn reel on the website', () => {
       const kept = JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8')), drawn = await drawnReel(name);
       kept.scenes.forEach((scene, i) => assert.ok(JSON.stringify(scene) === JSON.stringify(drawn.scenes[i]), `scene ${i + 1} is out of date: run npm run drawn-reels -- ${name}`));
       assert.ok(kept.scenes.every(({ picture }) => picture.type === 'drawn'), 'and every scene of it is drawn');
-      assert.equal(kept.scenes.filter(({ picture }) => picture.title).length, 1, 'with words over the first alone');
+      assert.ok(kept.scenes.slice(1).every(({ picture }) => !picture.title), 'with words over the first alone, if any');
     });
   }
   it('there are some', () => assert.ok(drawnReels().length > 0));

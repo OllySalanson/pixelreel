@@ -1,13 +1,14 @@
-// The film on the home page's first screen (service/first.mjs): the cartoon of a letter plays by itself, silent, and a press plays it over the page with its voice.
+// The film on the home page's first screen (service/first.mjs): it plays by itself, silent, and a press plays it over the page with its voice.
 // It moves before this script has come, as a picture (scripts/first-film.mjs), and is drawn from the end of that picture on, round and round, with its words under it.
 // Reelie stands on top of it all, where his eyes follow whoever is there.
 import { calm, onComfortChange } from './calm.js';
 import { hopHeight, lookAt, SAYINGS } from './landscape.js';
 import { paintReelie, SIZE } from './letter.js';
 import { loadReel } from './reels.js';
-import { BAKED_MS, HELD_MS, isLong } from './opening.js';
 import { createKit, H, W } from '../../src/kit.js';
 
+/** How long the picture that comes ahead of the scripts goes on (scripts/first-film.mjs): what is after it is drawn here, as it would only hold up the page's first word and its box. */
+export const BAKED_MS = 4000;
 const FRAME_MS = 40, HOLD_MS = 2600;   // how long it stays on its last picture before it begins again
 const SAY_MS = 2600, LOOKS_MS = 6000;  // how long what he says is up, and how long he looks at a pointer that has stopped
 
@@ -42,11 +43,9 @@ export function startFirst(holder = document.getElementById('first-film')) {
   };
   /** From the picture that came with the page to what is drawn here. */
   const takes = () => { drawn = true; holder.dataset.on = ''; paint(); };   // shown first: what is not has no size to be drawn at
-  const puts = (words) => { says.textContent = words; says.toggleAttribute('data-long', isLong(words)); };
   const tell = () => {
-    const at = t < HELD_MS ? 'letter' : 'film', words = at === 'film' ? show.reel.scenes[sceneAt(show.line.spans, t).i].caption ?? '' : holder.dataset.opens;
-    if (holder.dataset.p !== at) { holder.dataset.p = at; if (at === 'film' && talks === null) say(0); }
-    if (says.textContent !== words) puts(words);
+    const words = show.reel.scenes[sceneAt(show.line.spans, t ?? 0).i].caption ?? '';
+    if (says.textContent !== words) says.textContent = words;
   };
   const say = (nth) => {
     clearTimeout(talks);
@@ -78,9 +77,9 @@ export function startFirst(holder = document.getElementById('first-film')) {
   const starts = () => {
     cancelAnimationFrame(frame);
     if (calm()) {   // the still picture that came with the page, and Reelie, looking ahead
-      delete holder.dataset.on; delete holder.dataset.p;
+      delete holder.dataset.on;
       drawn = false; t = null;
-      puts(holder.dataset.opens);
+      tell();
       looks(0);
       return;
     }
@@ -89,6 +88,7 @@ export function startFirst(holder = document.getElementById('first-film')) {
       const came = moves.complete && moves.naturalWidth && /first-film/.test(moves.currentSrc) ? performance.getEntriesByName(moves.currentSrc).at(-1)?.responseEnd : 0;
       t = came ? Math.min(performance.now() - Math.max(came, performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? 0), BAKED_MS) : 0;
       if (!came) takes();
+      if (talks === null) say(0);
     }
     last = performance.now();
     tell();

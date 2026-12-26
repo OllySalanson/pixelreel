@@ -73,6 +73,14 @@ describe('a drawn picture', () => {
     assert.ok(painted <= of, `${painted} paintings of ${of} moments`);
   });
 
+  it('is drawn in the nearest of its colours where a scene has too many, and in one fewer than it may have, for a page left open', () => {
+    const grey = (i) => `#${(i * 2).toString(16).padStart(2, '0').repeat(3)}`, p = pictureOf((scene, t, px) => { for (let y = 0; y < px.H; y++) for (let x = 0; x < px.W; x++) px.set(x, y, grey(x === 50 ? 100 : x % 95)); }, 0, 1);
+    assert.equal(p.colours.length, DRAWN.colours - 1);
+    assert.deepEqual(drawnProblems(p), []);
+    const row = shown(p, 0).cells.slice(0, DRAWN.cols), far = row.map((c, x) => Math.abs(parseInt(c.slice(1, 3), 16) - (x === 50 ? 200 : (x % 95) * 2)));
+    assert.ok(Math.max(...far) <= 24, 'and none is far from what it was');
+  });
+
   it('shows each label for its share of the line', () => {
     const p = picture({ seconds: 10, labels: [{ text: 'Steam', x: 50, y: 30, from: 0.4, to: 0.8 }] });
     assert.deepEqual([1, 5, 9].map((t) => shown(p, t).words.includes('Steam')), [false, true, false]);
@@ -80,7 +88,9 @@ describe('a drawn picture', () => {
 
   it('has a letter for every colour, none a digit, a quote, a backslash or the mark for "as it was"', () => {
     assert.equal(new Set(LETTERS).size, LETTERS.length);
-    assert.ok(LETTERS.length >= DRAWN.colours - 1);
+    assert.equal(LETTERS.length, DRAWN.colours);
+    const colours = Array.from({ length: DRAWN.colours }, (_, i) => `#${(i * 1000).toString(16).padStart(6, '0')}`), cells = Uint8Array.from({ length: CELLS }, (_, i) => i % DRAWN.colours);
+    assert.deepEqual(shown({ type: 'drawn', colours, moments: [written(cells)] }, 1).cells, [...cells].map((c) => colours[c]), 'the last of them too, which had none and could not be read back (26 Dec 2026)');
     assert.doesNotMatch(LETTERS, /[\d"\\~\s]/);
   });
 

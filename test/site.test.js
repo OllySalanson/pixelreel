@@ -1284,12 +1284,11 @@ describe('making a reel starts on the home page', () => {
     assert.match(chat.room('sees'), /<p>Take your name, address and account number out first\. <a href="\/privacy">/);
   });
 
-  it('has a film beside the box on a computer, and over it on a phone, with the letter it is made from', () => {
+  it('has a film beside the box on a computer, and over it on a phone, of a question', () => {
     // the first screen was the box alone, and all three markers of the flow round said it showed no reel (15 Dec 2026); then a letter for Reelie to eat, which
     // nothing came of until it was pressed (24 Dec 2026). What it does as it goes round is in first-film.test.js
     const film = /<div class="ff" id="first-film"[^>]*>([\s\S]*?)\n {4}<\/div>/.exec(html.home)?.[1] ?? '';
-    assert.match(film, /<img class="ff-from" src="\/site\/art\/first-letter\.webp" width="400" height="364" alt="Count Dracula\u2019s letter, [^"]*The cartoon behind it is made from it\.">/, 'said to be nobody\'s: shown as it was, half took the fine for their own');
-    assert.match(film, /<button class="ff-press" type="button" data-reel="dracula-letter"[\s\S]*?Play with sound/, 'the whole of it as a reel, over the page');
+    assert.match(film, /<p class="ff-note"><small>You ask: <\/small>Why is wombat poo square\?<\/p>\s*<button class="ff-press" type="button" data-reel="square-poo"/, 'the whole of it as a reel, over the page');
     assert.match(html.credits, /<h2 id="letter">The letter<\/h2>[\s\S]*?Contains public sector information licensed under the\s+<a href="https:\/\/www\.nationalarchives\.gov\.uk\/doc\/open-government-licence\/version\/3\/">Open Government Licence v3\.0<\/a>/, 'in the words its licence asks for');
     for (const name of pages.filter((page) => page !== 'home')) assert.doesNotMatch(html[name], /first-film|first\.css/, name);
     const css = readFileSync(root('site/css/site.css'), 'utf8');
