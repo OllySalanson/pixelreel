@@ -199,7 +199,7 @@ describe('one scene giving way to the next', () => {
     two.scenes[1].draw(0, createKit(g), two.scenes[1]);
     assert.ok(!g.rects.some((r) => r.c === THREE), 'the third is still quiet');
     assert.equal(seenFor(undefined, 'Short.'), 5.2, 'no scene is seen for less');
-    assert.ok(Math.abs(seenFor(undefined, 'x'.repeat(100)) - 6.92) < 0.01);
+    assert.ok(Math.abs(seenFor(undefined, 'x'.repeat(100)) - 7.82) < 0.01);
     assert.ok(Math.abs(seenFor(scene([{ ...MARK, at: 5, cue: 'half' }]), 'x'.repeat(49) + ' half ' + 'x'.repeat(45)) - 11.8) < 0.4, 'and as slowly as its moves come');
   });
 });

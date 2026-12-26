@@ -1,0 +1,39 @@
+// Brings a recording to an even, calm pace, with the voice as deep as it was. Pocket TTS has no speed of its own to set, and Peter read the 536 lines of the
+// site's examples at 188 words a minute in the middle, one line in four at over 200 and the last line of a film at 244 after one at 188 (26 Dec 2026):
+// somebody who reads aloud for a living keeps to about 155. The longer a line's words, the faster he goes. So each recording is slowed by its own amount, once,
+// as it is recorded (voices.mjs) or as one made before is next asked for (service/spoken.mjs), and every time that is known of it goes with it:
+// when each word is said, and so when each picture moves. None is ever hurried, so a line he takes slowly keeps its rests.
+//
+// English only: what is a calm pace in another language nobody here has measured. A narrator with a speed of their own (Kokoro) keeps it.
+import { figuresSaid } from '../src/figures.js';
+import { wordsOf } from '../src/said.js';
+import { asRead } from './as-read.mjs';
+
+/** The fewest and the most words a minute a line is brought to, its rests counted. */
+export const CALMEST = 140, QUICKEST = 168;
+/** How long a letter takes at that pace, a rest being so many letters (wordsOf), and the breath either side of a line, in seconds: long words take longer than short ones, so by words alone they would still be a gabble. */
+const LETTER = 0.062, BREATH = 0.45;
+/** What nobody hears: a line this near its pace is left as it was read. */
+const NEAR = 1.03;
+
+/** How many words `text` is read aloud in: "1866" is three, and "£212.40" six. */
+export const wordsSaid = (text) => (asRead(text).replace(/\d[\d,.:]*\d|\d/g, (figures) => ` ${figuresSaid(figures)} `).match(/[\p{L}\p{N}'’]+/gu) ?? []).length;
+
+/** How many words a minute `text` is read at in `seconds`. */
+export const paceOf = (text, seconds) => (wordsSaid(text) / seconds) * 60;
+
+/** How many times as long the recording of `text` that lasts `seconds` is to last: 1 for one that is slow enough already. */
+export function slowedBy(text, seconds) {
+  const words = wordsSaid(text);
+  if (!words || !(seconds > 0)) return 1;
+  const calm = wordsOf(text).reduce((sum, { beats, pause }) => sum + beats + pause, 0) * LETTER + BREATH;
+  const by = Math.min((words / CALMEST) * 60, Math.max((words / QUICKEST) * 60, calm)) / seconds;
+  return by < NEAR ? 1 : by;
+}
+
+const hundredth = (n) => Math.round(n * 100) / 100;
+/** `clip` ({ seconds, said }) as it is once its recording is slowed `by` so many times: all of it stretches alike, so each of its times does. */
+export const slowed = (clip, by) => (by === 1 ? clip : { ...clip, seconds: hundredth(clip.seconds * by), ...(clip.said ? { said: clip.said.map((at) => hundredth(at * by)) } : {}) });
+
+/** The ffmpeg filter that makes a recording last `by` times as long, or null for one that is to stay as it is. */
+export const stretch = (by) => (by === 1 ? null : `atempo=${(1 / by).toFixed(4)}`);

@@ -8,15 +8,19 @@ import { readFileSync } from 'node:fs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { clipFile, evened } from '../scripts/voices.mjs';
+import { slowed, slowedBy } from '../scripts/pace.mjs';
+import { asItWas, calmed, clipFile, evened } from '../scripts/voices.mjs';
 import { lastingOf } from './lasting.mjs';
 import { MENDS } from './mends.mjs';
 
 /** The answers whose film was first read by somebody else: Peter has nothing of those but what is here, so all of each is. */
 export const WHOLE = ['how-do-fireflies-glow', 'why-do-songs-get-stuck-in-your-head', 'why-do-traffic-jams-come-from-nowhere', 'why-does-popcorn-pop'];
 
+/** Lines Peter had raced through, which had to be slowed so far that it could be heard, so he has read them again (docs/voices.md, "How fast it is"; 26 Dec 2026). */
+export const AGAIN = ['They lead you past treats on your way to the basics, so you grab more than you meant to buy.'];
+
 /** Every line to be kept here, once each. */
-export const spokenLines = () => [...new Set([...MENDS.map(({ say }) => say), ...WHOLE.flatMap((name) => lastingOf(name).scenes.map(({ say }) => say))])].filter(Boolean);
+export const spokenLines = () => [...new Set([...MENDS.map(({ say }) => say), ...WHOLE.flatMap((name) => lastingOf(name).scenes.map(({ say }) => say)), ...AGAIN])].filter(Boolean);
 
 const HERE = new URL('../answers/voice/audio/', import.meta.url);
 
@@ -29,20 +33,24 @@ export function spoken(folder = HERE) {
 }
 
 /**
- * The clips of `manifest` under the names they have at the loudness of today. One made before every narrator was as loud as the next (scripts/loudness.mjs)
- * has the name its recording is kept under as `quiet`: Peter's of then are a third as loud, so one of his lines beside one of today would make anybody jump.
+ * The clips of `manifest` as they are at the loudness and the pace of today. One made before every narrator was as loud as the next (scripts/loudness.mjs), or as calm
+ * (scripts/pace.mjs), has the name its recording is kept under as `was`, and how many times as long it is to last as `by`: Peter's of then are a third as loud, or a gabble,
+ * so one of his lines beside one of today would make anybody jump.
  */
 export const evenly = (manifest) => (manifest?.clips ?? []).map((clip) => {
-  const plain = clip?.file ? [true, false].find((how) => clip.file === clipFile(clip.text, manifest, null, how)) : undefined;   // and named so whether or not its plain numbers were given in words
-  return plain === undefined ? clip : { ...clip, file: clipFile(clip.text, manifest, undefined, plain), quiet: clip.file };
+  // and named so whether or not its plain numbers were given in words, as one that was not is no recording of today's
+  const plain = clip?.file ? [true, false].find((how) => asItWas(clip.text, manifest, how).includes(clip.file)) : undefined;
+  if (plain === undefined) return clip;
+  const by = calmed(manifest) ? slowedBy(clip.text, clip.seconds) : 1;
+  return { ...slowed(clip, by), file: clipFile(clip.text, manifest, undefined, plain), was: clip.file, by };
 });
 
-/** The recording `bytes`, as loud as the rest. Throws where that cannot be told of it, as with too many at it at once: a quiet one kept for a loud one would be quiet for good. */
-export async function louder(bytes) {
-  const dir = await mkdtemp(join(tmpdir(), 'pixelreel-loud-')), [was, now] = ['was.mp3', 'now.mp3'].map((name) => join(dir, name));
+/** The recording `bytes`, as loud as the rest and `by` times as long. Throws where how loud it is cannot be told, as with too many at it at once: a quiet one kept for a loud one would be quiet for good. */
+export async function evener(bytes, by = 1) {
+  const dir = await mkdtemp(join(tmpdir(), 'pixelreel-even-')), [was, now] = ['was.mp3', 'now.mp3'].map((name) => join(dir, name));
   try {
     await writeFile(was, bytes);
-    if ((await evened(was, now)) === null) throw new Error('how loud it is could not be told');
+    if ((await evened(was, now, by)) === null) throw new Error('how loud it is could not be told');
     return await readFile(now);
   } finally {
     await rm(dir, { recursive: true, force: true });
