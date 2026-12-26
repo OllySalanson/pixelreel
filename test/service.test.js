@@ -1967,7 +1967,7 @@ describe('the service limits', () => {
     assert.ok(lines >= 75, `${lines} lines of his to go by`);
     assert.ok(off / lines < 0.75, `on average ${(off / lines).toFixed(2)} seconds out a line`);
     assert.ok(Math.abs(over / lines) < 0.25, `and neither long nor short overall: ${(over / lines).toFixed(2)} seconds a line`);
-    assert.equal(peterMs('  Boil the kettle.  '), 920 + 53 * 16, 'spaces round a line are not said');
+    assert.equal(peterMs('  Boil the kettle.  '), 780 + 64 * 16, 'spaces round a line are not said');
     // a reel of six ordinary lines is told to Claude as about what it will really run
     const six = reelFromData({ ...tea, scenes: Array.from({ length: 6 }, () => scene({ say: 'First, find it. Gas meters often live in a box outside, in the hall, or under the stairs.' })) });
     assert.equal(Math.round(reelMs(six) / 1000), 41);

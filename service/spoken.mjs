@@ -8,7 +8,8 @@ import { readFileSync } from 'node:fs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { clipFile, evened } from '../scripts/voices.mjs';
+import { slowed, slowedBy } from '../scripts/pace.mjs';
+import { calmed, clipFile, evened, namesBefore } from '../scripts/voices.mjs';
 import { lastingOf } from './lasting.mjs';
 import { MENDS } from './mends.mjs';
 
@@ -29,17 +30,22 @@ export function spoken(folder = HERE) {
 }
 
 /**
- * The clips of `manifest` under the names they have at the loudness of today. One made before every narrator was as loud as the next (scripts/loudness.mjs)
- * has the name its recording is kept under as `quiet`: Peter's of then are a third as loud, so one of his lines beside one of today would make anybody jump.
+ * The clips of `manifest` as they are at the loudness and the pace of today. One made before every narrator was as loud as the next (scripts/loudness.mjs), or as calm
+ * (scripts/pace.mjs), has the name its recording is kept under as `was`, and how many times as long it is to last as `by`: Peter's of then are a third as loud, or a gabble,
+ * so one of his lines beside one of today would make anybody jump.
  */
-export const evenly = (manifest) => (manifest?.clips ?? []).map((clip) => (clip?.file && clip.file === clipFile(clip.text, manifest, null) ? { ...clip, file: clipFile(clip.text, manifest), quiet: clip.file } : clip));
+export const evenly = (manifest) => (manifest?.clips ?? []).map((clip) => {
+  if (!clip?.file || !namesBefore(clip.text, manifest).includes(clip.file)) return clip;
+  const by = calmed(manifest) ? slowedBy(clip.text, clip.seconds) : 1;
+  return { ...slowed(clip, by), file: clipFile(clip.text, manifest), was: clip.file, by };
+});
 
-/** The recording `bytes`, as loud as the rest. Throws where that cannot be told of it, as with too many at it at once: a quiet one kept for a loud one would be quiet for good. */
-export async function louder(bytes) {
-  const dir = await mkdtemp(join(tmpdir(), 'pixelreel-loud-')), [was, now] = ['was.mp3', 'now.mp3'].map((name) => join(dir, name));
+/** The recording `bytes`, as loud as the rest and `by` times as long. Throws where how loud it is cannot be told, as with too many at it at once: a quiet one kept for a loud one would be quiet for good. */
+export async function evener(bytes, by = 1) {
+  const dir = await mkdtemp(join(tmpdir(), 'pixelreel-even-')), [was, now] = ['was.mp3', 'now.mp3'].map((name) => join(dir, name));
   try {
     await writeFile(was, bytes);
-    if ((await evened(was, now)) === null) throw new Error('how loud it is could not be told');
+    if ((await evened(was, now, by)) === null) throw new Error('how loud it is could not be told');
     return await readFile(now);
   } finally {
     await rm(dir, { recursive: true, force: true });

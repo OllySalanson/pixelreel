@@ -9,7 +9,7 @@ import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { brotliCompress, brotliCompressSync, constants, gzip, gzipSync } from 'node:zlib';
-import { clipFile } from '../scripts/voices.mjs';
+import { namesBefore } from '../scripts/voices.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -77,14 +77,14 @@ export function staticFile(path) {
 
 const SOUND = /^\/reels\/([a-z0-9-]+)\/audio\/([0-9a-f]{16}\.mp3)$/;
 /**
- * The same line as it is recorded now, for a recording asked for by the name it had before every narrator was as loud as the next
- * (24 Dec 2026): a page that was open as the new ones went live asks for it so, and heard nobody at all. Null for any other.
+ * The same line as it is recorded now, for a recording asked for by a name it had before every narrator was as loud as the next
+ * (24 Dec 2026), or as calm (26 Dec 2026): a page that was open as the new ones went live asks for it so, and heard nobody at all. Null for any other.
  */
 function renamed(path) {
   const [, reel, file] = SOUND.exec(path) ?? [], manifest = reel && staticFile(`/reels/${reel}/audio/manifest.json`);
   if (!manifest) return null;
-  const { clips = [], ...by } = JSON.parse(manifest.bytes), now = clips.find(({ text }) => clipFile(text, by, null) === file)?.file;
-  return now && now !== file ? staticFile(`/reels/${reel}/audio/${now}`) : null;
+  const { clips = [], ...by } = JSON.parse(manifest.bytes), now = clips.find(({ text }) => namesBefore(text, by).includes(file))?.file;
+  return now ? staticFile(`/reels/${reel}/audio/${now}`) : null;
 }
 
 /**
