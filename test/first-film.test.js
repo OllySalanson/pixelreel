@@ -76,6 +76,14 @@ describe('the film on the first screen', () => {
     assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ :root:not\(\[data-motion="on"\]\) \.ff-hold \{ display: none; \}/);
   });
 
+  it('says what this is over the film on a phone, once, where there is room: under the box it was below the first screen of an iPhone with its bars on', () => {
+    const [, over] = css.match(/\n@media \(min-height: 38rem\) \{\n {2}@container hero \(min-width: 19\.9rem\) and \(max-width: 33\.99rem\) \{\n([\s\S]*?)\n {2}\}\n\}/);
+    assert.match(over, /:root\[data-scripts\]:not\(\[data-account="in"\], \[data-ring\], \[data-size\], \[data-font\], \[data-space\]\) #make/, 'not beside who to ring, nor in letters too big or wide for it');
+    assert.match(over, /& \.hero-lead \{ display: block;/); assert.match(over, /& \.mynotes-get \{ display: none; \}/);
+    const words = (one) => home.match(one)[1].replace(/<[^>]+>/g, '').trim();
+    assert.equal(words(/<p class="hero-lead">([\s\S]*?)<\/p>/), words(/<p class="mynotes-get"[^>]*>([\s\S]*?)<\/p>/), 'the one is the other, in another place');
+  });
+
   it('gives a browser with no nested styles the plain page, and not half of this one', () => {
     // Firefox 115, the last for Windows 7: a column for the film and none for the words had them down the page a letter to a line
     for (const [, block] of css.matchAll(/#make\[data-here="on"\] \{\n([\s\S]*?)\n {2,4}\}/g)) assert.match(block, /^ {4,6}& /, 'nothing outside a nest');
