@@ -24,6 +24,7 @@ import { BusyError, byAccent, languageName, SINCE_THE_CARDS, whyNot } from './re
 import { STILL_SO } from './rules.mjs';
 import { TOPICS } from './daybook.mjs';
 import { LASTING, lastingOf } from './lasting.mjs';
+import { LETTERS } from './letter-pages.mjs';
 import { tillFile, WATCH } from './site.mjs';
 
 /** The player shown inside the chat (an MCP App), and how hosts are told to show it. */
@@ -87,7 +88,7 @@ export function reelId(given) {
  */
 export function exampleOf(given) {
   const name = /\/watch\/([a-z0-9-]+)(?![A-Za-z0-9_-])/.exec(typeof given === 'string' ? given.trim() : '')?.[1];
-  return WATCH.includes(name) || LASTING.includes(name) ? name : null;
+  return [...WATCH, ...LASTING, ...LETTERS].includes(name) ? name : null;
 }
 
 /**

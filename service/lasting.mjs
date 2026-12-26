@@ -28,15 +28,17 @@ const byQuestion = new Map(LASTING.map((name) => [WORDS[name].question, name]));
 /** The address of the page of `question`, or null where it has none. */
 export const lastingAt = (question) => (byQuestion.has(question) ? `/watch/${byQuestion.get(question)}` : null);
 
+/** What an answer's player says of it before Play: the answer itself, its first line, stands over it on the page. */
+export const lastingIntro = 'A short cartoon with a voice and captions.';
+
 let answers = null;
 /**
- * Page `name`'s reel (reel.json), its pictures timed to the recordings in `manifest` where there are some. Before Play it says what it is: the answer
- * itself, its first line, stands over it on the page.
+ * Page `name`'s reel (reel.json), its pictures timed to the recordings in `manifest` where there are some.
  */
 export function lastingReel(name, manifest = null) {
   answers ??= drawnAnswers();
   const { question, scenes } = lastingOf(name);
-  return answers.over({ format: 'pixelreel/1', title: question, intro: 'A short cartoon with a voice and captions.', scenes: scenes.map((scene) => ({ ...scene, picture: { type: 'title', text: question } })) }, manifest);
+  return answers.over({ format: 'pixelreel/1', title: question, intro: lastingIntro, scenes: scenes.map((scene) => ({ ...scene, picture: { type: 'title', text: question } })) }, manifest);
 }
 
 const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

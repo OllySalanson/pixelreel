@@ -1,0 +1,61 @@
+{
+  "format": "pixelreel/1",
+  "title": "Why does DWP say I owe money?",
+  "transition": "dissolve",
+  "scenes": [
+    {
+      "title": "Paid too much",
+      "caption": "It thinks you were paid too much benefit.",
+      "say": "DWP usually says you owe money because it thinks you were paid too much benefit. It can be wrong, and you can ask it to look again.",
+      "picture": {
+        "type": "title",
+        "text": "Paid too much"
+      }
+    },
+    {
+      "title": "How it happens",
+      "caption": "Something changed, or somebody made a mistake.",
+      "say": "It can happen to anybody. Something changed, like your pay, or who you live with, and your benefit didn't change in time. Or somebody made a mistake.",
+      "picture": {
+        "type": "title",
+        "text": "How it happens"
+      }
+    },
+    {
+      "title": "Three things to find",
+      "caption": "How much, what for, and which dates.",
+      "say": "Look for three things in the letter. How much it is. What it's for. And which dates it's about.",
+      "picture": {
+        "type": "title",
+        "text": "Three things to find"
+      }
+    },
+    {
+      "title": "If it is wrong",
+      "caption": "Ask the office that first told you, within a month.",
+      "say": "Does something look wrong? Find the first letter or journal message that said you were paid too much. You have one month from its date to ask that office for a mandatory reconsideration. They look at your whole claim again, so it could go up, or down. Later than a month? You need a good reason, like being in hospital.",
+      "picture": {
+        "type": "title",
+        "text": "If it is wrong"
+      }
+    },
+    {
+      "title": "If it is too much to pay",
+      "caption": "Say what you can afford.",
+      "say": "Is it right, but more than you can manage? Ring the number on the letter, and tell them what you can afford. They can talk about paying less at a time.",
+      "picture": {
+        "type": "title",
+        "text": "If it is too much to pay"
+      }
+    },
+    {
+      "title": "Not in the drawer",
+      "caption": "Ring them. It is better than waiting.",
+      "say": "Just don't leave it in a drawer. Still on benefits? They usually take it out of those. If you're not, and nobody answers, they can go to your wages, or your bank. So ring them first.",
+      "picture": {
+        "type": "title",
+        "text": "Not in the drawer"
+      }
+    }
+  ]
+}

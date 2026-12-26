@@ -1,0 +1,61 @@
+{
+  "format": "pixelreel/1",
+  "title": "What is a P800 letter from HMRC?",
+  "transition": "dissolve",
+  "scenes": [
+    {
+      "title": "A sum of your tax",
+      "caption": "HMRC's sum of your tax for a year that is over.",
+      "say": "A P800 is a letter from HMRC, with its sum of your tax for a year that's over. It says you paid too much tax, or too little.",
+      "picture": {
+        "type": "title",
+        "text": "A sum of your tax"
+      }
+    },
+    {
+      "title": "Why you got one",
+      "caption": "Often after a new job, or a new pension.",
+      "say": "It isn't a fine. It often comes after something changed. You moved job, say, and both of them paid you in the same month. Or you started getting a pension.",
+      "picture": {
+        "type": "title",
+        "text": "Why you got one"
+      }
+    },
+    {
+      "title": "Find one line",
+      "caption": "Too much, or too little?",
+      "say": "So look for one thing first. Does it say you paid too much, or too little? The rest is how they worked it out, and what to do next.",
+      "picture": {
+        "type": "title",
+        "text": "Find one line"
+      }
+    },
+    {
+      "title": "Too much",
+      "caption": "Money back. The letter says if you have to claim it.",
+      "say": "Too much? Then you're due money back. If the letter says you can claim it, you have to ask for it. Do that online, and HMRC sends it to your bank within five working days. If the letter says a cheque is coming, just wait for it.",
+      "picture": {
+        "type": "title",
+        "text": "Too much"
+      }
+    },
+    {
+      "title": "Too little",
+      "caption": "Usually a bit at a time, out of your pay.",
+      "say": "Too little? If it's under £3,000, it usually comes out of your pay or your pension, a bit at a time, over a year. So you don't normally have to find it all at once.",
+      "picture": {
+        "type": "title",
+        "text": "Too little"
+      }
+    },
+    {
+      "title": "Check it",
+      "caption": "Numbers wrong? Tell HMRC. A text about it? Don't answer.",
+      "say": "If a number in it looks wrong, tell HMRC, and they'll look at it again. And if a text offers you a tax refund and asks for your bank details, don't answer it.",
+      "picture": {
+        "type": "title",
+        "text": "Check it"
+      }
+    }
+  ]
+}

@@ -2,9 +2,10 @@
 // and credits. Everything it shows lives in site/: one layout (site/layout.html) that every
 // page shares, and a page each in site/pages/, written as HTML or, for the plain ones, as
 // Markdown. This puts a page together; service/static.mjs serves the files a page loads.
-import { cutHtml, moreAsked, onWall, wallHtml } from './examples.mjs';
+import { cutHtml, lettersHtml, moreAsked, onWall, wallHtml } from './examples.mjs';
 import { ANSWERS_SINCE, cartoonFacts, SEARCHED, siteFacts, toldHtml } from './found.mjs';
-import { LASTING, lastingOf, lastingReel, overStill } from './lasting.mjs';
+import { LASTING, lastingIntro, lastingOf, lastingReel, overStill } from './lasting.mjs';
+import { letterOf, LETTERS } from './letter-pages.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { checkedOf, checkedParts } from '../site/js/checked.js';
@@ -122,7 +123,7 @@ export function addressMeant(path, isId, door = null) {
   const plain = tidy(tidy(text.toLowerCase()).replace(/\.html?$/, '').replace(/\/index$/, '')) || '/';
   const guessed = GUESSED[plain];
   if (guessed && pagesAt(door)[guessed.replace(/#.*/, '') || '/']) return guessed;
-  const known = Boolean(pagesAt(door)[plain]) || plain === '/add' || plain === '/make' || (plain.startsWith('/watch/') && [...WATCH, ...LASTING].includes(plain.slice('/watch/'.length)));
+  const known = Boolean(pagesAt(door)[plain]) || plain === '/add' || plain === '/make' || (plain.startsWith('/watch/') && [...WATCH, ...LASTING, ...LETTERS].includes(plain.slice('/watch/'.length)));
   return known && plain !== path ? plain : null;
 }
 
@@ -1078,7 +1079,7 @@ function art(kind, name, scale, values = {}, named = '') {
   if (kind === 'player') return name === 'empty' || name === 'named' ? playerHtml(null, { titleHtml: name === 'named' ? values.reeltitle ?? null : null, waiting, off: name === 'named' && !made, held: made ? [values.reellongest?.says || ROOM] : [], long: made ? values.reellong : null, longest: made ? values.reellongest : null }) : playerHtml(name);
   // in the last square of a comic: under one of the site's reels the whole square, and on an answer's page what stands in it, which its paper shares. With no scripts the box cannot ask, so what this is stands there instead (answer.css)
   if (kind === 'mynotes' && name === 'yours') return values.here === 'on' ? `<li class="strip-yours strip-box" lang="en">${art(kind, 'square', scale, values)}</li>` : '';
-  if (kind === 'mynotes' && name === 'square') return values.here === 'on' ? `${art(kind, 'next', scale, { ...values, asks: YOURS_ASKS })}<a class="strip-still" href="/how"><span>${YOURS_ASKS}</span><strong class="btn btn-gold">See what it is</strong></a>` : yoursLink('/#make');
+  if (kind === 'mynotes' && name === 'square') return values.here === 'on' ? `${art(kind, 'next', scale, { ...values, asks: values.yoursasks ?? YOURS_ASKS })}<a class="strip-still" href="/how"><span>${values.yoursasks ?? YOURS_ASKS}</span><strong class="btn btn-gold">See what it is</strong></a>` : yoursLink('/#make', values.yoursasks);
   if (kind === 'mynotes') return notesHtml(name === 'first', { asks: values.asks, shown: values.here === 'on', again: values.againshown, voice: values.voicekey, door: Boolean(values.door), signUp: values.doorsignup === 'on', free: values.freepromise, cost: name === 'first' ? values.doorcost : '', ask: values.doorask, waiting: ['queued', 'writing', 'recording'].includes(values.reelstate) });
   if (kind === 'banked') return spriteSvg(banked(name).rows, { colours: banked(name).colours, scale: Number(scale) || 4 });
   const sprite = kind === 'icon' ? ICONS[name] && { rows: ICONS[name] } : SPRITES[name];
@@ -1431,7 +1432,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   const doorValues = doorOn
     ? { door: ` data-door="${escapeHtml(door.sitekey)}"`, doorsignup: door.signUp ? 'on' : 'off', doorpanel: `${accountPanelHtml(door)}\n`, doorbar: personHtml(path), herotitle: frontTitleHtml(HERO_TITLE, { till: Boolean(door.till) }), heropaid: door.till ? `\n    ${justPaidHtml()}` : '', herosignedin: `\n    ${frontSideHtml(WATCH_WHILE.map((name) => ({ ...EXAMPLES.find((reel) => reel.name === name), title: escapeHtml(reelTitle(name)) })), { till: Boolean(door.till), picture })}`, justjoined: `\n    ${justJoinedHtml({ picture })}`, doorask: door.signUp ? askHtml(door, { picture }) : '', doorcost: costSays(door), doorreels: REELS_WITH_ACCOUNT, doorstayed: REELS_STAYED, ...(name === 'you' ? { youcards: youHtml(door, { reelie: spriteSvg(SPRITES.reelie.rows, { colours: SPRITES.reelie.colours, scale: 1 }) }) } : {}), ...(name === 'plans' ? { plans: plansHtml(door, { escape: escapeHtml }) } : {}) }
     : { door: '', doorsignup: 'off', doorpanel: '', doorbar: '', herotitle: HERO_TITLE, heropaid: '', herosignedin: '', justjoined: '', doorask: '', doorcost: '', doorreels: '', doorstayed: '' };
-  const links = { ...doorValues, ...(name === 'app' ? { homescreen: homeScreen(spriteSvg, banked), homefirst: APPS[FIRST][1], homesends: APPS[FIRST][2] } : {}), more: name === 'home' ? moreHtml(values) : '', onwall: onWall(), today: '', wall: name === 'examples' ? wallHtml({ lasts: values.lasts, besides: values.besides, free: doorOn?.signUp ? `<span class="asked-free promise-start">${NO_SIGN_UP_YET}</span>` : '<span class="asked-free">No sign-up</span>' }) : '', examples: '/#examples', url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelplayful: '', reelchecked: '', reelhelp: '', reelofficial: '', reelby: reelBy(end, values.reelid), posters: postersHtml(), letter: name === 'home' ? letterHtml() : '', voicekey: voiceKeyHtml(narrators, usual), voicepanel: values.here === 'on' ? voicePanelHtml(narrators, usual) : '', who: whoChoices(narrators), pressframe: escapeHtml(embedCode(baseUrl, 'pixel-reel', 'What is Pixel Reel?', '/watch/pixel-reel')), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), daft: body.includes('{{daft}}') ? daftHtml(values.cartoon ?? undefined) : '', ...lostValues(body), ...quiet, ...values };
+  const links = { ...doorValues, ...(name === 'app' ? { homescreen: homeScreen(spriteSvg, banked), homefirst: APPS[FIRST][1], homesends: APPS[FIRST][2] } : {}), more: name === 'home' ? moreHtml(values) : '', onwall: onWall(), today: '', letters: name === 'examples' ? lettersHtml() : '', wall: name === 'examples' ? wallHtml({ lasts: values.lasts, besides: values.besides, free: doorOn?.signUp ? `<span class="asked-free promise-start">${NO_SIGN_UP_YET}</span>` : '<span class="asked-free">No sign-up</span>' }) : '', examples: '/#examples', url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelplayful: '', reelchecked: '', reelhelp: '', reelofficial: '', reelby: reelBy(end, values.reelid), posters: postersHtml(), letter: name === 'home' ? letterHtml() : '', voicekey: voiceKeyHtml(narrators, usual), voicepanel: values.here === 'on' ? voicePanelHtml(narrators, usual) : '', who: whoChoices(narrators), pressframe: escapeHtml(embedCode(baseUrl, 'pixel-reel', 'What is Pixel Reel?', '/watch/pixel-reel')), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), daft: body.includes('{{daft}}') ? daftHtml(values.cartoon ?? undefined) : '', ...lostValues(body), ...quiet, ...values };
   // "Want one of your own?" (under a reel, and in the theatre) leads to the form where the service makes reels itself,
   // which needs no Claude and no account. Where it does not, it leads to adding Pixel Reel to Claude, the only way to make one.
   // (ownnow is its words under Play again as the theatre's reel ends: 11 Dec 2026)
@@ -1590,7 +1591,7 @@ export function robotsTxt(baseUrl, listed = false) {
 
 /** The pages a search engine may list, once the site is listed. */
 export function sitemapXml(baseUrl, door = null, { lasting = false } = {}) {
-  const pages = [...Object.keys(pagesAt(door)).filter((path) => !isUnlisted(path, door)), ...[...WATCH, ...(lasting ? LASTING : [])].map((name) => `/watch/${name}`)].map((path) => `  <url><loc>${escapeHtml(`${baseUrl}${path}`)}</loc></url>`);
+  const pages = [...Object.keys(pagesAt(door)).filter((path) => !isUnlisted(path, door)), ...[...WATCH, ...LETTERS, ...(lasting ? LASTING : [])].map((name) => `/watch/${name}`)].map((path) => `  <url><loc>${escapeHtml(`${baseUrl}${path}`)}</loc></url>`);
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.join('\n')}\n</urlset>\n`;
 }
 
@@ -1612,7 +1613,7 @@ function sheetStepsHtml(reel) {
 const YOURS_ASKS = 'What have you always wondered?';
 
 /** What stands in that square where the box itself does not: the way `to` it. */
-function yoursLink(to) { return `<a href="${to}"><span>${YOURS_ASKS}</span><strong class="btn btn-gold">Ask your own</strong></a>`; }
+function yoursLink(to, asks = YOURS_ASKS) { return `<a href="${to}"><span>${asks}</span><strong class="btn btn-gold">Ask your own</strong></a>`; }
 
 /** The comic's last square under a reel somebody was sent: the way back up to the box beside it. Under one of our own it is the box itself ({{mynotes:yours}}). */
 const YOURS = `<li class="strip-yours" lang="en">${yoursLink('#mynotes-box')}</li>`;
@@ -1666,14 +1667,20 @@ export function watchPage(name, baseUrl, { listed = false, here = false, mic = f
 
 /** What the player of an answer's own page is called before Play. */
 const OR_WATCH = 'Or watch it';
+/** What the empty square asks after a letter: whoever came from a search for one has one of their own in their hand. */
+const YOUR_LETTER = 'What does your letter say?';
+/** A day as it is written: "26 December 2026". */
+const dayWritten = (day) => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 /**
  * The lasting page of drawn answer `name` (lasting.mjs): the question, its answer in a sentence and who says so, its cartoon, one press to play, then all the rest of it as a comic strip whose last picture is
  * empty, for whoever is reading, with the box that makes one in it, and more of the questions. `lasts` is how many seconds each question's reel is (Saved.lengths).
+ * And that of a letter people search for (letter-pages.mjs), laid out as those are: with what else it may say, the day it was held to its pages, and the other letters.
  */
 export function lastingPage(name, baseUrl, { listed = false, here = false, mic = false, counting = null, door = null, lasts = null } = {}) {
-  const { question, search, scenes, from } = lastingOf(name), pictures = lastingReel(name).scenes.map(({ picture }) => picture), seconds = lasts?.get(question) ?? null, says = scenes[0].say, saysSo = from.find(({ aside }) => !aside);
-  const player = playerHtml(name, { reel: { title: question, intro: lastingReel(name).intro, scenes }, long: seconds ? lengthSaid(seconds * 1000) : null })
+  const letter = letterOf(name), { question, search = question, scenes, from } = letter ?? lastingOf(name), reel = letter?.reel ?? lastingReel(name), pictures = reel.scenes.map(({ picture }) => picture);
+  const seconds = letter?.seconds ?? lasts?.get(question) ?? null, says = scenes[0].say, saysSo = from.find(({ aside }) => !aside);
+  const player = playerHtml(name, { reel: { title: question, intro: reel.intro ?? lastingIntro, scenes }, long: seconds ? lengthSaid(seconds * 1000) : null })
     .replace('<canvas', `<img class="reel-still" src="/watch/${name}/1.png" width="856" height="488" alt="" fetchpriority="high"><canvas`)
     // the question is the page's own, over it: before Play the player says what it is instead (player.js)
     .replace('<div class="reel ', `<div data-asks="${OR_WATCH}" data-opens="drawn" class="reel `)
@@ -1683,12 +1690,12 @@ export function lastingPage(name, baseUrl, { listed = false, here = false, mic =
     counting,
     door,
     path: `/watch/${name}`,
-    title: `${search} A short cartoon - Pixel Reel`,
+    title: `${search}${letter ? '' : ' A short cartoon'} - Pixel Reel`,   // nobody wants a letter they are afraid of made light of (SERIOUS)
     shared: question,
-    description: says,
-    told: cartoonFacts(baseUrl, { name, title: question, says, since: ANSWERS_SINCE, scenes, seconds }),
+    description: letter?.says ?? says,
+    told: cartoonFacts(baseUrl, { name, title: question, says: letter?.says ?? says, since: letter?.since ?? ANSWERS_SINCE, scenes, seconds }),
     image: `${baseUrl}/watch/${name}/card.png`,
-    imagealt: `${question} ${scenes[filmOf(question)?.scene ?? 0].caption}`,
+    imagealt: `${question} ${scenes[letter ? 0 : filmOf(question)?.scene ?? 0].caption}`,
     fetch: `/reels/${name}/reel.json /reels/${name}/audio/manifest.json`,
     values: {
       here: here ? 'on' : 'off', mic: here && mic ? 'on' : 'off',   // whether the service makes reels itself, for the box in the comic's last square, and whether it hears
@@ -1696,9 +1703,20 @@ export function lastingPage(name, baseUrl, { listed = false, here = false, mic =
       reeltitle: escapeHtml(question), theplayer: player, answersays: escapeHtml(says),
       answerfrom: saysSo ? `<p class="answer-from" data-quiet>From <a href="${escapeHtml(saysSo.url)}">${escapeHtml(saysSo.name)}</a>${endsItself(saysSo.name) ? '' : '.'}</p>` : '',
       strip: scenes.map(({ caption, say }, i) => `<li${i ? '' : ' class="on-paper"'}><div class="strip-shows"><img src="/watch/${name}/${i + 1}.png" width="856" height="488"${i ? ' loading="lazy"' : ''} decoding="async" alt="${escapeHtml(caption)}">${overStill(pictures[i])}</div><p>${escapeHtml(say)}</p></li>`).join('\n      '),
-      asks: escapeHtml(question[0].toLowerCase() + question.slice(1)),
-      from: from.length ? `<p class="strip-from">See for yourself: ${from.map(({ name: who, url }) => `<a href="${escapeHtml(url)}">${escapeHtml(who)}</a>`).join('; ')}${endsItself(from.at(-1).name) ? '' : '.'}</p>` : '',
-      others: moreAsked(question, { lasts })
+      yoursasks: letter ? YOUR_LETTER : YOURS_ASKS, turn: letter ? 'Put your letter in' : 'Ask your own',
+      onpaper: letter ? ['What I need to do:', 'By when:'].map((words, i) => `<p>${words}</p><p class="strip-line"></p>${i ? '' : '<p class="strip-line"></p>'}`).join('') : `<p>In your own words: ${escapeHtml(question[0].toLowerCase() + question.slice(1))}</p><p class="strip-line"></p><p class="strip-line"></p><p>What would you ask next?</p><p class="strip-line"></p>`,
+      besides: letter ? `<section class="section besides" aria-labelledby="besides-title">
+  <link rel="stylesheet" href="/site/css/besides.css">
+  <div class="wrap">
+    <h2 id="besides-title">${escapeHtml(letter.over)}</h2>
+    <div class="besides-all">
+      ${letter.more.map(([over, words]) => `<div><h3>${escapeHtml(over)}</h3><p>${escapeHtml(words)}</p></div>`).join('\n      ')}
+    </div>
+  </div>
+</section>` : '',
+      from: from.length ? `<p class="strip-from">${letter ? `As it was on ${dayWritten(letter.on)}` : 'See for yourself'}: ${from.map(({ name: who, url }) => `<a href="${escapeHtml(url)}">${escapeHtml(who)}</a>`).join('; ')}${endsItself(from.at(-1).name) ? '' : '.'}</p>` : '',
+      nexttitle: letter ? 'Got a different letter?' : 'Somebody had to ask these too.',
+      others: letter ? lettersHtml({ besides: name, lasts }) : moreAsked(question, { lasts })
     }
   });
 }

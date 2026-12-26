@@ -25,6 +25,7 @@ import { readBody, readBytes } from './body.mjs';
 import { createMcpServer } from './mcp.mjs';
 import { deviceName } from '../site/js/app.js';
 import { LASTING, lastingOf, lastingReel, lastingStill } from './lasting.mjs';
+import { LETTERS, letterStill } from './letter-pages.mjs';
 import { BusyError, FILM_KINDS, FILMS, isId, languageName, lengthOf, LOGO, RESTARTED_SAYS, UPRIGHT_SIZE, VIDEO_SIZE, whyNot } from './reels.mjs';
 import { wordsGiven } from './hints.mjs';
 import { gravest, isFine, makersMoment, mayName, mayOffer, ORDINARY, putsAway, reelsMoment, rulesHear, tellsOfThem, typedDanger, wasGiven } from './moment.mjs';
@@ -1266,7 +1267,7 @@ export const languageChoices = (languages = []) => (languages.length ? ['english
   `<label><input type="radio" name="language" value="${language}"${language === 'english' ? ' checked' : ''}><span lang="${LANG_CODES[language] ?? 'en'}">${escapeHtml(OWN_NAMES[language] ?? languageName(language))}</span></label>`).join('\n          ') : '');
 
 /** One of the site's own pages as HTML, for the service as it is set up, with any `values` and facts (`own`) of this one asking. "watch/<reel>" is the page of one of the site's own reels. */
-const pageHtml = (name, { baseUrl, listed, writer, hearing, reels, counting, door }, values = {}, own = {}) => (name.startsWith('watch/') && LASTING.includes(name.slice(6))
+const pageHtml = (name, { baseUrl, listed, writer, hearing, reels, counting, door }, values = {}, own = {}) => (name.startsWith('watch/') && [...LASTING, ...LETTERS].includes(name.slice(6))
   ? lastingPage(name.slice(6), baseUrl, { listed, here: Boolean(writer), mic: Boolean(hearing), counting, door: door?.page ?? null, ...values })
   : name.startsWith('watch/') ? watchPage(name.slice(6), baseUrl, { listed, here: Boolean(writer), mic: Boolean(hearing), counting, door: door?.page ?? null })
   // mic: whether the service hears, for the box on the home page in a browser that cannot (Brave, Firefox)
@@ -1407,6 +1408,15 @@ async function handleLastingVoice(req, res, name, { baseUrl, saved, limits, trus
   sendJson(res, reading ? 202 : 503, reading ? { reading } : { error: BUSY_SAYS });
 }
 
+/** The still of scene `n` of the page of answer or letter `name`, drawn once by `draw` (lastingStill, letterStill). False where there is no such scene, and nothing is sent. */
+function sendStill(req, res, name, n, draw, { stills, fresh }) {
+  const at = `${name}/${n}`;
+  if (!stills.has(at)) stills.set(at, draw(name, Number(n)));
+  const png = stills.get(at);
+  if (png) sendBytes(req, res, png, { ...SAFE, 'content-type': 'image/png', 'cache-control': fresh ? 'no-cache' : 'public, max-age=3600' });
+  return Boolean(png);
+}
+
 /**
  * Lasting page `name` (lasting.mjs) and all it asks for: at /watch/<name>, the page, its picture for a link (card.png), each scene's (1.png), its player for another website's frame (embed) and what a chat plays (play.json); at
  * /reels/<name>, what a player asks for of any of the site's own reels: its reel.json, and its voice, which is the store's.
@@ -1415,12 +1425,7 @@ async function sendLasting(req, res, [under, name, file = ''], context) {
   const still = under === 'watch' && /^([1-9]\d?)\.png$/.exec(file), sound = under === 'reels' && /^audio\/(.+)$/.exec(file);
   const keep = context.fresh ? 'no-cache' : 'public, max-age=3600', json = (body) => sendTagged(req, res, body, { ...SAFE, 'content-type': 'application/json', 'cache-control': 'no-cache' });
   if (under === 'watch' && !file) { sendSitePage(req, res, 200, `watch/${name}`, context, {}, { lasts: await lengthsSoon(context, 0) }); return; }   // whoever comes from a search waits for nothing: "A short cartoon" until it is known
-  if (still) {
-    const at = `${name}/${still[1]}`;
-    if (!context.stills.has(at)) context.stills.set(at, lastingStill(name, Number(still[1])));
-    const png = context.stills.get(at);
-    if (png) { sendBytes(req, res, png, { ...SAFE, 'content-type': 'image/png', 'cache-control': keep }); return; }
-  }
+  if (still && sendStill(req, res, name, still[1], lastingStill, context)) return;
   if (under === 'watch' && file === 'embed') { sendExampleEmbed(req, res, name, context, { title: lastingOf(name).question }); return; }
   const voice = file ? await lastingVoice(name, context) : null, manifest = voice && { clips: voice.clips };
   if (under === 'watch' && file === 'card.png') { await sendWatchCard(req, res, name, context, { given: [lastingReel(name, manifest), manifest], still: filmOf(lastingOf(name).question)?.scene ?? 0 }); return; }   // its still on the wall
@@ -1601,8 +1606,10 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       const pressed = req.method === 'POST' && context.saved ? /^\/watch\/([a-z0-9-]+)\/voice$/.exec(path) : null;
       if (pressed && LASTING.includes(pressed[1])) { req.resume(); await handleLastingVoice(req, res, pressed[1], context); return; }
       if (lasting && LASTING.includes(lasting[2])) { await sendLasting(req, res, lasting.slice(1), context); return; }
+      const drawn = reading ? /^\/watch\/([a-z0-9-]+)\/([1-9]\d?)\.png$/.exec(path) : null;
+      if (drawn && LETTERS.includes(drawn[1]) && sendStill(req, res, drawn[1], drawn[2], letterStill, context)) return;
       const watch = /^\/watch\/([a-z0-9-]+)(\/card\.png|\/play\.json|\/embed)?$/.exec(path);
-      if (reading && watch && WATCH.includes(watch[1])) {
+      if (reading && watch && [...WATCH, ...LETTERS].includes(watch[1])) {
         if (watch[2] === '/card.png') await sendWatchCard(req, res, watch[1], context, { things: WATCH_THINGS[watch[1]] ?? null });
         else if (watch[2] === '/embed') sendExampleEmbed(req, res, watch[1], context);
         else if (watch[2]) sendExamplePlay(req, res, watch[1], context);

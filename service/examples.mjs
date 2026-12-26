@@ -2,6 +2,7 @@
 // middle of them one frame that is empty, for whoever is looking. A question pressed plays its reel.
 import { WALL } from './wall.mjs';
 import { lastingAt } from './lasting.mjs';
+import { letterOf, LETTERS } from './letter-pages.mjs';
 import { filmOf } from './tries.mjs';
 
 const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -112,5 +113,20 @@ export function moreAsked(words, { lasts = null } = {}) {
   return `<ul class="asked-wall">
     ${films.join('\n    ')}
     <li class="asked-big asked-yours asked-rest"><a href="/examples"><span class="asked-line">And ${others.length - MORE} more.</span><strong class="btn btn-gold">See them all</strong></a></li>
+  </ul>`;
+}
+
+/** The questions on the wall that whoever opened a letter may well ask next. */
+const OF_LETTERS = ['How do you spot a fake email?', 'How does a small debt grow so big?'];
+
+/**
+ * The letters people search for (letter-pages.mjs), as films on a wall of four. On the page of one of them (`besides`), for {{others}}: the other two, and the questions next to them. Under the wall of
+ * examples, for {{letters}}: all of them, and a frame for whoever has one of their own, `ask` the way to the box.
+ */
+export function lettersHtml({ besides = null, lasts = null, ask = '/#make' } = {}) {
+  const letters = LETTERS.filter((name) => name !== besides).map((name) => { const { question, seconds } = letterOf(name); return `<li><a class="asked-one" href="/watch/${name}" data-film="-1"><img src="/watch/${name}/1.png" width="107" height="61" alt="" loading="lazy">${lastsHtml(seconds)}<span>${escapeHtml(question)}</span></a></li>`; });
+  const more = besides ? OF_LETTERS.map((words) => oneHtml(words, { big: false, late: true, ask, lasts })) : [`<li class="asked-yours"><a href="${ask}"><span class="asked-line">What does yours say?</span><strong class="btn btn-gold">Put it in</strong></a></li>`];
+  return `<ul class="asked-wall asked-letters">
+    ${[...letters, ...more].join('\n    ')}
   </ul>`;
 }

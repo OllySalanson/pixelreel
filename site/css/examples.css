@@ -40,6 +40,11 @@ html[data-paper="night"] .asked-head { background: var(--night); }
 @container asked (min-width: 100rem) { .asked-wall { --across: 8; } }
 /* a phone set to 200%, or the biggest letters on a small one: one film to a row, and the room is for the words */
 @container asked (max-width: 19rem) { .asked-wall { --across: 1; } .asked-big { grid-column: auto; } .asked-reelie { display: none; } }
+/* the letters, under them all and on each other's pages: four, in one row or two */
+.asked-post { padding-top: 2.25rem; background: none; color: #f8f7dd; }
+html[data-paper="night"] .asked-post { background: none; }
+@container asked (min-width: 36rem) { .asked .asked-wall.asked-letters { --across: 4; } }
+.asked-letters .asked-line { font-size: min(2.75rem, 12cqi); }
 @media (forced-colors: active) { .asked-wall > li { outline: 1px solid; } }
 /* a cut of it on the front page (cutHtml): a dark band from side to side, with the headline in it, and six to a row at most, as it is made to fill four and six */
 .asked-cut .asked-head { padding-top: 3rem; background: none; color: #f8f7dd; }
