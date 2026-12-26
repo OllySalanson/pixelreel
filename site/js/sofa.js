@@ -123,8 +123,10 @@ export function placeFor(w, h, mouths, taken, room, most = 60, gap = 3) {
 
 /** How long, in ms, a word is in the air, lies there, and takes to turn over into its film; how long after the one before it the next is thrown; how long they all stay once the last has turned over, or where their films are still on the way; and how long they take to go. */
 const FLIES = 520, LIES = 220, TURNS = 280, NEXT = 240, LASTS = 6900, WAITS = 30000, GOES = 260;
-/** Who asks for what is on the wall when the page opens, and which of the first three films it is (films.js): the first of these who is awake and has room for it. It plays once and stays, still, and nobody else asks for anything till they are pointed at: a picture that changed by itself took the eye off the prices. */
-const FIRST = { child: 0, cat: 1, adult: 2 };
+/** How long, in ms, the words stay where everything is asked to hold still: they are read, and then their pictures are there, with nothing between. */
+const READS = 2400;
+/** Who asks why popcorn pops when the page opens: the first of these who is awake and has room for it. On a phone the only wall is over the cat, and what hangs there is the cat's. It plays once and stays, still, and nobody else asks for anything till they are pointed at: a picture that changed by itself took the eye off the prices. */
+const FIRST = { wide: ['child', 'cat', 'adult'], thin: ['cat', 'child', 'adult'] };
 /** How long, in ms, a pointer rests on somebody before they begin: one on its way to a key wakes nobody. */
 const RESTS = 140;
 /** Where each of them is cut in two to breathe: what is over it goes up a cell. */
@@ -178,20 +180,22 @@ export async function startSofa(room) {
   };
   const mouthsOf = (name) => MOUTHS[name].map(([x, up]) => [L.mid[name] + x, L.seat - up]);
 
-  /** Has `who` ask for `film`, on the wall beside them and clear of every head and word: it plays once. Whether there was room for it. */
-  const askFor = (who, film) => {
+  /** Has `who` ask for `film`, on the wall beside them and clear of every head and word: it plays once. `pressed`, it is somewhere on the wall whoever it is, and points at nobody if it is not beside them. Whether there was room for it. */
+  const askFor = (who, film, pressed = false) => {
     asks.textContent = film.words; box.hidden = false;
-    const w = Math.ceil(box.offsetWidth / L.u) + 2, h = Math.ceil(box.offsetHeight / L.u) + 2, at = L.up[who] && !says.textContent ? placeFor(w, h, mouthsOf(who), L.taken, L.wall) : null;
+    const w = Math.ceil(box.offsetWidth / L.u) + 2, h = Math.ceil(box.offsetHeight / L.u) + 2, can = L.up[who] && !says.textContent, place = (mouths) => placeFor(w, h, mouths, L.taken, L.wall);
+    let at = can ? place(mouthsOf(who)) : null;
+    if (can && !at && pressed) { at = place(L.there.flatMap(mouthsOf)); if (at) at.to = null; }
     box.hidden = !at; drawn = '';
     if (at) { box.style.left = `${(at.x + 1) * L.u}px`; box.style.bottom = `${room.offsetHeight - (at.y + h - 1) * L.u}px`; }
-    one = { who, film, on: Boolean(at), since: performance.now(), moment: -1, at };
+    one = { who, film, pressed, on: Boolean(at), since: performance.now(), moment: -1, at };
     return one.on;
   };
   /** What is on the wall goes at once: somebody has pointed at one of them, or there is something to say. */
   const clear = () => { one.on = false; box.hidden = true; drawn = ''; };
   /** Paints the moment of the film on the wall that it has got to by `now`, and has the first of them who can ask where nothing is there. */
   const paintOne = (now) => {
-    if (!one.on && !few && !L.nobody && films.slice(0, 3).every((film) => film.strip)) L.nobody = !Object.entries(FIRST).some(([who, film]) => askFor(who, films[film]));
+    if (!one.on && !few && !L.nobody && films.slice(0, 3).every((film) => film.strip)) L.nobody = !FIRST[L.thin ? 'thin' : 'wide'].some((who) => askFor(who, films[0]));
     if (!one.on) return;
     const moment = calm() ? one.film.frames - 1 : Math.max(0, momentOf(now - one.since, one.film.frames));
     if (moment !== one.moment) { one.moment = moment; const sg = shows.getContext('2d'); sg.imageSmoothingEnabled = false; sg.drawImage(one.film.strip, 0, moment * FILM.high, FILM.wide, FILM.high, 0, 0, shows.width, shows.height); }
@@ -210,12 +214,12 @@ export async function startSofa(room) {
 
   /** Everybody, as they are at `now`: drawn again only where something of it is not as it was. */
   const paint = (now) => {
-    const { W, seat, mid, there, up } = L, still = calm(), t = few ? now - few.began : 0, speaks = few && !few.going && t < few.all.length * NEXT + FLIES / 2;
+    const { W, seat, mid, there, up } = L, still = calm(), t = few ? now - few.began : 0, speaks = few && !few.going && t < (still ? READS : few.all.length * NEXT + FLIES / 2);
     const people = there.map((name) => {
       const x = mid[name], o = cast[name], breath = still ? 0 : Number(Math.floor(now / 1500 + there.indexOf(name) * 0.37) % 2 === 0);
       if (name === 'reelie') return [name, x, seat + 2, 'rest', eyesOf(x, seat - 20), 0];
       if (!up[name]) return [name, x, seat + 3, name === 'cat' && look && !still && Math.abs(look.x - x) < 30 && Math.abs(look.y - seat + 20) < 40 ? 'peek' : 'sleep', name === 'cat' ? eyesOf(x, seat - 32) : [0, 0], breath];
-      const asking = few?.who === name && speaks, pose = asking && (still || Math.floor(now / 150) % 3) ? (few && name === 'child' ? 'jump' : 'ask') : !still && blinking(name, now) ? 'blink' : 'rest';
+      const asking = few?.who === name && speaks, pose = asking && (still || Math.floor(now / 150) % 3) ? (name === 'child' && !still ? 'jump' : 'ask') : !still && blinking(name, now) ? 'blink' : 'rest';
       return [name, x, seat + (name === 'adult' ? 4 : 3), pose, watches(x, seat - o.h * 0.68, now), pose === 'jump' ? 0 : breath];
     });
     const zs = still ? 1 : Math.floor(now / 700) % 3, now_ = JSON.stringify([people, zs, one.on && one.at]);
@@ -223,7 +227,7 @@ export async function startSofa(room) {
     drawn = now_;
     g.clearRect(0, 0, W, L.H); g.drawImage(back, 0, 0);
     for (const one of people) { who(...one); if (one[3] === 'sleep' && !up[one[0]]) for (let i = 0; i <= zs; i++) zed(g, one[1] + (one[0] === 'cat' ? 8 : 20) + i * 7, one[2] - (one[0] === 'adult' ? 74 : one[0] === 'cat' ? 34 : 48) - i * 9, i > 1 ? 2 : 1); }
-    if (one.on) tail(g, one.at, one.at.to);
+    if (one.on && one.at.to) tail(g, one.at, one.at.to);
   };
 
   /** The few that somebody has asked, at `now`: whether any of it is still on its way. */
@@ -237,8 +241,8 @@ export async function startSofa(room) {
     if (going >= 1) { few = null; one.since = now; return false; }
     let moving = Boolean(few.going);
     for (const p of few.all) {
-      const a = still ? 1 : (t - p.wait) / FLIES, rx = p.x + p.w / 2, ry = p.y + p.h / 2, { im, w, h } = p.im, ready = Boolean(p.film.strip);
-      if (a < 1) moving = true;
+      const a = still ? 1 : (t - p.wait) / FLIES, rx = p.x + p.w / 2, ry = p.y + p.h / 2, { im, w, h } = p.im, ready = Boolean(p.film.strip) && (!still || t >= READS);
+      if (a < 1 || (still && t < READS)) moving = true;
       if (a < 0) continue;
       ag.imageSmoothingEnabled = false;
       if (a < 1) { const [mx, my] = mouthsOf(few.who)[0], e = 1 - (1 - a) ** 2; ag.drawImage(im, Math.round(mx + (rx - mx) * e - w / 2), Math.round(my + (ry - my) * e - Math.sin(Math.PI * e) * 14 - h / 2), w, h); continue; }   // up and over, clear of whoever is between
@@ -297,11 +301,11 @@ export async function startSofa(room) {
     if (L && e.target.closest('a, button')) stop();
     if (!L || e.target.closest('a, button')) return;
     const here = at(e), p = filmAt(here), name = whose(here);
-    if (p) { const { who } = few; few = null; askFor(who, p.film); again(); return; }   // the one pressed plays big, with its question
+    if (p) { const { who } = few; few = null; askFor(who, p.film, true); again(); return; }   // the one pressed plays big, with its question
     if (finger && name) { if (few?.who === name) hush(); else ask(name); } else if (finger) hush();
   });
 
-  const anew = () => { if (!room.offsetWidth) return; measure(); few = null; if (one.on) { const { since } = one; if (askFor(one.who, one.film)) one.since = since; } else box.hidden = true; again(); };
+  const anew = () => { if (!room.offsetWidth) return; measure(); few = null; if (one.on) { const { since } = one; if (askFor(one.who, one.film, one.pressed)) one.since = since; } else box.hidden = true; again(); };
   new ResizeObserver(anew).observe(room);
   const changed = new MutationObserver(anew);
   changed.observe(list, { subtree: true, attributeFilter: ['hidden', 'data-seat'] }); changed.observe(pick, { attributeFilter: ['data-late', 'data-mine'] }); changed.observe(says, { childList: true, characterData: true, subtree: true });
