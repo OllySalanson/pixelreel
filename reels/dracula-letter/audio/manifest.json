@@ -8,9 +8,27 @@
       "seconds": 6.32
     },
     {
-      "text": "One night he drove over the Dartford Crossing, and forgot to pay.",
-      "file": "95c174e82d4931f8.mp3",
-      "seconds": 3.52
+      "text": "One evening in twenty twenty two, he drove over the Dartford Crossing, and forgot to pay.",
+      "file": "a0c63500ff94667c.mp3",
+      "seconds": 4.88,
+      "said": [
+        0.29,
+        0.46,
+        0.82,
+        0.94,
+        1.25,
+        1.56,
+        1.9,
+        2.02,
+        2.28,
+        2.5,
+        2.67,
+        3.07,
+        3.81,
+        3.99,
+        4.32,
+        4.45
+      ]
     },
     {
       "text": "If he pays two pounds fifty within fourteen days, the fine is cancelled.",
