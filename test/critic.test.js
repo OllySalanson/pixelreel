@@ -7,10 +7,10 @@ import { createBank, fill, placesFilled, readPictures, STAND_IN } from '../servi
 import { createCritic, freeChecks, mendedReel, PAINTED_IN } from '../service/critic.mjs';
 import { isPlaceDrawing, PLACE_SIZE } from '../src/stage.js';
 import { reelMakers } from '../service/makers.mjs';
-import { EXAMPLE_STAGE_REEL } from '../service/mcp.mjs';
 import { Reels } from '../service/reels.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { AN_HOUR } from '../service/cached.mjs';
+import { GAS_BILL } from './gas-bill.js';
 
 /** What the critic was told: one block of words, kept to hand by the API for an hour (cached.mjs). */
 const toldOf = (request) => {
@@ -37,7 +37,7 @@ function standIn(replies) {
   };
 }
 
-const reel = structuredClone(EXAMPLE_STAGE_REEL);
+const reel = structuredClone(GAS_BILL);
 /** The example's pictures, with scene 2's moved spot, as a critic might mend it. */
 const better = () => reel.scenes.map((s, i) => (i === 1 ? { ...s.picture, things: s.picture.things.map((th) => (th.id === 'reelie' ? { ...th, spot: 'far-left' } : th)) } : s.picture));
 
@@ -312,7 +312,7 @@ describe('the critic', () => {
     const lines = [];
     const look = createCritic({ client, log: (line) => lines.push(line) });
     await look(reel, { id: 'one' });
-    await look(structuredClone(EXAMPLE_STAGE_REEL), { id: 'two' });
+    await look(structuredClone(GAS_BILL), { id: 'two' });
     assert.equal(client.asked.length, 3, 'two rounds for the first reel, one for the next');
     assert.ok(client.asked.every((request) => toldOf(request) === toldOf(client.asked[0])), 'the words kept are the same to the byte every time');
     assert.ok(client.asked.every((request) => !JSON.stringify(request.system).includes(JSON.stringify(reel.scenes[0].title))), 'and nothing of any one reel is in them');

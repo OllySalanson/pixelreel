@@ -166,8 +166,8 @@ claude -p "Make me a pixel reel about how to read my gas meter." --mcp-config mc
 Read what it wrote, how many tries it took, and what it said to the person afterwards:
 
 - **A reel like the site's own.** `make_reel`'s description, its schema and the guide all ask
-  for what the [examples on the site](site/README.md#the-reels-it-plays) are: a title picture first,
-  the pictures mixed, in Peter's voice. How long, and how deep, is [below](#how-deep-a-reel-goes).
+  for what the [examples on the site](site/README.md#the-reels-it-plays) are: the answer happening
+  in the first scene, never a title card (26 Dec 2026), something that happens in every one after it, in Peter's voice. How long, and how deep, is [below](#how-deep-a-reel-goes).
 - **One press where it can be.** The essentials are in `make_reel` itself, so Claude can write
   a good reel without calling `reel_format` first, and a first-timer has one fewer thing to
   allow. A reel that leaves out `"format"` is taken as `pixelreel/1` rather than sent back.

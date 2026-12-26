@@ -294,7 +294,7 @@ export function toolList(languages = [], narrators = [], { pictures = 'stage', u
           : `The reel is this tool's input: ${AIM_SCENES} scenes, ${AIM_WORDS} spoken words, about ${AIM_SECONDS} seconds in all, or the number or length the person asked for. Each scene has a title, one short caption, what the narrator says (${AIM_SAY} plain words) and a picture. ` +
             'For a question: the answer, then why, step by step, one everyday comparison, and what follows from it. ') +
         (pictures === 'cards' ? 'Open on a title picture, mix the pictures, and label a picture\'s items with words Peter says, so each arrives as he says it. reel_format has the full guide and a finished reel.\n'
-          : 'Open on a title picture, then show each idea happening on a stage: a place, the people and things in it, and moves between them, each cued to the words the narrator says. reel_format has the full guide, the library and a finished reel.\n') +
+          : 'Open on the answer happening, not on a title card, and show each idea happening on a stage: a place, the people and things in it, and moves between them, each cued to the words the narrator says. reel_format has the full guide, the library and a finished reel.\n') +
         'To change a reel you made, send the whole reel again with "improves" set to its id: only the lines you changed are recorded again.\n' +
         // since the reel's page plays while it records too, the stage says so; the cards keep their words (test/fixtures/cards-told.json)
         (pictures === 'cards' ? 'It answers at once with a link. The reel can be played within seconds in the chat, where the player shows, while the rest of the voice is recorded; at the link it plays once the voice is finished, which takes about as long as the reel lasts. '
@@ -434,19 +434,22 @@ const ARGUED_ADVICE = [
 /** What Claude is told about the stage: the one question, the rules, and the library. Built from the library itself, so it never drifts. */
 function STAGE_GUIDE(draws) {
   return [
-    'Pictures: show what is happening, not a sign for it. For every scene ask one question: what is happening here? Then show it on a stage: a place, the people and things in it, and what passes between them. Most scenes are a stage.',
+    'Pictures: show what is happening. This is a cartoon, so in every scene something happens that somebody with the sound off would see and understand. Before each picture ask: what is different at the end of this scene from how it began, and who or what did it? Show that on a stage: a place, two or three things, and what one of them does or what becomes of it. Most scenes are a stage. All of it is drawn as big as it fits, so stand things together: two in "left" and "right" or side by side, three in "left", "middle" and "right". "far-left" and "far-right" make everything small, so they are only for whoever comes in from the side, or for a fourth thing.',
+    '- Somebody does something: have them do it. They walk up to it (walk), put it on, in or down (put), hand it over or post it (send), pour it, eat it, join it up, push it. "Send them a reading" is you walking to the meter, and the reading flying off to them.',
+    '- Something happens to a thing: it happens to the thing itself, as Peter says it. It turns into another (change: put only the thing as it was on the stage, not what it becomes as well, and it becomes `what` as Peter says so), grows, shrinks away, fills (pour), bursts, catches fire (burn), breaks, shakes, spins, beats, crashes into another or lifts off (launch). Rain, snow, leaves, banknotes or confetti fall; steam or smoke rises. Where the question is about a thing that changes, show it change in the scene that says why: "finger" into "wrinkly fingers", or, where only its colour changes, the same thing by each colour, "green banana" into "brown banana", never into itself.',
+    '- One thing makes another happen ("so", "because"): both halves in one scene, the cause as he says it and then what it does.',
+    '- Two things differ: side by side, and on the same words different things happen to them: the ice on the metal tray becomes a puddle, and the ice on the wooden board stays ice.',
     '- Something travels: send it across (a letter flies from the bank to the house; money from you to the shop).',
     '- Something goes on another thing and stays there: put it on (a cloth on the stain, a plaster on a knee, a helmet on somebody, a lid on a pan), and somebody in bed or in a chair is put there too. Never send it, which flies across and is gone, nor leave it standing beside. Two things are connected by a lead, a rope or a pipe: join them (a red-lead and a black-lead each on its own, where they go to different places). What was put on, joined or stained in one scene still is in the next, until Peter says it is off: have it so there too.',
-    '- Someone speaks or calls: a wave from one to the other. Someone says a word or two: say, in a bubble.',
-    '- Someone waits: a meter fills over them, or a clock is marked.',
     '- Something is stopped: block it, and send the thing anyway, so it bounces back off the barrier.',
-    '- It costs money: pile coins, small or tall; or count the amount up, once, on the thing it belongs to.',
-    '- A choice: the things side by side, then a tick on the one to choose and a cross on the other.',
-    '- Something works, rings or is switched on: pulse it. Something new turns up: arrive. Something goes: leave. Someone goes somewhere: walk.',
-    '- Something happens to a thing: show it happening, not a sign for it. It grows or shrinks away, bursts or erupts, catches fire (burn), breaks, shakes, crashes into another, lights up (glow), spins, beats, or lifts off (launch). Rain, snow, leaves or confetti fall; steam or smoke rises. People win or celebrate: cheer.',
-    '- One thing does something to another: two sides fight, someone or something eats, water or tea is poured or runs from a tap (pour), a moon or a planet goes round (orbit), or one thing turns into another (change: put only the thing as it was on the stage, not what it becomes as well, and it becomes `what` as Peter says so). Where the question is about a thing that changes, show it change, in the scene that says why: "finger" into "wrinkly fingers", or, where only its colour changes, the same thing by each colour, "green banana" into "brown banana", never into itself.',
-    'Use a card only for what a card is for: a title picture to open; a table for what really is a table (a timetable, the lines of a bill, prices, dates); a list for steps in words that nothing can show; a big picture once at most, for the one number the reel turns on.',
-    'Keep one cast and one place for the reel where you can: the same people in the same spots from scene to scene, so it reads as one story. Reelie, the film reel who presents Pixel Reel, can stand at the side (far-left or far-right) and say a word or two in some scenes; never let Reelie stand for anything else.',
+    '- Two sides fight, someone or something eats, a moon or a planet goes round (orbit), a new thing drops in (arrive), somebody goes (leave), people win (cheer).',
+    '- It costs money: the money goes. Banknotes fly from you to them, or savings shrink; and the amount counts up, once, on the thing it belongs to.',
+    '- Someone says a word or two: say, in a bubble. Someone rings somebody: a wave from one to the other, and what comes of it.',
+    'Signs point at what happens, and are never all that happens: a mark (a tick, a cross, a clock), a pulse, a glow, a count, a meter, a flow of dots, a wave, a pile of coins. A stage where there is nothing but signs, or where things only drop in and stand in a row, is a notice board: give it something from the list above that happens, and then the sign on it if it still needs one. A choice is a tick on the one and a cross on the other, once each has done what makes it right or wrong.',
+    'Put somebody in it. People watch people: a reel of nothing but buildings, papers and calendars is a catalogue, and nobody stays for one. In most scenes there is a person, and they do what Peter says or it happens to them: they open it, carry it over, ring up, sit down, get soaked, jump for joy. In a letter, or advice, it is "You", from the first scene to the last: it is your story. In a story it is whoever it happened to, dressed as they were, and they want something: the fox wants the grapes, jumps, and misses. In how a thing works it is somebody using it and seeing what it does. Whoever else is in it is somebody too, dressed for what they do: the judge, the woman from the council, the man at the desk, never only their building. But nobody stands at the side while Peter talks: whoever is there does something in that scene.',
+    'What Peter tells them to look at, or says is on the screen, is in that very picture: never "look for two dots in the iron" over an iron with none, nor "the number on the screen" where none is written. If no picture there is has it, say it another way.',
+    'Use a card only for what a card is for: a table for what really is a table (a timetable, the lines of a bill, prices, dates), and a letter with more than one amount or date in it has one, once, of two to four short rows, as people find what they must pay and by when at a glance in it; a list for steps in words that nothing can show; a big picture once at most, for the one number the reel turns on.',
+    'Keep one cast, and let the place move with the story. The same people all through, so it reads as one story, and each scene where that part of it really happens, by the most exact place in the list: a letter lands at the house-front, money is paid at the post-office-counter or in the bank-hall, a case is heard in the courtroom, somebody is helped in the meeting-room. "home", "outside", "office" and "plain" are only for what happens nowhere better. No place comes in more than two scenes, unless it is the very thing the reel is about, such as a kitchen for a reel about bread: then what is in it changes instead. Reelie, the film reel who presents Pixel Reel, can stand at the side (far-left or far-right) and say a word or two in some scenes; never let Reelie stand for anything else.',
     ...GRAVE_ADVICE,
     ...ARGUED_ADVICE,
     `Words on a stage are labels only: ${STAGE_MAX.label} words at most under a thing, ${STAGE_MAX.say} in a bubble. Never a sentence in a picture: Peter says the sentences.`,
@@ -467,6 +470,16 @@ function STAGE_GUIDE(draws) {
   ];
 }
 
+/** Single scenes for the guide, what is said and what is seen: in each something happens that would be understood with the sound off. */
+export const EXAMPLE_SCENES = [
+  ['If you are happy with that, you needn\'t do a thing.', { type: 'stage', place: 'home', things: [{ id: 'you', is: 'person', spot: 'left', label: 'You' }, { id: 'chair', is: 'armchair', spot: 'middle' }, { id: 'tea', is: 'mug', spot: 'right' }], moves: [{ do: 'put', what: 'you', on: 'chair', cue: 'happy with that' }, { do: 'rise', on: 'tea', cue: 'needn\'t do' }] }],
+  ['Miss one payment, and they can ask for the whole year at once.', { type: 'stage', place: 'house-front', things: [{ id: 'you', is: 'person', spot: 'left', label: 'You' }, { id: 'sum', is: 'bill', spot: 'right', label: 'All of it' }], moves: [{ do: 'fall', what: 'bill', cue: 'the whole year' }, { do: 'shake', who: 'you', again: true, cue: 'at once' }] }],
+  ['You have a week to say no. After the nineteenth, it is too late.', { type: 'stage', place: 'post-office-counter', things: [{ id: 'day', is: 'calendar', spot: 'left', label: '12 May' }, { id: 'letter', is: 'letter', spot: 'right', label: 'Your no' }], moves: [{ do: 'change', who: 'day', what: 'calendar', label: '19 May', cue: 'the nineteenth' }, { do: 'burn', on: 'letter', cue: 'too late' }] }],
+  ['Cut an onion and it lets out a gas, which gets in your eyes and makes them water.', { type: 'stage', place: 'kitchen', things: [{ id: 'knife', is: 'knife', spot: 'left' }, { id: 'onion', is: 'onion', spot: 'middle' }, { id: 'cook', is: 'man', wears: 'chef', spot: 'right' }], moves: [{ do: 'crash', who: 'knife', to: 'onion', cue: 'Cut an onion' }, { do: 'rise', on: 'onion', cue: 'lets out a gas' }, { do: 'fall', what: 'drop', on: 'cook', cue: 'makes them water' }] }],
+  ['The king sent his ships to take the island. A storm got there first.', { type: 'stage', place: 'sea', things: [{ id: 'ship', is: 'sailing ship', spot: 'left', label: 'His fleet' }, { id: 'isle', is: 'island', spot: 'far-right' }], moves: [{ do: 'walk', who: 'ship', to: 'middle', cue: 'sent his ships' }, { do: 'fall', what: 'rain', cue: 'A storm' }, { do: 'break', who: 'ship', cue: 'got there first' }] }],
+  ['A bee that has found flowers dances, and the others fly straight to them.', { type: 'stage', place: 'garden', things: [{ id: 'scout', is: 'bee', spot: 'left', up: true }, { id: 'other', is: 'bee', spot: 'middle', up: true }, { id: 'bloom', is: 'sunflower', spot: 'right' }], moves: [{ do: 'shake', who: 'scout', again: true, cue: 'dances' }, { do: 'send', what: 'bee', from: 'other', to: 'bloom', again: true, cue: 'fly straight' }, { do: 'leave', who: 'other', cue: 'to them' }] }],
+];
+
 /** What a question's reel says, a scene a line, for the guide: the answer, the cause step by step, a comparison and what follows from it (QUESTION in prompts.mjs), at AIM's length. */
 export const EXAMPLE_ANSWER = [
   'Metal feels colder than wood because it pulls heat from your hand faster. Both are just as cold.',
@@ -478,6 +491,16 @@ export const EXAMPLE_ANSWER = [
   'Try it tonight with a baking tray and a chopping board. It\'s the ice on the tray that goes first.'
 ];
 
+/** What is seen over two of those lines, by their numbers, so that a question has pictures to go by, and not a letter's alone: each stage with something that happens to the thing itself. */
+export const EXAMPLE_SEEN = [
+  [3, { type: 'stage', place: 'kitchen', things: [
+    { id: 'hand', is: 'hand', spot: 'left', label: 'Your hand' }, { id: 'spoon', is: 'spoon', spot: 'right', label: 'Cold spoon' }],
+  moves: [{ do: 'glow', on: 'hand', cue: 'warmer than the kitchen' }, { do: 'send', what: 'flame', from: 'hand', to: 'spoon', again: true, cue: 'heat flows out' }, { do: 'glow', on: 'spoon', cue: 'into it' }] }],
+  [6, { type: 'stage', place: 'kitchen', things: [
+    { id: 'metal', is: 'ice-cube', spot: 'left', label: 'On metal' }, { id: 'wood', is: 'ice-cube', spot: 'right', label: 'On wood' }],
+  moves: [{ do: 'change', who: 'metal', what: 'puddle', label: 'Gone already', cue: 'melts an ice cube faster' }, { do: 'shake', who: 'wood', cue: 'wood does' }] }]
+];
+
 /** A finished reel for the guide, with the stage: one cast and one place, each move on Peter's words. */
 export const EXAMPLE_STAGE_REEL = {
   format: REEL_FORMAT,
@@ -486,18 +509,19 @@ export const EXAMPLE_STAGE_REEL = {
   scenes: [
     { title: 'Your gas bill', caption: 'You owe £81, and they want a reading.',
       say: 'Your gas bill says you owe eighty one pounds, and it asks you for a meter reading.',
-      picture: { type: 'title', text: 'GAS BILL', sub: 'You owe £81' } },
+      picture: { type: 'stage', place: 'house-front', things: [
+        { id: 'you', is: 'person', spot: 'left', label: 'You' }, { id: 'bill', is: 'bill', spot: 'right', size: 'big' }],
+      moves: [{ do: 'arrive', who: 'bill', cue: 'Your gas bill' }, { do: 'count', on: 'bill', to: 81, before: '£', cue: 'you owe' }, { do: 'mark', on: 'bill', with: 'question', cue: 'meter reading' }] } },
     { title: 'It arrives', caption: 'The bill covers three months.',
       say: 'Every three months, the gas company sends you a bill for the gas you used.',
-      picture: { type: 'stage', place: 'street', things: [
-        { id: 'home', is: 'house', spot: 'left', label: 'Your home' }, { id: 'meter', is: 'gas-meter', spot: 'middle' },
-        { id: 'gas', is: 'bank', spot: 'right', label: 'Gas company' }, { id: 'reelie', is: 'reelie', spot: 'far-right' }],
-      moves: [{ do: 'flow', from: 'gas', to: 'home', cue: 'gas you used' }, { do: 'send', what: 'bill', from: 'gas', to: 'home', cue: 'sends you a bill' }] } },
+      picture: { type: 'stage', place: 'suburban-street', things: [
+        { id: 'home', is: 'house', spot: 'left', label: 'Your home' }, { id: 'gas', is: 'man', wears: 'suit', spot: 'right', label: 'Gas company' }],
+      moves: [{ do: 'send', what: 'bill', from: 'gas', to: 'home', cue: 'sends you a bill' }, { do: 'rise', on: 'home', cue: 'the gas you used' }] } },
     { title: 'You owe', caption: 'You paid less than you used.',
       say: 'You paid a hundred and eighty pounds over the three months, but used more gas than that covered.',
-      picture: { type: 'stage', place: 'street', things: [
-        { id: 'home', is: 'house', spot: 'left', label: 'Your home' }, { id: 'gas', is: 'bank', spot: 'right', label: 'Gas company' }],
-      moves: [{ do: 'send', what: 'banknote', from: 'home', to: 'gas', again: true, cue: 'You paid' }, { do: 'count', on: 'home', to: 81, before: '£', cue: 'used more gas' }] } },
+      picture: { type: 'stage', place: 'home', things: [
+        { id: 'paid', is: 'coins', spot: 'left', label: 'You paid £180' }, { id: 'fire', is: 'fire', spot: 'right', label: 'Gas you used' }],
+      moves: [{ do: 'send', what: 'coin', from: 'paid', to: 'fire', again: true, cue: 'You paid' }, { do: 'shrink', who: 'paid', cue: 'used more gas' }, { do: 'count', on: 'fire', to: 81, before: '£', after: ' more', cue: 'than that covered' }] } },
     { title: 'The lines', caption: 'What makes up the bill.',
       say: 'The gas came to two hundred and twenty, the standing charge to twenty nine, and VAT to twelve.',
       picture: { type: 'table', columns: ['What', 'Cost'], rows: [['Gas', '£219.91'], ['Standing charge', '£28.80'], ['VAT', '£12.44']] } },
@@ -505,14 +529,13 @@ export const EXAMPLE_STAGE_REEL = {
       say: 'The reading was a guess. Send them a real one by the twentieth, and the bill is put right.',
       picture: { type: 'stage', place: 'home', things: [
         { id: 'you', is: 'woman', spot: 'left', label: 'You' }, { id: 'meter', is: 'gas-meter', spot: 'middle' },
-        { id: 'phone', is: 'phone', spot: 'right', up: true }, { id: 'gas', is: 'bank', spot: 'far-right', label: 'Gas company' }],
-      moves: [{ do: 'mark', on: 'meter', with: 'question', cue: 'was a guess' }, { do: 'send', what: 'document', from: 'you', to: 'gas', cue: 'Send them a real one' }, { do: 'mark', on: 'gas', with: 'tick', cue: 'put right' }] } },
+        { id: 'bill', is: 'bill', spot: 'right', label: 'Your bill' }],
+      moves: [{ do: 'mark', on: 'meter', with: 'question', cue: 'was a guess' }, { do: 'send', what: 'document', from: 'meter', to: 'bill', cue: 'a real one' }, { do: 'mark', on: 'bill', with: 'tick', cue: 'put right' }] } },
     { title: 'Talk to them', caption: 'Hard to pay? Ring them.',
       say: 'Finding it hard to pay? Ring them. They can spread the cost, so don\'t wait.',
-      picture: { type: 'stage', place: 'home', things: [
-        { id: 'reelie', is: 'reelie', spot: 'far-left' }, { id: 'you', is: 'woman', spot: 'left', label: 'You' },
-        { id: 'gas', is: 'woman', wears: 'suit', spot: 'far-right', label: 'Gas company' }],
-      moves: [{ do: 'wave', from: 'you', to: 'gas', cue: 'Ring them' }, { do: 'say', who: 'gas', text: 'We can help', cue: 'spread the cost' }, { do: 'say', who: 'reelie', text: 'Don\'t wait!', cue: 'don\'t wait' }] } }
+      picture: { type: 'stage', place: 'meeting-room', things: [
+        { id: 'big', is: 'bill', spot: 'left', label: 'All at once' }, { id: 'gas', is: 'man', wears: 'suit', spot: 'right', label: 'Gas company' }],
+      moves: [{ do: 'shake', who: 'big', cue: 'hard to pay' }, { do: 'say', who: 'gas', text: 'We can help', cue: 'Ring them' }, { do: 'change', who: 'big', what: 'coins', label: 'Bit by bit', cue: 'spread the cost' }] } }
   ]
 };
 
@@ -538,7 +561,8 @@ export function formatGuide(languages = [], narrators = [], { pictures: mode = '
       '- It is one explanation, not a list of facts: one idea a scene, in the order a person needs them, each following from the one before ("so", "because", "but"). Every line tells them something. Leave out lines that only praise the thing ("It is clever"), say what is coming ("Let us see why") or say again what was said.'
     ] : ['- It is short: 5 to 7 scenes, about 40 seconds in all. If the person asks for a number of scenes or a length ("three scenes", "under half a minute"), give them that, not more. One idea a scene, in the order a person needs them. Leave out whatever does not change what they understand or do.']),
     '- It sounds like Peter, the narrator: warm, plain, British, a little dry. Short everyday words, written to be said aloud ("It isn\'t." "That\'s it."). No jargon unless the scene explains it.' + (staged ? ' Whole sentences with every small word left in ("the", "a", "and"), as one person tells another over a cup of tea: never clipped notes, and nothing a friend would not say. Each must make sense heard once, by somebody who cannot go back.' : ''),
-    '- It opens on a title picture, and ends on what to do next, or the one thing to remember.',
+    staged ? '- It opens on the answer happening, never on a title card or a word over a sky, for the reel\'s name is on the page already. The first scene is a stage with the very thing asked about on it, big, already doing what the first line says: the leaf going yellow, the ship tipping, the letter landing. It ends on what to do next, or the one thing to remember.'
+      : '- It opens on a title picture, and ends on what to do next, or the one thing to remember.',
     `- It is honest: every claim is true to what the person gave you. For money, health or the law, say to check with whoever sent the original.${staged ? ` ${STILL_SO} ${OWN_CASE}` : ''}`,
     ...(staged ? [`- ${EMERGENCY}`] : []),
     '- It keeps private things private. Anyone with the link can watch, so when you explain someone\'s letter, bill or chat, leave out names, addresses and account or reference numbers unless they ask for them.',
@@ -550,8 +574,9 @@ export function formatGuide(languages = [], narrators = [], { pictures: mode = '
     ...(staged ? [QUESTION] : []).concat(Object.values(WHAT_TO_PUT_IN)).map((line) => `- ${line}`),
     '',
     // what a question's reel says, as words alone: the finished reel below is a letter's, and models write what they are shown
-    ...(staged ? ['What a reel that answers a question sounds like, its words alone ("Why does metal feel colder than wood?"). Write your own: never use its words or its comparison.', ...EXAMPLE_ANSWER.map((say, i) => `${i + 1}. ${say}`), ''] : []),
+    ...(staged ? ['What a reel that answers a question sounds like, its words alone ("Why does metal feel colder than wood?"). Write your own: never use its words or its comparison.', ...EXAMPLE_ANSWER.map((say, i) => `${i + 1}. ${say}`), 'And what is seen over two of its lines:', ...EXAMPLE_SEEN.map(([line, picture]) => `${line}. ${JSON.stringify(picture)}`), ''] : []),
     ...(staged ? STAGE_GUIDE(draws) : []),
+    ...(staged ? ['A few scenes, each as Peter says it and as it is seen: in every one something happens that somebody would understand with the sound off. Show yours as plainly, and with pictures of your own:', ...EXAMPLE_SCENES.map(([say, picture]) => `- "${say}" ${JSON.stringify(picture)}`), ''] : []),
     staged ? 'The cards, for what a card is for:' : 'Pictures (give every scene one, and mix them so the reel moves):',
     ...pictures,
     'Icons, by what they are about:',
