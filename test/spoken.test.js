@@ -109,6 +109,21 @@ describe('a film on the wall whose lines were put right', () => {
     assert.equal((await first.saved.voiceSoFar(question, now)).who, 'peter');
   });
 
+  // its picture said 0:50, as it was first recorded, and it was 0:54 as it played (25 Dec 2026)
+  it('is as long as its picture on the wall says', async () => {
+    const { saved, store, reels } = await onTheWall('length'), says = async () => (await saved.lengths()).get(question);
+    assert.equal(await says(), 9);
+    await saved.review();
+    await says();   // as last read, at once, while it is read afresh
+    const given = await saved.give(question, { chosen: false }), { seconds } = await reels.status(given.id), long = await says();
+    assert.deepEqual([long, long > 9], [seconds, true]);
+    const entry = async () => JSON.parse(await store.get((await store.list('saved')).find((file) => file.endsWith('/entry.json')))), noted = await entry();
+    assert.deepEqual([noted.seconds, noted.at, noted.question], [9, '1', question], 'and the rest of what is known of it is as it was');
+    reels.mended = { mark: () => '', respoken: (raw) => raw };
+    await saved.review();
+    assert.equal((await entry()).lasts, undefined, 'with nothing put right it is as long as it was recorded');
+  });
+
   it('is Peter\'s at once for whoever chose him, and is read afresh for whoever chose somebody else', async () => {
     const { saved, heard, recorded, reels } = await onTheWall('chosen');
     const his = await saved.give(question, { narrator: 'peter' });

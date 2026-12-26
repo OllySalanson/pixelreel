@@ -2524,6 +2524,7 @@ A line of a reel kept ready that is wrong is put right in `service/mends.mjs`, b
   else (`WHOLE` there) is kept whole, as a line of his in the middle of hers would be two voices. `npm run live-check` names any film
   that still has a line nobody has read. His recordings from before every narrator was [as loud as the next](voices.md#how-loud-it-is) are
   brought to the same loudness as they are first asked for, and kept beside themselves so (`Saved.soundOf`).
+  How long such a film is as it is given today is noted with it at each start (`Saved.measure`), for its picture on the wall.
 - **Look the fact up first**, and hear the line before and the line after it. A line put right again is read again by itself. Once a reel is made again,
   its entries do nothing, and may go.
 
