@@ -1,0 +1,32 @@
+{
+ "format": "pixelreel/1",
+ "title": "What it actually says",
+ "transition": "cut",
+ "scenes": [
+  {
+   "title": "Three pages",
+   "caption": "Bins out Wednesday. It's Wednesday.",
+   "say": "Three pages. It means, bins out Wednesday. It's Wednesday."
+  },
+  {
+   "title": "Eleven paragraphs",
+   "caption": "Dress as a Viking. Tomorrow.",
+   "say": "Eleven paragraphs from school. Dress as a Viking. Tomorrow."
+  },
+  {
+   "title": "4,000 lines of code",
+   "caption": "It moved the button.",
+   "say": "Four thousand lines of code, overnight. It moved the button."
+  },
+  {
+   "title": "Why's the moon with us?",
+   "caption": "It's just very far away.",
+   "say": "Why's the moon following us? It's just very far away."
+  },
+  {
+   "title": "The rest of the pile",
+   "caption": "What does yours say?",
+   "say": "Manuals. Homework. The small print. What does yours say?"
+  }
+ ]
+}
