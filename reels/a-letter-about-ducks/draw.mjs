@@ -232,8 +232,11 @@ function yoursScene(px, sec) {
   const why = settle(sec, whyAt - 0.2, whyAt), burst = over(sec, whyAt + 0.25, whyAt + 0.75);
   if (why > 0 && burst === 0) stamp(px, WHY, 66, 25, { sx: why, sy: why });
   else if (burst > 0 && burst < 1) dotsAt(WHY, 66, 25).forEach(([a, b], i) => { if (i % 3 === 0 && chance(i, 3) > burst) px.set(a + (a - 66) * burst * 1.4, b + (b - 14) * burst * 1.6, BANDS[i % 6]); });
-  stand(px, him({ cover: 2, look: all ? [0, 0] : [1, 0], near: rise > 0 ? [9, 5] : [4, 8], far: rise > 0 ? [11, 3] : [-3, 9], mouth: sec > emailAt ? 'grin' : 'flat', eyes: 'open' }), x, foot + hop(emailAt + 0.2));
-  onHead(px, x, foot + hop(emailAt + 0.2), { quack: (sec > whyAt && sec < whyAt + 0.3) || (sec > you + 0.7 && sec < you + 1) });
+  // and last of all the duck gets up, and he finds out why it sat there
+  const egg = 4.15, up = Math.round(settle(sec, egg, egg + 0.2) * 6), knows = sec > egg + 0.4, sag = up ? 3 : 0, on = foot + hop(emailAt + 0.2);
+  stand(px, him({ cover: 2, crouch: sag, look: all ? [0, 0] : [1, 0], near: rise > 0 ? [9, 5] : [4, 8], far: rise > 0 ? [11, 3] : [-3, 9], mouth: knows ? 'o' : sec > emailAt ? 'grin' : 'flat', eyes: knows ? 'wide' : 'open' }), x, on);
+  if (up) px.outlined(() => { px.ellipse(x + 1, on + sag - HEAD_AT - 2.5, 2.6, 2.6, '#fff6e2'); });
+  onHead(px, x, on + sag, { dy: -up, quack: (sec > whyAt && sec < whyAt + 0.3) || (sec > egg && sec < egg + 0.35) });
   if (rise > 0) {
     const y = mix(68, 60, rise);
     px.rect(24, y - 18, 47, 17, INK); px.rect(25, y - 17, 45, 15, PAPER); px.rect(25, y - 3, 45, 1, FOLD);
