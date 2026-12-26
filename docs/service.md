@@ -2087,10 +2087,12 @@ sentence of it that says so, with the sum, the day or the number marked (`servic
 
 - **It is cut out, never written.** `quotesFor` finds the sentence by plain rules, one that has a figure the scene says too, so it costs nothing, holds nothing up, and cannot make one up. A sum the
   letter does not have gets no slip. Only a whole figure is marked, never the "£45" of "£450", and of two alike the one that stands with the scene's other words (`at`, `placesOf`). A length ("30 days") is said of many things in one letter, so it must be of the same thing as the scene.
-- **It still says what it said** (24 Dec 2026). A line of a list goes with the lead that turns it round ("You do not need to:"), and a "not" is never lost: where a dot may be a shortened word's ("Barton Homes
+- **It still says what it said** (24 Dec 2026). A line of a list goes with the lead that turns it round ("You do not need to:"; where that is longer than 200 letters, nothing is shown), and a "not" is never lost: where a dot may be a shortened word's ("Barton Homes
   Ltd. £245.00 for the work", "9.15 a.m. Monday"), the sentence goes on (`cutsShort`), as a longer slip is right and a shorter one may say the opposite.
   The foot of a page is taken out before anything is read, and a sentence is joined over it (`overFeet`, 25 Dec 2026). Where anything else stands between the two halves of a sentence (an address at a page's
   foot, a gap) and one of them has a "not" or an "if", neither half is shown (`halvesIn`). What takes a sentence back ("That is not happening now") goes with it, wherever the page breaks its lines.
+- **It is seen whole** (25 Dec 2026): in the box beside the player where that has room for the longest of them, else under the words, as on a phone. The box is as tall as the player and no taller, and on a laptop
+  "should have been paid by Friday 5 June" was under its foot, a scroll away (`slipPlace`, `site/js/slip.js`).
 - **A line goes with what its list is called** (25 Dec 2026): "January £75" under "Already paid:" was shown as if it were owed. Of two lines alike but for their month, the one with the scene's month is
   shown. **A sentence with a sum or a day in it is never cut**: it is shown whole, on as many lines as it needs, and so is one with a word that turns it round, however the letter's own lines break it
   (`brokenIn`: two lines of a paragraph that both end in a day are no rows of a table), and so is one with any other number, month or day of the week ("before 03/06"). Any

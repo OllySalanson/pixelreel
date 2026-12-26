@@ -131,6 +131,8 @@ function shapeOf(line) {
     last: /^\W*(?:\p{L}{1,12}(?: |$)){0,3}$/u.test(line.slice(last.at + last.said.length)) ? sort(last) : ''
   };
 }
+/** The kind of figure `line` begins with, if it does, whatever it ends in: "9 November £65.00 Cancelled for" goes on with "Mill Lane", and the next row begins as it did. */
+const startsWith = (line) => { const [one] = figuresIn(line); return one && /^\W*(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day )?$/i.test(line.slice(0, one.at)) && line.length > one.at + one.said.length ? (/^[£€$]/.test(one.is) ? '£' : /^(?:day|time)/.test(one.is) ? 'day' : '') : ''; };
 /** A line whose "and" is on the next: "betw. 9 a.m. / and 12.30 p.m." */
 const BETWEEN = /\b(?:between|betw\.) [^£€$]*$/i;
 /** What the rest of a sentence begins with, and no row does, and what a line whose sentence goes on ends with. */
@@ -160,6 +162,11 @@ function rowsOf(lines, broken) {
       if (after && /^\p{Ll}/u.test(after) && after.length < 0.6 * Math.max(wide, ...run.map((line) => line.length))) kinds[to] = 'doubt';
     }
     from = to;
+  }
+  // a row on two lines or more, "Penalty charge for Mill Lane / 9 November £65.00 Cancelled", has nothing alike in the line next to it: the figures come round again further down, and each time something new begins
+  for (const [end, anew] of [['last', (i) => /^[\p{Lu}\d]/u.test(lines[i + 1] ?? 'A')], ['first', (i) => i === 0 || !(RUNS_ON.test(lines[i - 1]) || /day$/i.test(lines[i - 1]))]]) for (const kind of ['£', 'day']) {
+    const those = lines.flatMap((line, i) => ((end === 'first' ? startsWith(line) : shapes[i].last) === kind && !kinds[i] && anew(i) ? [i] : []));
+    if (those.length > 1) for (const i of those) kinds[i] ||= end === 'last' ? 'ends' : 'begins';   // nothing is shown of what would run on past it (linesOf)
   }
   return kinds;
 }
@@ -325,7 +332,7 @@ function linesOf(paper) {
       if (counts) number++;
       // a list, a table or an address: short lines that do not run on; else a paragraph whose lines do
       const goesOn = last && kinds[i] !== 'row' && kinds[i - 1] !== 'row' && !item && !row && !last.row && (/[.!?:]$/.test(last.end) ? (broken[i] && cutsShort(last.end, line)) || (last.end.endsWith('.') && /^\p{Ll}/u.test(line) && (last.item || !listed)) : broken[i] || ((last.long > 55 || last.last >= 30 || (prose && !listed && last.last >= page * 0.7)) && !stopsAt(last, small(line), page, { listed, prose })) || (RUNS_ON.test(last.end) && !last.heads) || (/^[a-z]/.test(line) && (last.item || last.bare || (!listed && last.turned && !last.heads && !stopsAt(last, small(line), page, { listed, prose })))));
-      if (goesOn) { last.pieces.push(line); Object.assign(last, { long: last.long + line.length + 1, wide: Math.max(last.wide, line.length), last: line.length, end, turned: last.turned || turns(line), bare: isBare(line), doubt: last.doubt || kinds[i] === 'doubt' }); }
+      if (goesOn) { last.pieces.push(line); Object.assign(last, { long: last.long + line.length + 1, wide: Math.max(last.wide, line.length), last: line.length, end, turned: last.turned || turns(line), bare: isBare(line), doubt: last.doubt || kinds[i] === 'doubt' || kinds[i] === 'begins' || kinds[i - 1] === 'ends' }); }
       else lines.push({ ...(row ? columnsIn(one) : {}), pieces: [line], long: line.length, wide: line.length, last: line.length, end, turned: turns(line), doubt: kinds[i] === 'doubt', table: kinds[i] === 'row', item, row, listed, prose, apart: i ? '' : block.startsWith('\f') ? 'page' : 'gap', heads: !i && HEAD.test(line) });
       if (end.endsWith(':') || lines.at(-1).heads) listed = true;
     }

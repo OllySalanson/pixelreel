@@ -644,7 +644,7 @@ describe('the slip on the page', () => {
 
   it('stands beside the words: in the box where it is beside the player, else under them', () => {
     assert.equal(slipPlace({ wide: true, short: false, box: true }), 'box');
-    for (const at of [{ wide: false, short: false, box: true }, { wide: true, short: true, box: true }, { wide: true, short: false, box: false }]) assert.equal(slipPlace(at), 'words');
+    for (const at of [{ wide: false, short: false, box: true }, { wide: true, short: true, box: true }, { wide: true, short: false, box: false }, { wide: true, short: false, box: true, room: false }]) assert.equal(slipPlace(at), 'words');
   });
 
   it('is woken for whoever made the reel alone, and is plain words in the scenes under it', () => {
@@ -694,6 +694,38 @@ describe('the slip on the page', () => {
       Object.assign(second, { offsetHeight: 90 });
       for (const one of all) if (one.on.has(first)) one.work();
       assert.deepEqual([...holder.children].slice(0, 2).map((one) => one.style['--said']), ['60px', '90px']);
+    });
+  });
+
+  it('is whole on a laptop too: where the longest has no room in the box, whose foot it was under, it stands under the words', () => {
+    const all = [];
+    class Sized { constructor(work) { Object.assign(this, { work, on: new Set() }); all.push(this); } observe(part) { this.on.add(part); } disconnect() { this.on.clear(); } }
+    const wide = (query) => ({ matches: query === '(min-width: 62rem)', addEventListener() {} });
+    const told = [], Told = class { constructor(work) { this.work = work; } observe(part) { told.push([part, this.work]); } disconnect() {} };
+    return watching({ id, answer: () => play('ready', { slips: [slip, { ...slip }] }), ...mine, browser: { ResizeObserver: Sized, MutationObserver: Told, matchMedia: wide, innerWidth: 1280, innerHeight: 720 } }, async ({ page, pass }) => {
+      page.start();
+      await pass(500);
+      const box = globalThis.document.getElementById('mynotes');
+      box.hidden = false;
+      for (const [part, work] of told) if (part === box) work([]);
+      const holder = box.querySelector('.slips');
+      assert.equal(holder.dataset.at, 'box');
+      const measured = () => { for (const one of all) if (one.on.has(holder)) one.work(); };
+      Object.assign(box, { clientHeight: 400 });
+      Object.assign(holder, { offsetTop: 170 });
+      [...holder.children].forEach((one, i) => Object.assign(one, { offsetHeight: [120, 225][i] }));
+      measured();
+      assert.equal(holder.dataset.at, 'box', 'the longest has just room');
+      Object.assign(holder.children[1], { offsetHeight: 323 });
+      const { activeElement } = globalThis.document;
+      globalThis.document.activeElement = box;
+      measured();
+      assert.equal(holder.dataset.at, 'box', 'never while somebody writes in the box');
+      globalThis.document.activeElement = activeElement;
+      measured();
+      assert.deepEqual([holder.dataset.at, page.root.classList.contains('has-slips'), page.root.contains(holder)], ['words', true, true]);
+      measured();
+      assert.equal(holder.dataset.at, 'words', 'and it stays there');
     });
   });
 
