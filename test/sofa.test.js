@@ -25,6 +25,14 @@ const ROOMS = {
 };
 
 describe('The sofa on the prices page', () => {
+  it('has room over the cat for the first cartoon on every phone, from 312 to 480 wide, as nobody asked for anything on the commonest', () => {
+    const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8'), film = (px) => [...css.matchAll(/@container plans \(([\d.]+)rem <= width < 40rem\) \{ \.sofa \{ --film: ([\d.]+)px/g)].filter(([, from]) => px >= from * 16).at(-1)?.[2];
+    for (let px = 312; px <= 480; px++) {
+      const wide = Math.ceil(px / 2), ends = Math.round(1.1 * 8), adult = Math.round(ends + (wide - 2 * ends) / 2), w = Math.ceil((film(px) * 107) / 2) + 2;
+      assert.ok(2 + w <= adult + HEADS.adult[0][0] - 3, `${px} wide: ${w} cells`);
+    }
+  });
+
   it('has a place on the wall for what each of them asks, over or beside them, and never on a face, a word or a price', () => {
     for (const [name, [wide, high, [w, h], words, ends]] of Object.entries(ROOMS)) for (const who of ['cat', 'adult', 'child']) {
       const { wall, taken, mouths } = room(wide, high, words, ends), at = placeFor(w, h, mouths(who), taken, wall), said = `${who}, ${name}`;
