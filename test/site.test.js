@@ -5181,7 +5181,7 @@ describe('the link to skip to the main part', () => {
 });
 
 describe('a finger\'s press', () => {
-  const css = ['site', 'letter', 'bank'].map((name) => readFileSync(root(`site/css/${name}.css`), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+  const css = ['site', 'first', 'bank'].map((name) => readFileSync(root(`site/css/${name}.css`), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
   const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, names, says]) => ({ names: names.split(',').map((name) => name.trim()), says }));
   const drawn = ['.scene', '.reel canvas', '.ff-press', '.daft-screen'];
 
