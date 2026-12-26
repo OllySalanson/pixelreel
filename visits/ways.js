@@ -18,8 +18,8 @@
   html[data-way][data-short] .watch .reel:not(.is-full) .reel-words p { font-size: 1.75rem !important; line-height: 1.35 !important; }
   /* 1: on the picture */
   html[data-way="1"] .reel:not(.is-full) .reel-big:not([hidden]) { display: inline-flex !important; visibility: visible !important; left: calc(var(--u) * 4) !important; right: auto !important; top: auto !important; bottom: calc(var(--u) * 5) !important; transform: none !important; min-height: 3.25rem !important; padding: 0.4rem 1.1rem 0.5rem 1rem !important; gap: 0.7rem !important; font-size: 1.375rem !important; }
-  html[data-way="1"] .reel-screen > .reel-turn { display: none !important; } html[data-way="1"] .reel.end-shown:not(.is-full) .reel-screen > .reel-turn { display: flex !important; position: absolute; z-index: 4; left: calc(var(--u) * 4); bottom: calc(var(--u) * 5); width: auto; margin: 0 !important; padding: 0 !important; gap: calc(var(--u) * 4); border: 0 !important; background: none !important; }
-  html[data-way="1"] .reel-screen > .reel-turn > button, html[data-way="1"] .reel-screen > .reel-turn > a { flex: none !important; min-height: 3.25rem !important; padding: 0.4rem 1.1rem 0.5rem !important; font-size: 1.1875rem !important; }
+  html[data-way="1"] .reel.reel.reel.has-turn.end-shown > .w-bar, html[data-way="1"] .reel.reel.reel.has-turn.end-shown > .w-bar :is(.reel-seek, .reel-seek *, .reel-sound, .reel-full, .on, .ico) { visibility: visible !important; }
+  html[data-way="1"] .reel.reel:not(.is-full):is(.big-shown, .end-shown) .reel-play.reel-play { display: none !important; }
   html[data-way="1"]:not([data-short]) .reel-big::after { content: none !important; }
   html[data-way="1"] .reel-big::after { content: attr(data-long); font-weight: 500; font-size: 1.0625rem; } html[data-way="1"] .reel-big .ico { width: 1.1rem !important; height: 1.25rem !important; }
   html[data-way="1"] .reel:not(.is-full) .reel-play { flex: 0 0 3.5rem !important; min-width: 0 !important; width: 3.5rem; min-height: 2.75rem !important; padding: 0 !important; margin: 0 !important; font-size: 0 !important; display: grid !important; place-items: center; box-shadow: inset calc(var(--u) * -1) 0 0 0 var(--frame) !important; color: #141b2d !important; background: var(--gold) !important; }
@@ -42,7 +42,6 @@
     [PLAY, PAUSE, AGAIN].forEach((ico, i) => play.children[i].insertAdjacentHTML('afterbegin', ico));
     for (const [s, ico, name] of [['.reel-back', BACK, 'The scene before'], ['.reel-next', ON, 'The next scene']]) { const el = f(s); el.setAttribute('aria-label', name); el.insertAdjacentHTML('afterbegin', ico); }
     const long = () => { const said = play.children[0].dataset.long; if (said) f('.reel-big').dataset.long = said; }; new MutationObserver(long).observe(play, { subtree: true, attributes: true }); long(); dispatchEvent(new Event('resize'));
-    if (way === '1') new MutationObserver(() => { const turn = f(':scope > .reel-turn'); if (turn) screen.append(turn); }).observe(reel, { childList: true });
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', set); else set();
 }
