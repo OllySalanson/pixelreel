@@ -1954,7 +1954,7 @@ describe('the service limits', () => {
       'scene 1: picture.items has 9; keep it to 8'
     ]);
     const long = { ...tea, scenes: Array.from({ length: 12 }, () => scene({ say: 'word '.repeat(70).trim() })) };
-    assert.deepEqual(problems(long), ['the reel would run about 4:07; keep it under 4:00, with fewer or shorter scenes']);
+    assert.deepEqual(problems(long), ['the reel would run about 4:51; keep it under 4:00, with fewer or shorter scenes']);
     assert.deepEqual(problems({ ...long, scenes: long.scenes.slice(0, 11) }), [], 'eleven such scenes fit');
   });
 

@@ -167,21 +167,21 @@
             "from": "sw",
             "to": "l",
             "what": "cable",
-            "at": 2.1
+            "at": 2.6
           },
           {
             "do": "walk",
             "who": "s",
             "to": "right",
             "cue": "they hardly move along",
-            "at": 4
+            "at": 5
           },
           {
             "do": "mark",
             "on": "e",
             "with": "cross",
             "cue": "never even reach",
-            "at": 6.4
+            "at": 8
           }
         ]
       }
@@ -211,7 +211,7 @@
             "from": "g",
             "to": "b",
             "cue": "Push one in",
-            "at": 4.6
+            "at": 5.5
           }
         ]
       }
@@ -241,7 +241,7 @@
             "from": "g",
             "to": "b",
             "again": true,
-            "at": 2.4
+            "at": 3.1
           }
         ]
       }
@@ -273,20 +273,20 @@
             "from": "sw",
             "to": "l",
             "cue": "the push",
-            "at": 3.6
+            "at": 4.7
           },
           {
             "do": "change",
             "who": "l",
             "what": "lightbulb",
             "cue": "the lamp",
-            "at": 4.3
+            "at": 5.6
           },
           {
             "do": "glow",
             "on": "l",
             "cue": "less than",
-            "at": 4.7
+            "at": 6.2
           }
         ]
       }
@@ -299,8 +299,8 @@
         "type": "squeeze",
         "label": "A thin wire in your toaster",
         "hot": true,
-        "start": 1.8,
-        "every": 2.03
+        "start": 2.2,
+        "every": 2.48
       }
     },
     {
@@ -313,7 +313,7 @@
         "hot": true,
         "back": true,
         "start": 0,
-        "every": 2.6
+        "every": 3.1
       }
     },
     {
@@ -345,14 +345,14 @@
           {
             "do": "glow",
             "on": "l",
-            "at": 2.3
+            "at": 2.9
           },
           {
             "do": "say",
             "who": "w",
             "text": "For the pushing!",
             "cue": "What you pay",
-            "at": 4
+            "at": 5.1
           }
         ]
       }

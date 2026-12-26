@@ -329,9 +329,9 @@
           {"id": "long", "is": "long-letter", "spot": "middle", "label": "Once a year"}
         ],
         "moves": [
-          {"do": "send", "what": "letter", "from": "post", "to": "you", "cue": "sends you a letter", "at": 1.3},
-          {"do": "grow", "who": "long", "cue": "It's long", "at": 2.4},
-          {"do": "mark", "on": "long", "with": "warning", "cue": "important", "at": 3.4}
+          {"do": "send", "what": "letter", "from": "post", "to": "you", "cue": "sends you a letter", "at": 1.7},
+          {"do": "grow", "who": "long", "cue": "It's long", "at": 3.2},
+          {"do": "mark", "on": "long", "with": "warning", "cue": "important", "at": 4.5}
         ]
       }
     },
@@ -347,8 +347,8 @@
           {"id": "pot", "is": "piggy-bank", "spot": "right", "size": "big", "label": "Your pot today"}
         ],
         "moves": [
-          {"do": "pile", "on": "pot", "count": 8, "cue": "your pot today", "at": 1.6},
-          {"do": "cheer", "who": "you", "cue": "saved", "at": 3.9}
+          {"do": "pile", "on": "pot", "count": 8, "cue": "your pot today", "at": 2.1},
+          {"do": "cheer", "who": "you", "cue": "saved", "at": 5.2}
         ]
       }
     },
@@ -365,9 +365,9 @@
           {"id": "boss", "is": "man", "wears": "suit", "skin": "light", "hair": "grey", "spot": "far-right", "label": "Your employer"}
         ],
         "moves": [
-          {"do": "send", "what": "coin", "from": "you", "to": "pot", "cue": "your money", "at": 2.2},
-          {"do": "send", "what": "coin-stacks", "from": "boss", "to": "pot", "cue": "your employer added", "at": 3.6},
-          {"do": "glow", "on": "pot", "cue": "on top", "at": 4.6}
+          {"do": "send", "what": "coin", "from": "you", "to": "pot", "cue": "your money", "at": 2.7},
+          {"do": "send", "what": "coin-stacks", "from": "boss", "to": "pot", "cue": "your employer added", "at": 4.4},
+          {"do": "glow", "on": "pot", "cue": "on top", "at": 5.6}
         ]
       }
     },
@@ -384,11 +384,11 @@
           {"id": "guess", "is": "crystal-ball", "spot": "right", "label": "Not a promise"}
         ],
         "moves": [
-          {"do": "mark", "on": "guess", "with": "question", "cue": "a guess", "at": 0.4},
-          {"do": "change", "who": "you", "what": "older-woman", "wears": "sun-hat", "label": "You, retired", "cue": "each year", "at": 1.6},
-          {"do": "put", "what": "you", "on": "chair", "cue": "retire", "at": 2.6},
-          {"do": "say", "who": "you", "text": "Just a guess", "cue": "an estimate", "at": 3.6},
-          {"do": "glow", "on": "guess", "cue": "Not a promise", "at": 4.5}
+          {"do": "mark", "on": "guess", "with": "question", "cue": "a guess", "at": 0.5},
+          {"do": "change", "who": "you", "what": "older-woman", "wears": "sun-hat", "label": "You, retired", "cue": "each year", "at": 2.1},
+          {"do": "put", "what": "you", "on": "chair", "cue": "retire", "at": 3.4},
+          {"do": "say", "who": "you", "text": "Just a guess", "cue": "an estimate", "at": 4.7},
+          {"do": "glow", "on": "guess", "cue": "Not a promise", "at": 5.9}
         ]
       }
     },
@@ -407,9 +407,9 @@
           {"id": "files", "is": "filing-cabinet", "spot": "far-right", "label": "Keep it safe"}
         ],
         "moves": [
-          {"do": "put", "what": "you", "on": "chair", "cue": "nothing at all", "at": 2},
-          {"do": "mark", "on": "long", "with": "tick", "cue": "your name and address", "at": 3.6},
-          {"do": "put", "what": "long", "on": "files", "cue": "somewhere safe", "at": 5.5}
+          {"do": "put", "what": "you", "on": "chair", "cue": "nothing at all", "at": 2.6},
+          {"do": "mark", "on": "long", "with": "tick", "cue": "your name and address", "at": 4.7},
+          {"do": "put", "what": "long", "on": "files", "cue": "somewhere safe", "at": 7.2}
         ]
       }
     },
@@ -427,9 +427,9 @@
           {"id": "help", "is": "man", "wears": "suit", "skin": "deep", "hair": "black", "spot": "far-right", "label": "Your pension"}
         ],
         "moves": [
-          {"do": "mark", "on": "long", "with": "question", "cue": "looks wrong", "at": 0.7},
-          {"do": "wave", "from": "phone", "to": "help", "cue": "ring the number", "at": 1.4},
-          {"do": "say", "who": "help", "text": "Happy to help", "cue": "exactly", "at": 3.4}
+          {"do": "mark", "on": "long", "with": "question", "cue": "looks wrong", "at": 0.9},
+          {"do": "wave", "from": "phone", "to": "help", "cue": "ring the number", "at": 1.9},
+          {"do": "say", "who": "help", "text": "Happy to help", "cue": "exactly", "at": 4.6}
         ]
       }
     }

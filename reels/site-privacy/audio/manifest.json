@@ -4,62 +4,62 @@
   "clips": [
     {
       "text": "Here is what Pixel Reel keeps, in plain words. It won't take long, because it isn't much.",
-      "file": "cab16439c1d5928a.mp3",
-      "seconds": 5.68
+      "file": "7e6a68ad8727a064.mp3",
+      "seconds": 6.66
     },
     {
       "text": "It keeps your reel. It also keeps your words, the ones you asked with, or just the start of them.",
-      "file": "db5ce0d8dd19965d.mp3",
-      "seconds": 5.2
+      "file": "0d56c1448bcda81e.mp3",
+      "seconds": 7.14
     },
     {
       "text": "It never asks who you are. There are no accounts, so no names, and no email addresses.",
-      "file": "d98e6cc61dc2aa8a.mp3",
-      "seconds": 5.52,
+      "file": "c2f3dba11bb3a37e.mp3",
+      "seconds": 6.48,
       "said": [
-        0.3,
-        0.45,
-        0.78,
-        1.04,
-        1.25,
-        1.46,
-        2.15,
-        2.43,
-        2.62,
-        2.75,
-        3.37,
-        3.5,
-        3.63,
-        4.09,
-        4.28,
-        4.41,
-        4.69
+        0.35,
+        0.53,
+        0.92,
+        1.22,
+        1.47,
+        1.71,
+        2.52,
+        2.85,
+        3.07,
+        3.23,
+        3.95,
+        4.11,
+        4.26,
+        4.8,
+        5.02,
+        5.17,
+        5.5
       ]
     },
     {
       "text": "One small thing. To stop misuse, your internet address is counted for up to a day. It is never written down.",
-      "file": "8388a5f84279b721.mp3",
-      "seconds": 6.48
+      "file": "265a2e0a28078c95.mp3",
+      "seconds": 7.96
     },
     {
       "text": "Ask a short question about nothing personal, and its reel may be shared with others who ask the same. Who asked is never kept.",
-      "file": "76ca84311c6e50e6.mp3",
-      "seconds": 7.2
+      "file": "3e8e4f43c2ace0ee.mp3",
+      "seconds": 8.63
     },
     {
       "text": "A reel is kept until whoever made it deletes it. Delete it, and its link stops working at once. Our last spare copy goes seven days later. Only a short note about it, and any copy kept to share, stay.",
-      "file": "a384aac93a377db1.mp3",
-      "seconds": 12.96
+      "file": "385f1b7686094aa7.mp3",
+      "seconds": 14.29
     },
     {
       "text": "Anyone with the link can watch. Nobody can guess a link, but anyone you send it to can pass it on. Leave out anything private.",
-      "file": "2c06926aef92854a.mp3",
-      "seconds": 7.52
+      "file": "ef3b82cc8c600b73.mp3",
+      "seconds": 8.97
     },
     {
       "text": "Other companies help make your reel. An AI company writes it, and a voice company is sent the words to read them aloud.",
-      "file": "29ca905c687fa910.mp3",
-      "seconds": 6.64
+      "file": "19c582bdf4a6c230.mp3",
+      "seconds": 8.22
     }
   ]
 }

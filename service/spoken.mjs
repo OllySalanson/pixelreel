@@ -16,8 +16,11 @@ import { MENDS } from './mends.mjs';
 /** The answers whose film was first read by somebody else: Peter has nothing of those but what is here, so all of each is. */
 export const WHOLE = ['how-do-fireflies-glow', 'why-do-songs-get-stuck-in-your-head', 'why-do-traffic-jams-come-from-nowhere', 'why-does-popcorn-pop'];
 
+/** Lines Peter had raced through, which had to be slowed so far that it could be heard, so he has read them again (docs/voices.md, "How fast it is"; 26 Dec 2026). */
+export const AGAIN = ['They lead you past treats on your way to the basics, so you grab more than you meant to buy.'];
+
 /** Every line to be kept here, once each. */
-export const spokenLines = () => [...new Set([...MENDS.map(({ say }) => say), ...WHOLE.flatMap((name) => lastingOf(name).scenes.map(({ say }) => say))])].filter(Boolean);
+export const spokenLines = () => [...new Set([...MENDS.map(({ say }) => say), ...WHOLE.flatMap((name) => lastingOf(name).scenes.map(({ say }) => say)), ...AGAIN])].filter(Boolean);
 
 const HERE = new URL('../answers/voice/audio/', import.meta.url);
 

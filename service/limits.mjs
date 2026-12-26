@@ -10,7 +10,7 @@ import { dayEnds } from '../site/js/given.js';
 
 export const LIMITS = {
   scenes: 12,          // a reel explains one thing; more scenes means two reels
-  sayWords: 70,        // per scene: about 20 seconds of speech
+  sayWords: 70,        // per scene: about 25 seconds of speech
   captionChars: 160,   // per scene: two lines on a phone
   titleChars: 80,
   listItems: 8,        // list, terminal, code and chat pictures
@@ -28,6 +28,9 @@ export const peterMs = (say) => Math.round(780 + 64 * String(say ?? '').trim().l
 /** About how long a checked reel will run once Peter has recorded it, in ms: each scene at least as long as the player holds one, and the pause after it. */
 export const reelMs = (reel) => reel.scenes.reduce((ms, scene) => ms + Math.max(MIN_SCENE_MS, peterMs(scene.say)) + GAP_MS, 0);
 
+/** How far past LIMITS.minutes a reel is turned away: as many words as before each line was read at a calm pace (26 Dec 2026), so that none is turned away for being read slowly. */
+const ROOM = 1.17;
+
 /** Everything about a checked reel (from reelFromData) and its raw JSON that is past the service's limits. */
 export function limitProblems(reel, raw) {
   const problems = [];
@@ -44,7 +47,7 @@ export function limitProblems(reel, raw) {
     }
   });
   const ms = reelMs(reel);
-  if (ms > LIMITS.minutes * 60000) problems.push(`the reel would run about ${clockTime(ms)}; keep it under ${clockTime(LIMITS.minutes * 60000)}, with fewer or shorter scenes`);
+  if (ms > LIMITS.minutes * 60000 * ROOM) problems.push(`the reel would run about ${clockTime(ms)}; keep it under ${clockTime(LIMITS.minutes * 60000)}, with fewer or shorter scenes`);
   return problems;
 }
 

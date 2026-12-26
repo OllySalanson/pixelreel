@@ -29,8 +29,8 @@
             "label": "Your words"
           }
         ],
-        "start": 0.6,
-        "every": 1.8
+        "start": 0.8,
+        "every": 2.5
       }
     },
     {
@@ -44,8 +44,8 @@
           "No names",
           "No email addresses"
         ],
-        "start": 2.9,
-        "every": 0.75
+        "start": 3.4,
+        "every": 0.88
       }
     },
     {
@@ -61,7 +61,7 @@
             "label": "Up to a day"
           }
         ],
-        "start": 3.3
+        "start": 4.1
       }
     },
     {
@@ -80,8 +80,8 @@
             "label": "Others who ask"
           }
         ],
-        "start": 0.6,
-        "every": 3.0
+        "start": 0.7,
+        "every": 3.6
       }
     },
     {
@@ -104,8 +104,8 @@
             "label": "7 days later"
           }
         ],
-        "start": 0.6,
-        "every": 3.4
+        "start": 0.7,
+        "every": 3.7
       }
     },
     {
@@ -128,7 +128,7 @@
             "label": "Pass it on"
           }
         ],
-        "times": [0.3, 0.8, 4.9]
+        "times": [0.4, 1, 5.8]
       }
     },
     {
@@ -147,8 +147,8 @@
             "label": "Voice company"
           }
         ],
-        "start": 2.6,
-        "every": 1.7
+        "start": 3.2,
+        "every": 2.1
       }
     }
   ]
