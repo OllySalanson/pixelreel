@@ -114,80 +114,18 @@ export function write(el, words) {
   else el.textContent = words;
 }
 
-/**
- * Puts a player's four buttons two and two when they cannot share one row, rather than three
- * on a row and one stretched across the next; and back on one row when there is room again.
- * First, though, the Sound key's words go on two lines (Turn, then sound off: `stacked`), where
- * that lets the four share a row: one row of keys a line taller is shorter than two rows, and
- * Turn sound off, with its picture, was too wide for one row on a phone 360 to 390 wide, where
- * Sound on had fitted.
- * Where a button's words will not fit on one line in a pair (Sound off, in the biggest
- * OpenDyslexic, spaced widest, on a 320 phone) they take two lines in it ("wordy"), rather
- * than the four falling to three uneven rows; only where a single word is too wide even so do
- * they wrap as they will.
- */
-function pairKeys(keys) {
-  keys.classList.add('as-four');   // as they stand once it plays: on a page somebody was sent a reel, only two show before (site.css)
-  setKeys(keys);
-  const { height } = keys.getBoundingClientRect?.() ?? {};
-  if (height) keys.style.setProperty('--four', `${height}px`);   // and their room, which is kept from the first
-  keys.classList.remove('as-four', 'no-long');
-  // the one Play says how long the reel is, but where the reader's letters leave no room for it
+/** Fits what stands in the keys' row to the reader's letters: the steps of a reel being made, and how long a reel is on the one Play, which says it only where there is room. */
+function fitKeys(keys) {
+  fitSteps(keys.querySelector(':scope > .reel-steps'));
+  keys.classList.remove('no-long');
   const play = keys.querySelector(':scope > .reel-play'), said = play?.querySelector?.(':scope > .on');
   if (said && said.getBoundingClientRect().width > insideOf(play) + 0.5) keys.classList.add('no-long');
-}
-
-/** Where the browser keeps how a page's keys stood in the letters chosen, for boot.js to stand them so from the first the next time. */
-export const KEYS_STOOD = 'pixelreel-keys';
-
-/** Keeps how `keys` stand, in the reader's letters and a window this wide, on this kind of page (`path`), as a reel has less room with a box beside it: only where the letters are not the usual ones, in which the styles have them right from the first. */
-export function keepKeys(keys, { dataset }, width, path, storage) {
-  if (!dataset.size && !dataset.space && !dataset.font) return;
-  const at = [path.split('/')[1], width, dataset.size, dataset.space, dataset.font].join(' '), as = ['stacked', 'paired', 'wordy', 'no-long'].filter((one) => keys.classList.contains(one)).join(' ');
-  try {
-    const kept = JSON.stringify({ at, as });
-    if (storage.getItem(KEYS_STOOD) !== kept) storage.setItem(KEYS_STOOD, kept);
-  } catch { /* nowhere to keep it: they are put so once they are measured, as before */ }
-}
-
-function setKeys(keys) {
-  fitSteps(keys.querySelector(':scope > .reel-steps'));
-  keys.classList.remove('at-first', 'stacked', 'paired', 'wordy');
-  const shown = [...keys.children].filter((button) => button.tagName === 'BUTTON' && button.offsetWidth);   // not the steps over them while a reel is made (watch.js)
-  const oneRow = () => new Set(shown.map((button) => button.offsetTop)).size === 1;
-  if (shown.length !== 4 || oneRow()) return;
-  keys.classList.add('stacked');
-  if (oneRow() && keys.scrollWidth <= keys.clientWidth + 1) return;
-  keys.classList.remove('stacked');
-  // a button too narrow for its words, or one so wide for them that its column pushes the
-  // pair out past the player's edge; on one line in a pair, its words inside its padding (wordsIn)
-  const fits = (inside) => keys.scrollWidth <= keys.clientWidth + 1 && shown.every((button) => (inside ? wordsIn(button) : button.scrollWidth <= button.clientWidth + 1));
-  keys.classList.add('paired');
-  if (fits(true)) return;
-  keys.classList.add('wordy');
-  if (!fits(false)) keys.classList.remove('paired', 'wordy');
 }
 
 /** The room inside a button's padding, in pixels: 0 where its look cannot be read. */
 function insideOf(button) {
   const look = globalThis.getComputedStyle?.(button);
   return look ? button.clientWidth - parseFloat(look.paddingLeft) - parseFloat(look.paddingRight) : 0;
-}
-
-/**
- * Whether every word `button` may say stands inside its padding: Sound on and Sound off share
- * its room, as Play, Pause and Again do. Its scrollWidth leaves out the padding after them, and
- * is rounded, so a pair at 320 with the biggest letters kept Sound on on one line 2 pixels from
- * its key's edge and Sound off past it, over the frame (flow round 1216c, Kai). Where the words
- * cannot be measured, its scrollWidth.
- */
-function wordsIn(button) {
-  const room = insideOf(button), range = globalThis.document?.createRange?.();
-  if (!room || !range) return button.scrollWidth <= button.clientWidth + 1;
-  return (button.children?.length ? [...button.children] : [button]).every((part) => {
-    range.selectNodeContents(part);
-    return range.getBoundingClientRect().width <= room + 0.5;
-  });
 }
 
 /**
@@ -393,11 +331,11 @@ export class ReelPlayer {
     // frame after any change of its size: done as it is told of one, the change it makes would be told of in the same frame
     let fitting = 0;
     const fitSoon = () => { cancelAnimationFrame(fitting); fitting = requestAnimationFrame(() => { if (!this.locked) this.fitScreen(); }); };   // locked: the box a line is typed in is there, and is measured as it goes (close, line.js), so nothing round it moves
-    new ResizeObserver(() => { fitCanvas(this.canvas); this.paint(performance.now()); this.pairKeys(); this.holdCaption(); this.standPlay(); this.markEndOver(); fitSoon(); }).observe(this.canvas);
+    new ResizeObserver(() => { fitCanvas(this.canvas); this.paint(performance.now()); this.fitKeys(); this.holdCaption(); this.standPlay(); this.markEndOver(); fitSoon(); }).observe(this.canvas);
     new ResizeObserver(fitSoon).observe(root);   // a name or words under the picture that take another line
     // letters changed, the words over the end may reach further, or less far, though the picture is as it was
-    document.fonts?.addEventListener('loadingdone', () => { this.pairKeys(); this.holdCaption(); this.standPlay(); this.markEndOver(); this.fitScreen(); this.wake(); });   // a still picture is drawn again in its own letters
-    new MutationObserver(() => { this.pairKeys(); this.holdCaption(); this.standPlay(); this.markEndOver(); this.fitScreen(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space'] });
+    document.fonts?.addEventListener('loadingdone', () => { this.fitKeys(); this.holdCaption(); this.standPlay(); this.markEndOver(); this.fitScreen(); this.wake(); });   // a still picture is drawn again in its own letters
+    new MutationObserver(() => { this.fitKeys(); this.holdCaption(); this.standPlay(); this.markEndOver(); this.fitScreen(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space'] });
     onComfortChange(() => {
       this.setPace();
       if (this.player) this.changed(this.player.state);   // the words under the picture may have been asked for in full
@@ -759,7 +697,7 @@ export class ReelPlayer {
     this.markScenes();
     fitCanvas(this.canvas);
     this.changed(this.player.state);
-    this.pairKeys();   // the Play key says how long the reel is by now
+    this.fitKeys();   // the Play key says how long the reel is by now
     this.standPlay();
     this.wake();
     this.root.dispatchEvent(new CustomEvent('reelopen', { bubbles: true }));   // for anything on the page that waits for a reel to play (sheet.js)
@@ -832,7 +770,9 @@ export class ReelPlayer {
     if (how === 'asked' || this.unsaid.has(index) === wordless) return;
     if (wordless) this.unsaid.add(index); else this.unsaid.delete(index);
     this.allWords = null;
+    const seen = this.player.playing && this.keys?.getBoundingClientRect().bottom <= innerHeight;
     this.changed(this.player.state);
+    if (seen) this.bringUp(this.keys);   // the whole of a line is longer: Pause went back under a small phone's screen by 62 to 89 pixels (26 Dec 2026)
     if (wordless && index === this.player.index) this.tellScene(this.player.state);
   }
 
@@ -983,10 +923,8 @@ export class ReelPlayer {
     if (first && list[0] === INTRO) {
       first.setAttribute('data-loud', '');
       const quiet = document.createElement('p');
-      for (const [p, line] of [[first, INTRO], [quiet, HUSHED]]) {
-        const [said, keys] = beforeKeys(keepStarts(line));
-        p.replaceChildren(said, Object.assign(document.createElement('span'), { className: 'by-keys', textContent: keys }));
-      }
+      first.textContent = keepStarts(beforeKeys(INTRO));
+      quiet.textContent = keepStarts(HUSHED);
       quiet.setAttribute('data-hush', '');
       this.words.append(quiet);
     }
@@ -1089,6 +1027,7 @@ export class ReelPlayer {
     if (!this.player.ended && this.isOld()) { this.player.goTo(this.player.index); this.catchUp({ held: [this.fade?.from] }); this.retime(); }
     this.player.play();
     if (this.ownEnd) { const { end, after } = this.ownEnd; this.ownEnd = null; this.takeEnd({ end, after }); }   // played again, it ends as it did
+    if (first) this.bringUp(this.keys);
     if (first) this.tellScene(this.player.state);   // the first scene, told nothing while it waited for Play: its words, with the sound off
   }
 
@@ -1218,9 +1157,11 @@ export class ReelPlayer {
     // Mia ask "which one?" and read as "make again" (flow rounds 1216f and 1216g). Before the focus is moved, as it is what shows
     // the keys, or the two that stand in their place (takeTurn)
     this.root.classList.toggle('end-shown', Boolean(this.end ?? this.turn) && state.ended);
+    // and the keys under the picture are there but while the big Play is over it before the reel begins (site.css): one Play at a time
+    this.root.classList.toggle('is-over', state.ended);
+    this.root.classList.toggle('big-shown', big);
     this.keepKeys(big, state.ended);
     this.big.hidden = !big;
-    this.root.classList.toggle('big-shown', !this.big.hidden);   // the Play key under the picture is plain then: one gold Play at a time
     this.big.lastElementChild.textContent = state.ended ? 'Play again' : 'Play';
     if (this.end) this.end.hidden = !state.ended;
     this.markEndOver();
@@ -1295,16 +1236,19 @@ export class ReelPlayer {
     turn.querySelector('a.btn')?.addEventListener('click', () => this.leaveFull());   // pressed in a full screen, it leaves it as it goes
   }
 
+  /** As the reel ends, what is under the last picture (takeTurn). */
+  showTurn() { this.bringUp(this.turn); }
+
   /**
-   * Brings what is under the last picture (takeTurn) up onto the screen as the reel ends, where a small phone has its foot
-   * below the screen's and the whole picture has the room to go up with it: nobody looks for keys they have never seen. A page
-   * read on past the reel stays where it is.
+   * Brings `keys` up onto the screen, those that play it as it begins and those under its last picture as it ends, where a small phone has
+   * their foot below the screen's and the whole picture has the room to go up with them: nobody looks for keys they have never seen, and
+   * Pause was 65 pixels under a phone 640 tall all the while a reel played (26 Dec 2026). A page read on past the reel stays where it is.
    */
-  showTurn() {
-    if (!this.turn || this.locked) return;
-    const under = this.turn.getBoundingClientRect().bottom - innerHeight, bar = document.querySelector('.top')?.getBoundingClientRect().bottom ?? 0;
+  bringUp(keys) {
+    if (!keys || this.locked) return;
+    const under = keys.getBoundingClientRect().bottom - innerHeight, bar = document.querySelector('.top')?.getBoundingClientRect().bottom ?? 0;
     const room = this.canvas.getBoundingClientRect().top - (this.root.closest('dialog') ? 0 : Math.max(0, bar));
-    if (under > 0 && under + 16 <= room) this.turn.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
+    if (under > 0 && under + 16 <= room) keys.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
   }
 
   /** What its page has for the end of the reel (`end` and `after`, as open() has them), known only once it was playing (watch.js): taken unless it has ended by now, which nothing changes under anybody's eyes. */
@@ -1445,11 +1389,7 @@ export class ReelPlayer {
     this.holdCaption();
   }
 
-  pairKeys() {
-    if (!this.keys) return;
-    pairKeys(this.keys);
-    if (this.root?.closest?.('.watch') && !this.root.classList.contains('is-full')) keepKeys(this.keys, document.documentElement, innerWidth, location.pathname, deviceStorage());
-  }
+  fitKeys() { if (this.keys) fitKeys(this.keys); }
 
   /**
    * On a page somebody was sent a reel, Play is the key under the picture until it plays (site.css). Where that key would be
@@ -1482,7 +1422,7 @@ export class ReelPlayer {
     const settle = (fit) => {
       if (fit) holder.style.setProperty('--fit', `${fit}px`);
       else holder.style.removeProperty('--fit');
-      this.pairKeys();
+      this.fitKeys();
       this.holdCaption();
     };
     settle(0);

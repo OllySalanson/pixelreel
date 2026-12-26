@@ -478,9 +478,6 @@ const FULL_ICONS = '<svg class="ico on" viewBox="0 0 9 9" shape-rendering="crisp
  */
 export const SOUND_WORDS = { on: 'Turn sound off', off: 'Turn sound on' };
 
-/** The Sound key's words, all but the first in a part of their own, which goes under it where four keys share a row only so (pairKeys, player.js). */
-const soundHtml = (words) => words.replace(/ (.*)/, ' <span>$1</span>');
-
 /** A speaker with its sound coming out, while the sound is on; with a cross where the sound was, while it is off. */
 const SOUND_ICONS = {
   on: ['....X.....', '...XX...X.', '..XXX.X..X', 'XXXXX..X.X', 'XXXXX..X.X', 'XXXXX..X.X', 'XXXXX..X.X', '..XXX.X..X', '...XX...X.', '....X.....'],
@@ -488,6 +485,14 @@ const SOUND_ICONS = {
 };
 
 const PLAY_ICON = '<svg class="ico" viewBox="0 0 7 8" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path d="M0 0h2v1h2v1h2v1h1v2h-1v1h-2v1h-2v1h-2z"/></svg>';
+/** On the key under the picture, with Play: two bars, and an arrow that goes round. */
+const PAUSE_ICON = keyIcon(['XXX..XXX', 'XXX..XXX', 'XXX..XXX', 'XXX..XXX', 'XXX..XXX', 'XXX..XXX', 'XXX..XXX', 'XXX..XXX']);
+const AGAIN_ICON = keyIcon(['..XXXX.X', '.XX..XXX', 'XX...XXX', 'XX......', 'XX.....X', 'XX....XX', '.XX..XX.', '..XXXX..']);
+/** Beside it, the scene before and the next one: an arrow that stops at a line. They said Back and Next, which on a page of the web are the page before and another cartoon (26 Dec 2026). */
+const SCENE_ICONS = {
+  before: keyIcon(['XX......XX', 'XX....XXXX', 'XX..XXXXXX', 'XX.XXXXXXX', 'XX.XXXXXXX', 'XX..XXXXXX', 'XX....XXXX', 'XX......XX']),
+  after: keyIcon(['XX......XX', 'XXXX....XX', 'XXXXXX..XX', 'XXXXXXX.XX', 'XXXXXXX.XX', 'XXXXXX..XX', 'XXXX....XX', 'XX......XX'])
+};
 
 /**
  * The player as it stands before its script wakes it (site/js/player.js): the screen, the
@@ -519,32 +524,33 @@ export const STOP_WORDS = 'Stop and change my question';
 export function playerHtml(name = null, { titleHtml = null, waiting = null, held = [], long = null, longest = null, off = Boolean(waiting), reel = name ? JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8')) : null } = {}) {
   const title = titleHtml ?? escapeHtml(reel?.title ?? 'A pixel reel');
   const own = waiting ? null : reel?.intro ?? INTRO;
-  const intro = waiting ? wholeHtml(waitingFor({ state: waiting.state, narrator: waiting.who }).words) : escapeHtml(keepStarts(own));
+  const intro = waiting ? wholeHtml(waitingFor({ state: waiting.state, narrator: waiting.who }).words) : escapeHtml(keepStarts(beforeKeys(own)));
   // words that promise sound have the quiet ones with them, last, shown in their place while the sound is off (site.css; setWords, player.js)
   const loud = own === INTRO;
-  const inTwo = (line) => { const [said, keys] = beforeKeys(keepStarts(line)).map(escapeHtml); return `${said}<span class="by-keys">${keys}</span>`; };   // as setWords, player.js
   const keyOff = off ? ' disabled' : '';
   // with the big Play over its picture, the key under it plain (big-shown, player.js): it was gold too till the script woke
   return `<div class="reel${off ? ' is-waiting' : ' big-shown'}"${name ? ` data-reel="${escapeHtml(name)}"` : ''}>
   <div class="reel-screen">
     <canvas width="960" height="540" role="img" aria-label="Pictures for: ${title}"></canvas>
     <button class="reel-big" type="button"${off ? ' hidden' : ''}>${PLAY_ICON}<span>Play</span></button>
-    <button class="reel-full" type="button" aria-label="Fill the screen"${keyOff}>${FULL_ICONS}</button>
+    <div class="reel-corner">
+      <button class="reel-sound" type="button"${keyOff}><span class="on">${keyIcon(SOUND_ICONS.on)}${SOUND_WORDS.on}</span><span>${keyIcon(SOUND_ICONS.off)}${SOUND_WORDS.off}</span></button>
+      <button class="reel-full" type="button" aria-label="Fill the screen"${keyOff}>${FULL_ICONS}</button>
+    </div>
   </div>
   <div class="reel-seek" role="slider" ${waiting ? 'tabindex="-1" aria-disabled="true"' : 'tabindex="0"'} aria-label="Where you are in the reel" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><div class="reel-seek-fill"></div></div>
   <div class="reel-cap${longest?.name ? ' has-room' : ''}">
     <p class="reel-title"${waiting && title === escapeHtml(WRITING_TITLE) ? ' data-naming' : ''}>${title}</p>
     <p class="reel-time" aria-hidden="true"></p>
-    <div class="reel-words" aria-hidden="true"><p class="on"${loud ? ' data-loud' : ''}>${loud ? inTwo(own) : intro}</p>${(reel?.scenes ?? []).map((scene) => `<p>${escapeHtml(scene.caption ?? '')}</p>`).join('')}${(waiting ? waitRoom(waiting.who) : []).map((html) => `<p data-wait>${html}</p>`).join('')}${held.map((words) => `<p data-held>${escapeHtml(words)}</p>`).join('')}${loud ? `<p data-hush>${inTwo(HUSHED)}</p>` : ''}</div>${waiting ? `
+    <div class="reel-words" aria-hidden="true"><p class="on"${loud ? ' data-loud' : ''}>${intro}</p>${(reel?.scenes ?? []).map((scene) => `<p>${escapeHtml(scene.caption ?? '')}</p>`).join('')}${(waiting ? waitRoom(waiting.who) : []).map((html) => `<p data-wait>${html}</p>`).join('')}${held.map((words) => `<p data-held>${escapeHtml(words)}</p>`).join('')}${loud ? `<p data-hush>${escapeHtml(HUSHED)}</p>` : ''}</div>${waiting ? `
     <button class="reel-stop" type="button" hidden>${STOP_WORDS}</button>` : ''}${longest?.name ? `
     <div class="cap-room" aria-hidden="true"><span class="cap-name"><span class="cap-two">${escapeHtml(inTwoLines(longest.name))}</span><span class="cap-all">${escapeHtml(longest.name)}</span></span><span class="cap-time">${escapeHtml(longest.time)}</span><span class="cap-words">${escapeHtml(longest.says || ROOM)}</span></div>` : ''}
   </div>
   <p class="sr-only reel-live" aria-live="polite"></p>
-  <div class="reel-keys at-first">
-    <button class="reel-back" type="button"${keyOff}>Back</button>
-    <button class="reel-play" type="button"${keyOff}><span class="on"${long ? ` data-room="${escapeHtml(long)}"` : ''}>Play</span><span>Pause</span><span>Again</span></button>
-    <button class="reel-next" type="button"${keyOff}>Next</button>
-    <button class="reel-sound" type="button"${keyOff}><span class="on">${keyIcon(SOUND_ICONS.on)}${soundHtml(SOUND_WORDS.on)}</span><span>${keyIcon(SOUND_ICONS.off)}${soundHtml(SOUND_WORDS.off)}</span></button>${waiting ? `
+  <div class="reel-keys">
+    <button class="reel-back" type="button" title="The scene before"${keyOff}>${SCENE_ICONS.before}</button>
+    <button class="reel-play" type="button"${keyOff}><span class="on"${long ? ` data-room="${escapeHtml(long)}"` : ''}>${PLAY_ICON}Play</span><span>${PAUSE_ICON}Pause</span><span>${AGAIN_ICON}Again</span></button>
+    <button class="reel-next" type="button" title="The next scene"${keyOff}>${SCENE_ICONS.after}</button>${waiting ? `
     ${stepsHtml(stepOf({ state: waiting.state }))}` : ''}
   </div>
   <noscript><p class="reel-off">This reel needs JavaScript switched on to play.</p></noscript>
