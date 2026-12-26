@@ -141,7 +141,10 @@ lasts, when each word is said (`said`), and when each picture comes. Nothing is 
 - **Up to about one and a half times as long, it cannot be told from a line he read slowly.** A model trained on people's
   marks for recorded voices gave a quick reading slowed to a slow one's length 4.24 of 5, and his own slow readings 4.20. At
   1.45 times as long it gave 4.08, and at 1.6, 3.96. A line that needs more than 1.45 is better read again, a few times, and
-  the calmest kept, as nine were. No more words were misheard in slowed lines, by a speech recogniser, than in the lines as they were read.
+  the calmest kept, as nine were. 
+  On the recordings kept here, before and after (26 December 2026), Peter's 90 went from 4.25 to 4.16 and the other narrators' 53
+  from 4.06 to 3.99, and a speech recogniser misheard 1.8 words in 100 of his where it had misheard 1.4, and 2.4 of theirs where it
+  had 1.6: a small loss, some of it from being squeezed a second time. No person has compared them yet.
 - `rubberband`, ffmpeg's other way, was marked 2.2 to 2.9 at 1.3 times as long, in each of three settings.
 - A narrator with a speed of their own to set (Kokoro), another language, and your own recordings are left as they are.
 

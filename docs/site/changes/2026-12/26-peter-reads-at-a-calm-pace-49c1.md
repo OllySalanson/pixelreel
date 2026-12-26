@@ -11,5 +11,5 @@
 
 - **Step**: 4. Watch
 - **Who and where**: measured, not listened to by a person: a model trained on people's marks for recorded voices, and a speech recogniser.
-- **Before**: his readings were marked 4.23 of 5, and 0.6 words in 100 were misheard.
-- **After**: slowed by as much as most lines are (1.15 to 1.3 times), 4.19 to 4.15, and 0.5 to 0.4 in 100. A quick reading slowed to a slow one's length was marked as well as the slow one.
+- **Before**: Peter's readings were marked 4.25 of 5, and 1.4 words in 100 were misheard.
+- **After**: 4.16, and 1.8 in 100. The other narrators went from 4.06 to 3.99, and from 1.6 to 2.4. A small loss, for a voice that can be followed; his is as deep as it was. Nobody has listened to the two side by side yet.
