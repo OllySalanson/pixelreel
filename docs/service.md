@@ -14,8 +14,9 @@ code or install on their side. It is a small Node server with two faces:
   once its length is known). A chat shows it about 270 pixels wide, so look at it that
   small. One that nobody may name (`mayName`) shows `site/art/reel-card.png`: a quiet night
   and a big Play key, with nothing of what it is about.
-  What is drawn here has only the letters the image has, so a little picture in a name is left
-  out, there and in the video, and a name in Chinese or Hindi is "A pixel reel" (`scripts/letters.mjs`).
+  What is drawn here has only the letters the image has, so a little picture in a name, a label
+  or a caption is left out, there and in the video, a name in Chinese or Hindi is "A pixel reel",
+  and words in them inside a picture are "..." (`scripts/letters.mjs`).
 
 It also serves the website: what Pixel Reel is (`/`), how to add it to Claude (`/claude`, with
 its own address filled in), a page for each of its own example reels to be sent by
@@ -134,7 +135,8 @@ has everything needed to list it there: Anthropic's rules and where Pixel Reel s
 Ask for something like *"Make me a pixel reel explaining how to read my gas meter."*, or
 paste in a letter and ask for a reel of it. Claude writes the scenes and gives you a link to
 the reel. It can be played within seconds, in the chat or at its link, while the rest of the
-voice is recorded.
+voice is recorded. In another language that is about half a minute, and with other reels before it,
+once its turn comes: Claude is told which.
 
 ## The tools
 
@@ -663,7 +665,7 @@ critic's last look at its pictures and has them timed to the voice (and, only wh
 ## Send it, and the video
 
 A link sent in WhatsApp shows only a picture, so whoever is sent it has to leave the chat to
-watch. Send it, at a made reel's end and under it (`site/js/sendit.js`), sends the reel itself
+watch. Send it, at a made reel's end and under it (`site/js/sendit.js`; "Send this reel" where it was made of somebody's own letter, photo or words, `sendsays` in `service/site.mjs`: beside a bill "it" was taken for the money), sends the reel itself
 on a phone: its MP4, with its sound, which plays inside WhatsApp, Telegram or anything else,
 and its link in the words with it.
 
@@ -2343,6 +2345,13 @@ with nobody to ring anywhere on it (`ordinary` in `site/js/watch.js`), for whoev
 their page goes by whether its link may show its name (`named` in `play.json`: `nameable` in `service/server.mjs`), which Claude and the plain rules must both say: whatever nobody has said yet, a letter, a worry, the Titanic, a dog that died, is plain, and
 it goes at once if something is heard of it after. A reel with a line changed has the film and not the words over it, as what it taught may be so no longer.
 
+**A letter's reel ends on the letter** (25 Dec 2026), its small print too small to read, and on it a yellow note with the one thing it comes to: "Pay £84.10 by 14 January." (`site/js/letterend.js`; before, it was
+black, with that line small under it). Shown to eight made-up readers beside the black, a note on a fridge and the film, six chose it and nobody the black. The service says whether it may stand (`stands` in
+`play.json`): the line was judged by itself against the letter ("The fact check"), no line of the reel was changed since and no day in it has gone (`dayGone`); for whoever made it, where there is nobody to ring, a bill
+or a hospital's day that is only a `worry` among them, as nothing in it plays; and for whoever was sent it, where its link may show its name (`named`). Its page keeps it off too where all of the line does not go on the
+note, something in it is sad, who to ring is said, or nobody has checked the reel; a link to the official page alone, which nearly every bill has, says none of that (`noted` in `site/js/watch.js`). Everywhere else the
+end is plain, as it was. Under the note whoever made it has one key, **Ask about it**, to the box beside the reel (`askThere`): eight of eight made-up readers with a bill feared that Send it, under "Pay £84.10", sent the money. The line is said to a screen reader once, with the rest of the end, and the note says nothing more.
+
 **The cast answer back, at the end of a reel somebody made.** Everything that took the bow stays on with a
 mark over it, and each one pressed says a line for itself, in the sky where what the reel taught was
 ("Nobody ever thanks the pan. Ask me how non-stick sticks."). Where that leaves a question, **Watch it now**
@@ -2516,6 +2525,7 @@ A line of a reel kept ready that is wrong is put right in `service/mends.mjs`, b
   else (`WHOLE` there) is kept whole, as a line of his in the middle of hers would be two voices. `npm run live-check` names any film
   that still has a line nobody has read. His recordings from before every narrator was [as loud as the next](voices.md#how-loud-it-is) are
   brought to the same loudness as they are first asked for, and kept beside themselves so (`Saved.soundOf`).
+  How long such a film is as it is given today is noted with it at each start (`Saved.measure`), for its picture on the wall.
 - **Look the fact up first**, and hear the line before and the line after it. A line put right again is read again by itself. Once a reel is made again,
   its entries do nothing, and may go.
 
@@ -3040,10 +3050,11 @@ works and questions, Easier reading, and Sign out. Without a script it is a link
 Prices and Get more reels are there only where there is a till (`barTill`), and lead to `/plans`. Make a reel joins once neither the box nor a
 button to it is on the screen (`data-make`, `startMakeKey`), and never with no new reels left.
 
-**Asked to join beside the last reel they may make without an account.** `/try` says when a visitor without an account has just
+**Told what the next asks of them, beside the last reel they may make without an account.** `/try` says when a visitor without an account has just
 begun their last (`Door.told`: when more come), and the device keeps only that time (`LAST`, `site/js/door.js`). While it holds
-good, once the reel can be played, "Make another?" stands beside it where Ask more about it would be, with what an account
-gives and the ways in to press there and then (`askHtml`, `service/joining.mjs`): the box could make nothing until they joined.
+good, the box beside that reel is the same as anybody's, with one line under it: "Sign in to make more: 2 free reels every month. No card."
+(`askHtml`, `service/joining.mjs`). Make it opens the account panel, and what they typed is made as they join. Until 25 December 2026
+four ways to join stood in place of the box, before the reel had been watched, and strangers took them for a wall.
 
 **Their reels are on every device they sign in on** (`service/mine.mjs`, `site/js/together.js`, 23 Dec 2026). The list a device
 keeps of the reels somebody made or opened is kept with their account too (the database's `reels/<account>`), each made one with
@@ -3270,7 +3281,7 @@ their account, behind the front door. Only that account, signed in, opens it: ev
 that leads nowhere gives, it is in no list of pages, and Your account has a way to it for them alone.
 
 **What they are told of**: a new account, a reel made, a payment, somebody who stopped paying or a card refused, a new note, and
-something that needs them (the day's money nearly spent, a plan to put right by hand, Claude turning the website away so that no reels, or not all, can be made). Each is told each time, once a day at seven in the evening,
+something that needs them (the day's money nearly spent, a plan to put right by hand, Claude turning the website away so that no reels, or not all, can be made, three reels in a row that could not be written or read). Each is told each time, once a day at seven in the evening,
 or never, by email too where they tick it, and nothing is sent in their quiet hours: that waits, and comes as one alert after them. It
 begins with each time for all of them, email for the last alone, and quiet from ten at night to eight.
 
@@ -3294,7 +3305,10 @@ thing to look at, then who came, reels made, new accounts, money in and what ree
   Chrome on Android and a computer, Apple's for an iPhone, Mozilla's for Firefox), with no account anywhere. Each is sealed so that only that device can read it, and
   signed with keys the service makes once and keeps in the front door's database, with the devices (ten at most). The service worker (`site/js/sw.js`) shows it, with
   no page open. **An iPhone shows them only once Pixel Reel is on its home screen**, and opened from there: the page says so first.
-- **A device that has gone** is forgotten, and where it was the last, one email says that the alerts have stopped.
+- **A device that has gone** is forgotten, and an email says so: that the alerts have stopped where it was the last, else which kind it was and how many still get them.
+- **What no device took** is told by email, where it is a payment, a card refused, somebody who stopped, a note or what needs them (`MUST`): a reel or a new account waits on the page. With no phone or computer turned on at all, only what they ticked for email is. A device that is off is told of those for a week after, and of the rest for a day (`KEPT_S`).
+- **After quiet hours** each card refused, each payer who stopped and each thing that needs them is named (`NAMED`), and no count of a day that is over is given.
+- **Pressed where they are signed out**, an alert opens their account to sign in on: their own page is not there for them.
 - **Once a day, by email** has the day book's summary in it, in place of the one of its own that goes in the evening
   ([library.md](library.md#every-day-the-day-book)): never two.
 - **Where the service sleeps** ([deploy.md](deploy.md#paid-for-only-while-it-works)), what is told as it happens is work it stays awake for. What waits (for quiet hours to
@@ -3314,7 +3328,8 @@ watched their reel, made an account, paid), with the step most stop at marked; a
   seconds with it in front of them; the difference is said in small words. Of 162 "people" Google Analytics had in 28 days, 124 stayed 3 seconds (24 Dec 2026).
 - **Left out**: the owner's own account and reels, and every device they have signed in on (`OURS`, `site/js/count.js`), the
   site's own reels and checks, anybody who switched counting off or whose browser asks not to be tracked, and, as they come, people where the law wants them asked first (`ASK_FIRST`).
-  What reels cost has every reel in it, as the money does.
+  What reels cost has every reel in it, as the money does, and what one cost is that money by every reel that was written, the owner's and the site's own too, and none that was a kept copy.
+- **How far they got** is of people counted as they come, from the first step to the last: an account or a payment that no word is kept with (`from`) is in New accounts and Money in, and not there.
 - **Does a sent reel bring people?** Under the first screen: reels sent, people who opened one, how many of them were never here
   before, and of those how many made a reel of their own, an account, and paid; with one line over them, "10 reels sent bring 3 new people".
   - A reel is **sent** the first time each device sends it: by a phone's own sheet, Copy link, WhatsApp or email. Printed, saved as a video or
@@ -3335,12 +3350,12 @@ watched their reel, made an account, paid), with the step most stop at marked; a
   Names are kept as small letters and numbers (`linkOf`, `site/js/came.js`), counted in `links/<day>`, and at most 60 different ones a day (`LINKS_DAY`), as
   anybody can write one. The page makes them (`linkFor`): "Reddit post, 28 December" comes back as an address to copy, with the place named in it as its `utm_source` too, since
   many an app says nothing of where a link was pressed, and has its line at once, at nought (`POST /owner/link`). An account made before this was kept, or by somebody who is not counted, is "Not known". Who paid is counted the first time they pay.
-- **How far do people get in the shop?** Who saw the prices (`/plans`), chose a plan, went to Stripe's page, and paid for the first time; and how many came back from Stripe
+- **How far do people get in the shop?** Who saw the prices (`/plans`), chose a plan (not one to move up to, which goes to no page of Stripe's), went to Stripe's page, and paid for the first time; and how many came back from Stripe
   without paying. Each is counted once in any run of days, as people are.
-- **What do people do after their last free reel?** How many had none left, signed in or not, and how many of them ever came back another day, saw the
+- **What do people do after their last free reel?** How many had none left, signed in or not, and how many of them ever came back another day (than the first with none left, `out`), saw the
   prices, made an account and paid, each told once a device (`then_...`, `ONCE`). Somebody whose reels of a month paid for are used up is not in it.
-- **Do they come back?** Of the accounts made in each of the last eight weeks (Monday to Sunday), how many made a reel in the next week, and in the fourth: "Not yet" while that
-  week is not over, and "Not known" where it began before this was counted. And how many reels each made in 30 days, free and paying. An account keeps the last day it made a reel
+- **Do they come back?** Of the accounts made in each of the last eight weeks (Monday to Sunday), how many made a reel a week to two weeks after they joined, by the days, and four to five after: "Not yet" while that
+  is not over for whoever joined on its Sunday, and "Not known" where it began before this was counted. And how many reels each made in 30 days, free and paying. An account keeps the last day it made a reel
   of each kind, and which of those two weeks it made one in (`Accounts.reeled`), for nothing else. A page whose visitor is not to be counted says so as it asks for a reel (`x-reel-count`,
   `placeHeaders`): their account then keeps that alone, and is in none of these.
 - **How long do people wait for a reel?** From pressing Make it until it can be played, for whoever waited with the page in front of them: the middle wait and the slowest tenth, on a phone (or
@@ -3364,7 +3379,7 @@ watched their reel, made an account, paid), with the step most stop at marked; a
   live database and bucket with a maintainer's own sign-in and can write in neither (`onlyReads`), and has only counts: no name, address or id. A day from
   before people were counted says so, not nought, and reels made in testing are among the reels.
 - **Of fewer than thirty people no share is said**, only how many (`ENOUGH`, `site/js/numbers.js`).
-- **It has a brake**: a connection may tell of 60 things in an hour, and everybody of 20,000 in a day (`TOLD_HOUR`, `TOLD_DAY`). Past that nothing is counted.
+- **It has a brake**: a connection may tell of 600 things in an hour, as a whole school may share one, and everybody of 20,000 in a day (`TOLD_HOUR`, `TOLD_DAY`). Past that nothing is counted.
 - Google Analytics' own figures are not on it: reading them needs a key of its own, and its people are not only people.
   How many found the site on Google Search has its place in the list of what new people came from, once Search Console can be asked.
 
@@ -3959,6 +3974,14 @@ caption or picture still shows it, the line is mended and the reel is `unchecked
 heard over "Pay £70", and kept for the next to ask. Two mends of one scene are put together where each changes another part of it or
 another sentence, and only where they clash is the second left out, and the reel `unchecked`.
 
+**The one line a letter's reel ends on is judged by itself** (25 Dec 2026). What a reel taught (`taught`) stands at the end of the reel of a letter somebody was sent in big
+letters, on a note on the letter (above, "A letter's reel ends on the letter"), and whoever reads it does what it says. Neither look had ever judged it: the first was not shown it, and the last only
+put it right where it mended a line that said the same. So of a letter somebody was sent (`given.sent`) the last look is always asked for it too, alone, against the letter and the reel as mended, and
+answers in a field of its own, `end` (`lastLine`, `endJudged` in `service/facts.mjs`). The reel `stands` in its status only where it says that very line is so; one it writes in its place, which nobody has
+judged, is said small and never big, and where it writes none the end says no line at all. Then plain rules, whatever Claude says (`holdsAlone`): not one that is so only on the day it is read ("by Friday",
+"within 14 days", "now"), nor one whose day nobody can say has gone ("by the 14th", "by the end of January"), nor a sum beside a day unless one scene has both, nor any other figure that the reel does not have. Nor where the reel is in another language, or did not pass, or its mends put in the
+worst of the letter. Put to the real check on 22 test letters: none of 26 wrong lines was let through ("Pay £14" of a gift, "You must leave your home", a scam's £1.99), and 18 of 22 true ones were.
+
 **What it looks at twice** (23 Dec 2026). Each caption is set beside its own spoken line, as the two are read and heard together
 ("billions" said, "millions" written), and a line of history that has people welcomed, willing or happy is asked who was there and
 would say it was not so (the Windrush). Of 54 such faults put in on purpose, 18 reels three times over, 51 were mended where 45 had
@@ -4330,7 +4353,7 @@ after a bar: `Ring the police now. Don't wait. {999|in danger} {101|if not}`. A 
 
 **Money that is owed.** "I cant pay this im scared", over an enforcement notice, had Samaritans, Childline and the domestic abuse line, and nobody who helps with a debt (25 Dec 2026). Where who to
 ring shows for a fright, a home or food, and what they typed or the letter they put with it says that money is owed (`owes`, `site/js/debts.js`), National Debtline is there too (Advice NI in Northern Ireland):
-second beside a fright, after Childline, and last beside a home or food. It only adds a line, never before one for a danger, and never for a child whose parents owe the money (`goesUnder`, `site/js/trouble.js`).
+second beside a fright, after Childline, and last beside a home or food, but first, shut or open, where the bailiffs are all that somebody says (`bailiffs` in `debts.js`). It only adds a line, never before one for a danger, and never for a child whose parents owe the money (`goesUnder`, `site/js/trouble.js`).
 
 **Never a line that is shut without saying so.** National Debtline shut at 12:30 on 24 December 2026 until 4 January. So each line has its
 hours in it, read off its own page, the holidays of its nation and the days its page says it is shut besides, and `site/js/open.js` works

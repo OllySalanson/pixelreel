@@ -318,7 +318,7 @@ export class Accounts {
     await this.#change(id, ({ reel = {}, again = [], uncounted, ...account }) => {
       if (account.closed || (!counted && uncounted)) return null;
       if (!counted) return { ...account, uncounted: true };
-      const daysSince = (day) => (Date.parse(today) - Date.parse(day)) / 86_400_000, week = (Date.parse(weekOf(today)) - Date.parse(weekOf(account.joined))) / (7 * 86_400_000);
+      const daysSince = (day) => (Date.parse(today) - Date.parse(day)) / 86_400_000, week = Math.floor(daysSince(account.joined) / 7);   // by the days since: whoever joined on a Sunday was back "the week after" on the Monday (25 Dec 2026)
       gap = reel[kind] ? daysSince(reel[kind]) : Infinity;
       return gap === 0 && !uncounted ? null : { ...account, reel: { ...reel, [kind]: today }, again: AGAIN.filter((one) => one === week || again.includes(one)) };
     });
@@ -618,8 +618,8 @@ export class SignIns {
   /** How long until an address that was sent emails at each of `sent` may be sent another, and how many (`most`) it had when it reached its limit: { most, wait }, with a `wait` of 0 where it may be now. */
   #wait(sent) {
     const at = this.now(), until = (most, ms) => ({ most, wait: Math.max(0, (sent.at(-most) ?? -Infinity) + ms - at) });
-    const day = until(EMAILS_A_DAY, 86_400_000);
-    return day.wait ? day : until(EMAILS_AN_HOUR, 3_600_000);
+    const day = until(EMAILS_A_DAY, 86_400_000), hour = until(EMAILS_AN_HOUR, 3_600_000);
+    return day.wait > hour.wait ? day : hour;   // the longer: three sent as the day's first ran out are an hour's own wait
   }
 
   /**
