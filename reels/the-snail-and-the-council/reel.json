@@ -5,8 +5,8 @@
  "scenes": [
   {
    "title": "A reminder",
-   "caption": "You missed a Council Tax payment.",
-   "say": "Council Tax. You missed a payment, so here's a reminder.",
+   "caption": "You missed a payment. £160.",
+   "say": "Council Tax. You missed a payment. A hundred and sixty pounds.",
    "picture": {
     "type": "drawn",
     "colours": [
@@ -234,9 +234,9 @@
    }
   },
   {
-   "title": "If you miss that",
-   "caption": "They want the whole year's, all at once.",
-   "say": "Miss that, and they'll want the whole year's, all in one go.",
+   "title": "The whole year",
+   "caption": "They'll want the whole year's. £1,600, all in one go.",
+   "say": "Miss that, and they'll want the whole year's. Sixteen hundred pounds, all in one go.",
    "picture": {
     "type": "drawn",
     "colours": [
@@ -356,9 +356,9 @@
    }
   },
   {
-   "title": "You can ring",
-   "caption": "Ring your council today, from home.",
-   "say": "But you don't have to go anywhere. You can just ring them. Today. From home.",
+   "title": "From home",
+   "caption": "Just ring them, from home.",
+   "say": "But you don't have to go anywhere. The number's on the letter. Just ring them, from home.",
    "picture": {
     "type": "drawn",
     "colours": [
@@ -584,9 +584,9 @@
    }
   },
   {
-   "title": "Two things to ask",
-   "caption": "Ask to spread it out. Live alone? 25% off.",
-   "say": "Money tight? Ask to spread it over more months. Live on your own? Then it's a quarter off.",
+   "title": "What to ask",
+   "caption": "Money tight? Ask for longer. On your own? A quarter off.",
+   "say": "Money tight? Ask to pay over twelve months, not ten. Live on your own? Ask for a quarter off.",
    "picture": {
     "type": "drawn",
     "colours": [
@@ -755,7 +755,7 @@
    }
   },
   {
-   "title": "So",
+   "title": "Pay it, or ring them",
    "caption": "Pay it, or ring them, within 7 days.",
    "say": "So pay it, or ring them, within seven days. Unless you're a slug. No house, no bill.",
    "picture": {

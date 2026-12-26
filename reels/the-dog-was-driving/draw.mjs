@@ -274,15 +274,26 @@ function gran(px, cx, cy, look, sec) {   // and somebody who has brought her kni
   for (const s of [-1, 1]) { const x = cx + s * 4; px.rect(x - 2, cy - 2, 4, 4, WH); px.rect(x - 1 + look, cy - 1, 2, 3, K); px.rect(x - 2, cy - 5, 4, 1, H0); } specs(px, cx, cy, 4); px.rect(cx - 2, cy + 6, 5, 1, '#33180f');
   const k = Math.floor(sec * 6) % 2; px.outlined(() => px.rect(cx - 6, cy + 20, 12, 8, YEL)); for (let i = 0; i < 6; i++) px.rect(cx - 6 + i * 2, cy + 20 + (i % 2), 1, 8, '#d99a1c'); px.line(cx - 9, cy + 15 + k, cx + 2, cy + 21, '#c9ced8'); px.line(cx + 9, cy + 16 - k, cx - 2, cy + 21, '#c9ced8');
 }
+/** When each thing in "It's a hundred pounds and three points, at least. Or, they might offer you a course instead" is said, in seconds. */
+const COSTS = { pounds: 0.55, points: 1.5, least: 2.3, or: 3.2 };
+function price(px, sec, at) {   // what it costs, one thing on top of another
+  px.rect(0, 0, 107, 61, '#e9b9a0'); for (let i = 0; i < 14; i++) px.rect(i * 8 + 3, 0, 1, 61, '#dfa78b');
+  const hits = [COSTS.pounds, COSTS.points, COSTS.least], jolt = hits.some((s) => sec >= s && sec < s + 0.12) ? 1 : 0, n = hits.filter((s) => sec >= s).length, y = 4 + jolt;
+  px.outlined(() => px.rect(6, y, 60, 60, CREAM)); px.rect(6, y, 60, 11, BLUE); px.rect(6, y, 60, 1, BLUE1); words(px, 'THE COST', 36.5, y + 2, WH, { middle: true });
+  if (n > 0) words(px, '£100', 36.5, y + 15, RED, { middle: true, size: 2 }); if (n > 1) words(px, '3 POINTS', 36.5, y + 34, K, { middle: true });
+  if (n > 2) { px.outlined(() => px.poly([[4, y + 45], [68, y + 43], [69, y + 54], [5, y + 56]], YEL)); words(px, 'AT LEAST', 36.5, y + 46, K, { middle: true }); }
+  const y1 = 28 + n + jolt; dogSit(px, 87, y1, 0);
+  dogHead(px, 87, y1, { ear: n < 1 ? [0.35, 0.35] : jolt ? [0.5, 0.5] : [0, 0], mouth: n < 1 ? 'smile' : 'gulp', look: [-1, n > 1 ? 0.5 : 0], brow: n < 1 ? 0 : 2 });
+}
 function course(px, sec, at) {
+  if (sec < COSTS.or) { price(px, sec, at); return; }
+  sec -= COSTS.or; const was = at; at = (a, b) => was(a + COSTS.or, b + COSTS.or);
   px.rect(0, 0, 107, 61, '#cfe0c4'); px.rect(0, 0, 107, 13, '#b8cfae'); px.rect(0, 13, 107, 1, '#a3bd98');
   // the board, and who is taking it
-  const off = sec > 2.45;
   px.outlined(() => px.rect(2, 2, 34, 33, '#8a93a6')); px.rect(4, 4, 30, 29, WH);
-  if (!off) { px.ellipse(19, 17, 11, 11, RED); px.ellipse(19, 17, 8, 8, WH); words(px, '30', 19.5, 14, K, { middle: true }); }
-  else { words(px, '3', 19.5, 5, K, { middle: true, size: 2 }); words(px, 'POINTS', 19.5, 21, K, { small: true, middle: true }); const g = at(2.6, 2.9); if (g > 0) { px.line(5, 28, 5 + 28 * g, 28 - 23 * g, RED, 2); } }
+  px.ellipse(19, 17, 11, 11, RED); px.ellipse(19, 17, 8, 8, WH); words(px, '30', 19.5, 14, K, { middle: true });
   // the row
-  const roll = sec > 1.35 && sec < 2.5;
+  const roll = sec > 1.35 && sec < 2.7;
   man(px, 49, 30, roll ? 1 : 0); gran(px, 97, 31, roll ? -1 : 0, sec);
   const lift = at(0.8, 1.05), wave = lift ? Math.round(Math.sin(sec * 15) * 2) : 0, hop = lift ? (Math.floor(sec * 5) % 2) : 0;
   px.outlined(() => { px.ellipse(73, 49 - hop, 9, 11, FUR); }); px.ellipse(73, 47 - hop, 5, 8, BIB);
@@ -290,10 +301,10 @@ function course(px, sec, at) {
   dogHead(px, 72, 31 - hop, { ear: [0, 0], mouth: 'pant', wag: Math.round(Math.sin(sec * 11)), look: [-1, 0], brow: lift ? 1 : 0 }); specs(px, 72, 28 - hop);
   px.outlined(() => px.rect(36, 51, 74, 12, DESK)); px.rect(36, 51, 74, 2, DESK1); for (const x of [60, 85]) px.rect(x, 53, 1, 8, DESK2);
   // the cat, with a pointer
-  const tap = off ? at(2.45, 2.6) : Math.floor(sec * 4) % 2 ? 1 : 0;
+  const tap = Math.floor(sec * 4) % 2 ? 1 : 0;
   px.outlined(() => { px.ellipse(12, 65, 13, 13, CAT); }); px.ellipse(12, 62, 5, 8, '#e8eaf2'); px.rect(7, 54, 11, 2, RED);
   px.line(23, 55, 29, 34 - tap * 3, '#7a4a28', 2); px.outlined(() => px.ellipse(23, 55, 3, 2.6, '#e8eaf2'));
-  catHead(px, 12, 47, { lid: sec > 4.1 && sec < 4.75 ? 4 : 2, look: [sec > 3.55 && sec < 4.1 ? 1 : 0, 0] }); specs(px, 12, 46);
+  catHead(px, 12, 47, { lid: sec > 2.5 && sec < 3.1 ? 4 : 2, look: [sec > 1.8 && sec < 2.5 ? 1 : 0, 0] }); specs(px, 12, 46);
   px.label('Speed awareness', 71, 6);
 }
 

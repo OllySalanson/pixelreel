@@ -5,7 +5,7 @@
  "scenes": [
   {
    "title": "A letter from the police",
-   "caption": "Your car did 38 in a 30.",
+   "caption": "Your car did 38, in a 30.",
    "say": "A letter from the police. Your car did thirty eight, in a thirty.",
    "picture": {
     "type": "drawn",
@@ -294,7 +294,7 @@
   },
   {
    "title": "The form",
-   "caption": "Write the driver's real name, and sign it.",
+   "caption": "Write the driver's name on the form, and sign it.",
    "say": "So write the driver's name on the form, and sign it. The real name. No blaming the cat.",
    "picture": {
     "type": "drawn",
@@ -417,9 +417,9 @@
    }
   },
   {
-   "title": "First time?",
-   "caption": "They may offer you a course instead of points.",
-   "say": "If it's your first time, they might offer you a course, instead of points.",
+   "title": "Or a course",
+   "caption": "It's £100 and 3 points, at least.",
+   "say": "It's a hundred pounds and three points, at least. Or, they might offer you a course instead.",
    "picture": {
     "type": "drawn",
     "colours": [
@@ -544,7 +544,7 @@
   },
   {
    "title": "28 days",
-   "caption": "Ignore it, and you could end up in court.",
+   "caption": "Send it back within 28 days.",
    "say": "But send it back within twenty eight days. Leave it in a drawer, and you could end up in court.",
    "picture": {
     "type": "drawn",
@@ -688,8 +688,8 @@
    }
   },
   {
-   "title": "So",
-   "caption": "Say who was driving. Send it back within 28 days.",
+   "title": "Send it back",
+   "caption": "Say who was driving, and send it back.",
    "say": "So, say who was driving, and send it back. And next time, he goes in the back.",
    "picture": {
     "type": "drawn",
