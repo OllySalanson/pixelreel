@@ -9696,12 +9696,13 @@ function setDown(t, th, still) {
   th.top = th.feet - th.h;
   th.up = on.up; th.base = on.feet;
   th.gone = Math.min(th.gone, on.gone); th.from = Math.max(th.from, on.from);
-  th.pose.k *= 1 + (rest.k - 1) * go;
+  const card = isBlankCard(th);   // what nobody has a picture of is known by its name alone, wherever it is
+  if (!card) th.pose.k *= 1 + (rest.k - 1) * go;
   th.cy = th.feet - (th.h * th.pose.k) / 2;
   th.pose.laid = true;
   if (k === 1) { th.pose.dx += on.pose.dx; th.pose.dy += on.pose.dy; }
   if (!on.pose.shown) th.pose.shown = false;
-  if (k < 1 || on.label) th.pose.labelled = false;
+  if (card ? !on.pose.shown : k < 1 || on.label) th.pose.labelled = false;
 }
 
 /** The letters a drawing changed here has for the colours it is given: none a drawing's own. */
@@ -10196,7 +10197,7 @@ function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, 
   const passes = (th) => th.walking && !isNamedCard(t, th) && named.some((o) => o !== th && level(o) === level(th) && between(o.x, th.way) && Math.abs(o.x - th.x) < Math.max(wide(o), wide(th)));
   const shown = named.filter((th) => !passes(th));
   for (const th of shown) {
-    const near = shown.filter((o) => o !== th && (o.base ?? o.feet) === (th.base ?? th.feet)).map((o) => Math.abs(o.x - th.x));
+    const near = shown.filter((o) => o !== th && o.put?.on !== th && th.put?.on !== o && (o.base ?? o.feet) === (th.base ?? th.feet)).map((o) => Math.abs(o.x - th.x));
     const edges = [2 * (th.x - LABEL_MARGIN), 2 * (px.W - th.x - LABEL_MARGIN)];
     const room = Math.min(SPOT_WIDTH * 2 - 6, ...near.map((d) => d - 6), ...edges);
     if (isNamedCard(t, th)) { if (glide) px.shift(glide.things, 0, () => namedCard(px, th, room)); else namedCard(px, th, room); continue; }
