@@ -125,7 +125,12 @@ describe('a line as the voice is given it', () => {
     ['Your reading was 1845.', 'Your reading was one thousand eight hundred and forty-five.'],
     ['Contact the 988 Lifeline. 988 people did.', 'Contact the 988 Lifeline. nine hundred and eighty-eight people did.'],
     ['The rent is 1250 a month.', 'The rent is one thousand two hundred and fifty a month.'],
+    ['The bill is 1250. They want 1350 from you.', 'The bill is one thousand two hundred and fifty. They want one thousand three hundred and fifty from you.'],
+    ['Take 1250 in the morning.', 'Take one thousand two hundred and fifty in the morning.'],
+    ['The rent goes up to 1250 a month, and you will get 1175 back.', 'The rent goes up to one thousand two hundred and fifty a month, and you will get one thousand one hundred and seventy-five back.'],
     // but a year is a year
+    ['There is no 2026 increase. Council tax bill 2026 to 2027.', 'There is no twenty twenty-six increase. Council tax bill twenty twenty-six to twenty twenty-seven.'],
+    ['1759: he died. The Great Fire of 1666.', 'seventeen fifty-nine: he died. The Great Fire of sixteen sixty-six.'],
     ['He paid in 1950. By 1950 every person had a fine 1950 car.', 'He paid in nineteen fifty. By nineteen fifty every person had a fine nineteen fifty car.'],
     ['You will pay 1950 prices.', 'You will pay nineteen fifty prices.'],
     ['Drink 1250ml a day.', 'Drink one thousand two hundred and fifty millilitres a day.'],

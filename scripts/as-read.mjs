@@ -59,10 +59,32 @@ const EVERY = { pw: 'a week', 'p/w': 'a week', pcm: 'a month', pm: 'a month', 'p
 /** What is measured, or counted in days: straight after a number it says that it is no year. "Your loan is 1250 pounds" was "twelve fifty pounds", which is heard as £12.50 (25 Dec 2026), and "1250 units of insulin" as twelve and a half (26 Dec 2026). */
 const MEASURES = 'degrees|metres?|miles?|kilometres?|centimetres?|millimetres?|litres?|millilitres?|grams?|kilograms?|feet|foot|yards?|pounds?|dollars?|euros?|milligrams?|micrograms?|(?:international )?units?|IU|kcal|kilocalories|kilojoules|calories|watts|volts|steps|words|minutes|hours|days|weeks|months|years|times';
 const MEASURED = new RegExp(`^ ?(?:°|(?:${MEASURES}|Celsius|Fahrenheit|Kelvin|centigrade)\\b)`, 'i');
-/** What is owed or paid with no sign for its money, and what comes every so often, is no year either: "You owe 1250 by Friday" was "twelve fifty" (26 Dec 2026). But "you will pay 2026 prices". */
-const OWING = new RegExp('\\b(?:(?:owe|owes|owed|owing|(?:re)?pay(?:s|ing)?|(?:re)?paid|costs?|charged?|fined|earns?|earned)(?: (?:you|us|them|me|him|her|it))?|(?:balance|total|amount|sum|fine|loan|rent|deposit|refund|debt|arrears|dose|reading)(?: (?:due|owed|owing|left|now))?(?: (?:is|was|are|of|comes to)|(?=:))):?'
-  + '(?: (?:only|just|about|around|nearly|almost|over|at least|up to|another|a further|still))? $', 'i');
-const AS_IT_WAS = /^ (?:prices?|rates?|money|tax|wages?|levels?|terms)\b/i, EVERY_SO_OFTEN = /^ (?:(?:once |twice |(?:three|four) times )?(?:an?|per|each|every) (?:day|night|week|fortnight|month|year|hour)|(?:a|per) (?:person|head))\b/i, FROM_THEN = /\b(?:by|before|after|until|till|from|to) $/i;
+/**
+ * A year is said as one only where something says that it is one, and every other number whole. It was the other way round, with a list of what is owed or taken, and no such list ends: "The bill is 1250",
+ * "They want 1350" and "Take 1250 in the morning" were still "twelve fifty", which is heard as £12.50 or as twelve and a half (26 Dec 2026). A year said whole is only slow.
+ */
+const YEAR_AFTER = new RegExp(`(?:\\d ?/ ?|\\b(?:in|since|circa|years?(?: (?:was|is|of))?|(?<!\\bis )ending|AD|born|died|spring|summer|autumn|winter|christmas|easter|early|late|mid|during|copyright|act|act of|regulations|(?:${MONTHS}|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\\.?),? )$`, 'i');
+const YEAR_BEFORE = /^ (?:AD|BCE?|CE|prices|wages|levels)\b/;
+/** What may stand before a year and before a sum: a year, unless money or a dose is spoken of. */
+const MAY_BE = /(?:^|[.!?:(,] ?|[-\u2013] ?|["'\u2018\u201c]|\b(?:by|before|after|until|till|from|to|and|or|between|of|around|about|than|the|on|for|(?:an?|the|this|that|his|her|its|their|our|my)(?: [a-z]+)?) )$/i;
+const TIME_FROM = /\b(?:by|before|after|until|till|from|between|than) $/i;
+const OF_MONEY = new RegExp(`\\b(?:ow(?:e|es|ed|ing)|(?:re)?pay(?:s|ing|ments?)?|(?:re)?paid|costs?|charg(?:e|es|ed|ing)|fined|fines? (?:is|was|of)|earn(?:s|ed)?|balance|total|amount|sum|loan|rent|mortgage|deposit|refund|debt|arrears|bills?|price|worth|bonus|salary|wages?|savings|benefits?`
+  + '|transfer(?:red)?|send|sent|want(?:s|ed)?|ask(?:s|ed|ing)? for|get(?:s|ting)?|got|give[ns]?|receiv(?:e|ed)|add(?:s|ed)?|dose|dosage|take[ns]?|taking|took|swallow|inject(?:ed)?|tablets?|insulin|reading|meter|used?|go(?:es)? (?:up|down)|went (?:up|down)|r[io]se[ns]?|fell|cut|reduced|raised|increased?)\\b[^.!?]*$', 'i');
+const A_SUM = /^ (?:(?:is|was|are) (?:due|owed|what|how|the (?:amount|total|sum|most|least))|due|owed|owing|extra|more|less|left|in total|altogether|(?:that |which )?(?:you|we|they|i|he|she)\b)/i;
+const EVERY_SO_OFTEN = /^ (?:(?:once |twice |(?:three|four) times )?(?:an?|per|each|every) (?:day|night|week|fortnight|month|year|hour)|(?:a|per) (?:person|head))\b/i;
+/** A year near this one is a year ("There is no 2026 increase", "Council tax bill 2026 to 2027"), unless a sum stands straight before it. */
+const NEAR_NOW = /^20[2-4]\d$/, AND_ON = /^ ?(?:to|and|or|[-\u2013]) ?20\d\d\b/;
+const SUM_BEFORE = /\b(?:(?:owe[sd]?|(?:re)?pay|(?:re)?paid|costs?|charged?|want(?:s|ed)?|transfer|send|sent|takes?|have|has|get|got|give|dose|inject|holds?|counted)(?: (?:you|us|them|me|him|her|it|about|around|only|just|another|over|nearly|still|back))*|(?:comes?|came|up|down|adds?|amounts?) to|(?:total|balance|amount|sum|bill|price|rent|dose|reading|loan|debt|fine|cost)(?: (?:is|was|of)|:)) $/i;
+/** By when, but not by how much. */
+const BY_WHEN = /\b(?:by|before|after|until|till) $/i, CHANGED = /\b(?:r[io]s(?:e[ns]?|ing)|fell|falls?|cut|reduced|raised|increas(?:e[sd]?|ing)|(?:go(?:es)?|went|gone) (?:up|down)|beat|won|lost) by $/i;
+function isAYear(n, before, after) {
+  if (YEAR_AFTER.test(before) || YEAR_BEFORE.test(after)) return true;
+  if (NEAR_NOW.test(n)) return AND_ON.test(after) || TIME_FROM.test(before) || !SUM_BEFORE.test(before);
+  if (A_SUM.test(after)) return false;
+  if (BY_WHEN.test(before)) return !CHANGED.test(before);
+  if (EVERY_SO_OFTEN.test(after) && !TIME_FROM.test(before)) return false;
+  return MAY_BE.test(before) && !OF_MONEY.test(before) && !new RegExp(`^ (?:${COSTS})\\b`).test(after);
+}
 /** The numbers of a service, which are rung: they are said figure by figure above, where the words show it. */
 const SERVICE = '999|988|911|1(?:01|05|11|12|16|59)';
 /** What there are so many of, straight after its number: known words only, as any word that ends in s took "Error 404 means" and "Room 204 has" for sums. */
@@ -96,10 +118,10 @@ function counted(n, before, after) {
   const whole = () => inWords(Number(n.replace(/,/g, ''))), late = /^(?:1[5-9]|20)\d\d$/.test(n), old = /^1[0-4]\d\d$/.test(n);
   const dated = IN.test(before) || (IN_A_MONTH.test(before) && !MONEY.test(after));
   if (MEASURED.test(after) && !(late && dated)) return whole();
-  if ((OWING.test(before) && !AS_IT_WAS.test(after)) || (EVERY_SO_OFTEN.test(after) && !dated && !FROM_THEN.test(before))) return whole();
   if (PEOPLED.test(after) && !late && !(old && (dated || BY.test(before)))) return whole();
   if (/^2[1-3][0-5][1-9]$|^2[1-3][1-5]0$/.test(n) && /\b(?:at|by|from|until|till|before|after) $/i.test(before)) return time(n.slice(0, 2), n.slice(2));
   if (/^2[1-3]00$/.test(n) && /\b(?:at|by|from|until|till|before|after) $/i.test(before)) return `${inWords(Number(n.slice(0, 2)))} hundred`;   // the hour, or the year
+  if (/^(?:1\d|20)(?!00)\d\d$/.test(n) && !isAYear(n, before, after)) return whole();
   return /^10[1-9]\d$/.test(n) ? `ten ${inWords(Number(n.slice(2)))}` : figuresSaid(n);
 }
 
@@ -147,7 +169,7 @@ export function asRead(say, { plain = true } = {}) {
     .replace(new RegExp(`(?<!\\d (?:and|to|or) |[-–/.\\d])(\\b[Tt]he )?\\b(\\d{1,2})(?:st|nd|rd|th)? (${MONTHS})\\b`, 'g'), (all, the, day, month) => (day > 0 && day < 32 ? `${the ?? 'the '}${nth(Number(day))} of ${month}` : all))
     // a number that is a name, and every plain one that is left, from a hundred up
     .replace(NAMED, (n) => (plain ? rung(n) : n))
-    .replace(PLAIN, (n, _, at, all) => (plain ? counted(n, all.slice(Math.max(0, at - 40), at), all.slice(at + n.length, at + n.length + 24)) : n))
+    .replace(PLAIN, (n, _, at, all) => (plain ? counted(n, all.slice(Math.max(0, at - 60), at), all.slice(at + n.length, at + n.length + 24)) : n))
     .replace(/(?<=\p{L}) ?°([CF]\b)?/gu, (_, by) => ` degrees${by ? { C: ' Celsius', F: ' Fahrenheit' }[by] : ''}`)   // with the sign for how hot it is, which stood on its figures
     .replace(/ {2,}/g, ' ').replace(/ (?=[.,!?])/g, '');
 }
