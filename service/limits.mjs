@@ -96,6 +96,9 @@ export function limitSet(env, name, usual, log = () => {}) {
  */
 export const KEPT_PER_HOUR = 600;
 
+/** How many looks for a connector reel's pictures may come to nothing, as the reel was sent back, from one connection in an hour and from everybody in a day. Past them a reel has to be right as it stands before any is made (mcp.mjs). */
+export const LOOKS_PER_HOUR = 10, LOOKS_PER_DAY = 100;
+
 /** How many lines with no recording to play one visitor's pages may tell the log of in an hour (POST /r/<id>/unheard): more than a page with a real fault says, and too few to fill the log. */
 export const UNHEARD_PER_HOUR = 30;
 

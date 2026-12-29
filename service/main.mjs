@@ -64,7 +64,7 @@ import { KeepAwake } from './keep-awake.mjs';
 import { leaving } from './leaving.mjs';
 import { netUnder } from './net-under.mjs';
 import { loadLibraries } from './libraries.mjs';
-import { campaignDays, CLAUDE_ADDRESSES, EachDay, KEPT_PER_HOUR, limitSet, RateLimit, REFUSED_CHECKS, Sent, SENT_PER_DAY, triesPerDay, UNHEARD_PER_HOUR } from './limits.mjs';
+import { campaignDays, CLAUDE_ADDRESSES, EachDay, KEPT_PER_HOUR, limitSet, LOOKS_PER_DAY, LOOKS_PER_HOUR, RateLimit, REFUSED_CHECKS, Sent, SENT_PER_DAY, triesPerDay, UNHEARD_PER_HOUR } from './limits.mjs';
 import { DAY, Tally } from './tally.mjs';
 import { reelMakers } from './makers.mjs';
 import { HANDOVER_MS, NARRATORS, recordWith, Reels, SPEECHIFY_NARRATORS, videosAtOnce, videoWith } from './reels.mjs';
@@ -161,7 +161,7 @@ if (process.env.PIXELREEL_TRY === '1' && process.env.ANTHROPIC_API_KEY) {
   const { createMoment } = await import('./moment.mjs');
   momentOf = createMoment({ spend, counter: tally.counter('moment', DAY), log });
 }
-reels = new Reels({ momentOf, store, during, log, languages, narrators, usual, pictures, critic, facts, lines, bank, swapper, matcher, picker, drawer, playful: isPlayful, spend, ended: (id) => money?.end(id), booked: (entry) => { owner?.reel(entry); }, failed: (why, status) => { owner?.lost(why, status); }, atOnce: { video: videosAtOnce() }, record: recordWith(voice ? (...job) => voice.speak(...job) : null), video: videoWith({ named: process.env.PIXELREEL_VIDEO_NAME !== '0', before }) });
+reels = new Reels({ momentOf, store, during, log, languages, narrators, usual, pictures, critic, facts, lines, bank, swapper, matcher, picker, drawer, playful: isPlayful, spend, ended: (id) => money?.end(id), booked: (entry) => { owner?.reel(entry); }, failed: (why, status) => { owner?.lost(why, status); }, voiced: () => { owner?.went('voice'); }, atOnce: { video: videosAtOnce() }, record: recordWith(voice ? (...job) => voice.speak(...job) : null), video: videoWith({ named: process.env.PIXELREEL_VIDEO_NAME !== '0', before }) });
 
 const setting = (name, usual) => limitSet(process.env, name, usual, log);   // 0 is none
 // everyone using Claude calls from a few addresses of Anthropic's, so they share one, bigger, allowance
@@ -183,6 +183,7 @@ if (!triesADay && campaign) {
 }
 const limits = {
   reels: new RateLimit({ perHour: setting('PIXELREEL_REELS_PER_HOUR', 10), perDay: setting('PIXELREEL_REELS_PER_DAY', 300), shared, tally, name: 'reels' }),
+  looks: new RateLimit({ perHour: LOOKS_PER_HOUR, perDay: LOOKS_PER_DAY, shared, tally, name: 'looks' }),
   videos: new RateLimit({ perHour: setting('PIXELREEL_VIDEOS_PER_HOUR', 10), perDay: setting('PIXELREEL_REELS_PER_DAY', 300), shared, tally, name: 'videos' }),
   // the day's tries are counted in the front door's database too, where it is on: the day's record every copy shares (claim)
   tries: new RateLimit({ perHour: setting('PIXELREEL_TRIES_PER_HOUR', 5), perDay: triesADay, campaign, tally, name: 'tries', db: doorDb, log }),

@@ -522,6 +522,19 @@ each step changing nothing a visitor sees until the last:
      --condition 'title=pixelreel-database-only,expression=resource.name=="projects/pixelreel-515501/databases/pixelreel"'
    ```
 
+   **Its spare copies** (Olly's yes, 26 Dec 2026): Google copies the whole of it once a day and keeps each copy 14 days, which
+   comes to a fraction of a cent a month at this size. Before that it kept one hour of its past and nothing else. The privacy page, its cartoon and
+   `/account/delete` say the 14 days, so they change with it:
+
+   ```sh
+   gcloud firestore backups schedules create --database pixelreel --recurrence daily --retention 14d --project pixelreel-515501
+   gcloud firestore backups list --project pixelreel-515501
+   ```
+
+   A copy is only ever brought back into a new database (`gcloud firestore databases restore`), never over this one. Whoever
+   deleted their account after the copy was made has it again in there: delete those again before the site is given it. The ones the
+   old database has as `closed` are they.
+
    Nothing there needs a rule that deletes by age: an account is deleted by closing it, a day's sums (`days/`) are a
    few numbers, and a sign-in (`signins/<id>`) holds no address, only hashes, the day's sending times, and when an email there last came back (`SignIns.became`).
 3. **Google sign-in** (optional; without it there is email only): in Google Cloud, APIs and Services, the OAuth

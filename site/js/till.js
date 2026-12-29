@@ -565,7 +565,7 @@ export function startPlans(door) {
     await loaded;
     const plan = (shown ?? (first ? null : await load()))?.plans.find(({ id }) => id === one.dataset.plan);
     if (!plan) { says.textContent = shown ? TILL_SAYS.lost : unreached(navigator.onLine); return; }
-    mention('shop', { step: 'plan' });
+    if (!paysNow()) mention('shop', { step: 'plan' });   // whoever moves up goes to no page of Stripe's: counted here, they were as many who chose and gave up
     if (shown.signedIn && !shown.unchecked) { choose(plan); return; }
     keep(plan);
     if (shown.signedIn) says.textContent = await door.prove({ from });

@@ -5,6 +5,7 @@
 import { HOLIDAYS, mayBeShut, shutSays, untilSays } from './open.js';
 import { ANYWHERE, countryOf, NATIONS } from './place.js';
 import { emergencyNumber, numberLink, sayUrgent } from './urgent.js';
+import { DEBTS } from './debts.js';
 
 const EVERY_DAY = (from, to) => [[1, 7, from, to]], WEEKDAYS = (from, to) => [[1, 5, from, to]], EW = 'england-and-wales';
 const ALWAYS = 'free, day and night';
@@ -131,6 +132,7 @@ const SAYS = {
   died: { first: 'We are so sorry.' },
   food: { first: 'There is help with food and money.' },
   street: { first: 'There is help with rent, and if you have nowhere to sleep.' },
+  bailiffs: { first: 'There is free help with a debt, and with rent.' },   // "the bailiffs are coming tomorrow", which had the council's page first and who helps with a debt last (25 Dec 2026)
   held: { then: 'It is not your fault. You can ring just to talk.' },
   stalked: { then: 'It is not your fault. You can ring just to talk.' },
   marry: { then: 'It is not your fault. You can ring just to talk.' },
@@ -155,7 +157,7 @@ const linesOf = (names, now, others = null) => names.map((name) => {
 const usualOf = ({ when = '' }) => when.replace(/^free, (?:but )?/, '').replace(/^day and night(?:, but )?/, '').replace(/\. Whoever answers.*$/, '');
 
 /** Which of HELPLINES answer somebody in `place` about `kind`, and about `also`. */
-const namesOf = (kind, place, also = null) => { const names = [...new Set((also === 'debt' && LAST.includes(kind) ? RING[kind].flatMap((by) => (by === YOUNG ? [by, ...RING.debt] : [by])) : [...RING[kind] ?? RING.talk, ...RING[also] ?? []]).flatMap((by) => nearest(by, place) ?? []))]; return names.length ? names : ['anywhere']; };
+const namesOf = (kind, place, also = null) => { const names = [...new Set((DEBTS.includes(also) && LAST.includes(kind) ? RING[kind].flatMap((by) => (by === YOUNG ? [by, ...RING.debt] : [by])) : [...RING[kind] ?? RING.talk, ...(DEBTS.includes(also) ? RING.debt : RING[also] ?? [])]).flatMap((by) => nearest(by, place) ?? []))]; return names.length ? names : ['anywhere']; };
 
 /**
  * The other nations' own lines about `kind`, where only the UK is known, as a browser's clock says no more (guessPlace, place.js): "my husband hits me" from Glasgow had England's number, and no word that
@@ -173,9 +175,10 @@ function othersOf(kind, place, now) {
  * find }, those that are open first, `about` saying who it is for, what it costs and when it is open, or when it next is, and `others` the other nations' (othersOf).
  */
 export function troubleWords(kind, place = ANYWHERE, now = Date.now(), also = null) {
-  const helps = !['food', 'street'].includes(kind) || nearest(RING[kind][0], place), says = (helps && SAYS[kind]) || SAYS.talk, number = emergencyNumber(place), call = number ? { ring: number, says: `Call ${number}` } : 'Call your emergency number';
+  const owed = also === 'bailiffs' && nearest(RING.debt[0], place), helps = !['food', 'street'].includes(kind) || nearest(RING[kind][0], place), says = (owed && SAYS.bailiffs) || (helps && SAYS[kind]) || SAYS.talk, number = emergencyNumber(place), call = number ? { ring: number, says: `Call ${number}` } : 'Call your emergency number';
   const danger = kind === 'die' ? ['Hurt yourself, or taken something? Or might you? ', call, '.'] : ['In danger now? ', call, '.'];
   const lines = linesOf(namesOf(kind, place, also), now, othersOf(kind, place, now));
+  if (owed) { const at = lines.findIndex(({ who }) => who === HELPLINES[owed[0]].who); lines.unshift(...lines.splice(at, 1)); }   // first though it is shut, and says when it opens: it is what they asked
   const bleeding = kind === 'baby' && countryOf(place) === 'GB' ? ['Pregnant, and bleeding a lot or in bad pain? ', call, '.'] : null;
   return {
     first: NOW.includes(kind) ? danger : says.first ? [says.first] : null,

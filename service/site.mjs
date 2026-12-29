@@ -825,7 +825,7 @@ export function privacyDoor(door) {
   }
   return {
     keyscookie: '- One more cookie keeps the keys to the reels you made without an account, so that you can still\n  delete them if your browser forgets your list. Pixel Reel only hands them back to you.\n',
-    nobody: `**An account, only if you make one:** your email address, how you sign in, the days you joined\n  and last signed in, how many reels you made in the day or month, which emails you want,${door.counts ? ' the last day\n  you made one, whether you made one a week and four weeks after you joined, one word\n  for where you first came from, such as Google, the name of the link of ours you pressed,' : ''} and\n  a list of your reels, so they are on every device you sign in on. [Delete it any\n  time](/account/delete): the address and the list go at once.\n${door.till ? '  If you pay: which plan, until when, what you\n  paid and when, Stripe\'s numbers for you, and your time zone, so our emails name the right day.\n' : ''}${door.till?.own ? "  If your reels have your own ending: its name, web address and logo, until you take them off or\n  delete your account. A logo is shown to Anthropic's AI as you add it, to see that it is fit to show. A reel you made keeps its own until you delete it.\n" : ''}  When you delete your account a little stays, under a code made from your address, so we know it if you come back: how many reels you made\n  that day or month, how often you signed out, and when we last sent you a sign-in email.${door.till ? ' If you paid, Stripe keeps its own record of it.' : ''}`,
+    nobody: `**An account, only if you make one:** your email address, how you sign in, the days you joined\n  and last signed in, how many reels you made in the day or month, which emails you want,${door.counts ? ' the last day\n  you made one, whether you made one a week and four weeks after you joined, one word\n  for where you first came from, such as Google, the name of the link of ours you pressed,' : ''} and\n  a list of your reels, so they are on every device you sign in on. [Delete it any\n  time](/account/delete): the address and the list go at once. A spare copy of every account\n  is made each day, in case something goes wrong, and goes after 14 days. What you\n  change or delete can be in one until then.\n${door.till ? '  If you pay: which plan, until when, what you\n  paid and when, Stripe\'s numbers for you, and your time zone, so our emails name the right day.\n' : ''}${door.till?.own ? "  If your reels have your own ending: its name, web address and logo, until you take them off or\n  delete your account. A logo is shown to Anthropic's AI as you add it, to see that it is fit to show. A reel you made keeps its own until you delete it.\n" : ''}  When you delete your account a little stays, under a code made from your address, so we know it if you come back: how many reels you made\n  that day or month, how often you signed out, and when we last sent you a sign-in email.${door.till ? ' If you paid, Stripe keeps its own record of it.' : ''}`,
     marked: ' If you have an account, a mark of it\n  is kept there, with the day. It goes after you delete the reel, or with your account.',
     listtoo: ' (kept with your\n  account too, if you have one)',
     counted: '**A count, to stop misuse:** your internet address is counted for up to a day. It is never\n  written down. Reels made without an account are counted on your device too.',
@@ -990,7 +990,7 @@ const BOX_HINT = 'Type it, paste a link, or attach a photo or file.';
  * was sent it sees them (`mynotes-own`, as boot.js says). To whoever has reels here, that no sign-up is wanted to start is no news: the way to the day's
  * question (today.mjs) stands there for them, as seven of eight readers said they would never have scrolled as far as it (25 Dec 2026).
  */
-export function notesHtml(first = false, { shown = false, again = ' hidden', voice = '', door = false, signUp = false, free = 'Free', cost = '', waiting = false, ask = '', asks = null } = {}) {
+export function notesHtml(first = false, { shown = false, again = ' hidden', voice = '', door = false, signUp = false, free = 'Free', cost = '', waiting = false, ask = '', asks = null, guess = '' } = {}) {
   // named by its title alone, which a mouse held over it shows too: with an aria-label of the same words as well, Chrome
   // gave the title as its description, and a screen reader could say it twice, "Speak, button, Speak" (round 139, Lee)
   const key = (name, id, label, more = '') => `<button class="mynotes-key mynotes-${name}" id="mynotes-${id}" title="${label}"${more}>${name === 'file' ? `${keyIcon(NOTE_KEYS.clip, 'by-mouse')}${keyIcon(NOTE_KEYS.camera, 'by-finger')}` : keyIcon(NOTE_KEYS[name])}</button>`;
@@ -1016,7 +1016,7 @@ export function notesHtml(first = false, { shown = false, again = ' hidden', voi
   <div class="urgent" id="mynotes-urgent" role="alert" hidden></div>${door ? `
   <div class="mynotes-check" id="mynotes-check" hidden></div>` : ''}${first ? `
   <label class="mynotes-more" id="mynotes-more" hidden><input type="checkbox" id="mynotes-more-on"><span class="mynotes-more-box" aria-hidden="true"></span><span>${MORE_SAYS}</span></label>` : ''}
-  <p class="mynotes-says" id="mynotes-says" role="status"></p>${first ? `
+  <p class="mynotes-says" id="mynotes-says" role="status"></p>${first ? '' : ask}${first ? `
   <p class="mynotes-get" data-quiet>Pixel Reel turns anything wordy into <mark>a short cartoon</mark>, read to you in a warm voice.</p>` : ''}
   <ul class="promises${first ? '' : ' mynotes-own'}" aria-label="Good to know"${first ? ' data-quiet' : ''}>
     ${PROMISES.filter(([icon]) => !cost || icon !== 'bin').map(([icon, words]) => `<li${icon === 'person' && signUp ? ' class="promise-start"' : icon === 'person' && first ? ' class="promise-new"' : ''}>${spriteSvg(ICONS[icon === 'money' && cost ? 'gift' : icon], { scale: 2 })}<span>${icon === 'person' && signUp ? (cost ? NO_CARD_YET : NO_SIGN_UP_YET) : icon === 'money' ? cost || free : words}</span></li>`).join('\n    ')}${first && shown ? `
@@ -1033,7 +1033,8 @@ export function notesHtml(first = false, { shown = false, again = ' hidden', voi
       <button class="mynotes-key mynotes-turn" id="mynotes-turn" type="button" title="Show others">${keyIcon(NOTE_KEYS.turn)}</button>
       <button class="mynotes-comfort" type="button" data-open="comfort" aria-haspopup="dialog"><span class="aa" aria-hidden="true" translate="no">Aa</span><span>Easier reading</span></button>
     </div>
-    ${letterKeyHtml(filmHtml('letter'))}
+    ${letterKeyHtml(filmHtml('letter'))}${guess && `
+    ${guess}`}
     <ul class="mynotes-try-list" aria-labelledby="mynotes-try-title">
       ${TRY_ROWS.map(tryRow).join('\n      ')}
     </ul>
@@ -1041,7 +1042,7 @@ export function notesHtml(first = false, { shown = false, again = ' hidden', voi
   </div>` : ''}
   <template id="mynotes-paper">${spriteSvg(ICONS.document, { scale: 2 })}</template>
   <template id="mynotes-link">${spriteSvg(ICONS.world, { scale: 2 })}</template>
-  <template id="mynotes-cross">${keyIcon(NOTE_KEYS.x)}</template>${waiting && !first ? waitSideHtml() : ''}${first ? '' : ask}
+  <template id="mynotes-cross">${keyIcon(NOTE_KEYS.x)}</template>${waiting && !first ? waitSideHtml() : ''}
 </aside>`;
 }
 
@@ -1078,7 +1079,7 @@ function art(kind, name, scale, values = {}, named = '') {
   // in the last square of a comic: under one of the site's reels the whole square, and on an answer's page what stands in it, which its paper shares. With no scripts the box cannot ask, so what this is stands there instead (answer.css)
   if (kind === 'mynotes' && name === 'yours') return values.here === 'on' ? `<li class="strip-yours strip-box" lang="en">${art(kind, 'square', scale, values)}</li>` : '';
   if (kind === 'mynotes' && name === 'square') return values.here === 'on' ? `${art(kind, 'next', scale, { ...values, asks: YOURS_ASKS })}<a class="strip-still" href="/how"><span>${YOURS_ASKS}</span><strong class="btn btn-gold">See what it is</strong></a>` : yoursLink('/#make');
-  if (kind === 'mynotes') return notesHtml(name === 'first', { asks: values.asks, shown: values.here === 'on', again: values.againshown, voice: values.voicekey, door: Boolean(values.door), signUp: values.doorsignup === 'on', free: values.freepromise, cost: name === 'first' ? values.doorcost : '', ask: values.doorask, waiting: ['queued', 'writing', 'recording'].includes(values.reelstate) });
+  if (kind === 'mynotes') return notesHtml(name === 'first', { guess: values.guess, asks: values.asks, shown: values.here === 'on', again: values.againshown, voice: values.voicekey, door: Boolean(values.door), signUp: values.doorsignup === 'on', free: values.freepromise, cost: name === 'first' ? values.doorcost : '', ask: values.doorask, waiting: ['queued', 'writing', 'recording'].includes(values.reelstate) });
   if (kind === 'banked') return spriteSvg(banked(name).rows, { colours: banked(name).colours, scale: Number(scale) || 4 });
   const sprite = kind === 'icon' ? ICONS[name] && { rows: ICONS[name] } : SPRITES[name];
   if (!sprite) throw new Error(`the site has no ${kind} called "${name}"`);
@@ -1110,10 +1111,12 @@ const fill = (text, values) => text.replace(/\{\{([a-z]+)(?::([A-Za-z0-9-]+))?(?
  * as Peter's last line was recorded, while the reel could already be played, and the section under them moved down 169
  * pixels again (round 126, Priya).
  */
-function reelFoot({ reelstate = '', here = 'off', reelchecked = '', reelhelp = '', reelofficial = '' }) {
+function reelFoot({ reelstate = '', here = 'off', reelchecked = '', reelhelp = '', reelofficial = '', ownpaper = false }) {
   const made = reelstate === 'ready', making = ['queued', 'writing', 'recording'].includes(reelstate);
   const shown = (on, coming = false) => (on ? '' : coming && making ? ' data-coming' : ' hidden');
   return {
+    // over a reel of a bill, "Send it" by "Pay £84.10" read as sending the money, or the letter, to somebody: eight made-up readers of eight (25 Dec 2026)
+    sendsays: ownpaper ? 'Send this reel' : 'Send it',
     sendshown: shown(!making && reelstate !== 'failed'), keeproom: 'Saved. It plays here with no internet.',
     keepshown: shown(made, true), ownshown: here === 'on' ? ' hidden' : '', yours: here === 'on' ? YOURS : '',
     againshown: shown(made && here === 'on', here === 'on'), checkedshown: shown(Boolean(reelchecked)), officialshown: shown(Boolean(reelofficial)), helpshown: shown(Boolean(reelhelp)), whatshown: shown(!reelhelp), keptshown: shown(made, true)
@@ -1365,7 +1368,7 @@ const banked = (name) => {
  */
 export const shredSays = ({ door = null, other = null } = {}) => ({
   airuns: `An AI reads it, and makes your cartoon. Anthropic${other ? ` or ${PLAINLY[other]?.whose ?? 'another company'}` : ''} runs that AI. Its copy goes within 30 days, unless its safety checks flag it or the law says to keep it.`,
-  keepsemail: door ? `\n      <li><span class="keeps-pic">${spriteSvg(banked('letterbox').rows, { colours: banked('letterbox').colours, scale: 4 })}</span><h3>Your email address</h3><p>Only if you make an account, with your list of reels. <strong>Close it, and they go at once.</strong></p></li>` : ''
+  keepsemail: door ? `\n      <li><span class="keeps-pic">${spriteSvg(banked('letterbox').rows, { colours: banked('letterbox').colours, scale: 4 })}</span><h3>Your email address</h3><p>Only if you make an account, with your list of reels. <strong>Close it, and they go at once. Our spare copies go within 14 days.</strong></p></li>` : ''
 });
 
 /**
@@ -1425,7 +1428,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   const { facts, body } = pageFacts(readFileSync(siteFile(`pages/${name}.${markdown ? 'md' : 'html'}`), 'utf8'));
   // the connector's address is long and has no spaces: <wbr> lets a narrow screen break it before "/mcp", not mid-word
   const doorValues = doorOn
-    ? { door: ` data-door="${escapeHtml(door.sitekey)}"`, doorsignup: door.signUp ? 'on' : 'off', doorpanel: `${accountPanelHtml(door)}\n`, doorbar: personHtml(path), herotitle: frontTitleHtml(HERO_TITLE, { till: Boolean(door.till) }), heropaid: door.till ? `\n    ${justPaidHtml()}` : '', herosignedin: `\n    ${frontSideHtml(WATCH_WHILE.map((name) => ({ ...EXAMPLES.find((reel) => reel.name === name), title: escapeHtml(reelTitle(name)) })), { till: Boolean(door.till), picture })}`, justjoined: `\n    ${justJoinedHtml({ picture })}`, doorask: door.signUp ? askHtml(door, { picture }) : '', doorcost: costSays(door), doorreels: REELS_WITH_ACCOUNT, doorstayed: REELS_STAYED, ...(name === 'you' ? { youcards: youHtml(door, { reelie: spriteSvg(SPRITES.reelie.rows, { colours: SPRITES.reelie.colours, scale: 1 }) }) } : {}), ...(name === 'plans' ? { plans: plansHtml(door, { escape: escapeHtml }) } : {}) }
+    ? { door: ` data-door="${escapeHtml(door.sitekey)}"`, doorsignup: door.signUp ? 'on' : 'off', doorpanel: `${accountPanelHtml(door)}\n`, doorbar: personHtml(path), herotitle: frontTitleHtml(HERO_TITLE, { till: Boolean(door.till) }), heropaid: door.till ? `\n    ${justPaidHtml()}` : '', herosignedin: `\n    ${frontSideHtml(WATCH_WHILE.map((name) => ({ ...EXAMPLES.find((reel) => reel.name === name), title: escapeHtml(reelTitle(name)) })), { till: Boolean(door.till), picture })}`, justjoined: `\n    ${justJoinedHtml({ picture })}`, doorask: door.signUp ? askHtml(door) : '', doorcost: costSays(door), doorreels: REELS_WITH_ACCOUNT, doorstayed: REELS_STAYED, ...(name === 'you' ? { youcards: youHtml(door, { reelie: spriteSvg(SPRITES.reelie.rows, { colours: SPRITES.reelie.colours, scale: 1 }) }) } : {}), ...(name === 'plans' ? { plans: plansHtml(door, { escape: escapeHtml }) } : {}) }
     : { door: '', doorsignup: 'off', doorpanel: '', doorbar: '', herotitle: HERO_TITLE, heropaid: '', herosignedin: '', justjoined: '', doorask: '', doorcost: '', doorreels: '', doorstayed: '' };
   const links = { ...doorValues, ...(name === 'app' ? { homescreen: homeScreen(spriteSvg, banked), homefirst: APPS[FIRST][1], homesends: APPS[FIRST][2] } : {}), more: name === 'home' ? moreHtml(values) : '', onwall: onWall(), today: '', wall: name === 'examples' ? wallHtml({ lasts: values.lasts, besides: values.besides, free: doorOn?.signUp ? `<span class="asked-free promise-start">${NO_SIGN_UP_YET}</span>` : '<span class="asked-free">No sign-up</span>' }) : '', examples: '/#examples', url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelplayful: '', reelchecked: '', reelhelp: '', reelofficial: '', reelby: reelBy(end, values.reelid), posters: postersHtml(), letter: name === 'home' ? letterHtml() : '', voicekey: voiceKeyHtml(narrators, usual), voicepanel: values.here === 'on' ? voicePanelHtml(narrators, usual) : '', who: whoChoices(narrators), pressframe: escapeHtml(embedCode(baseUrl, 'pixel-reel', 'What is Pixel Reel?', '/watch/pixel-reel')), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), daft: body.includes('{{daft}}') ? daftHtml(values.cartoon ?? undefined) : '', ...lostValues(body), ...quiet, ...values };
   // "Want one of your own?" (under a reel, and in the theatre) leads to the form where the service makes reels itself,

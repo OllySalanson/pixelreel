@@ -206,7 +206,7 @@
       if (left?.more) root.dataset.more = 'yes';   // there is more to buy, and they pay for nothing (markLeft, door.js)
       if (left?.nomore) root.dataset.nomore = 'yes';   // or there is nothing more to buy, so nothing here offers it
       if (left?.late) root.dataset.unpaid = 'yes';   // their card did not pay: said in the place of how many are left
-      // nor has a device without an account any left until then (LAST): the page of a reel made here asks them to join beside it
+      // nor has a device without an account any left until then (LAST): the page of a reel made here says under its box what the next one asks of them
       if (root.dataset.account === 'out' && Number(localStorage.getItem('pixelreel-last')) > Date.now()) root.dataset.last = 'yes';
     } catch {
       // nothing kept: door.js says
@@ -349,6 +349,23 @@
   let relaid = false;
   new MutationObserver((changes = []) => { fit(); short(); relaid = changes.some(({ attributeName }) => ['data-font', 'data-size', 'data-space'].includes(attributeName)); if (relaid) keepsPlace(true); fitInOurs(); }).observe(root, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space', 'data-account', 'data-mine', 'data-more', 'data-left', 'data-make'] });
 
+  // In bigger letters a reel's keys stand two and two, or some of their words on two lines, once the player has measured them (pairKeys, player.js), and all that
+  // is under them went up or down by up to 64 pixels as it did, seconds in on a slow phone. They stand from the first as they stood the last time in these letters
+  // on a window this wide, on this kind of page (keepKeys there, 25 Dec 2026).
+  try {
+    const { at = '', as = '' } = JSON.parse(localStorage.getItem('pixelreel-keys')) ?? {}, { size, space, font } = root.dataset;
+    if (as && /^[a-z -]{1,40}$/.test(as) && at === [location.pathname.split('/')[1], globalThis.innerWidth, size, space, font].join(' ')) {
+      const keysRead = new MutationObserver(() => {
+        const keys = document.querySelector('.watch .reel-keys.at-first');
+        if (!keys) return;
+        keysRead.disconnect();
+        keys.className = `reel-keys ${as}`;
+      });
+      keysRead.observe(root, { childList: true, subtree: true });
+      addEventListener('DOMContentLoaded', () => keysRead.disconnect());
+    }
+  } catch { /* nothing kept, or nowhere to keep it */ }
+
   // A phone turned on its side went to the top of the page, on every page of the site (a real Android, 24 Dec 2026): Chrome keeps its place by whatever stands at
   // the top of the screen, which here is always the bar. So what is being read, under the bar, is remembered as the page comes to rest, and how far down it the
   // line at the bar's edge is; and it is put back there when the page is laid out to another width. A window made narrower keeps its place too.
@@ -420,7 +437,7 @@
   let kept = null, rests = null;
   const loadsAgain = () => document.querySelector('.reload a')?.focus();
   addEventListener('click', (e) => {
-    const key = e.target?.closest?.('button[data-choose], button[data-open], button[data-reel], button[data-reels], button[data-starter], #mynotes-file, #mynotes-turn, .mynotes-try-one, #munch-ask, #mynotes-make, .today-who, button[data-hear], button[data-accent]');
+    const key = e.target?.closest?.('button[data-choose], button[data-open], button[data-reel], button[data-reels], button[data-starter], #mynotes-file, #mynotes-turn, .mynotes-try-one, #munch-ask, #mynotes-make, .today-who, .first-who, button[data-hear], button[data-accent]');
     if (!key || key.pixelreel) return;
     if (lost || (key === kept && root.dataset.lost)) { loadsAgain(); return; }
     if (key === kept) return;

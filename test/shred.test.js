@@ -20,7 +20,7 @@ describe('the privacy page', () => {
     assert.match(all, /data-read-page/);
     assert.equal(all.match(/<h1/g).length, 1);
     assert.doesNotMatch(all, /\{\{/);
-    assert.match(words(markdownHtml(privacyDoor(door).nobody)), /the address and the list go at once\.[\s\S]* When you delete your account a little stays, under a code made from your address, so we know it if you come back: how many reels you made that day or month, how often you signed out, and when we last sent you a sign-in email\./, 'as the shelf says of an account, and /account/delete of the numbers');
+    assert.match(words(markdownHtml(privacyDoor(door).nobody)), /the address and the list go at once\. A spare copy of every account is made each day, in case something goes wrong, and goes after 14 days\. What you change or delete can be in one until then\.[\s\S]* When you delete your account a little stays, under a code made from your address, so we know it if you come back: how many reels you made that day or month, how often you signed out, and when we last sent you a sign-in email\./, 'as the shelf says of an account, and /account/delete of the numbers');
     // put in the middle of the list, it made what somebody paid read as staying, which goes; and with no accounts the page spoke of "your account if you have one" (25 Dec 2026)
     const paying = words(markdownHtml(privacyDoor({ ...door, till: { least: null } }).nobody));
     assert.ok(paying.indexOf('If you pay') < paying.indexOf('a little stays') && /If you paid, Stripe keeps its own record of it\./.test(paying), paying);
@@ -91,6 +91,15 @@ describe('the privacy page', () => {
       assert.match(said, /It also keeps your words/, name);
       assert.doesNotMatch(said, /nothing (?:that says|about) who you are/i, name);
     }
+  });
+
+  it('says wherever it says an account goes at once that our spare copies of it go within 14 days', () => {
+    // the database of accounts is copied once a day and each copy kept 14 days (docs/deploy.md, "Its spare copies"), so "at once" alone was no longer the whole of it
+    assert.match(words(page({ door })), /Close it, and they go at once\. Our spare copies go within 14 days\./, 'the shelf');
+    assert.match(words(sitePage('delete', AT, { door, values: { here: 'on' } })), /Our spare copies of your account go within 14 days\./, 'the page it is deleted on');
+    const { scenes } = JSON.parse(readFileSync(new URL('../reels/site-privacy-door/reel.json', import.meta.url), 'utf8'));
+    assert.match(scenes.map(({ say }) => say).join(' '), /The address goes at once, and our spare copies within fourteen days\./, 'the cartoon');
+    assert.doesNotMatch(words(page()), /spare copy of every account/, 'and no word of it where there are no accounts');
   });
 
   it('feeds the shredder in play only: nothing it does is sent or kept', () => {

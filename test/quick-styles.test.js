@@ -72,11 +72,9 @@ describe('a rule that looks inside something', () => {
       assert.ok(out.length > indent, `${start}: ${out.length} children`);
       return out;
     };
-    const box = childrenOf(notesHtml(false, { shown: true, door: true, waiting: true, ask: '\n  <div class="mynotes-ask" id="mynotes-ask"></div>' }), '<aside class="mynotes"', 7);
-    for (const kept of ['mynotes-wait', 'mynotes-ask']) {
-      const hidden = list(`.mynotes:has(> .${kept}) > :is(`);
-      for (const { tag, classes } of box) if (tag !== 'template') assert.equal(classes.some((one) => hidden.includes(one)), !classes.includes(kept), `beside ${kept}: ${tag}.${classes.join('.')}`);
-    }
+    const box = childrenOf(notesHtml(false, { shown: true, door: true, waiting: true, ask: '\n  <p class="mynotes-ask"></p>' }), '<aside class="mynotes"', 7);
+    const hidden = list('.mynotes:has(> .mynotes-wait) > :is(');
+    for (const { tag, classes } of box) if (tag !== 'template') assert.equal(classes.some((one) => hidden.includes(one)), !classes.includes('mynotes-wait'), `beside the wait: ${tag}.${classes.join('.')}`);
     const which = readFileSync(root('site/css/which.css'), 'utf8').split('.mynotes-wait:has(> .which:not(:empty)) > :is(')[1].split(')')[0].split(',').map((one) => one.trim().slice(1));
     for (const { tag, classes } of childrenOf(notesHtml(false, { waiting: true }), '<div class="mynotes-wait', 4)) if (tag !== 'link') assert.equal(classes.some((one) => which.includes(one)), !classes.includes('which'), `beside which one you are: ${tag}.${classes.join('.')}`);
     const foot = childrenOf(readFileSync(root('site/pages/reel.html'), 'utf8').replace(/<!--[\s\S]*?-->/g, '').replace(/\{\{[^}]*\}\}/g, ''), '<div class="watch-foot"', 6), under = list(':has(.mynotes-wait) > .watch-foot > :is(');

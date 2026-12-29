@@ -6,7 +6,7 @@
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DRAWN } from '../src/drawn.js';
-import { inOurLetters } from '../scripts/letters.mjs';
+import { inOurLetters, lettered } from '../scripts/letters.mjs';
 import { contrast, mixed, roomOf, writtenOn } from '../scripts/upright.mjs';
 import { SPRITES } from '../site/js/sprites.js';
 import { reelFromData } from '../src/format.js';
@@ -182,7 +182,7 @@ let banked = null;   // the bank, read once, for whoever has none to hand
  * its name lay over the top of that, and cut the butterfly's head off (25 Dec 2026).
  */
 export async function drawCard(raw, { seconds = null, bank = (banked ??= createBank()), things = null, whole = false, still = null } = {}) {
-  const { createCanvas, GlobalFonts } = await import('@napi-rs/canvas');
+  const { createCanvas: blank, GlobalFonts } = await import('@napi-rs/canvas'), createCanvas = lettered(blank);
   GlobalFonts.registerFromPath(join(ROOT, 'fonts', 'orange-kid.woff2'), 'Orange Kid');
   GlobalFonts.registerFromPath(join(ROOT, 'site', 'fonts', 'lexend.woff2'), 'Lexend');
   // a reel made here carries no images of its own (limits.mjs), so there is nothing to load or fetch

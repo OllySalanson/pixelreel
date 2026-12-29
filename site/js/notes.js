@@ -244,11 +244,8 @@ export function waitSide(words, on) {
     asked.hidden = !words;
     side.dataset.said = '';
   }
-  (side?.closest('.mynotes') ?? document.getElementById('mynotes'))?.setAttribute('aria-labelledby', on && side ? 'mynotes-wait-title' : sideTitle());
+  (side?.closest('.mynotes') ?? document.getElementById('mynotes'))?.setAttribute('aria-labelledby', on && side ? 'mynotes-wait-title' : 'mynotes-title');
 }
-
-/** Which of its headings the panel beside a reel is called by: the one that shows, the box's or the ask to join (askHtml, service/joining.mjs). */
-export const sideTitle = () => (document.getElementById('mynotes-ask')?.getClientRects().length ? 'mynotes-ask-title' : 'mynotes-title');
 
 /** Where what came back to the home page's box unmade waits, until that box has said so (cameBack). */
 const UNMADE = TAB_WORDS_AT.unmade;
@@ -368,11 +365,8 @@ export const failedSays = (error, { paused = false, kept = false, givenBack = fa
   if (paused && /^Sorry\b/.test(why)) return kept ? `${why} ${KEPT_SAYS}` : why;
   return `Sorry, this reel could not be made. ${why}${givenBack ? ` ${GIVEN_BACK_SAYS}` : ''}`.trim();
 };
-/**
- * What the box beside a reel still being made says when Enter is pressed in it: Make it is out of sight until the reel can
- * be followed (site.css), and Enter pressed nothing, saying nothing (whole-jobs bug hunt, 12 Dec 2026, Sam). Its words stay.
- */
-export const WAIT_SAYS = 'This reel is still being made. Ask once it is done.';
+/** What the box beside a reel says where Make it is pressed before the reel's last line is there: it can be played by then, so only its end is still being made. Its words stay. */
+export const WAIT_SAYS = 'The end of this reel is still being made. Press again in a moment.';
 
 /** Where a page with no things to try sends the visitor for the reels that are ready: the home page's box, offering them (startMaking). */
 export const READY_HREF = '/#ready';
@@ -616,12 +610,13 @@ export function fileBack(tab, id) {
  * in the box, or none: what is typed is kept only in its own tab, so this is how that one has them. Every other tab hears that they are
  * in as well, often first: one with an empty box took this and made nothing, so they came back to their question and silence, and
  * one with the same question would make the reel where nobody was looking (24 Dec 2026).
+ * True if it is kept, for the panel to say so (KEPT_SAYS, door.js).
  */
 export function keepWanted(storage, id, { file = false, notes = [], more = null, own = null, now = Date.now() } = {}) {
   dropWanted(storage);
   const tab = tabWord(own);
-  if (!tab) return;   // a browser that keeps nothing for a tab: they press Make it again
-  try { storage.setItem(WANTED, JSON.stringify({ id, at: now, file, notes, tab, ...(more ? { more } : {}) })); } catch { /* and so they do here */ }
+  if (!tab) return false;   // a browser that keeps nothing for a tab: they press Make it again
+  try { storage.setItem(WANTED, JSON.stringify({ id, at: now, file, notes, tab, ...(more ? { more } : {}) })); return true; } catch { return false; }   // and so they do here
 }
 
 /** What waited, { notes, more }, or null where it is not this tab's to make. */
@@ -1001,7 +996,6 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   addEventListener('pixelreel-account', (e) => {
     if (e.detail?.elsewhere) sayIn(says, ELSEWHERE_SAYS.box);
     if (!e.detail?.signedIn) return;
-    if (panel.getAttribute('aria-labelledby') === 'mynotes-ask-title') panel.setAttribute('aria-labelledby', 'mynotes-title');   // the box is there again
     if ([...Object.values(SIGN_UP_SAYS), ELSEWHERE_SAYS.box].includes(saidIn(says))) says.textContent = '';
     // and where Make it was what sent them to sign in, their reel is made now, with no second press (WANTED)
     const wanted = busy ? null : takeWanted(storage, id, { file: Boolean(clipped), notes: given(), own: tab, here: e.detail.here });
@@ -1046,7 +1040,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   const tell = (words) => { sayIn(says, words); sayAside(); sightOf(); };
   /** Where the bar over the page ends, from the top of the screen: on a phone on its side it goes up with the page. */
   const barFoot = () => Math.max(0, document.querySelector('.top')?.getBoundingClientRect().bottom ?? 0);
-  let followable = false, busy = false, went = null;   // and the reel last asked for here, for a page kept whole for Back
+  // beside a reel drawn as made, from the first moment: who somebody is may be known before the reel has come, and what they signed in to have made was refused as asked too soon, and dropped (25 Dec 2026)
+  let followable = document.getElementById('watch')?.dataset.state === 'ready', busy = false, went = null;   // and the reel last asked for here, for a page kept whole for Back
   let clipping = Promise.resolve();   // a photo or PDF that is still being looked at, or blacked out (rubOut): the reel waits for it
   let halts = 0;   // how many times what was given could not go in, or not all of it, and the box said so
   /** Once nothing is, whatever was begun meanwhile. */
@@ -1204,8 +1199,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     else if (!there && saidIn(says) === MADE_SAYS) says.textContent = '';
     // With nothing to make a reel from yet, the button is not gold, but it can still be pressed: that
     // puts the cursor in the line, which is what is wanted next.
-    make.disabled = busy || !followable;
-    panel.classList.toggle('is-followable', followable);   // beside a reel still being made, site.css keeps Make it out of sight until it is
+    make.disabled = busy;   // beside a reel still being made it is there too, and says why it waits: with no key in it, five strangers of five took the box for broken (25 Dec 2026)
     for (const key of list.querySelectorAll?.('.mynotes-pen') ?? []) key.disabled = busy;   // too late for it: the X beside it stops one being sent
     for (const key of list.querySelectorAll?.('.is-link .mynotes-x') ?? []) key.disabled = busy;   // a link has gone already: "Link removed.", and its reel came all the same (25 Dec 2026)
     make.setAttribute('aria-disabled', String(!canMake({ link: Boolean(link), clipped: Boolean(clipped), words: words && !refused && saysSomething(box.value) }) || (paused && !(trying && picked())) || lacksFile()));
@@ -1506,8 +1500,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     if (goesOn(e, box.value.slice(0, box.selectionStart))) return;   // the box's own new line
     e.preventDefault();
     if (!makesReel(e, { inBox: true })) return;   // not again for a key held down
-    if (!followable) sayIn(says, WAIT_SAYS);   // Make it is not there yet, so pressing it would do nothing
-    else pressWithKeys();
+    pressWithKeys();
   });
 
   // Said aloud: the words are written into the line as they are heard, until the microphone is
@@ -1853,8 +1846,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       const covered = err.signUp && (!kind || kind === 'unsure' || pressedOver === box.value);
       pressedOver = box.value;
       if (covered && door) {
-        if (!unkept() && notes.join('\n') === given().join('\n')) keepWanted(storage, id, { file: Boolean(clip), notes, more: follows?.id, own: tab });   // not a page shared from a phone, with something else in the box
-        door.signUp(err.message, { from: make });
+        const waits = !unkept() && notes.join('\n') === given().join('\n') && keepWanted(storage, id, { file: Boolean(clip), notes, more: follows?.id, own: tab });   // not a page shared from a phone, with something else in the box
+        door.signUp(err.message, { from: make, kept: waits && !clip });   // a file too big to wait in the tab is not kept (keepFileAway)
       }
       settle();
       sayAside();
@@ -1910,6 +1903,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       return;
     }
     offering = true;
+    trying.dataset.turned = '';   // they are what is offered now, and not the day's question, which stands in their place on a phone
     offerOnly(ready);
     says.textContent = line;
     sayAside();
@@ -1934,6 +1928,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   }
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (!followable) { stopListening(); tell(WAIT_SAYS); return; }   // the reel it would follow is still being made; what is written stays, with what was being said
     const how = pressedBy, before = halts;
     await clippedOn();
     if (busy) return;   // pressed twice while it waited: one reel, not two
@@ -2099,7 +2094,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   }
   // Ctrl and Enter (a Mac's Command and Enter) is Make it, from anywhere on the page that takes no keys itself
   document.addEventListener('keydown', (e) => {
-    if (e.defaultPrevented || !makesReel(e) || !usable() || make.disabled || takesKeys(e.target)) return;
+    if (e.defaultPrevented || !makesReel(e) || !usable() || make.disabled || !followable || takesKeys(e.target)) return;
     e.preventDefault();
     pressWithKeys();
   });
@@ -2127,7 +2122,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // and the pictures of the next few are fetched, before the arrow round brings them up: out of sight, none is until it is asked for (site.css)
   const nextFilms = () => {
     const items = [...trying.querySelectorAll('.mynotes-try-list > li')], seen = items.filter(inSight).length;
-    for (const li of items.slice(seen, seen * 2)) li.querySelector?.('.film > img')?.setAttribute('loading', 'eager');
+    for (const li of items.slice(seen, seen * 2 || 2)) li.querySelector?.('.film > img')?.setAttribute('loading', 'eager');
   };
   for (const near of ['pointerenter', 'touchstart', 'focusin']) turn?.addEventListener(near, nextFilms, { passive: true });
   for (const one of tries) {
@@ -2201,8 +2196,12 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     const list = trying.querySelector('.mynotes-try-list'), items = [...list.children];
     const shown = () => [...list.children].filter(inSight);
     const wordsIn = (some) => some.map((li) => asks(li.firstElementChild));
-    rememberPassed(storage, wordsIn(shown()), wordsIn(items));   // and it goes on from here at the next visit (boot.js)
-    list.append(...othersFirst(items, shown()));
+    const guess = trying.querySelector('.first-guess');
+    if (guess && inSight(guess)) trying.dataset.turned = '';   // the day's question stands in their place on a phone (today.mjs), and goes first: none of them has been on the screen yet
+    else {
+      rememberPassed(storage, wordsIn(shown()), wordsIn(items));   // and it goes on from here at the next visit (boot.js)
+      list.append(...othersFirst(items, shown()));
+    }
     if (turnSays) turnSays.textContent = wordsIn(shown()).join(' ');
     nextFilms();
     if (!calm()) {
@@ -2366,7 +2365,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   return {
     ready() {
       followable = true;
-      if (saidIn(says) === WAIT_SAYS) says.textContent = '';   // Make it is there now, which is what it waited for
+      if (saidIn(says) === WAIT_SAYS) says.textContent = '';   // Make it makes one now, which is what it waited for
       settle();
     },
     /** Says `line` in the box and offers the reels that are ready instead (offerReady). */

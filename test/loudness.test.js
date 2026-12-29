@@ -2,12 +2,13 @@
 import { after, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { levelled, LOUD, loudnessOf } from '../scripts/loudness.mjs';
-import { clipFile, main as record } from '../scripts/voices.mjs';
+import { speechIn } from '../scripts/heard.mjs';
+import { audioSeconds, clipFile, main as record } from '../scripts/voices.mjs';
 import { staticFile } from '../service/static.mjs';
 
 const ffmpeg = spawnSync('ffmpeg', ['-version']).status === 0 ? 'ffmpeg' : null;
@@ -32,6 +33,14 @@ describe('how loud a recording is', { skip: !ffmpeg && 'needs ffmpeg' }, () => {
     assert.equal(levelled(LOUD + 0.6), null);
     assert.equal(levelled(await loudnessOf(ffmpeg, make('nothing.wav', 'anullsrc=r=16000:cl=mono', ['-t', '1']))), null);
     assert.equal(levelled(await loudnessOf(ffmpeg, join(dir, 'missing.wav'))), null);
+  });
+  it('is waited for only so long, and half of it is never taken for the whole', { skip: process.platform === 'win32' && 'its stand-in is a shell script' }, async () => {
+    const stuck = join(dir, 'stuck');   // an ffmpeg that gives half a second of sound and says no more
+    writeFileSync(stuck, `#!/bin/sh\n"${ffmpeg}" -v error -f lavfi -i sine=frequency=300:duration=0.5 -ar 8000 -f s16le -\nexec sleep 30\n`);
+    chmodSync(stuck, 0o755);
+    const began = Date.now(), [loud, speech, read] = await Promise.all([loudnessOf(stuck, 'a.wav', 1500), speechIn(stuck, 'a.wav', 1500), audioSeconds(stuck, 'a.wav', 1500).catch((err) => err.message)]);
+    assert.deepEqual([loud, speech, read], [null, null, 'ffmpeg could not read a.wav: it did not end by itself']);
+    assert.ok(Date.now() - began < 20_000);
   });
   it('is brought to the rest where it was recorded before, not read again, and only once the new lines are read', async () => {
     const reel = join(dir, 'reel'), audio = join(reel, 'audio'), peter = { engine: 'pocket', voice: 'peter_yearsley' }, before = clipFile('One.', peter, null);

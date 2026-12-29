@@ -27,9 +27,9 @@ export function saysWhen(wall, at = {}) {
   if (words && /^from (?!midnight)/.test(comes)) words.textContent = `Come back ${comes}.`;
 }
 
-/** Wakes the three of `wall`, the list they stand in. Gives `press`, which says who did it once somebody has pressed the one at `at`. */
-export function startToday(wall, { storage = tabStorage(), wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); }) } = {}) {
-  const { day } = wall.dataset, stage = wall.querySelector('.today-now'), three = [...stage.querySelectorAll('.today-who')], says = stage.querySelector('#today-says'), why = stage.querySelector('.asked-why'), did = three.findIndex((one) => 'did' in one.dataset);
+/** Wakes the three of `wall`, the list they stand in, or of the small one under the box on a phone. Gives `press`, which says who did it once somebody has pressed the one at `at`, and tells `tells` which. */
+export function startToday(wall, { storage = tabStorage(), tells = null, wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); }) } = {}) {
+  const { day } = wall.dataset, stage = wall.querySelector('.today-now, .first-now'), three = [...stage.querySelectorAll('.today-who, .first-who')], says = stage.querySelector('[role="status"]'), why = stage.querySelector('.asked-why, .first-why'), did = three.findIndex((one) => 'did' in one.dataset);
   let pressed = false;
   const lamp = (at) => { stage.dataset.lamp = ''; three.forEach((one, i) => one.classList.toggle('is-lit', i === at)); };
   const press = async (at, { again = false } = {}) => {
@@ -38,7 +38,7 @@ export function startToday(wall, { storage = tabStorage(), wait = (ms) => new Pr
     const held = stage.contains(document.activeElement);
     if (again || calm()) stage.dataset.still = '';
     for (const one of three) one.disabled = true;
-    if (!again) { try { storage?.setItem(TODAY, `${day} ${at}`); } catch { /* it is asked again */ } }
+    if (!again) { try { storage?.setItem(TODAY, `${day} ${at}`); } catch { /* it is asked again */ } tells?.(at); }
     if (!('still' in stage.dataset)) for (let i = 0; i < three.length; i++) { lamp(i); await wait(SWEEP_MS); }
     lamp(did);
     // the key that had the keyboard is gone; and where they have moved it on themselves meanwhile, it stays there
@@ -46,6 +46,14 @@ export function startToday(wall, { storage = tabStorage(), wait = (ms) => new Pr
     if (moves) says.removeAttribute('role');   // the key it goes to is described by the same words, which a screen reader would say twice
     says.textContent = `${three[at].dataset.says} ${why.dataset.it}`;
     stage.dataset.said = String(at);
+    // under the box it comes in the place of one that neither did it nor was pressed, and the one pressed is crossed out
+    if ('gives' in stage.dataset) {
+      const gives = three[[2, 1, 0].find((i) => i !== at && i !== did)];
+      three[at].dataset.picked = '';
+      gives.hidden = true;
+      gives.before(why);
+      why.hidden = false;
+    }
     if (moves) why.focus({ preventScroll: true });
   };
   three.forEach((one, i) => one.addEventListener('click', () => press(i)));
@@ -55,6 +63,35 @@ export function startToday(wall, { storage = tabStorage(), wait = (ms) => new Pr
   if (kept?.[0] === day && three[kept[1]]) press(Number(kept[1]), { again: true });
   for (const one of three) wakes(one);
   return { press };
+}
+
+/** Wakes the wall's three, and the same three under the box where the page has them (`first`): a guess at either is a guess at both, as the arrow round may bring the other up. */
+export function startBoth(wall, first, more = {}) {
+  const both = [wall, ...first ? [first] : []].map((one, i) => startToday(one, { ...more, tells: (at) => both[1 - i]?.press(at, { again: true }) }));
+  return both;
+}
+
+/** On the screen, and not only on the page. */
+const isSeen = (one) => one.getClientRects().length > 0 && getComputedStyle(one).visibility === 'visible';
+
+/**
+ * The wall's three are out of the way for as long as the same three are to be seen under the box (`first`), and back whenever they are not: with something in the box, the arrow round
+ * pressed, a wider window, smaller letters, or a browser that cannot lay them out there. Two rules of one width each said it wrongly in the letters of Easier reading (25 Dec 2026).
+ * Never away from whoever is looking at it, as this comes late on a slow line and it went from under a finger; and whoever is further down keeps their place as it comes or goes.
+ */
+export function oneOfTwo(wall, first, { seen = isSeen } = {}) {
+  const look = () => {
+    const goes = seen(first), { top, bottom } = wall.getBoundingClientRect(), under = wall.nextElementSibling;
+    if (goes === wall.hidden || (goes && bottom > 0 && top < innerHeight)) return;
+    const was = under.getBoundingClientRect().top;
+    wall.hidden = goes;
+    if (was < innerHeight) scrollBy({ top: under.getBoundingClientRect().top - was, behavior: 'instant' });
+  };
+  const trying = first.parentElement, watch = new MutationObserver(look);
+  new ResizeObserver(() => requestAnimationFrame(look)).observe(first);   // in the next frame: at once, Safari said its own watch went round in a ring
+  watch.observe(trying, { attributes: true, attributeFilter: ['hidden', 'data-turned'] });
+  watch.observe(trying.parentElement, { attributes: true, attributeFilter: ['hidden', 'data-closed'] });
+  look();
 }
 
 /**
@@ -84,21 +121,27 @@ export function keepsToday(wall, { storage = tabStorage(), now = Date.now, again
  * The day's own three put in the place of `wall`'s, from the page asked for again: the front page is not loaded afresh, as somebody may have a letter in its box. The day's own question is not
  * on the wall under it, where another stands for it: that one goes with it, or on some days the new question stood twice.
  */
-export async function freshToday(wall, { ask = (url) => fetch(url, { cache: 'no-cache' }), read = (html) => new DOMParser().parseFromString(html, 'text/html') } = {}) {
-  const res = await ask('/').catch(() => null), now = res?.ok ? read(await res.text()).querySelector('.asked-wall.today') : null;
+export async function freshToday(wall, { ask = (url) => fetch(url, { cache: 'no-cache' }), read = (html) => new DOMParser().parseFromString(html, 'text/html'), first = document.querySelector('.first-guess') } = {}) {
+  const res = await ask('/').catch(() => null), page = res?.ok ? read(await res.text()) : null, now = page?.querySelector('.asked-wall.today') ?? null, small = page?.querySelector('.first-guess');
   if (!now || now.dataset.day === wall.dataset.day) return false;
   const under = [...now.nextElementSibling?.children ?? []], asked = (li) => li.querySelector('[data-asked]')?.dataset.asked;
   [...wall.nextElementSibling?.children ?? []].forEach((li, i) => { if (under[i] && asked(li) !== asked(under[i])) li.replaceWith(under[i]); });
   wall.replaceChildren(...now.children);
   wall.dataset.day = now.dataset.day;
-  startToday(wall);
+  if (first && small) {
+    first.replaceChildren(...small.children);
+    first.dataset.day = small.dataset.day;
+  }
+  startBoth(wall, small ? first : null);
   saysWhen(wall);
   return true;
 }
 
 const wall = globalThis.document?.querySelector('.asked-wall.today');
 if (wall) {
-  startToday(wall);
+  const first = document.querySelector('.first-guess');
+  startBoth(wall, first);
+  if (first) oneOfTwo(wall, first);
   saysWhen(wall);
   // the front page is not loaded again, so when it last asked is kept for as long as it is open: in the tab's own place it was the examples page's too, and a browser that keeps nothing never asked
   const asks = new Map();

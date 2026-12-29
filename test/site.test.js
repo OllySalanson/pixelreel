@@ -18,7 +18,7 @@ import { DRAW_S, drawersOf, Easel, FLY_S, framesOf, HOLD_S, paintMaking, rowOf, 
 import { askFor } from '../site/js/maker.js';
 import { leadsHere, lineUnderHead, lineUpRows } from '../site/js/menu.js';
 import { RESTS_MS as KEY_RESTS_MS, sameAgain, startOnePress } from '../site/js/onepress.js';
-import { markNear, addTalker, fitEnd, hushUnseen, isQuiet, keyAsks, nowPlaying, onItsSide, PRESSED, PULSE_MS, pulseFor, ReelPlayer, RESTS_MS, secondOfTwo, SWIPE_MS, SWIPE_PX, swipeAsks, widestTime } from '../site/js/player.js';
+import { markNear, addTalker, fitEnd, hushUnseen, isQuiet, keepKeys, KEYS_STOOD, keyAsks, nowPlaying, onItsSide, PRESSED, PULSE_MS, pulseFor, ReelPlayer, RESTS_MS, secondOfTwo, SWIPE_MS, SWIPE_PX, swipeAsks, widestTime } from '../site/js/player.js';
 import { Player } from '../src/player.js';
 import { PACES, pacedClock, rateOf } from '../site/js/pace.js';
 import { canRecord } from '../site/js/hearing.js';
@@ -991,7 +991,7 @@ describe('making a reel starts on the home page', () => {
     // it is offered first to send it, then another, as the site flow report's Direction A has it (12 Dec 2026)
     const html = readFileSync(root('site/pages/reel.html'), 'utf8'), watch = readFileSync(root('site/js/watch.js'), 'utf8');
     const end = /<div class="reel-end" hidden>([\s\S]*?)\n {6}<\/div>/.exec(html)[1];
-    assert.match(end, /<div class="reel-end-do">\s*(?:<!--[\s\S]*?-->\s*)?<button class="btn btn-gold" type="button" data-send-it data-send="\{\{reeltitle\}\}">Send it<\/button>\s*<a class="btn btn-paper" href="\/#make" data-another>Make another<\/a>\s*(?:<!--[\s\S]*?-->\s*)?<button class="btn btn-paper btn-two" type="button" data-cast-watch hidden>[\s\S]*?<\/button>\s*(?:<!--[\s\S]*?-->\s*)?<a class="btn btn-gold" href="\{\{ownhref\}\}" data-own>\{\{ownnow\}\}<\/a>\s*<\/div>/, 'side by side, the first gold');
+    assert.match(end, /<div class="reel-end-do">\s*(?:<!--[\s\S]*?-->\s*)?<button class="btn btn-gold" type="button" data-send-it data-send="\{\{reeltitle\}\}">\{\{sendsays\}\}<\/button>\s*<a class="btn btn-paper" href="\/#make" data-another>Make another<\/a>\s*(?:<!--[\s\S]*?-->\s*)?<button class="btn btn-paper btn-two" type="button" data-cast-watch hidden>[\s\S]*?<\/button>\s*(?:<!--[\s\S]*?-->\s*)?<a class="btn btn-gold" href="\{\{ownhref\}\}" data-own>\{\{ownnow\}\}<\/a>\s*<\/div>/, 'side by side, the first gold');
     assert.match(end, /<\/div>\s*<p class="reel-end-says" id="watch-next-says" role="status" hidden>[^<]*<\/p>\s*<button class="btn btn-paper" type="button" data-again>Play again<\/button>$/, 'Play again under them, and under what is free, said with the questions to tap (test/next.test.js): Send it says what it did in its panel (sendit.js)');
     assert.match(watch, /const maker = Boolean\(madeHere\(mine, id\)\);\n {2}if \(maker\) document\.getElementById\('own'\)\?\.setAttribute\('hidden', ''\);\n {2}for \(const offer of holder\.querySelectorAll\(maker \? '\.reel-end \[data-own\]' : '\.reel-end :is\(\[data-send\], \[data-another\], \[data-cast-watch\], #cast\)'\)\) offer\.remove\(\);/, 'one or the other, never both');
     const css = readFileSync(root('site/css/site.css'), 'utf8');
@@ -1380,7 +1380,7 @@ describe('waiting for a reel that is being made', () => {
     assert.deepEqual(steady([[7, 0], [9, 2], [9, 4], [5, 5]]), [7, 5, 3, 2], 'Owen: 7, then the service said 9');
     assert.deepEqual(steady([[4, 0], [undefined, 2], [5, 4], [undefined, 6], [3, 8]]), [4, 2, 0, 0, 0], 'Kayla: a few seconds, then none, then a few again');
     assert.deepEqual(steady([[undefined, 0], [0, 2], [25, 4], [12, 6], [12, 8]]), [0, 0, 25, 12, 10], 'none until the service says, and a sooner guess taken');
-    assert.match(said2, /const steady = steadyReady\(readyIn, play\.readyIn, Date\.now\(\)\);\n\s+readyIn = steady\.kept;\n\s+const wait = waitingFor\(\{ \.\.\.play, readyIn: steady\.readyIn \}, 0, draws\.length\);/, 'what the page says');
+    assert.match(said2, /const steady = steadyReady\(readyIn, play\.readyIn, Date\.now\(\)\);\n\s+readyIn = steady\.kept;\n\s+const wait = waitingFor\(\{ \.\.\.now, readyIn: steady\.readyIn \}, 0, draws\.length\);/, 'what the page says');
     assert.match(said2, /if \(plain !== text && ownHeight\(words\) > Math\.max\(0, \.\.\.\[\.\.\.words\.parentElement\.children\]\.filter\(\(p\) => p !== words && !p\.hasAttribute\('data-hush'\)\)\.map\(ownHeight\)\) \+ 0\.5\) show\(plain\);/);
     assert.ok(told.every((words) => words.length <= 61 && words.length < ROOM.length), told.join(', '));
     const page = (state, who) => sitePage('reel', 'https://reels.example', { values: { reelid: 'abc', reelstate: state, reeltitle: 'Your reel', reelwho: who, here: 'on', mic: 'off' } });
@@ -1458,7 +1458,7 @@ describe('waiting for a reel that is being made', () => {
     assert.doesNotMatch(readyWords(false), /\byour\b/i);
     assert.ok(READY_SENT.length <= READY.length, 'no longer than the words the wait keeps room for');
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
-    assert.match(watch, /const maker = [^\n]+\n[\s\S]*?const readySaid = readyWords\(maker\);/, 'chosen by whether this browser made it');
+    assert.match(watch, /const maker = [^\n]+\n[\s\S]*?let readySaid = readyWords\(maker\);/, 'chosen by whether this browser made it');
   });
 
   it('opens as its script will leave it: no flash of Play before the wait, nor of the wait before Play', () => {
@@ -1693,7 +1693,7 @@ describe('waiting for a reel that is being made', () => {
     assert.equal(waitingFor({ state: 'writing' }, 0, 1).words, 'Writing\u00a0it: one\u00a0scene so far.');
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
     assert.match(watch, /const wait = waitingFor\(now, \(at - born\) \/ 1000, draws\.length\);/);
-    assert.match(watch, /const wait = waitingFor\(\{ \.\.\.play, readyIn: steady\.readyIn \}, 0, draws\.length\);\n {6}if \(stop\?\.hidden === false && stopSays\) say\(stopSays\);\n {6}else say\(wait\.words, wait\.plain, wait\.sign\);/);
+    assert.match(watch, /const wait = waitingFor\(\{ \.\.\.now, readyIn: steady\.readyIn \}, 0, draws\.length\);\n {6}if \(stop\?\.hidden === false && stopSays\) say\(stopSays\);\n {6}else say\(wait\.words, wait\.plain, wait\.sign\);/);
     assert.deepEqual(waitingFor({ state: 'queued', ahead: 0 }), { sign: 'WRITTEN', words: 'It is written. Pixel\u00a0Reel adds the\u00a0voice next.', part: 0.5 });
     assert.equal(waitingFor({ state: 'queued', ahead: 1 }).words, 'It is written. One\u00a0reel gets its voice first.');
     assert.equal(waitingFor({ state: 'queued', ahead: 3 }).words, 'It is written. 3\u00a0reels get their voice first.');
@@ -1942,7 +1942,7 @@ describe('passing a reel on', () => {
     // said, Now paste the link moved Too much to take in? and the small print 35 pixels down on a computer (round 75, Jo); Send
     // it says what it did in its panel, so the room is Save's, as tall as the longest it says (KEPT_HERE_SAYS, kept.js)
     const reel = readFileSync(root('site/pages/reel.html'), 'utf8'), css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(reel, /<button class="btn btn-gold" type="button" data-send-it data-send="\{\{reeltitle\}\}"\{\{sendshown\}\}>Send it<\/button>/);
+    assert.match(reel, /<button class="btn btn-gold" type="button" data-send-it data-send="\{\{reeltitle\}\}"\{\{sendshown\}\}>\{\{sendsays\}\}<\/button>/);
     assert.match(reel, /<div class="foot-says" data-room="\{\{keeproom\}\}">\s*<p class="watch-sent" id="watch-keep-says" role="status"><\/p>\s*<\/div>/);
     assert.equal(KEPT_HERE_SAYS, 'Saved. It plays here with no internet.', 'the room, as the service writes it');
     assert.match(html.reel, /data-room="Saved\. It plays here with no internet\."/);
@@ -2809,7 +2809,7 @@ describe('the player\'s four buttons', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8'), code = readFileSync(root('site/js/player.js'), 'utf8');
     assert.doesNotMatch(css, /specimen-keys/);
     assert.doesNotMatch(code + readFileSync(root('site/js/main.js'), 'utf8'), /startDrawnKeys/);
-    assert.match(code, /pairKeys\(\) \{ if \(this\.keys\) pairKeys\(this\.keys\); \}/, 'a real player pairs its own');
+    assert.match(code, /pairKeys\(\) \{\n {4}if \(!this\.keys\) return;\n {4}pairKeys\(this\.keys\);/, 'a real player pairs its own');
     assert.match(playerHtml('gas-meter'), /<span class="on"><svg[^>]*>.*?<\/svg>Turn <span>sound off<\/span><\/span>/, 'what a real player\'s sound key says while the sound is on');
   });
 
@@ -2847,6 +2847,28 @@ describe('the player\'s four buttons', () => {
     keys.classes.add('at-first');
     assert.equal(pair(keys), 'one row, or as they will');
     assert.ok(!keys.classes.has('at-first'));
+  });
+
+  it('stand from the first as they stood the last time, in the reader\'s own bigger letters on a window as wide', () => {
+    // at a reel's page in the biggest letters all under the keys went up or down by 24 to 64 pixels as the player measured them (25 Dec 2026)
+    const kept = new Map(), device = { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, value) };
+    const stood = (...as) => ({ classList: { contains: (one) => as.includes(one) } });
+    keepKeys(stood('paired', 'wordy', 'at-first'), { dataset: { size: '3', space: '3', font: 'opendyslexic' } }, 390, '/r/abc', device);
+    assert.deepEqual(JSON.parse(kept.get(KEYS_STOOD)), { at: 'r 390 3 3 opendyslexic', as: 'paired wordy' });
+    keepKeys(stood('stacked'), { dataset: {} }, 390, '/r/abc', device);
+    assert.equal(JSON.parse(kept.get(KEYS_STOOD)).as, 'paired wordy', 'in the usual letters the styles have them right already');
+    keepKeys(stood('paired'), { dataset: { size: '3' } }, 390, '/r/abc', { getItem() { throw new Error('none'); } });
+    const code = readFileSync(root('site/js/boot.js'), 'utf8'), from = code.indexOf("  try {\n    const { at = '', as = '' }"), part = code.slice(from, code.indexOf('\n\n', from));
+    const first = (dataset, width, keep = kept.get(KEYS_STOOD), pathname = '/r/another') => {
+      const keys = { className: 'reel-keys at-first' }, seen = [];
+      runInNewContext(part, { root: { dataset }, innerWidth: width, location: { pathname }, localStorage: { getItem: () => keep }, addEventListener() {}, document: { querySelector: (what) => (assert.equal(what, '.watch .reel-keys.at-first'), keys) }, MutationObserver: class { constructor(run) { seen.push(run); } observe() {} disconnect() {} } });
+      for (const run of seen) run();
+      return keys.className;
+    };
+    const biggest = { size: '3', space: '3', font: 'opendyslexic' };
+    assert.equal(first(biggest, 390), 'reel-keys paired wordy');
+    assert.equal(first(biggest, 390, undefined, '/watch/the-big-bang'), 'reel-keys at-first', 'where it may have more room, or less');
+    for (const [dataset, width, keep] of [[biggest, 844], [{ size: '3' }, 390], [{}, 390], [biggest, 390, null], [biggest, 390, 'not json'], [biggest, 390, '{"at":"r 390 3 3 opendyslexic","as":"\\"><script>"}']]) assert.equal(first(dataset, width, keep), 'reel-keys at-first', JSON.stringify([dataset, width, keep]));
   });
 
   it('take two lines in a pair where a button\'s words will not fit on one, rather than fall to three uneven rows (Sound off in the biggest OpenDyslexic, spaced widest, at 320)', () => {
@@ -3576,6 +3598,21 @@ describe('who reads', () => {
     assert.equal(askFor('my gas bill', 'Anna', null), 'Make me a pixel reel, read by Anna, about this: my gas bill');
   });
 
+  it('says why Peter reads it to whoever chose a voice that could not be had, and to nobody else', () => {
+    // nothing said it: the reel played in another voice than the one asked for (25 Dec 2026)
+    const at = (more) => waitingFor({ state: 'recording', recorded: 2, lines: 6, stoodFor: 'Harper', ...more });
+    assert.equal(at().words, 'Harper could not read it, so Peter does: scene 3 of 6.');
+    assert.equal(at().plain, 'Harper could not read it, so Peter does.', 'and without the count where that would take a line more');
+    assert.equal(at({ readyIn: 3 }).words, 'Harper could not read it, so Peter does: ready in a few seconds.');
+    assert.equal(at({ lines: undefined }).words, 'Harper could not read it, so Peter does. Not long now.');
+    assert.equal(readyWords(true, 'Harper'), 'Your reel is ready. Harper could not read it, so Peter does.');
+    assert.equal(readyWords(false, 'Harper'), READY_SENT, 'whoever is sent it never chose');
+    const watch = readFileSync(root('site/js/watch.js'), 'utf8');
+    assert.match(watch, /const chosenLost = \(play\) => \(maker && play\.stoodFor && readNarrator\(deviceStorage\(\)\) === play\.stoodFor\.toLowerCase\(\) \? play\.stoodFor : null\);/, 'nor is whoever chose nobody, though the usual voice failed');
+    assert.match(watch, /readySaid = readyWords\(maker, chosenLost\(play\)\);/);
+    assert.match(watch, /now = \{ \.\.\.play, stoodFor: chosenLost\(play\) \};/);
+  });
+
   it('names whose voice is being added while a reel is recorded, a voice chosen by name', () => {
     assert.equal(waitingFor({ state: 'recording', recorded: 2, lines: 6, narrator: 'Anna' }).words, 'Pixel\u00a0Reel is adding Anna’s voice: scene 3 of 6. Not long now.');
     assert.equal(waitingFor({ state: 'recording', recorded: 11, lines: 12, narrator: 'Charles' }).words, 'Pixel\u00a0Reel is adding Charles’s voice: scene 12 of 12.', '"Not long now." only where the room kept for a scene\'s words has it');
@@ -3803,7 +3840,7 @@ describe('before the page is drawn', () => {
     assert.equal(at({ left: kept(2, later), at: '/you' }).paying, undefined);
   });
 
-  it('has somebody asked to join, beside a reel of theirs, once their last without an account is made', () => {
+  it('knows, beside a reel of theirs, once their last without an account is made', () => {
     const at = (more) => boot({ door: 'k', account: 'out', ...more }).page.html.dataset.last;
     assert.equal(at({ last: String(Date.now() + 60_000) }), 'yes');
     assert.equal(at({ last: String(Date.now() - 1) }), undefined, 'more have come since');
@@ -5418,7 +5455,7 @@ describe('the box', () => {
     // the arrow round shows the next ones, takes a ticked one out of the box as it goes out of sight, and asks the service nothing (12 Dec 2026)
     const turned = /\n {2}if \(turn\) hears\(turn, \(\) => \{[\s\S]*?\n {2}\}\);/.exec(notes)?.[0] ?? '';
     assert.match(turned, /if \(busy \|\| trying\.hidden\) return;\s*if \(picked\(\)\) \{\s*\(\{ link, words: box\.value, clipped \} = aside \?\? \{ link: null, words: '', clipped: null \}\);\s*aside = null;/);
-    assert.match(turned, /list\.append\(\.\.\.othersFirst\(items, shown\(\)\)\);\s*if \(turnSays\) turnSays\.textContent = /);
+    assert.match(turned, /list\.append\(\.\.\.othersFirst\(items, shown\(\)\)\);\s*\}\s*if \(turnSays\) turnSays\.textContent = /);
     assert.match(turned, /if \(!calm\(\)\) \{\s*turn\.querySelector\('\.ico path'\)\?\.animate\?\.\([^\n]*\s*shown\(\)\.forEach\([^\n]*--box-fresh[^\n]*\s*[^\n]*\s*\}\n/, 'it goes round once and the new ones come up lit, unless the page is to be still');
     // a list that could scroll had a sideways scrollbar come and go, a black bar, as the arrow's corners went past its edge (17 Dec 2026)
     for (const [rule] of readFileSync(root('site/css/site.css'), 'utf8').matchAll(/\.mynotes-try(?:-list)? \{[^}]*\}/g)) assert.doesNotMatch(rule, /overflow/);

@@ -34,6 +34,7 @@ const ni = (name, path) => ({ name, site: 'nidirect', url: `https://www.nidirect
 const usa = (name, path) => ({ name, site: 'USA.gov', url: `https://www.usa.gov/${path}` });
 /** Northern Ireland's page about owing money, and about whoever comes for it: nidirect has none that opened (25 Dec 2026). */
 const DEBT_NI = { name: 'Help with debt', site: 'Advice NI', url: 'https://www.adviceni.net/money-debt/debt' };
+const CANT_PAY = 'If you cannot pay a bill';
 const irish = { name: 'Your rights in Ireland', site: 'Citizens Information', url: 'https://www.citizensinformation.ie/en/' };
 
 const WEEKDAYS = (from, to) => [[1, 5, from, to]], EW = 'england-and-wales';
@@ -182,7 +183,7 @@ export const LIST = [
   { id: 'carers', words: /\bcarers? (allowance|credit|support)\b/, line: BENEFITS, page: { 'GB-SCT': cab('Carer Support Payment', 'scotland/benefits/sick-or-disabled-people-and-carers/carers-benefits/carer-support-payment-s'), 'GB-NIR': ni("Carer's Allowance", 'carers-allowance'), GB: gov("Carer's Allowance", 'carers-allowance') } },
   { id: 'benefits', words: /\b((claim|get|getting|entitled to|on|stop(ped)?|cut|what|sanction\w*|disability|sickness|housing|child|welfare) (\w+ )?ben[ei]fits?|ben[ei]fits? (can|do|am|cap|claim|sanction\w*|office)|two child (limit|cap)|child (benefit|tax credits?)|tax credits?|housing benefit|(my|our|her|his|their) ben[ei]fits?|dwp|attendance allowance|care home\b.{0,30}\b(pay|cost|house|sell)|partner moved in)\b/, not: /benefits? of|health benefits?|benefits? to/, line: CITIZENS, page: { GB: gov('Benefits', 'browse/benefits'), IE: irish, US: usa('Government benefits', 'benefits') } },
   { id: 'tax', words: /\b(tax|taxes|taxed|hmrc|national insurance|p45|p60|personal allowance)\b/, not: /history|roman|windows?\b|poll tax|invent/, page: { GB: gov('Income Tax', 'income-tax'), IE: irish, US: { name: 'Taxes', site: 'IRS', url: 'https://www.irs.gov/' } } },
-  { id: 'money', words: /\b(mortgages?|remortgag\w*|(my|our|a|private|workplace|work) pension|pension (pot|scheme)|annuit\w*|(personal|student|car|bank) loan|credit (score|rating|card)|overdraft|life insurance|car insurance|home insurance|equity release|car finance|pcp)\b/, line: CITIZENS, page: { 'GB-SCT': cab('Money advice in Scotland', 'scotland/debt-and-money'), GB: cab('Debt and money', 'debt-and-money'), IE: irish, US: usa('Money and credit', 'money') } },
+  { id: 'money', words: /\b(mortgages?|remortgag\w*|(my|our|a|private|workplace|work) pension|pension (pot|scheme)|annuit\w*|(personal|student|car|bank) loan|credit (score|rating|card)|overdraft|life insurance|car insurance|home insurance|equity release|car finance|pcp)\b/, line: CITIZENS, page: { 'GB-SCT': cab('Money advice in Scotland', 'scotland/debt-and-money'), GB: cab('Money advice', 'debt-and-money'), IE: irish, US: usa('Money and credit', 'money') } },
   // work, home and the law
   { id: 'redundancy', words: /\bredundan(t|cy|cies)\b/, line: { 'GB-NIR': null, GB: 'acas', IE: 'ireland' }, page: { GB: gov('Redundancy: your rights', 'redundancy-your-rights'), IE: irish, US: usa('Labor laws', 'labor-laws') } },
   { id: 'dismissal', words: /\b(sack(ed|ing|s)?( me)?|unfair(ly)? dismiss\w*|dismiss(ed|al)|(get|got|be|been|getting) fired|fire me|fired me|let me go|told (me )?not to come back|got rid of me|tribun\w*)\b/, not: /potato|sack race|sack of/, line: { 'GB-NIR': null, GB: 'acas', IE: 'ireland' }, page: { GB: gov('Dismissal: your rights', 'dismissal'), IE: irish, US: usa('Labor laws', 'labor-laws') } },
@@ -213,9 +214,12 @@ const GENERAL = {
     'GB-NIR': { name: 'Health and wellbeing', site: 'nidirect', url: 'https://www.nidirect.gov.uk/information-and-services/health-and-wellbeing' }, GB: nhs('Health A to Z', 'conditions'),
     IE: { name: 'Health advice', site: 'HSE', url: 'https://www2.hse.ie/' }, US: { name: 'Health topics', site: 'MedlinePlus', url: 'https://medlineplus.gov/' },
     anywhere: { name: 'Health topics', site: 'World Health Organization', url: 'https://www.who.int/health-topics' } },
-  money: { 'GB-SCT': cab('Money advice in Scotland', 'scotland/debt-and-money'), GB: cab('Debt and money', 'debt-and-money'), IE: irish, US: usa('Money and credit', 'money') },
-  bills: { 'GB-SCT': cab('Money advice in Scotland', 'scotland/debt-and-money'), GB: cab('Debt and money', 'debt-and-money'), IE: irish, US: usa('Money and credit', 'money') },
-  law: { 'GB-SCT': cab('Your rights in Scotland', 'scotland/law-and-courts'), GB: cab('Your rights', 'law-and-courts'), IE: irish, US: usa('Free and low-cost legal help', 'legal-aid') }
+  money: { 'GB-SCT': cab('Money advice in Scotland', 'scotland/debt-and-money'), 'GB-WLS': cab('Money advice in Wales', 'wales/debt-and-money'), 'GB-NIR': { name: 'Managing money', site: 'nidirect', url: 'https://www.nidirect.gov.uk/information-and-services/benefits-and-money/managing-money' },
+    GB: cab('Money advice', 'debt-and-money'), IE: irish, US: usa('Money and credit', 'money') },
+  // a letter that asks for money: what to do where it cannot be paid. "Debt and money" stood under a reminder of one payment missed, and read as calling whoever sent it a debtor (25 Dec 2026)
+  bills: { 'GB-SCT': cab(CANT_PAY, 'scotland/debt-and-money/budgeting1/get-help-with-bills'), 'GB-WLS': cab(CANT_PAY, 'wales/debt-and-money/budgeting1/get-help-with-bills'), 'GB-NIR': { ...DEBT_NI, name: CANT_PAY },
+    GB: cab(CANT_PAY, 'debt-and-money/budgeting1/get-help-with-bills'), IE: irish, US: usa('Money and credit', 'money') },
+  law: { 'GB-SCT': cab('Your rights in Scotland', 'scotland/law-and-courts'), 'GB-WLS': cab('Your rights in Wales', 'wales/law-and-courts'), 'GB-NIR': { name: 'Justice and the law', site: 'nidirect', url: 'https://www.nidirect.gov.uk/information-and-services/crime-justice-and-law' }, GB: cab('Your rights', 'law-and-courts'), IE: irish, US: usa('Free and low-cost legal help', 'legal-aid') }
 };
 
 /** What was typed, as the list's words are matched to it: small letters, no apostrophes, and nothing but letters, numbers and pounds. */
