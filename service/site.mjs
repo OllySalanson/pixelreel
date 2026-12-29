@@ -1695,8 +1695,8 @@ const OR_WATCH = 'Or watch it';
 /** What a reel answers, for the page it is on, which has its player under it: what a search shows under its name (SEARCHED), less what says there that it is a cartoon. */
 const saysOnly = (says) => says.replace(/ A short cartoon, read aloud(?:\.|, for anybody who has to explain it\.)/, '');
 
-/** The way to a question of somebody's own, on the first screen of a page they came to for another: where the box is (`here`), its words, and what they get there. */
-const ownWay = (here, door) => ({ askhref: here ? '#mynotes-box' : '/#make', turn: 'Ask your own', ownsays: 'Any question, in a cartoon like this.', ownstart: signUpWhole(doorWords(door).nosignup) });
+/** The way to a question of somebody's own, on the first screen of a page they came to for another: where the box is (`here`), its words, and what they get there. A page about something else than a question says its own in `words` (turn, ownsays). */
+const ownWay = (here, door, words = {}) => ({ askhref: here ? '#mynotes-box' : '/#make', turn: 'Ask your own', ownsays: 'Any question, in a cartoon like this.', ownstart: signUpWhole(doorWords(door).nosignup), ...words });
 
 /** Words that promise there is no sign-up, with that word never broken at the end of a line. */
 const signUpWhole = (words) => words.replace('sign-up', '<span class="whole">sign-up</span>');
