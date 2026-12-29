@@ -5,7 +5,7 @@
   which is for whoever cannot face a letter, had a page for one letter, and it was called by a name of ours.
 - **Each answers in a sentence, says who says so, and plays.** Under it is every word as a comic, then what else the letter may say (M1, BR, K; "Is my letter real?"), all of it
   open, the pages it was held to and the day it was, and the box, which there asks "What does your letter say?". On paper it has lines for what to do, and by when.
-- **Somebody else opened GOV.UK for every line, twice, before a word was recorded.** They found more than twenty to put right. The worst would have cost somebody their say: the
+- **Somebody else opened GOV.UK for every line, three times, the last on 29 December 2026.** They found more than twenty to put right. The worst would have cost somebody their say: the
   month to ask DWP to look again runs from the first letter that said they were paid too much, not from the one asking for the money. And asking can lower a benefit as well as
   raise it, which the cartoon now says.
 - **They stand together under Examples, and lead to each other**, with "How do you spot a fake email?" and "How does a small debt grow so big?" beside them.

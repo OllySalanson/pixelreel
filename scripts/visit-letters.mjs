@@ -47,7 +47,7 @@ const plays = () => Promise.all([[chromium, 'chromium'], [firefox, 'firefox'], [
   const own = kind === chromium ? browser : await kind.launch();
   await Promise.all(paths.slice(0, name === 'chromium' ? 3 : 1).map(async (path, i) => {
     const page = await opened(own, { viewport: { width: 1000, height: 700 } }, path);
-    await page.locator('.reel-big').click();
+    await page.locator('#main .reel-big').click();
     const from = Date.now(), seen = [];
     for (let n = 0; Date.now() - from < 120_000; n++) {
       await page.waitForTimeout(name === 'chromium' ? 4000 : 6000);

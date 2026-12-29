@@ -4,6 +4,7 @@
 // Every line on one, said or written, was held to the pages it names on the day it says, by somebody who did not write it. Money and dates change, each April above all: hold each to
 // them again then, change `on`, and only then the words (docs/service.md, "Letters people search for").
 import { readFileSync } from 'node:fs';
+import { lengthOf } from './reels.mjs';
 import { stillOf } from './still.mjs';
 
 const GOV = 'https://www.gov.uk';
@@ -12,7 +13,7 @@ const PAGES = {
   'what-does-tax-code-1257l-mean': {
     since: '2026-12-29', on: '2026-12-29',
     says: 'It means you can have £12,570 a year before you pay any income tax. What the number and the L are, and what M1, W1 or X after it means.',
-    over: 'Does yours say something else?',
+    over: 'Not quite what yours says?',
     more: [
       ['1257L M1, 1257L W1 or 1257L X', 'An emergency code. Some payslips say NONCUM for it. Each payday is taxed by itself, without looking at the rest of the year. Started a new job? Give it the P45 from your old one. No P45? Ask your old job for it. It can take up to 35 days from when you start. Still wrong after that? Check it on GOV.UK, and put your details right there. If it came with a State Pension or a benefit from work, such as a company car, it can last until the tax year ends in April.'],
       ['S1257L or C1257L', 'The same, at Scotland\'s rates (S) or Wales\'s (C).'],
@@ -46,6 +47,7 @@ const PAGES = {
       ['What if they still say no?', 'You can appeal to a tribunal, which does not belong to DWP. It is free, and you usually have one month from their answer. Citizens Advice can help you, for free.'],
       ['Do I still pay while they look again?', 'With Universal Credit, and new style JSA or ESA, yes. With other benefits, DWP\'s own rules say it should stop, if you asked in time. If it goes on, ask it to stop.'],
       ['Is it about Carer\'s Allowance?', 'Did your pay go up and down? DWP is looking again at some of those debts, from between 10 April 2015 and 2 September 2025. Yours may be made smaller, or cancelled, and you may get back what you have paid. You need not ask for that: DWP will get in touch. What you pay now does not stop while you wait. Think it is wrong? Still ask within the month.'],
+      ['Is my letter real?', 'It can be, even from a firm you do not know. DWP passes some of these debts to debt collectors, and GOV.UK has a list of the ones it uses. Not sure? Ring DWP on the number GOV.UK gives, not the one on the letter.'],
       ['What else could it be for?', 'An old Social Fund loan, or an advance you were paid. Tax credits? If they look wrong, ask HMRC. Housing Benefit? Ask your council.'],
       ['Is it the same all over the UK?', 'For a letter from DWP, yes. Social Security Scotland, and the Department for Communities in Northern Ireland, have their own ways and their own dates. Follow the ones in their letter.'],
       ['What if I have other debts too?', 'A debt charity will look at all of them with you, for free. GOV.UK has a list of them.']
@@ -59,17 +61,22 @@ export const LETTERS = Object.keys(PAGES);
 
 const read = (name, file) => JSON.parse(readFileSync(new URL(`../reels/${name}/${file}`, import.meta.url), 'utf8'));
 
-/** Letter `name`'s page: { question, scenes, reel, seconds, says, since, on, over, more, from }, `reel` as it is played and `seconds` how long, or null where there is none of that name. */
+/** Every letter read so far, by its name: its files are part of the build, and a drawing is a lot to read for each visitor. */
+const known = new Map();
+/** Letter `name`'s page: { question, scenes, reel, seconds, says, since, on, over, more, from }, `reel` as it is played and `seconds` how long, its pauses too, or null where there is none of that name. */
 export function letterOf(name) {
   if (!Object.hasOwn(PAGES, name)) return null;
-  const reel = read(name, 'reel.json'), { clips } = read(name, 'audio/manifest.json'), { from, ...page } = PAGES[name];
-  return { ...page, from: from.map(([name, url]) => ({ name, url })), question: reel.title, scenes: reel.scenes, reel, seconds: Math.round(clips.reduce((sum, { seconds }) => sum + seconds, 0)) };
+  if (!known.has(name)) {
+    const reel = read(name, 'reel.json'), { from, ...page } = PAGES[name];
+    known.set(name, { ...page, from: from.map(([said, url]) => ({ name: said, url })), question: reel.title, scenes: reel.scenes, reel, seconds: lengthOf(reel, read(name, 'audio/manifest.json')) });
+  }
+  return known.get(name);
 }
 
 /** How many pixels each cell of a drawing is in a still of it: as an answer's (lasting.mjs), 856 by 488. */
 const STILL = 8;
 /** The still of scene `n` (from 1) of letter `name`, as a PNG, or null where it has no such scene. */
 export function letterStill(name, n) {
-  const picture = read(name, 'reel.json').scenes[n - 1]?.picture;
+  const picture = letterOf(name)?.scenes[n - 1]?.picture;
   return picture?.type === 'drawn' ? stillOf(picture, STILL) : null;
 }
