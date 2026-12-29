@@ -4,6 +4,9 @@
 // eggs in the second, and says what each shows. Then the two tabs save 200 things each, a hundredth of a second or so
 // apart, by each of four ways, six times over, and it says how many of the 400 are gone. The post's table is two such
 // visits together (29 Dec 2026). They differ from run to run: what matters is which are never anything but nought.
+//
+// The list is opened by http and as a file. As a file, Chromium comes back with nothing kept on a few reloads in a hundred
+// (6 of 240, and none of 160 by http, 29 Dec 2026), so the post has its reader serve it.
 import { execSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';

@@ -9,7 +9,7 @@ fetch: /reels/blog-two-tabs-one-list/reel.json /reels/blog-two-tabs-one-list/aud
   <h1>Two tabs open, and what was saved is gone</h1>
   <p class="post-first">Somebody swears they saved it. There is no error in your log. The log and the person can both be right.</p>
 
-  <p>Save this as <code>tabs.html</code> and open it in two tabs:</p>
+  <p>Save this as <code>tabs.html</code>:</p>
   <div class="post-paste">
     <pre class="post-code" id="code-tabs" tabindex="0" role="group" aria-label="A list that two tabs can lose"><code>&lt;!doctype html&gt;
 &lt;title&gt;Shopping&lt;/title&gt;
@@ -43,6 +43,7 @@ show();
     <button class="btn btn-paper btn-small" type="button" data-copy="#code-tabs" data-says="#code-tabs-said" data-copied="Copied.">Copy</button>
     <span class="said" id="code-tabs-said" role="status"></span>
   </div>
+  <p>Run <code>python3 -m http.server</code> in its folder, and open <code>localhost:8000/tabs.html</code> in two tabs. (Opened straight from the folder, Chrome now and then forgets the whole list as it reloads.)</p>
   <p>Add milk in the first tab. Add eggs in the second. Now reload them both. The milk is gone.</p>
   <p>Each tab read the list once, as it opened. After that each saves its own copy, whole. The second tab's copy is from before the milk, and it goes over the top. It doesn't matter how long you wait between the two.</p>
   <p>The same thing happens to <a href="#server">what is saved on a server</a>, and to <a href="#react">a React hook that saves for you</a>.</p>
