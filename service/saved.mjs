@@ -673,7 +673,8 @@ export class Saved {
   async asRead(entry, of, raw, who, whole, before) {
     const had = await this.json(`${before}/${READING}`);
     if (had) return [before, had];
-    const [one] = rested(await this.readings(entry), raw.scenes.map(({ say }) => say), [who]), quicker = Boolean(one?.clips.some((clip) => clip?.by > 1)), at = quicker ? before : whole;
+    const readings = await this.readings(entry).catch((err) => { this.log(`saved: what is read of ${entry.key} could not be looked up: ${err.message}`); return []; });
+    const [one] = rested(readings, raw.scenes.map(({ say }) => say), [who]), quicker = Boolean(one?.clips.some((clip) => clip?.by > 1)), at = quicker ? before : whole;
     return [at, await this.pieced(entry, of, raw, who, at, !quicker)];
   }
 

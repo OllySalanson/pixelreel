@@ -211,6 +211,14 @@ describe('a film on the wall whose lines were put right', () => {
     assert.match(said.join('\n'), /could not be put together: the store is away/);
   });
 
+  it('is given as it was, and no new reel is written, where the store cannot say just now what has been read of it (29 Dec 2026)', async () => {
+    const { saved, recorded, said } = await onTheWall('unlisted', { as: now, here: [] });
+    saved.readings = async () => { throw new Error('the store is away'); };
+    assert.equal((await saved.give(question, { narrator: 'peter' })).state, 'ready');
+    assert.deepEqual(recorded, []);
+    assert.match(said.join('\n'), /could not be looked up: the store is away/);
+  });
+
   it('is as quiet as it was, and never lost, where it cannot be made louder', async () => {
     const { saved, said } = await onTheWall('quiet');
     saved.even = async () => { throw new Error('no ffmpeg'); };
