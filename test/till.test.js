@@ -283,7 +283,7 @@ describe('the till, as a visitor pays at it', () => {
     const { given } = stripe.asked.find(({ what }) => what === 'POST checkout/sessions');
     assert.deepEqual([given.mode, given.customer_email, given.allowed_payment_method_types[0], given.line_items[0].price_data.unit_amount, given.line_items[0].price_data.currency, given.line_items[0].price_data.recurring.interval], ['subscription', jo.email, 'card', '100', 'gbp', 'month']);
     assert.equal(given.success_url, `${BASE}/account/plan/back?session={CHECKOUT_SESSION_ID}`);
-    assert.equal(given.custom_text.submit.message, 'It goes on, and you pay £1 a month, until you stop. Stop any time: open Your account at reels.example/you and press Stop paying. Stop before the second payment and £1 is all you pay. Every 6 months we email you a reminder, 5 to 14 days before a payment. Changed your mind? Email help@example.org within 14 days and you get your £1 back.', 'the plain facts, by the last key there is to press');
+    assert.equal(given.custom_text.submit.message, 'It goes on, and you pay £1 a month, until you stop. Stop any time: open Your account at reels.example/you and press Stop paying. Stop before the second payment and £1 is all you pay. We email you a reminder every 6 months, 5 to 14 days before a payment. Changed your mind? Email help@example.org within 14 days and you get your £1 back.', 'the plain facts, by the last key there is to press');
     assert.equal(await jo.left(), 2, 'nothing yet');
     await stripe.pay(sessionOf(go));
     assert.equal(await jo.back(`session=${sessionOf(go)}`), '/#paid=yes', 'to the box they wanted more reels from (fresh eyes 13, 23 Dec 2026)');
@@ -1419,8 +1419,8 @@ describe('the till\'s words', () => {
     const { title, days, more, lines } = payingSays(plan, null, when);
     assert.equal(title, '3 new reels a month');
     assert.deepEqual(days, [{ on: 'Today', price: '£1', gets: '3 new reels' }, { on: '28 February', price: '£1', gets: '3 more' }], 'a leaf off the calendar for each of the first two');
-    assert.deepEqual(more, ['Unused reels do not carry over.']);
-    assert.deepEqual(lines, ['It goes on, and you pay £1 a month, until you press Stop paying there.', 'Stop before 28\u00a0February and £1 is all you pay. You keep the month you paid for.', 'Every 6 months we email you a reminder, 5 to 14 days before a payment.', 'Changed your mind? Email us by 14\u00a0February and you get your £1 back.'], 'in a card of their own, after "Stop any time in your account." (plansHtml)');
+    assert.deepEqual(more, ['You keep each month you pay for. Unused reels do not carry over.']);
+    assert.deepEqual(lines, ['It goes on, at £1 a month, until you press Stop paying there.', 'Stop before 28\u00a0February and £1 is all you pay.', 'We email you a reminder every 6 months, 5 to 14 days before a payment.', 'Changed your mind? Email us by 14\u00a0February and you get your £1 back.'], 'in a card of their own, after "Stop any time in your account." (plansHtml)');
     // somebody who pays already: a new month from today, with what is left of theirs taken off, from the card they pay with
     const moving = payingSays({ name: 'Big', reels: 20, price: '£2' }, { price: '£1', reels: 3, state: 'on' }, when);
     assert.equal(moving.title, 'From 3 to 20 reels a month');

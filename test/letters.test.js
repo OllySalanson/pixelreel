@@ -133,7 +133,7 @@ describe('what each email says', () => {
     assert.deepEqual([all.remind.subject, big(all.remind)], ['A reminder: £1 on 20 January, unless you stop', 'A reminder: £1 on 20 January.']);
     for (const said of ['It is the same as last time.', 'Then it is £1 a month until you stop. The next is on 20\u00a0February. Stop before that, and this £1 is the last.', 'To stop, open your account and press Stop paying, before 10\u00a0am on 20\u00a0January.', 'https://reels.example/you?mail=money']) assert.ok(all.remind.text.includes(said), said);
     assert.match(letters.remind({ plan: 'Small', price: '£1.50', next: JAN, then: JAN, last: '£1', dearer: '£0.50' }).text, /Last time it was £1, so this is £0\.50 more\./);
-    assert.match(all.paid.text, /It is £1 a month until you stop\. Stop any time, in one press, in your account\. Every 6 months we email you a reminder, 5 to 14 days before a payment\./);
+    assert.match(all.paid.text, /It is £1 a month until you stop\. Stop any time, in one press, in your account\. We email you a reminder every 6 months, 5 to 14 days before a payment\./);
     assert.doesNotMatch(letters.paid({ plan: 'Small', taken: '£1', price: '£1', count: 10, next: JAN, first: false }).text, /reminder/);
   });
 

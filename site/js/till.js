@@ -113,7 +113,7 @@ export const WHO_AT = '/terms#who';
 
 /** How often, and how long before a payment, whoever pays is reminded that it goes on (Till.look, service/till.mjs): said before Pay, in the first email and in the terms, and so to be kept to. */
 export const REMIND = { months: 6, first: 14, last: 5 };
-export const REMIND_SAYS = `Every ${REMIND.months} months we email you a reminder, ${REMIND.last} to ${REMIND.first} days before a payment.`;
+export const REMIND_SAYS = `We email you a reminder every ${REMIND.months} months, ${REMIND.last} to ${REMIND.first} days before a payment.`;
 
 /** What a plan with an ending of its payer's own gives besides its reels (Door.ownOf). */
 export const OWN_FACTS = ['Your own name and logo at the end of your reels.', 'When it is busy, yours are made first.'];
@@ -137,12 +137,12 @@ export function payingSays(plan, pay = null, { now = Date.now(), zone = pay?.zon
       { on: next, price: plan.price, gets: `${plan.reels} more`, ...(pay && pay.state !== 'ends' ? { was: pay.price } : {}) }
     ],
     more: [
-      'Unused reels do not carry over.',   // two in three made-up customers asked, and only the terms said (24 Dec 2026)
+      'You keep each month you pay for. Unused reels do not carry over.',   // two in three made-up customers asked, and only the terms said (24 Dec 2026)
       ...(plan.own ? OWN_FACTS : [])
     ],
     lines: [
-      `It goes on, and you pay ${plan.price} a month, until you press Stop paying there.`,
-      `Stop before ${next.replace(' ', '\u00a0')} and ${today ?? (pay ? 'what you pay today' : plan.price)} is all you pay${pay ? ' for it' : ''}. You keep the month you paid for.`,
+      `It goes on, at ${plan.price} a month, until you press Stop paying there.`,
+      `Stop before ${next.replace(' ', '\u00a0')} and ${today ?? (pay ? 'what you pay today' : plan.price)} is all you pay${pay ? ' for it' : ''}.`,
       REMIND_SAYS,
       `Changed your mind? Email ${seller} by ${daySays(now + MIND_MS, zone).replace(' ', '\u00a0')} and you get ${backTogether(today || !pay ? `your ${today ?? plan.price}` : 'what you pay today', daySays(now + MIND_MS, zone), pay?.refund > now ? { sum: pay.back, day: daySays(pay.refund, zone) } : null)}.${pay ? PLAN_ENDS : ''}`
     ]
@@ -516,7 +516,7 @@ export function startPlans(door) {
     $('till-title').classList.toggle('sr-only', !paysNow());   // the ticket says it, all but that it is in the place of what they have
     if (ticketed !== plan.id + plan.price) { ticketed = plan.id + plan.price; $('till-ticket').replaceChildren(ticketOf(seatOf(plan))); }
     $('till-days').replaceChildren(...leaves(days.map(({ on, price, gets, was }) => ({ on, big: price, small: gets, was }))));
-    for (const [id, said] of [['till-more', more], ['till-facts', lines]]) $(id).replaceChildren(...said.map((line) => a('p', line)));
+    for (const [id, said] of [['till-more', [more.join(' ')]], ['till-facts', lines]]) $(id).replaceChildren(...said.map((line) => a('p', line)));
     go.textContent = today && today !== plan.price ? `Pay ${today} today` : `Pay ${plan.price} a month`;   // what the press takes: the month's price is in the words beside its tick
   };
 
