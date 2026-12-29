@@ -1,4 +1,4 @@
-// The one line a film of somebody's own letter has beside a number or a web address of that letter's: look it up yourself, and use the one you find (29 Dec 2026).
+// The one line a film of somebody's own letter has beside a number or a web address of that letter's: look it up yourself first, and see that it matches (29 Dec 2026).
 // Most letters are what they say, and their number helps, so it stays on the screen as it was. But a letter can be a fake, and then so is its number, and nobody
 // can tell from the letter. The terms have always said to use a number you found yourself (site/pages/terms.md); a film now says it where it counts.
 // The service puts the line in, in the same words each time, and never the writer: asked for it, a writer may leave it out, say it twice, or make a warning of it, and a
@@ -7,21 +7,21 @@ import { countryOf } from '../site/js/place.js';
 import { LIMITS } from './limits.mjs';
 import { callsItAScam } from './slips.mjs';
 
-const SHORT = 'Our tip for any letter: look it up yourself first.', THEIRS = 'their own website', GOV = 'GOV.UK';
+const SHORT = ['Our tip for any letter: look it up first, and see that it matches.', 'Our tip for any letter: look it up first.'], THEIRS = 'their own website', GOV = 'GOV.UK';
 /**
- * What is said, and what the screen has, by what the letter gave: a number to ring, or only a web or an email address. `short` is where there is no room for the rest. It is Pixel Reel's own tip and says so: told
+ * What is said, and what the screen has, by what the letter gave: a number to ring, or only a web or an email address. SHORT is where there is no room for the rest. It is Pixel Reel's own tip and says so: told
  * plainly, seven of ten made-up readers took it for the letter's, and trusted the letter the more, a faked one too, as "a crook would hardly tell me to look their number up" (29 Dec 2026).
- * It asks nobody to compare the two: "if it doesn't match, use the one you found" had half of twelve wonder whether the whole letter was a fake, and what to do then.
+ * Two others were tried, twelve readers each. "If it doesn't match, use the one you found" had half of them wonder whether the whole letter was a fake. "Use the number there", with nothing to compare, had ten ask why the letter's was on the screen at all.
  */
 const SAYS = {
-  number: (where) => (where === GOV ? { say: 'A tip from Pixel Reel, for any letter: look them up on GOV.UK yourself, and use the number you find.', caption: 'Our tip for any letter: look them up on GOV.UK, and use the number you find.' }
-    : { say: 'A tip from Pixel Reel, for any letter: search for their own website yourself, and use the number there.', caption: 'Our tip for any letter: search for their own website, and use the number there.' }),
-  address: (where) => (where === GOV ? { say: 'A tip from Pixel Reel, for any letter: look them up on GOV.UK yourself, and go on from there.', caption: 'Our tip for any letter: look them up on GOV.UK, and go on from there.' }
-    : { say: 'A tip from Pixel Reel, for any letter: search for their own website yourself, and use that one.', caption: 'Our tip for any letter: search for their own website, and use that one.' })
+  number: (where) => (where === GOV ? { say: 'A tip from Pixel Reel, for any letter: look them up on GOV.UK yourself first, and see that the number matches.', caption: 'Our tip for any letter: look them up on GOV.UK first, and see that it matches.' }
+    : { say: 'A tip from Pixel Reel, for any letter: search for their own website yourself first, and see that the number matches.', caption: 'Our tip for any letter: search for their own website first, and see that it matches.' }),
+  address: (where) => (where === GOV ? { say: 'A tip from Pixel Reel, for any letter: look them up on GOV.UK yourself first, and see that the address matches.', caption: 'Our tip for any letter: look them up on GOV.UK first, and see that it matches.' }
+    : { say: 'A tip from Pixel Reel, for any letter: search for their own website yourself first, and see that the address matches.', caption: 'Our tip for any letter: search for their own website first, and see that it matches.' })
 };
 /** Who is found on GOV.UK: an office of the government, a council (it has them all), a court, and a pension's, whose number it finds. "On their own website or GOV.UK" had five of eight ask why a gas firm, or a hospital, would be there. */
 const ON_GOV = /\b(?:council|hmrc|hm revenue|tax office|dwp|department for work|universal credit|jobcentre|benefits? office|dvla|driver and vehicle|home office|passport office|state pension|pensions?|county court|magistrates)\b/i;
-const ALL = [SHORT, ...[THEIRS, GOV].flatMap((where) => Object.values(SAYS).flatMap((says) => Object.values(says(where))))];
+const ALL = [...SHORT, ...[THEIRS, GOV].flatMap((where) => Object.values(SAYS).flatMap((says) => Object.values(says(where))))];
 
 const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, SITE = /(?<![\w@.-])(?:https?:\/\/)?((?:[a-z0-9-]+\.)+[a-z]{2,})(?![\w@-])/gi;
 /** A number to ring, as it is written here (01632 960123, 0300 200 3300, +44 20 7946 0000) or in America (555-010-1234): never a short one everybody knows, such as 999 or 111. */
@@ -59,10 +59,10 @@ export function withLookUp(raw, { language = null, place = null } = {}) {
   if (bare.scenes.some(({ title = '', caption, say = '' }) => [title, caption, say].some((words) => callsItAScam(words, '')))) return bare;
   const first = bare.scenes[0], where = (!place || countryOf(place) === 'GB') && ON_GOV.test(`${bare.title ?? ''} ${first.title ?? ''} ${first.caption} ${first.say ?? ''}`) ? GOV : THEIRS;   // whose letter it is, is said first
   const those = bare.scenes.map(({ title = '', caption, say = '' }, i) => ({ i, kind: URGENT.test(`${title} ${caption} ${say}`) ? null : givesOut(caption), caption })).filter(({ kind }) => kind);
-  const fits = ({ caption }, words) => after(caption, words).length <= LIMITS.captionChars, one = those.find((each) => fits(each, SHORT));
+  const fits = ({ caption }, words) => after(caption, words).length <= LIMITS.captionChars, one = those.find((each) => fits(each, SHORT.at(-1)));
   if (!one) return bare;
-  const words = SAYS[one.kind](where), room = fits(one, words.caption), scenes = [...bare.scenes], scene = scenes[one.i];
-  scenes[one.i] = { ...scene, caption: after(scene.caption, room ? words.caption : SHORT), say: after(scene.say ?? scene.caption, words.say) };
+  const words = SAYS[one.kind](where), shown = [words.caption, ...SHORT].find((each) => fits(one, each)), scenes = [...bare.scenes], scene = scenes[one.i];
+  scenes[one.i] = { ...scene, caption: after(scene.caption, shown), say: after(scene.say ?? scene.caption, words.say) };
   return { ...bare, scenes };
 }
 

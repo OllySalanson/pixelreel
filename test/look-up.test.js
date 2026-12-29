@@ -21,8 +21,8 @@ describe('the line', () => {
   it('stands once, in the first scene that shows a number or an address of the letter\'s, both said and shown', () => {
     const so = withLookUp(film('Your bill is £84.10.', 'Pay on 01632 960123', 'Help: 01632 960456'));
     assert.deepEqual([times(so), shown(so)], [[0, 1, 0], [0, 1, 0]]);
-    assert.equal(so.scenes[1].say, 'Line 2. A tip from Pixel Reel, for any letter: search for their own website yourself, and use the number there.');
-    assert.equal(so.scenes[1].caption, 'Pay on 01632 960123. Our tip for any letter: search for their own website, and use the number there.');
+    assert.equal(so.scenes[1].say, 'Line 2. A tip from Pixel Reel, for any letter: search for their own website yourself first, and see that the number matches.');
+    assert.equal(so.scenes[1].caption, 'Pay on 01632 960123. Our tip for any letter: search for their own website first, and see that it matches.');
     assert.deepEqual(withLookUp(so), so, 'and never twice');
     assert.deepEqual(withoutLookUp(so).scenes[0], so.scenes[0]);
   });
@@ -43,7 +43,8 @@ describe('the line', () => {
     const long = `${'The council says so and so. '.repeat(3)}Ring 01632 960123`;
     const so = withLookUp(film(long));
     assert.deepEqual([shown(so), times(so)], [[1], [1]]);
-    assert.match(so.scenes[0].caption, /123\. Our tip for any letter: look it up yourself first\.$/);
+    assert.match(so.scenes[0].caption, /123\. Our tip for any letter: look it up first\.$/);
+    assert.match(withLookUp(film(`${'The council says so and so. '.repeat(2)}Please ring 01632 960123`)).scenes[0].caption, /123\. Our tip for any letter: look it up first, and see that it matches\.$/);
     assert.deepEqual(shown(withLookUp(film(long, 'Ring 01632 960456'))), [1, 0], 'by the first number, not the next with room for more');
     const next = withLookUp(film(`${'The council says so and so. '.repeat(5)}01632 960123`, 'Ring 01632 960456'));
     assert.deepEqual(shown(next), [0, 1]);
