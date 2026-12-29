@@ -20,7 +20,7 @@ export function startTheatre() {
   const send = document.getElementById('theatre-send'), sent = document.getElementById('theatre-sent'), own = document.getElementById('theatre-own');
   const pages = (dialog.dataset.pages ?? '').split(' ');
   // the questions to press as the front page's own film ends (service/first.mjs), and the way to one's own under them, which says so there
-  const nexts = dialog.querySelector('.reel-nexts'), way = dialog.querySelector('.reel-turn > .btn'), waySays = way.textContent;
+  const nexts = dialog.querySelector('.reel-nexts'), way = nexts?.parentElement.querySelector('a.btn'), waySays = way?.textContent;
   let run = null;   // what is showing: { queue: [reel names], at }
   const more = () => dialog.open && run && run.at < run.queue.length - 1;
   const player = new ReelPlayer(dialog.querySelector('.reel'), {
