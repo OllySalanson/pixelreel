@@ -599,7 +599,7 @@ To switch it off again: `--update-env-vars PIXELREEL_DOOR=0`. Accounts and sums 
 
 ### Opening the till
 
-The till ([service.md](service.md#the-till)) is off. In this order, each step changing nothing a visitor sees until the last:
+The till ([service.md](service.md#the-till)) has been on since 23 December 2026. It was opened in this order, each step changing nothing a visitor sees until the last. For one open already, what is new is in step 3, *Upcoming renewal events*, and in step 6, `invoice.upcoming`, added to the destination there is:
 
 1. **The front door is on** ([above](#switching-on-the-front-door)), with `PIXELREEL_STOP` and `PIXELREEL_REELS_PLAN_FREE` set.
 2. **A Stripe account**, with the business's details, the bank account money is paid into, and proof of who owns it. Under
@@ -612,6 +612,9 @@ The till ([service.md](service.md#the-till)) is off. In this order, each step ch
      (Billing, Revenue recovery, Emails), and successful payments (Business, Customer emails: its bill is always under *Card and
      receipts*). Never send `receipt_email`, which sends that receipt whatever this says. **On**: refunds, cards about to run out,
      renewals coming up, and the link to confirm a payment with its reminders, as some banks ask for that and nothing else answers them.
+     Stripe's email of a renewal is not the reminder the law asks for every six months, as its own pages do not say that it has all of that in it: ours is.
+   - Billing's settings, Upcoming renewal events: **7 days** before (or the nearest there is, up to 14). That message (`invoice.upcoming`, below) wakes a service nobody
+     is visiting, so that our reminder goes in the days it is promised in.
    - Billing, Revenue recovery, Retries: once every try of a failed payment is used up, cancel the subscription.
 4. **Practise**, with a restricted practice key (`rk_test_`) that may do just what the live one below may, which takes no money:
 
@@ -628,7 +631,7 @@ The till ([service.md](service.md#the-till)) is off. In this order, each step ch
    typed or shown (as above).
 6. **The webhook**: Workbench, Webhooks, Create an event destination, for your own account, with the payload **Snapshot** (not
    Thin), to `https://pixelreel.pro/account/stripe`, for `checkout.session.completed`, `customer.subscription.created`,
-   `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid` and `invoice.payment_failed`. Any API version
+   `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed` and `invoice.upcoming`. Any API version
    of the same name as the till's own (`endive`, in `service/stripe.mjs`) will do: Stripe breaks nothing between them. Its signing
    secret (`whsec_`) goes in Secret Manager as `pixelreel-stripe-hook`.
 7. **Switch it on**, with the plans decided. The setting for the plans has commas in it, so the list is parted by `|`:

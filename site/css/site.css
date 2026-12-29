@@ -2477,6 +2477,10 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .till-head { display: grid; gap: 0.6rem; }
 .till-any { max-width: none; font-size: 1.5rem; line-height: 1.25; font-weight: 800; text-wrap: balance; }
 .till-more { display: grid; gap: 0.75rem; font-size: 1.125rem; }
+/* the plain facts of paying again and again, all together and apart from the rest, straight before Pay (payingSays, till.js) */
+.till-key { gap: 0.4rem; margin: var(--u); padding: 0.75rem 1rem 0.8rem; font-size: 1.0625rem; background: var(--card); box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
+.till-key .till-more { gap: inherit; font-size: inherit; }
+.till-key .till-any { font-size: 1.25rem; }
 /* The plans (/plans: plansHtml, service/member.mjs): a cat, somebody who cannot sleep and a four-year-old on one long sofa, and each seat is a price.
    Who they are, and what they ask, is drawn over the whole of it (site/js/sofa.js), a cell of it `--cell` wide; the words and keys on its seats are the
    page's own, and stand on plain velvet where nothing is drawn. Top to bottom: what the page is, what one reel is, what there is to say about somebody's own
@@ -2654,6 +2658,8 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
   .till-move { padding: 0; }
   .till-any { font-size: 1.3125rem; }   /* in one line, on most phones */
   .till-more { gap: 0.6rem; }
+  .till-key { gap: 0.35rem; font-size: 1rem; }
+  .till-key .till-any { font-size: 1.125rem; }   /* in one line too, in its card */
   .till-days strong { font-size: 2.6rem; }
   .till-days span { font-size: 1.5rem; }
   .till-pay .account-buttons .btn { width: 100%; }
