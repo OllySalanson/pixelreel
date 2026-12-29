@@ -488,7 +488,7 @@ describe('a real person', () => {
     }
     // one of a people who came to attack, known by its name alone, and nobody of today who likes black, or who writes on a bus stop (29 Dec 2026)
     const alone = (say, label) => hasSkin(drawn(about(say, [{ id: 'a', is: 'woman', spot: 'left', label }]), 0));
-    for (const [say, label] of [['In 410 they reached the city.', 'Goth'], ['In 455 the Vandals came.', 'Vandal'], ['The Huns rode west.', 'A Hun'], ['Rome paid them to go.', 'Young Goth']]) assert.equal(alone(say, label), false, `${say} ${label}`);
+    for (const [say, label] of [['In 410 they reached the city.', 'Goth'], ['In 455 the Vandals came.', 'Vandal'], ['The Huns rode west.', 'A Hun'], ['Rome paid them to go.', 'Young Goth'], ['They took it in three days.', 'Visigoth'], ['They came to Rome.', 'Goth bandit']]) assert.equal(alone(say, label), false, `${say} ${label}`);
     for (const [say, label] of [['Some teenagers wear black.', 'Goth girl'], ['Goths wear black.', 'Goth'], ['Why do goths wear black?', 'Goth woman'], ['He was made to clean the bus stop.', 'Vandal'], ['She says it to everybody.', 'Hi hun'], ['The word is from the Goths who came to Rome.', 'Goth girl']]) assert.equal(alone(say, label), true, `${say} ${label}`);
   });
 

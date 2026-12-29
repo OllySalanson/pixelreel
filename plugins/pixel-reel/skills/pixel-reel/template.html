@@ -11981,9 +11981,9 @@ const UNKNOWN = '#aab0bb';
 const bare = (label) => label?.replace(/^(your|my|our|his|her|their|the)\s+(?=\S)/, '');
 
 /** Whoever is told as coming to do harm. */
-const FOES = /\b(?:invaders?|raiders?|attackers?|enem(?:y|ies)|barbarians?|goths|vandals|huns|(?:goth|vandal|hun) (?:warriors?|soldiers?|kings?|chiefs?|leaders?|riders?|fighters?|horsem[ae]n|army|warlords?))\b/i;
+const FOES = /\b(?:invaders?|raiders?|attackers?|enem(?:y|ies)|barbarians?|(?:visi|ostro)goths?|goths|vandals|huns|(?:goth|vandal|hun) (?:warriors?|soldiers?|kings?|chiefs?|leaders?|riders?|fighters?|horsem[ae]n|army|warlords?))\b/i;
 /** One of them alone, in a film that tells of them as a people (TRIBES), though not a girl of today who likes black, in one that says where the word is from. */
-const TRIBESMAN = /\b(?:goth|vandal|hun)\b(?![- ](?:girl|boy|teen|kid|friend|sister|brother|daughter|son|mum|mom|dad|fan|singer|band|style|look))/i;
+const TRIBESMAN = /\b(?:goth|vandal|hun)\b(?![- ](?:girl|boy|teen|kid|friend|sister|brother|daughter|son|mum|mom|dad|fan|singer|band|style|look)s?\b)/i;
 /** What a film of the Goths, the Vandals or the Huns says, and one of today's goths, or of vandals at a bus stop, does not: their name as a people's, inside a sentence, Rome, or a year of theirs. */
 const TRIBES = /\bHuns\b|\p{Ll},? (?:Goths?|Vandals?)\b|\bRom(?:e|ans?)\b|\b[Ii]n (?:AD )?[3-5]\d\d\b/u;
 
