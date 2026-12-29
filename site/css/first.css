@@ -21,9 +21,10 @@ html[data-paper="night"] .ff { --edge: var(--frame); }
 @media (hover: hover) { .ff-set:has(> .ff-press:hover) .ff-key { --key: #ffcb47; } }
 .ff-press:focus-visible { outline: var(--u) solid #ffffff; outline-offset: calc(var(--u) * -2); }
 .ff-hold:focus-visible::before { outline: var(--u) solid #ffffff; outline-offset: var(--u); }
-.ff-hold { position: absolute; left: 0; bottom: 0; width: 3.1rem; height: 3.1rem; padding: 0; border: 0; background: none; cursor: pointer; }
+/* in the corner of sky at the right: at the left, at the foot, it stood on the poo, which is the joke (29 Dec 2026) */
+.ff-hold { position: absolute; right: 0; top: 0; width: 3.1rem; height: 3.1rem; padding: 0; border: 0; background: none; cursor: pointer; }
 .ff-hold:focus-visible { outline: 0; }
-.ff-hold::before { content: ''; position: absolute; left: 0.6rem; bottom: 0.6rem; width: 2.15rem; height: 2.15rem; background: linear-gradient(90deg, transparent 34%, #fffdf2 0 45%, transparent 0 57%, #fffdf2 0 68%, transparent 0) 0 50% / 100% 46% no-repeat, #141b2d; }
+.ff-hold::before { content: ''; position: absolute; right: 0.6rem; top: 0.6rem; width: 2.15rem; height: 2.15rem; background: linear-gradient(90deg, transparent 34%, #fffdf2 0 45%, transparent 0 57%, #fffdf2 0 68%, transparent 0) 0 50% / 100% 46% no-repeat, #141b2d; }
 .ff-hold[aria-pressed="true"]::before { background: linear-gradient(#fffdf2, #fffdf2) 38% 50% / 14% 46% no-repeat, linear-gradient(#fffdf2, #fffdf2) 53% 50% / 14% 28% no-repeat, linear-gradient(#fffdf2, #fffdf2) 66% 50% / 12% 12% no-repeat, #141b2d; }
 /* its question, on a yellow note stuck along its top, where a line of it is over only sky */
 .ff-note { position: absolute; z-index: 1; left: -0.75rem; top: -1.1rem; max-width: 100%; margin: 0; padding: 0.4rem 0.8rem 0.5rem; font-size: 1.25rem; font-weight: 700; line-height: 1.2; text-wrap: balance; color: #141b2d; background: #ffe27a; box-shadow: 0 calc(var(--u) * 2) 0 0 rgba(20, 27, 45, 0.35); rotate: -1.5deg; }
@@ -55,7 +56,7 @@ html:not([data-scripts]) :is(.ff-press, .ff-hold, .ff-key) { display: none; }
   .hero-in > .ff { margin: 2.6rem var(--u) 0; }
   .ff-key { gap: 0.4rem; padding: 0.25rem 0.5rem; font-size: 0.9375rem; }
   .ff-foot { gap: 0.5rem; padding: 0.35rem 0.5rem 0.5rem; }
-  .ff-hold::before { left: 0.4rem; bottom: 0.4rem; width: 1.8rem; height: 1.8rem; }
+  .ff-hold::before { right: 0.4rem; top: 0.4rem; width: 1.8rem; height: 1.8rem; }
   .ff-note { left: -0.4rem; top: -0.7rem; padding: 0.2rem 0.5rem 0.3rem; font-size: 0.9375rem; }
   /* as large as leaves the box and its key on the first screen: on a short one its sides are dark, as a cinema's are */
   .ff-frame { width: min(100%, max(var(--least, 7.2rem), var(--tall) - var(--rest, 27rem)) * 16 / 9); }
@@ -63,26 +64,42 @@ html:not([data-scripts]) :is(.ff-press, .ff-hold, .ff-key) { display: none; }
   :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] { row-gap: 0; }
   :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] > .hero-lead { margin-bottom: 0.5rem; }
 }
+<<<<<<< HEAD
 @container hero not (min-width: 22rem) { .ff-note { font-size: 0.8125rem; } }
-/* on a phone nothing stands on the film but its question: Reelie, his Hello! and the pause were all over it, and 10 of 24 fresh readers said it was too much at once (29 Dec 2026). He is on
-   the hill under the page there, and says it as you reach him (scenery.js), and the pause is in the film's corner of sky, off what the film is about */
+/* on a phone nothing stands on the film but its question: Reelie and his Hello! were all over it, and 10 of 24 fresh readers said it was too much at once (29 Dec 2026). He is on
+   the hill under the page there, and says it as you reach him (scenery.js) */
 @container hero not (min-width: 34rem) {
   .hero-in > .hero-words { padding-right: 0; }
   .ff-perch { display: none; }
   .ff-key { gap: 0; padding: 0.45rem 0.55rem 0.45rem 0.65rem; font-size: 0; }   /* the triangle alone: beside Watch the answer, Play with sound was a second key to choose from. Its words are read aloud (.ff-press) */
-  .ff-hold { inset: 0 0 auto auto; }
-  .ff-hold::before { inset: 0.4rem 0.4rem auto auto; }
 }
 @container hero not (min-width: 24rem) { .ff-hold { top: 0.6rem; } }   /* on a narrow one the note ends over that corner */
+=======
+/* on the narrowest, or in big letters, its key is two lines, as the words beside it are: they were four, and put the box's key under the screen */
+@container hero not (min-width: 22rem) { .ff-key { width: 6.9rem; padding-block: 0.1rem; font-size: 0.875rem; white-space: normal; } .ff-note { font-size: 0.8125rem; } }
+@container hero not (min-width: 34rem) { :root:is([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"]) .ff-key { width: min-content; min-width: 6.9rem; padding-block: 0.1rem; font-size: 0.875rem; white-space: normal; } }
+@container hero not (min-width: 34rem) { .hero-in > .hero-words { padding-right: 0; } .ff-perch { right: 5.5rem; } }   /* there the sun is at its right */
+>>>>>>> origin/main
 @container hero not (min-width: 22rem) { .ff { --least: 5.5rem; } }
 /* what this is, in the sky over the film, where a phone's first screen with its browser's bars on it ended before the line came under the box. With bigger or wider letters, or on a short phone, there is no room for it there, and it is under the box as before */
 @media (min-height: 38rem) {
   @container hero (min-width: 19.9rem) and (max-width: 33.99rem) {
     :root[data-scripts]:not([data-account="in"], [data-ring], [data-size], [data-font], [data-space]) #make[data-here="on"] {
+<<<<<<< HEAD
       & > .hero-words { position: static; order: -2; margin-top: -0.7rem; }
       & .hero-lead { display: block; margin: 0; font-size: 1rem; line-height: 1.35; }
       & .mynotes-get { display: none; }
       & > .ff { margin-top: 0.9rem; }
+=======
+      & > .hero-words { position: static; order: -2; margin-top: -0.7rem; padding-right: 5rem; }
+      & .hero-lead { display: block; margin: 0; font-size: 1rem; line-height: 1.35; }
+      & .mynotes-get { display: none; }
+      & > .ff { margin-top: 0.9rem; }
+      & .ff-perch { right: 0.5rem; }
+      & .ff-note { z-index: 2; }   /* he looks over the end of it: he stood on its last word */
+      & .ff-hello { right: 0; top: calc(100% + var(--u) + 1.1rem); }   /* under him, on the film's sky: beside him are the words */
+      & .ff-hello::after { left: auto; right: 1.4rem; bottom: 100%; clip-path: polygon(33.4% 0, 66.7% 0, 66.7% 33.4%, 100% 33.4%, 100% 100%, 0 100%, 0 33.4%, 33.4% 33.4%); }
+>>>>>>> origin/main
     }
   }
 }
@@ -106,6 +123,7 @@ html:not([data-scripts]) :is(.ff-press, .ff-hold, .ff-key) { display: none; }
       & > .mynotes { grid-column: 2; grid-row: 2; }
       & > .munch { grid-column: 1; grid-row: 2; }
       & .ff-frame { width: 100%; }
+      & .ff-hold { top: 1.1rem; }   /* the note is nearly as long as the film is wide */
       & .ff-perch { right: auto; left: calc(100vw - 2 * var(--gutter) - 6rem); }
       & .ff-hello { top: 0.9rem; }
     }
