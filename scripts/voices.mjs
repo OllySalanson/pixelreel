@@ -46,7 +46,6 @@ const KOKORO_VOICE = /^[a-z][fm]_[a-z]+$/;
 export const calmed = ({ engine, lang }) => (engine === 'pocket' && !lang) || engine === 'speechify';
 
 /**
-/**
  * The file name a clip gets: the same words, the same narrator, the same loudness and the same pace always give the same name. `loud` null
  * names the one it had before every narrator was brought to one loudness (24 Dec 2026), `plain` false the one a line with a plain number
  * in it had before Pocket TTS was given those in words (25 Dec 2026), and `calm` false the one it had before it was brought to a calm pace (26 Dec 2026).
