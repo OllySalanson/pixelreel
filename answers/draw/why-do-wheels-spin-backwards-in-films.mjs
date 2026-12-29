@@ -8,7 +8,7 @@ export const says = [
   'Every spoke looks much like the next one, so your brain matches it to the closest spoke nearby. It\'s like matching two snapshots of a fence.',
   'But if the wheel turns just short of the next spoke, the closest match now sits slightly behind it. So the wheel seems to turn backwards.',
   'A little faster looks forwards, and exactly in time it can look still. Helicopter rotors do the same trick on film.',
-  'Watch the real wheel and it turns forwards all along. Next time one looks backwards, remember the camera only showed you snapshots.'
+  'The real wheel turns forwards all along. In a film, the camera only showed you snapshots of it. A flickering light can fool your eyes the same way.'
 ];
 export const seconds = [7, 5.4, 6.3, 7, 7.2, 7, 7.2];
 
