@@ -41,7 +41,7 @@ async function read(site, fetch) {
 
 /**
  * Tells them, or only says what it would. `side` is the live service's: { site, key, store }. Gives back whether all is well. An ask that does not get through is made
- * again, `gap` ms later: a release waits four minutes on another program just before this, and the connections it had open are dropped meanwhile (29 Dec 2026).
+ * again, `gap` ms later, and why it did not is said: at the end of a release the first one failed, for a reason nobody has found (29 Dec 2026).
  */
 export async function tellSearch({ go = false, side = live, fetch: plain = globalThis.fetch, out = console.log, gap = 5000 } = {}) {
   const fetch = steady((at, how) => plain(at, { ...how, signal: AbortSignal.timeout(WAIT_MS) }), { gap, out });

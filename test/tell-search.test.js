@@ -54,7 +54,7 @@ describe('telling search engines what changed', () => {
     assert.equal(await one.store.get(TOLD), null);
   });
 
-  it('asks again where the connection was dropped, as it is at the end of a release', async () => {
+  it('asks again where an ask does not get through, and says why it did not', async () => {
     const store = new DiskStore(folder()), said = [], times = {};
     const fetch = async (to) => {
       times[to] = (times[to] ?? 0) + 1;
@@ -63,6 +63,7 @@ describe('telling search engines what changed', () => {
     };
     assert.equal(await tellSearch({ go: true, side: () => ({ site: SITE, key: KEY, store }), fetch, out: (line) => said.push(line), gap: 0 }), true);
     assert.equal(said.at(-1), 'Search engines were told.');
+    assert.match(said[0], /UND_ERR_SOCKET/);
     assert.deepEqual(Object.values(times), [2, 2, 2]);
   });
 
