@@ -1,0 +1,280 @@
+<!--
+title: Two tabs open, and what was saved is gone - Pixel Reel
+description: Two tabs of one page each save their whole copy to localStorage, and the last one wins. How to see it, what mends it, and a test that keeps it mended.
+fetch: /reels/blog-two-tabs-one-list/reel.json /reels/blog-two-tabs-one-list/audio/manifest.json
+-->
+
+<!-- A post of the blog, at an address of its own (SITE_PAGES). Its code is run by test/blog.test.js, as it stands here. -->
+<article class="doc post">
+  <h1>Two tabs open, and what was saved is gone</h1>
+  <p class="post-first">Somebody swears they saved it. There is no error in your log. The log and the person can both be right.</p>
+
+  <p>Save this as <code>tabs.html</code> and open it in two tabs:</p>
+  <div class="post-paste">
+    <pre class="post-code" id="code-tabs" tabindex="0" role="group" aria-label="A list that two tabs can lose"><code>&lt;!doctype html&gt;
+&lt;title&gt;Shopping&lt;/title&gt;
+&lt;form&gt;
+  &lt;input name="item" aria-label="Item"&gt;
+  &lt;button&gt;Add&lt;/button&gt;
+&lt;/form&gt;
+&lt;p id="shown"&gt;&lt;/p&gt;
+&lt;script&gt;
+const read = () =&gt; JSON.parse(
+  localStorage.getItem('list') ?? '[]');
+let list = read();
+const shown =
+  document.querySelector('#shown');
+const show = () =&gt; {
+  shown.textContent = list.join(', ');
+};
+const add = (item) =&gt; {
+  list.push(item);
+  localStorage.setItem('list',
+    JSON.stringify(list));
+  show();
+};
+document.forms[0].onsubmit = (e) =&gt; {
+  e.preventDefault();
+  add(e.target.item.value);
+  e.target.reset();
+};
+show();
+&lt;/script&gt;</code></pre>
+    <button class="btn btn-paper btn-small" type="button" data-copy="#code-tabs" data-says="#code-tabs-said" data-copied="Copied.">Copy</button>
+    <span class="said" id="code-tabs-said" role="status"></span>
+  </div>
+  <p>Add milk in the first tab. Add eggs in the second. Now reload them both. The milk is gone.</p>
+  <p>Each tab read the list once, as it opened. After that each saves its own copy, whole. The second tab's copy is from before the milk, and it goes over the top. It doesn't matter how long you wait between the two.</p>
+  <p>The same thing happens to <a href="#server">what is saved on a server</a>, and to <a href="#react">a React hook that saves for you</a>.</p>
+  <p>Here it is in a minute:</p>
+
+{{player:blog-two-tabs-one-list}}
+{{said:blog-two-tabs-one-list}}
+
+  <h2>Is this what happened to yours?</h2>
+  <p>Ask whoever lost it:</p>
+  <ul>
+    <li>Did you have it open in another tab, or on another device?</li>
+    <li>Was somebody else in it at the same time?</li>
+    <li>Did something you changed after it stay saved?</li>
+  </ul>
+  <p>Not everybody knows, so try it yourself. Open your page in two tabs, change one thing in the first and a different thing in the second, and reload.</p>
+  <p>If yours is saved on a server, <a href="#server">go to that part</a>. If it's saved in the browser, carry on here.</p>
+  <p>Find where your code reads and saves:</p>
+  <div class="post-paste">
+    <pre class="post-code" id="code-find" tabindex="0" role="group" aria-label="A search for localStorage"><code>grep -rn localStorage src</code></pre>
+    <button class="btn btn-paper btn-small" type="button" data-copy="#code-find" data-says="#code-find-said" data-copied="Copied.">Copy</button>
+    <span class="said" id="code-find-said" role="status"></span>
+  </div>
+  <p>If it reads once, as the page opens, and saves the whole of something, it has this fault. A package that saves for you won't show in that search. The two tabs will still tell you.</p>
+
+  <h2>Mending it</h2>
+  <p>It takes one more line. Read the list again just before you change it. Put this where <code>add</code> is:</p>
+  <div class="post-paste">
+    <pre class="post-code" id="code-mend" tabindex="0" role="group" aria-label="Reading again before saving"><code>const add = (item) =&gt; {
+  list = read();
+  list.push(item);
+  localStorage.setItem('list',
+    JSON.stringify(list));
+  show();
+};</code></pre>
+    <button class="btn btn-paper btn-small" type="button" data-copy="#code-mend" data-says="#code-mend-said" data-copied="Copied.">Copy</button>
+    <span class="said" id="code-mend-said" role="status"></span>
+  </div>
+  <p>The other tab still shows the old list until it is reloaded. The browser tells it when another tab has saved, so have it listen. Put this just before <code>&lt;/script&gt;</code>:</p>
+  <div class="post-paste">
+    <pre class="post-code" id="code-hear" tabindex="0" role="group" aria-label="Hearing the other tab"><code>addEventListener('storage', () =&gt; {
+  list = read();
+  show();
+});</code></pre>
+    <button class="btn btn-paper btn-small" type="button" data-copy="#code-hear" data-says="#code-hear-said" data-copied="Copied.">Copy</button>
+    <span class="said" id="code-hear-said" role="status"></span>
+  </div>
+  <p>Listening isn't the mend by itself. A page that somebody comes back to with the Back button may not have heard, so read again before saving as well.</p>
+
+  <h2>The small gap that is left</h2>
+  <p>If your page only saves when somebody presses a button, you can stop here. They will hardly ever meet what is left.</p>
+  <p>If it saves by itself, as somebody types or on a timer, there is more to do. Two tabs can both read, and then both save. And what one tab saves takes a moment to reach the other, so even a fresh read can be old.</p>
+  <p>Here two tabs were open, and each saved about every hundredth of a second. They saved 4,800 things between them in each of three browsers. This many were lost:</p>
+  <table class="post-lost">
+    <thead><tr><th scope="col">How each saved</th><th scope="col">Chrome</th><th scope="col">Firefox</th><th scope="col">Safari</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Read again, then save</th><td>109</td><td>110</td><td>159</td></tr>
+      <tr><th scope="row">The same, in a lock</th><td>0</td><td>1</td><td>43</td></tr>
+      <tr><th scope="row">A key for each thing</th><td>0</td><td>0</td><td>0</td></tr>
+      <tr><th scope="row">IndexedDB, one transaction</th><td>0</td><td>0</td><td>0</td></tr>
+    </tbody>
+  </table>
+  <p>The lock is <code>navigator.locks</code>, which is what people are often told to use. It does make the tabs take turns. But a tab can have its turn before the last save has reached it. <a href="https://html.spec.whatwg.org/multipage/webstorage.html#dom-localstorage">The standard</a> says "to assume that there is no locking mechanism" for <code>localStorage</code>. Safari here is a test build of its engine, not an iPhone. <a href="https://github.com/OllySalanson/pixelreel/blob/main/scripts/visit-two-tabs.mjs">The script that counted</a> is on GitHub.</p>
+  <p>The simplest way is to give each thing a key of its own. Then there is no list to save over. Put these where <code>read</code> and <code>add</code> are:</p>
+  <div class="post-paste">
+    <pre class="post-code" id="code-own" tabindex="0" role="group" aria-label="A key for each thing"><code>const read = () =&gt; Object
+  .keys(localStorage)
+  .filter((k) =&gt; k.startsWith('item:'))
+  .sort()
+  .map((k) =&gt; localStorage.getItem(k));
+
+const add = (item) =&gt; {
+  const id = Math.random();
+  localStorage.setItem(
+    `item:${Date.now()}:${id}`, item);
+  list = read();
+  show();
+};</code></pre>
+    <button class="btn btn-paper btn-small" type="button" data-copy="#code-own" data-says="#code-own-said" data-copied="Copied.">Copy</button>
+    <span class="said" id="code-own-said" role="status"></span>
+  </div>
+  <p>It's right for settings, too: a key for the paper and another for the size of the letters. If people already have a list saved the old way, move it over once. Make each new key from its place in the old list, such as <code>item:0:0001</code>. Then two tabs that both move it write the same keys, and nothing is there twice.</p>
+  <p>Some people leave a tab open for weeks. It still runs your old code, and goes on saving the old way until it's reloaded. So for a while, look in the old list each time the page opens, and move what is new.</p>
+  <p>If it has to stay in one piece, keep it in IndexedDB. Read it and save it in one transaction, which no other tab can get into the middle of. <code>update()</code> in the small <code>idb-keyval</code> package does that.</p>
+
+  <h2 id="react">In React</h2>
+  <p>This is the usual way to keep something, and it has the fault. It reads once, and it saves the whole of <code>all</code> each time any of it changes:</p>
+  <div class="post-paste">
+    <pre class="post-code" id="code-hookold" tabindex="0" role="group" aria-label="The hook with the fault"><code>const [all, setAll] = useState(() =&gt;
+  JSON.parse(
+    localStorage.getItem('all')
+      ?? '{}'));
+
+useEffect(() =&gt; {
+  localStorage.setItem('all',
+    JSON.stringify(all));
+}, [all]);</code></pre>
+    <button class="btn btn-paper btn-small" type="button" data-copy="#code-hookold" data-says="#code-hookold-said" data-copied="Copied.">Copy</button>
+    <span class="said" id="code-hookold-said" role="status"></span>
+  </div>
+  <p>Give each thing a key, save where it is changed, and listen:</p>
+  <div class="post-paste">
+    <pre class="post-code" id="code-hook" tabindex="0" role="group" aria-label="The hook, mended"><code>const useKept = (key, first) =&gt; {
+  const read = () =&gt; JSON.parse(
+    localStorage.getItem(key)) ?? first;
+  const [value, setValue] =
+    useState(read);
+
+  useEffect(() =&gt; {
+    const hear = () =&gt; setValue(read());
+    addEventListener('storage', hear);
+    return () =&gt;
+      removeEventListener(
+        'storage', hear);
+  }, [key]);
+
+  const keep = (next) =&gt; {
+    localStorage.setItem(key,
+      JSON.stringify(next));
+    setValue(next);
+  };
+  return [value, keep];
+};
+
+// const [paper, keepPaper] =
+//   useKept('paper', 'cream');</code></pre>
+    <button class="btn btn-paper btn-small" type="button" data-copy="#code-hook" data-says="#code-hook-said" data-copied="Copied.">Copy</button>
+    <span class="said" id="code-hook-said" role="status"></span>
+  </div>
+  <p>Give <code>keepPaper</code> the new value, not a function. For a list, give each thing in it a key, as above. The hook is for a page drawn in the browser. A server that draws the page first has no <code>localStorage</code> to read.</p>
+
+  <h2>When both change the same thing</h2>
+  <p>If two tabs have the same letter open, reading again doesn't help: there is one letter, and two versions of it. Don't choose for them. Notice it, and ask:</p>
+  <div class="post-paste">
+    <pre class="post-code" id="code-same" tabindex="0" role="group" aria-label="Noticing that another tab saved"><code>const kept = () =&gt;
+  localStorage.getItem('letter');
+let seen = kept();
+
+const save = (text) =&gt; {
+  if (kept() !== seen) return false;
+  localStorage.setItem('letter', text);
+  seen = text;
+  return true;
+};
+
+const theirs = () =&gt; {
+  seen = kept();
+  return seen;
+};</code></pre>
+    <button class="btn btn-paper btn-small" type="button" data-copy="#code-same" data-says="#code-same-said" data-copied="Copied.">Copy</button>
+    <span class="said" id="code-same-said" role="status"></span>
+  </div>
+  <p>When <code>save</code> gives <code>false</code>, another tab has saved since this one last looked. Keep what is on the screen, show what <code>theirs()</code> gives beside it, and let them pick. Until you call <code>theirs()</code>, every save is refused. After it, <code>save</code> works again.</p>
+  <p>This has the small gap too. If the letter saves by itself, look and save in one IndexedDB transaction:</p>
+  <div class="post-paste">
+    <pre class="post-code" id="code-sameidb" tabindex="0" role="group" aria-label="The same, with no gap"><code>import { get, update } from 'idb-keyval';
+
+let seen = await get('letter');
+
+const save = async (text) =&gt; {
+  let saved = false;
+  await update('letter', (now) =&gt; {
+    if (now !== seen) return now;
+    seen = text;
+    saved = true;
+    return text;
+  });
+  return saved;
+};
+
+const theirs = async () =&gt; {
+  seen = await get('letter');
+  return seen;
+};</code></pre>
+    <button class="btn btn-paper btn-small" type="button" data-copy="#code-sameidb" data-says="#code-sameidb-said" data-copied="Copied.">Copy</button>
+    <span class="said" id="code-sameidb-said" role="status"></span>
+  </div>
+
+  <h2 id="server">When it is saved on a server</h2>
+  <p>It's the same fault, with two people or two devices in place of two tabs. A form that sends back the whole record puts back everything somebody else has changed since. Send only what was changed. And keep a number on each record that goes up with every save:</p>
+  <div class="post-paste">
+    <pre class="post-code" id="code-sql" tabindex="0" role="group" aria-label="A save that an old copy cannot make"><code>UPDATE lesson
+SET room = 'B2', version = 8
+WHERE id = 3 AND version = 7;</code></pre>
+    <button class="btn btn-paper btn-small" type="button" data-copy="#code-sql" data-says="#code-sql-said" data-copied="Copied.">Copy</button>
+    <span class="said" id="code-sql-said" role="status"></span>
+  </div>
+  <p>The form was filled in from version 7. If this changes no row, somebody saved first. Say so, and show what they saved. The database does the looking and the saving in one go, so there is no gap.</p>
+
+  <h2>What happened here</h2>
+  <p>This site has a panel for easier reading: bigger letters, more space, another colour of paper. There are nine choices, and they were kept together. Each press saved all nine, as that tab had them.</p>
+  <p>So somebody could choose the biggest letters in one tab, then blue paper in another, and the next page came with small letters again. It was found in testing, and mended on 24 December 2026. Now a press reads what is kept, changes the one thing, and leaves the rest. Every open tab follows. These are pressed by hand, so the small gap has been left.</p>
+  <p>The people it hurt most were those who can't read the page without it. Nothing was logged, because nothing had failed.</p>
+
+  <h2>A test that keeps it mended</h2>
+  <p>Open both tabs before either of them saves. A test that opens the second one afterwards passes with the fault still there. Save this as <code>tabs.test.mjs</code>, put your own code where <code>openTab</code> is, and run <code>node --test</code>.</p>
+  <p>It passes as it stands, because the mend is in it. To see it fail, keep <code>const list = read()</code> under <code>read</code>, and use <code>list</code> in place of <code>read()</code> after that. It can't see the small gap: that takes two real tabs.</p>
+  <div class="post-paste">
+    <pre class="post-code" id="code-test" tabindex="0" role="group" aria-label="The test"><code>import assert from 'node:assert/strict';
+import { it } from 'node:test';
+
+const openTab = (storage) =&gt; {
+  const read = () =&gt; JSON.parse(
+    storage.getItem('list') ?? '[]');
+  return {
+    all: read,
+    add: (item) =&gt; storage.setItem(
+      'list',
+      JSON.stringify([...read(), item]))
+  };
+};
+
+it('keeps what both tabs saved', () =&gt; {
+  const storage = Object.create({
+    getItem(key) {
+      return this[key] ?? null;
+    },
+    setItem(key, text) {
+      this[key] = text;
+    }
+  });
+  const one = openTab(storage);
+  const two = openTab(storage);
+  one.add('milk');
+  two.add('eggs');
+  assert.deepEqual(
+    openTab(storage).all().sort(),
+    ['eggs', 'milk']);
+});</code></pre>
+    <button class="btn btn-paper btn-small" type="button" data-copy="#code-test" data-says="#code-test-said" data-copied="Copied.">Copy</button>
+    <span class="said" id="code-test-said" role="status"></span>
+  </div>
+  <p>This site's own fix, with its test, is <a href="https://github.com/OllySalanson/pixelreel/commit/ceb5450cd">on GitHub</a>.</p>
+  <p class="post-by">Pixel Reel, 29 December 2026. The cartoon was made with <a href="/claude">Pixel Reel</a>.</p>
+</article>
