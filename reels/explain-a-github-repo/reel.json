@@ -1,0 +1,507 @@
+{
+  "format": "pixelreel/1",
+  "title": "What Excalidraw is",
+  "transition": "wipe",
+  "scenes": [
+    {
+      "title": "A whiteboard",
+      "caption": "Excalidraw is a free whiteboard that looks hand-drawn.",
+      "say": "Excalidraw is a virtual whiteboard, and everything you draw on it looks sketched by hand. It's free, and open source.",
+      "picture": {
+        "type": "stage",
+        "place": "office",
+        "things": [
+          {
+            "id": "you",
+            "is": "woman",
+            "spot": "left",
+            "label": "You"
+          },
+          {
+            "id": "board",
+            "is": "laptop",
+            "spot": "right",
+            "size": "big",
+            "label": "Excalidraw"
+          }
+        ],
+        "moves": [
+          {
+            "do": "walk",
+            "who": "you",
+            "to": "middle",
+            "cue": "virtual whiteboard"
+          },
+          {
+            "do": "glow",
+            "on": "board",
+            "cue": "sketched by hand"
+          },
+          {
+            "do": "mark",
+            "on": "board",
+            "with": "heart",
+            "cue": "free"
+          }
+        ]
+      }
+    },
+    {
+      "title": "Sketch anything",
+      "caption": "Boxes, arrows, text and more, on endless space.",
+      "say": "You get boxes, arrows, text and free drawing, on a canvas that never runs out. Zoom and pan wherever you like.",
+      "picture": {
+        "type": "stage",
+        "place": "office",
+        "things": [
+          {
+            "id": "you",
+            "is": "man",
+            "spot": "left",
+            "label": "You"
+          },
+          {
+            "id": "pad",
+            "is": "pencil",
+            "spot": "middle",
+            "label": "Boxes"
+          },
+          {
+            "id": "map",
+            "is": "document",
+            "spot": "right",
+            "label": "Canvas"
+          }
+        ],
+        "moves": [
+          {
+            "do": "put",
+            "what": "pad",
+            "on": "map",
+            "cue": "boxes, arrows, text"
+          },
+          {
+            "do": "grow",
+            "who": "map",
+            "cue": "never runs out"
+          }
+        ]
+      }
+    },
+    {
+      "title": "Mermaid",
+      "caption": "Paste a Mermaid diagram and edit the shapes.",
+      "say": "If you already have a diagram written in Mermaid, paste it in. It turns into shapes you can keep editing.",
+      "picture": {
+        "type": "stage",
+        "place": "home-study",
+        "things": [
+          {
+            "id": "you",
+            "is": "girl",
+            "spot": "left",
+            "label": "You"
+          },
+          {
+            "id": "code",
+            "is": "document",
+            "spot": "middle",
+            "label": "Text"
+          },
+          {
+            "id": "shapes",
+            "is": "shapes",
+            "spot": "right",
+            "label": "Shapes"
+          }
+        ],
+        "moves": [
+          {
+            "do": "send",
+            "what": "document",
+            "from": "code",
+            "to": "shapes",
+            "cue": "paste it in"
+          },
+          {
+            "do": "change",
+            "who": "code",
+            "what": "flow-chart",
+            "label": "Shapes",
+            "cue": "turns into shapes"
+          }
+        ]
+      }
+    },
+    {
+      "title": "Draw together",
+      "caption": "On excalidraw.com, people draw together, and it's encrypted.",
+      "say": "On excalidraw.com, you can draw together in real time. It's end-to-end encrypted, so the server can't read what you draw.",
+      "picture": {
+        "type": "stage",
+        "place": "meeting-room",
+        "things": [
+          {
+            "id": "a",
+            "is": "woman",
+            "spot": "left",
+            "label": "You"
+          },
+          {
+            "id": "b",
+            "is": "man",
+            "spot": "right",
+            "label": "Friend"
+          },
+          {
+            "id": "server",
+            "is": "server",
+            "spot": "middle",
+            "label": "Server"
+          }
+        ],
+        "moves": [
+          {
+            "do": "flow",
+            "from": "a",
+            "to": "b",
+            "cue": "draw together"
+          },
+          {
+            "do": "block",
+            "from": "b",
+            "to": "server",
+            "cue": "can't read"
+          },
+          {
+            "do": "mark",
+            "on": "server",
+            "with": "lock",
+            "cue": "encrypted"
+          }
+        ]
+      }
+    },
+    {
+      "title": "Save and share",
+      "caption": "It autosaves in your browser and exports to PNG or SVG.",
+      "say": "It saves as you go, in your own browser, and works offline. When you're done, export a picture, or share a read-only link.",
+      "picture": {
+        "type": "stage",
+        "place": "home-study",
+        "things": [
+          {
+            "id": "you",
+            "is": "man",
+            "spot": "left",
+            "label": "You"
+          },
+          {
+            "id": "pc",
+            "is": "computer",
+            "spot": "middle",
+            "label": "Saved here"
+          },
+          {
+            "id": "pic",
+            "is": "document",
+            "spot": "right",
+            "label": "PNG or SVG"
+          }
+        ],
+        "moves": [
+          {
+            "do": "mark",
+            "on": "pc",
+            "with": "tick",
+            "cue": "saves as you go"
+          },
+          {
+            "do": "send",
+            "what": "document",
+            "from": "pc",
+            "to": "pic",
+            "cue": "export a picture"
+          }
+        ]
+      }
+    },
+    {
+      "title": "Put it in your app",
+      "caption": "Developers can add the editor to their own apps.",
+      "say": "Developers can drop the editor into their own app, as a React component. Companies like Notion and Replit already do.",
+      "picture": {
+        "type": "stage",
+        "place": "office",
+        "things": [
+          {
+            "id": "dev",
+            "is": "woman",
+            "wears": "suit",
+            "spot": "left",
+            "label": "Developer"
+          },
+          {
+            "id": "editor",
+            "is": "document",
+            "spot": "middle",
+            "label": "Editor"
+          },
+          {
+            "id": "app",
+            "is": "laptop",
+            "spot": "right",
+            "label": "Their app"
+          }
+        ],
+        "moves": [
+          {
+            "do": "put",
+            "what": "editor",
+            "on": "app",
+            "cue": "drop the editor"
+          },
+          {
+            "do": "glow",
+            "on": "app",
+            "cue": "already do"
+          }
+        ]
+      }
+    },
+    {
+      "title": "Try it",
+      "caption": "Open excalidraw.com and sketch something.",
+      "say": "Open excalidraw.com and draw a box, then an arrow out of it. It's free to use.",
+      "picture": {
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {
+            "id": "you",
+            "is": "girl",
+            "spot": "left",
+            "label": "You"
+          },
+          {
+            "id": "lap",
+            "is": "laptop",
+            "spot": "right",
+            "size": "big",
+            "label": "excalidraw.com"
+          }
+        ],
+        "moves": [
+          {
+            "do": "walk",
+            "who": "you",
+            "to": "middle",
+            "cue": "Open excalidraw.com"
+          },
+          {
+            "do": "pulse",
+            "on": "lap",
+            "cue": "draw a box"
+          },
+          {
+            "do": "mark",
+            "on": "lap",
+            "with": "tick",
+            "cue": "nothing to use"
+          }
+        ]
+      }
+    }
+  ],
+  "drawings": {
+    "home-study": {
+      "rows": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kkkkkkkkkkkkkkkkkkkkkkkaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakkkkkkkkkkkkkkkkkkkkkkk",
+        "kfffffffffffffffffffffkaaaaaaaaaaaaaxxxxxxxxxxxxxxxxxxxxxxaaaaaaaaaaaaaaaaaaaaaaaaaakfffffffffffffffffffffk",
+        "kfffBrrfffffffffffffffkaaaaaaaaaaaaaxuuuuuuuuuuxuuuuuuuuuxaaaaaaaaaaaaaaaaaaaaaaaaaakfffffrrfffffGffbbffffk",
+        "kfffBrrrrRfffffffSffffkaaaaaaaaaaaaaxuuuwwwuuuuxuuuuuuuuuxaaaaaaaaaaaaaaaaaaaaaaaaaakfbrrfrrSSRrrGffbbrrffk",
+        "kfRBBrrrrRfpGSfrbSrrGfkaaaaaaaaaaaaaxuuwwwwwuuuxuuuuuuuuuxaaaaaahhhhhhhhhhhhaaaaaaaakfbrrfrrSSRrrGRRbbrrffk",
+        "kfRBBrrrrRfpGSfrbSrrGfkaaaaaaaaaaaaaxuuwwwwwuuuxuuuuuuuuuxaaaaaahiiiiiiiiiihaaaaaaaakfbrrfrrSSRrrGRRbbrrffk",
+        "kfRBBrrrrRfpGSfrbSrrGfkaaaaaaaaaaaaaxuuwwwwwuuuxuuuuuuuuuxaaaaaahiiiiiiiiiihaaaaaaaakfbrrfrrSSRrrGRRbbrrffk",
+        "kfRBBrrrrRfpGSfrbSrrGfkaaaaaaaaaaaaaxuuuwwwuuuuxuuuuuuuuuxaaaaaahiiiggiiigihaaaaaaaakfbrrfrrSSRrrGRRbbrrffk",
+        "khhhhhhhhhhhhhhhhhhhhhkaaaaaaaaaaaaaxxxxxxxxxxxxxxxxxxxxxxaaaaaahiiggggiggihaaaaaaaakhhhhhhhhhhhhhhhhhhhhhk",
+        "kfffffffffffffffffffffkaaaaaaaaaaaaaxuuuuuuuuuuxuuuuuuuuuxaaaaaahiggggggggghaaaaaaaakfffffffffffffffffffffk",
+        "kfRfppffppfffffbfGfbSfkaaaaaaaaaaaaaxuuuuuuuuuuxuuuuuuuuuxaaaaaahgggggggggghaaaaaaaakffffrffffpffffffSSfffk",
+        "kfRfppffpprrrrbbfGfbSfkaaaaaaaaaaaaaxuuuuuuuuuuxuuuuuuuuuxaaaaaahiiiiiiiiiihaaaaaaaakfrrGrbbffpfGfbffSSfffk",
+        "kfRppppppprrrrbbfGfbSfkaaaaaaaaaaaaaxuuuuuuuuuuxuuuuuuuuuxaaaaaahhhhhhhhhhhhaaaaaaaakfrrGrbbBBpfGfbrrSSRRfk",
+        "kfRppppppprrrrbbfGfbSfkaaaaaaaaaaaaaxuuuuuuuuuuxuuuuuuuuuxaaaaaaaaaaaaaaaaaaaaaaaaaakfrrGrbbBBpfGfbrrSSRRfk",
+        "kfRppppppprrrrbbfGfbSfkaaaaaaaaaaaaaxuuuuuuuuuuxuuuuuuuuuxaaaaaaaaaaaaaaaaaaaaaaaaaakfrrGrbbBBpfGfbrrSSRRfk",
+        "kfRppppppprrrrbbfGfbSfkaaaaaaaaaaaaaxuuuuuuuuuuxuuuuuuuuuxaaaaaaaaaaaaaaaaaaaaaaaaaakfrrGrbbBBpfGfbrrSSRRfk",
+        "khhhhhhhhhhhhhhhhhhhhhkaaaaaaaaaaaaaxxxxxxxxxxxxxxxxxxxxxxaaaaaaaaaaaaaaaaaaaaaaaaaakhhhhhhhhhhhhhhhhhhhhhk",
+        "kfffffffffffffffffffffkaaaaaaaaaaaaakkaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakfffffffffffffffffffffk",
+        "kffRffffffSfffrrRRgfrfkaaaaaaaaaaaaaakkkkaaaaakkkkkkkkkkkkkkkkaaaaaaaaaaaaaaaaaaaaaakfppfffffpfffSSfffggffk",
+        "kffRfffRSSSSffrrRRgprfkaaaaaaaaaaaaaaakkaaaaaakbbbbbbbbbbbbbbkaaaaaaaaaaaaaaaaaaaaaakfppfffffpfffSSfSgggffk",
+        "kfrRBBrRSSSSfrrrRRgprfkaaaaaaaaaaaaavvakaaaaaakbuubbbbbbbbbbbkaaaaaaaaaaaaaaaaaaaaaakfppbbSSfpBGfSSfSgggGfk",
+        "kfrRBBrRSSSSfrrrRRgprfkaaaaaaaaaaaavaaaaaaaaaakbubbbbbbbbbbbbkaaaaaaaaaaaaaaaaaaaaaakfppbbSSfpBGfSSfSgggGfk",
+        "kfrRBBrRSSSSfrrrRRgprfkaaaaaaaaaaavaaaaaaaaaaakbbbbbbbbbbbbbbkaaaaaaaaaaaaaaaaaaaaaakfppbbSSfpBGfSSfSgggGfk",
+        "kfrRBBrRSSSSfrrrRRgprfkaaaaaaaaaaavaaaaaaaaaaakbbbbbbbbbbbbbbkaaaaaaaaaaaaaaaaaaaaaakfppbbSSfpBGfSSfSgggGfk",
+        "khhhhhhhhhhhhhhhhhhhhhkaaaaaaaaaaavaaaaaaaaaaakbbbbbbbbbbbbbbkaaaaaaaaaaaaaaaaaaaaaakhhhhhhhhhhhhhhhhhhhhhk",
+        "kfffffffffffffffffffffkaaaaaaaaaaavaaaaaaaaaaakbbbbbbbbbbbbbbkaaaaaakkkkkaaaaaaaaaaakfffffffffffffffffffffk",
+        "kfRffbfbbffffrffffffffkaaaaaaaaaaavaaaaaaaaaaakbbbbbbbbbbbbbbkaaaaaakrrrkkkaaaaaaaaakffffffBBbbfffffRRbbrfk",
+        "kfRRfbGbbfrrprRfffrrbfkaaaaaaaaaaavaaaaaaaaaaakvvvvvvvvvvvvvvkaaaaaakrwrkakaaaaaaaaakfRfGffBBbbrfrrfRRbbrfk",
+        "kfRRfbGbbfrrprRrpprrbfkaaaaakkkkkkkkaaaaaaaakkkkkkkkkkkkkkkkkkkkaaaakrrrkkkaaaaaaaaakfRfGSSBBbbrRrrfRRbbrfk",
+        "kfRRfbGbbfrrprRrpprrbfkaaaaakeeeeeekaaaaaaaakkkkkkkkkkkkkkkkkkkkaaaakkkkkaaaaaaaaaaakfRfGSSBBbbrRrrfRRbbrfk",
+        "kfRRfbGbbfrrprRrpprrbfkaaaaakkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkaaaaaakfRfGSSBBbbrRrrfRRbbrfk",
+        "kfRRfbGbbfrrprRrpprrbfkaaaaakhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkaaaaaakfRfGSSBBbbrRrrfRRbbrfk",
+        "khhhhhhhhhhhhhhhhhhhhhkaaaaakkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkaaaaaakhhhhhhhhhhhhhhhhhhhhhk",
+        "kfffffffffffffffffffffkaaaaaaakkkkkkkkkkaaaaaaaaaaaaaaaaaaaaaaaaaakkkkkkkkkkaaaaaaaakfffffffffffffffffffffk",
+        "kffffffrffffrrffrrffffkaaaaaaakffffffffkaaaaaaaakkkkkkkkkkkkaaaaaakffffffffkaaaaaaaakfbffffffffpfffggbffffk",
+        "kffppffrrrffrrfrrrGGBfkaaaaaaakffffffffkaaaaaaaakvvvvvvvvvvkaaaaaakffffffffkaaaaaaaakfbffrrrrffpfffggbffffk",
+        "kfgpprrrrrGGrrfrrrGGBfkaaaaaaakhhhhhhhhkaaaaaaaakvvvvvvvvvvkaaaaaakhhhhhhhhkaaaaaaaakfbBGrrrrGGpfbbggbGRRfk",
+        "kfgpprrrrrGGrrfrrrGGBfkaaaaaaakffffffffkaaaaaaaakkkkkkkkkkkkaaaaaakffffffffkaaaaaaaakfbBGrrrrGGpfbbggbGRRfk",
+        "kfgpprrrrrGGrrfrrrGGBfkaaaaaaakffffffffkaaaaaaaaaaaaavvaaaaaaaaaaakffffffffkaaaaaaaakfbBGrrrrGGpfbbggbGRRfk",
+        "kfgpprrrrrGGrrfrrrGGBfkaaaaaaakffffffffkaaaaaaaaaaaaavvaaaaaaaaaaakffffffffkaaaaaaaakfbBGrrrrGGpfbbggbGRRfk",
+        "khhhhhhhhhhhhhhhhhhhhhkaaaaaaakhhhhhhhhkaaaaaaaaaaaaavvaaaaaaaaaaakhhhhhhhhkaaaaaaaakhhhhhhhhhhhhhhhhhhhhhk",
+        "kfffffffffffffffffffffkaaaaaaakffffffffkaaaaaaaaaaaaavvaaaaaaaaaaakffffffffkaaaaaaaakfffffffffffffffffffffk",
+        "kfffffffffffffffffffffkaaaaaaakffffffffkaaaaaaaaaaaaavvaaaaaaaaaaakffffffffkaaaaaaaakfffffffffffffffffffffk",
+        "kfffffffffffffffffffffkaaaaaaakffffffffkaaaaaaaaaaaaavvaaaaaaaaaaakffffffffkaaaaaaaakfffffffffffffffffffffk",
+        "kfffffffffffffffffffffkaaaaaaakffffffffkaaaaaaaaaaaaavvaaaaaaaaaaakffffffffkaaaaaaaakfffffffffffffffffffffk",
+        "kkkkkkkkkkkkkkkkkkkkkkkaaaaaaakkkkkkkkkkaaaaaaaaavvvvvvvvvvvaaaaaakkkkkkkkkkaaaaaaaakkkkkkkkkkkkkkkkkkkkkkk",
+        "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+        "ixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxx",
+        "ixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxx",
+        "ixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxx",
+        "ixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxx",
+        "ixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxx",
+        "ixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxx",
+        "ixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxx",
+        "ixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxx",
+        "ixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxx",
+        "ixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxx",
+        "ixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxx",
+        "ixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxxxixxxxxxx"
+      ],
+      "colours": {
+        "a": "#dfe6dc",
+        "f": "#8a5a34",
+        "h": "#6a4426",
+        "u": "#a8cce6",
+        "v": "#2a2f36",
+        "x": "#c9b48a",
+        "i": "#e8d8a8"
+      }
+    },
+    "meeting-room": {
+      "rows": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "xuuuuuuuuuxuuuuuuuuuxuuuuuuuuuxuuuuuuuuxaaaaaaaaaaaaaaaakkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkaaaaaaaaaaaaaaaaa",
+        "xuuuuuuuuuxuuuuuuuuuxuuuuuuuuuxuuuuuuuuxaaaaaakkkaaaaaaakvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvkaaaaaaaaaaaaaaaaa",
+        "xuuuuuuuuuxuuuuuuuuuxuuuuuuuuuxuuuuuuuuxaaaakkwwwkkaaaaakvwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwvkaaaaaaaaaaaaaaaaa",
+        "xuuuuuuuuuxuuuuuuuuuxuuuuuuuuuBBBBBBBuuxaaaakwwkwwkaaaaakvwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwvkaaaaaaaaaaaaaaaaa",
+        "xuuuuuuuuuxuuuuuuuuuxuuuuuuuuuBBBBBBBuuxaaakwwwkwwwkaaaakvwwwwwwwwwwwwwwwwwwwwwwwbbbwwwwvkaaaaaaaaaaaaaaaaa",
+        "xuuuuuuuuuxuBBBBBBBuxuuuuuuuuuBuuuuuBuuxaaakwwwkkkwkaaaakvwwwwwwwwwwwwwwwwwwwwwwwbbbwwwwvkaaaaaaaaaaaaaaaaa",
+        "xuuuuuuuuuxuBBBBBBBuxuuuuuuuuuBBBBBBBuuxaaakwwwwwwwkaaaakvwwwwwwwwwwwwwbbbwwwwwwwbbbwwwwvkaaaaaaaaaaaaaaaaa",
+        "xuuuuuuuuuxuBuuuuuBuxuuuuuuuuuBBBBBBBuuxaaaakwwwwwkaaaaakvwwwwwwwwwwwwwbbbwwwwwwwbbbwwwwvkaaaaaaaaaaaaaaaaa",
+        "xuuuuuuuuuxuBBBBBBBuxuuuuuuuuuBuuuuuBuuxaaaakkwwwkkaaaaakvwwwwwwwwwwwwwbbbwwwwwwwbbbwwwwvkaaaaaaaaaaaaaaaaa",
+        "xuBBBBBBBuxuBBBBBBBuxuuuuuuuuuBBBBBBBuuxaaaaaakkkaaaaaaakvwwwwwwwwbbbwwbbbwwwwwwwbbbwwwwvkaaaaaaaaaaaaaaaaa",
+        "xuBBBBBBBuxuBuuuuuBuxuuuuuuuuuBBBBBBBuuxaaaaaaaaaaaaaaaakvwwwwwwwwbbbwwbbbwwooowwbbbwwwwvkaaaaaaaaaaaaaaaaa",
+        "xuBuuuuuBuxuBBBBBBBuxuBBBBBBBuBuuuuuBuuxaaaaaaaaaaaaaaaakvwwwwwwwwbbbwwbbbwwooowwbbbwwwwvkaaaaaaaaaaaaaaaaa",
+        "xuBBBBBBBuxuBBBBBBBuxuBBBBBBBuBBBBBBBuuxaaaaaaaaaaaaaaaakvwwwbbbwwbbbwwbbbwwooowwbbbwwwwvkaaaaaaaaaaaaaaaaa",
+        "xuBBBBBBBuxuBuuuuuBuxuBuuuuuBuBBBBBBBuuxaaaaaaaaaaaaaaaakvwwwbbbwwbbbwwbbbwwooowwbbbwwwwvkaaaaaaaaaaaaaaaaa",
+        "xuBuuuuuBuxuBBBBBBBuxuBBBBBBBuBuuuuuBuuxaaaaaaaaaaaaaaaakvwwwbbbwwbbbwwbbbwwooowwbbbwwwwvkaaaaaaaaaaaaaaaaa",
+        "xuBBBBBBBuxuBBBBBBBuxuBBBBBBBuBBBBBBBuuxaaaaaaaaaaaaaaaakvwwwbbbwwbbbwwbbbwwooowwbbbwwwwvkaaaaaaaaaaaaaaaaa",
+        "xuBBBBBBBuxuBuuuuuBuxuBuuuuuBuBBBBBBBuuxaaaaaaaaaaaaaaaakvwwwbbbwwbbbwwbbbwwooowwbbbwwwwvkaaaaaaaaaaaaaaaaa",
+        "xuBuuuuuBuxuBBBBBBBuxuBBBBBBBuBuuuuuBuuxaaaaaaaaaaaaaaaakvxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxvkaaaaaaaaaaaaaaaaa",
+        "xuBBBBBBBuxuBBBBBBBuxuBBBBBBBuBBBBBBBuuxaaaaaaaaaaaaaaaakvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvkaaaaaaaaaaGGGaaaa",
+        "xuBBBBBBBuxuBuuuuuBuxuBuuuuuBuBBBBBBBuuxaaaaaaaaaaaaaaaakkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkaaaaaaaaGGgggGGaa",
+        "xuBuuuuuBuxuBBBBBBBuxuBBBBBBBuBuuuuuBuuxaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaGgggggggGa",
+        "xuBBBBBBBuxuBBBBBBBuxuBBBBBBBuBBBBBBBuuxaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaGgggGgggGa",
+        "xuBBBBBBBuxuBuuuuuBuxuBuuuuuBuBBBBBBBuuxaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaGgggggggggG",
+        "xuBuuuuuBuxuBBBBBBBuxuBBBBBBBuBuuuuuBuuxaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaGggGgggGggG",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaGgggggggggG",
+        "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmGgggGgGgggG",
+        "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmGgggggggggG",
+        "mmmmmmmmkkkkkkkkmmmmmkkkkkkkkmmmmmkkkkkkkkmmmmmkkkkkkkkmmmmmkkkkkkkkmmmmmkkkkkkkkmmmmmmmmmmmmmmmmGggGgGggGm",
+        "mmmmmmmmkxxxxxxkmmmmmkxxxxxxkmmmmmkxxxxxxkmmmmmkxxxxxxkmmmmmkxxxxxxkmmmmmkxxxxxxkmmmmmmmmmmmmmmmmGgggggggGm",
+        "mmmmmmmmkvvvvvvkmmmmmkvvvvvvkmmmmmkvvvvvvkmmmmmkvvvvvvkmmmmmkvvvvvvkmmmmmkvvvvvvkmmmmmmmmmmmmmmmmmGGgggGGmm",
+        "mmmmmmmmkvvvvvvkmmmmmkvvvvvvkmmmmmkvvvvvvkmmmmmkvvvvvvkmmmmmkvvvvvvkmmmmmkvvvvvvkmmmmmmmmmmmmmmmmmmmGgGmmmm",
+        "mmmmmmmmkvvvvvvkmmmmmkvvvvvvkmmmmmkvvvvvvkmmmmmkvvvvvvkmmmmmkvvvvvvkmmmmmkvvvvvvkmmmmmmmmmmmmmmmmmmmmGmmmmm",
+        "mmmmmmmmkvvvvvvkmmmmmuvvvvvvkmmmmmkvvvvvvkmmmmmuvvvvvvkmmmmmkvvvvvvkmmmmmuvvvvvvkmmmmmmmmmmmmmmmmmmmmGmmmmm",
+        "mmmmmmmmkvvvvvwwwwwmmuvvvvvvkmmmmmkvvvvvwwwwwmmuvvvvvvkmmmmmkvvvvvwwwwwmmuvvvvvvkmmmmmmmmmmmmmmmmmmmmGmmmmm",
+        "mmmmmmmmkvvvvvwwwwwmmuvvvvvvkmmmmmkvvvvvwwwwwmmuvvvvvvkmmmmmkvvvvvwwwwwmmuvvvvvvkmmmmmmmmmmmmmmmmkkkkkkkkkm",
+        "mmmmkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkmmmmkxxxxxxxkm",
+        "mmmmkhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmmmmkkkkkkkkkm",
+        "mmmmkfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffkmmmmmkxxxxxkmm",
+        "mmmmkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkmmmmmkxxxxxkmm",
+        "mmmmmmmmhhmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmhhmmmmmmmmmmkxxxxxkmm",
+        "mmmmmmmmhhmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmhhmmmmmmmmmmkxxxxxkmm",
+        "mmmmmmmmhhmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmhhmmmmmmmmmmkxxxxxkmm",
+        "mmmmmmmmhhmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmhhmmmmmmmmmmkxxxxxkmm",
+        "mmmmmmmmhhmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmhhmmmmmmmmmmkkkkkkkmm",
+        "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+        "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+        "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii"
+      ],
+      "colours": {
+        "a": "#e6e2da",
+        "m": "#d2ccc0",
+        "f": "#6e4a2e",
+        "h": "#553824",
+        "u": "#a8cce6",
+        "v": "#2a2f36",
+        "x": "#7d8790",
+        "i": "#3a6a9c"
+      }
+    },
+    "flow-chart": {
+      "rows": [
+        "....kkkkkkkkkk....",
+        "....kbbbbbbbbk....",
+        "....kbbbbbbbbk....",
+        "....kkkkkkkkkk....",
+        "........kk........",
+        "........kk........",
+        "......kkkkkk......",
+        ".......kkkk.......",
+        "........kk........",
+        ".......kyyk.......",
+        "......kyyyyk......",
+        ".....kyyyyyyk.....",
+        "......kyyyyk......",
+        ".......kyyk.......",
+        "........kk........",
+        "...kkkkkkkkkkkk...",
+        "...kk........kk...",
+        ".kkkkkk....kkkkkk.",
+        "..kkkk......kkkk..",
+        "kkkkkkkk..kkkkkkkk",
+        "kggggggk..kggggggk",
+        "kggggggk..kggggggk",
+        "kkkkkkkk..kkkkkkkk"
+      ]
+    },
+    "shapes": {
+      "rows": [
+        "...kkk....kkkkkkkkk.....k....",
+        ".kkrrrkk..kbbbbbbbk....kyk...",
+        ".krrrrrk..kbbbbbbbk....kyk...",
+        "krrrrrrrk.kbbbbbbbk...kyyyk..",
+        "krrrrrrrk.kbbbbbbbk...kyyyk..",
+        "krrrrrrrk.kbbbbbbbk..kyyyyyk.",
+        ".krrrrrk..kbbbbbbbk..kyyyyyk.",
+        ".kkrrrkk..kbbbbbbbk.kyyyyyyyk",
+        "...kkk....kkkkkkkkk.kkkkkkkkk"
+      ]
+    }
+  }
+}

@@ -2499,7 +2499,7 @@ function bringsBack(notes, place) {
 export function startOwn() {
   const box = document.getElementById('mynotes-box');
   if (!box) return null;
-  box.placeholder = BOX_ASKS.first;
+  if (box.placeholder === BOX_ASKS.next) box.placeholder = BOX_ASKS.first;   // a page about one thing says what goes in it itself (the one for a GitHub link)
   box.maxLength = TEXT_MAX;
   const notes = startNotes('make', { first: true, from: 'own' });
   notes.ready();
