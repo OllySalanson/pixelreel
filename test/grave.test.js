@@ -451,7 +451,7 @@ describe('a real person', () => {
     // what is told calmly, of a war or of somebody who has died, is as it was: everybody in it is a plain grey figure
     assert.ok(clothes.every((c) => !drawn(told({ tone: 'calm' }), 0).colours.has(c)));
     // whoever comes to attack has that plain head whoever else is there, as a skin by chance made all the invaders of one film black; and nobody beside them has
-    for (const label of ['Invaders', 'Raiders', 'The enemy', 'Goth warrior', 'Vandal soldier', 'A Hun']) {
+    for (const label of ['Invaders', 'Raiders', 'The enemy', 'Goth warrior', 'Vandal soldier']) {
       const came = (more) => drawn(about('They came by sea.', [{ id: 'a', is: 'man', spot: 'left', label, wears: 'roman-soldier' }, ...more]), 0);
       assert.equal(hasSkin(came([])), false, label);
       assert.ok(clothes.every((c) => came([]).colours.has(c)), label);
@@ -486,7 +486,10 @@ describe('a real person', () => {
       // and whoever is with them, known by what he is alone, is the one they are of: the King with Henry VIII's children
       assert.equal(hasSkin(drawn({ ...about('In 1915 they all lived.', [{ id: 'a', is: 'girl', spot: 'left', label }, { id: 'b', is: 'man', spot: 'right', label: 'The King', wears: 'royal-robe' }]), ...more }, 0)), false, `the King with ${label}`);
     }
-    assert.ok(hasSkin(drawn(about('Some teenagers wear black.', [{ id: 'a', is: 'girl', spot: 'left', label: 'Goth girl' }]), 0)), 'and somebody of today who likes black is anybody');
+    // one of a people who came to attack, known by its name alone, and nobody of today who likes black, or who writes on a bus stop (29 Dec 2026)
+    const alone = (say, label) => hasSkin(drawn(about(say, [{ id: 'a', is: 'woman', spot: 'left', label }]), 0));
+    for (const [say, label] of [['In 410 they reached the city.', 'Goth'], ['In 455 the Vandals came.', 'Vandal'], ['The Huns rode west.', 'A Hun'], ['Rome paid them to go.', 'Young Goth']]) assert.equal(alone(say, label), false, `${say} ${label}`);
+    for (const [say, label] of [['Some teenagers wear black.', 'Goth girl'], ['Goths wear black.', 'Goth'], ['Why do goths wear black?', 'Goth woman'], ['He was made to clean the bus stop.', 'Vandal'], ['She says it to everybody.', 'Hi hun'], ['The word is from the Goths who came to Rome.', 'Goth girl']]) assert.equal(alone(say, label), true, `${say} ${label}`);
   });
 
   it('leaves a film told calmly from end to end as it was, with no red mouth in it (26 Dec 2026)', () => {

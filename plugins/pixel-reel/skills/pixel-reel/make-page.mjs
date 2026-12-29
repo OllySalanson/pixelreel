@@ -11827,8 +11827,12 @@ const UNKNOWN = '#aab0bb';
 /** A label without whose they are, or a "the", at its front ("your daughter" is `daughter`), or as it is with none. */
 const bare = (label) => label?.replace(/^(your|my|our|his|her|their|the)\s+(?=\S)/, '');
 
-/** Whoever is told as coming to do harm: a Goth too, but no girl of today who likes black. */
-const FOES = /\b(?:invaders?|raiders?|attackers?|enem(?:y|ies)|barbarians?|goths?(?! (?:girls?|boys?|teens?|teenagers?|kids?|friends?|sisters?|brothers?|daughters?|sons?|fans?|style|look)\b)|vandals?|huns?)\b/i;
+/** Whoever is told as coming to do harm. */
+const FOES = /\b(?:invaders?|raiders?|attackers?|enem(?:y|ies)|barbarians?|goths|vandals|huns|(?:goth|vandal|hun) (?:warriors?|soldiers?|kings?|chiefs?|leaders?|riders?|fighters?|horsem[ae]n|army|warlords?))\b/i;
+/** One of them alone, in a film that tells of them as a people (TRIBES), though not a girl of today who likes black, in one that says where the word is from. */
+const TRIBESMAN = /\b(?:goth|vandal|hun)\b(?![- ](?:girl|boy|teen|kid|friend|sister|brother|daughter|son|mum|mom|dad|fan|singer|band|style|look))/i;
+/** What a film of the Goths, the Vandals or the Huns says, and one of today's goths, or of vandals at a bus stop, does not: their name as a people's, inside a sentence, Rome, or a year of theirs. */
+const TRIBES = /\bHuns\b|\p{Ll},? (?:Goths?|Vandals?)\b|\bRom(?:e|ans?)\b|\b[Ii]n (?:AD )?[3-5]\d\d\b/u;
 
 /**
  * A reel's pictures (one a scene, or undefined) with each person on its stages known for who
@@ -11862,7 +11866,7 @@ function samePeople(pictures, says = [], you = null, named = () => false, quietl
   const byLabel = new Map(), byId = new Map(), about = aboutWhom(says);
   // a film told quietly is as it always was: whoever may be somebody real is taken for them
   const isReal = (label) => (quietly && named.maybe ? named.maybe : named)(label);
-  const isFoe = (label) => !quietly && FOES.test(label ?? ''), isUnsure = (label) => !quietly && Boolean(named.unsure?.(label));
+  const tribes = says.some((say) => TRIBES.test(say ?? '')), isFoe = (label) => !quietly && (FOES.test(label ?? '') || (tribes && TRIBESMAN.test(label ?? ''))), isUnsure = (label) => !quietly && Boolean(named.unsure?.(label));
   const cast = pictures.map((p, i) => {
     if (p?.type !== 'stage') return [];
     const labels = p.things.map((th) => (Object.hasOwn(PEOPLE, th.is) ? th.label?.trim().toLowerCase() : undefined));

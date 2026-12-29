@@ -35,7 +35,7 @@ Since 24 Dec 2026, in every reel however it was made (the website, Claude, the s
   beside a real person, but You, has no skin or face by chance either: they wear what they are told to (`wears`), over a plain grey head with
   eyes, inside a helmet or a hood too (`beside`, `samePeople` in `src/pictures.js`, 26 Dec 2026: all grey, a film about the Romans that named one emperor was seven scenes of
   blank people). So has whoever attacks somebody (`FOES`: invaders,
-  raiders, a Goth warrior), whoever else is there, as a skin picked by chance made every invader of one film black, and whoever may be somebody real where
+  raiders, a Goth warrior, and a lone Hun where the film is of long ago), whoever else is there, as a skin picked by chance made every invader of one film black, and whoever may be somebody real where
   nobody can say (`PERHAPS` and `CROWD`, `named.unsure`: Henry VIII's children, a Painter), and whoever is with them. In a reel told calmly from end to end all this is as it was:
   whoever is beside a real person is grey all over, as he is, and an outline has no face; only an office named in one makes nobody grey now. Somebody whose
   skin **and** hair are both told is drawn so. A role that comes out grey wants its word in `ANYBODY`, or in `PERHAPS` where it is a surname or a people too (Painter, Goth).
