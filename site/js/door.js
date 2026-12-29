@@ -54,6 +54,9 @@ export const GOES_SAYS = 'With your email, what you wrote stays here. The other 
 /** The same where their number may never come, and leaving is the way in (cameBackSays). */
 export const COPY_SAYS = 'Copy what you wrote first. It goes when you leave this page.';
 
+/** What it adds where what they wrote waits for them (keepWanted, notes.js). Three of eight strangers who typed a question and met the panel thought it was lost (25 Dec 2026). No word of its reel being made: an account with none left this month has none. */
+export const KEPT_SAYS = 'What you wrote is kept.';
+
 /**
  * What the panel says as it opens for somebody signed out: why it opened (`why`, what the box said: SIGN_UP_SAYS) and
  * what a free account gives (`offer`, offerSays), in one line: on a phone it covers the box, and the box's words with it
@@ -121,7 +124,7 @@ export const REELS_LEFT = 'pixelreel-left';
 
 /**
  * Where a device keeps when more new reels come to it without an account (a time), once its last until then is made: boot.js has
- * the page of a reel made here ask them to join beside it (`data-last`). `told` is what the service said as one was begun (Door.told).
+ * the page of a reel made here say so under its box (`data-last`; askHtml, service/joining.mjs). `told` is what the service said as one was begun (Door.told).
  */
 export const LAST = 'pixelreel-last';
 export function keepLast(told, storage = deviceStorage()) {
@@ -870,7 +873,7 @@ export function startDoor() {
   document.addEventListener(MINE_KEPT, keysToo);
   first.then((now) => { if (now?.signedIn && (arrived || before !== 'in')) dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: true, here: arrived } })); });
   // to a company, and back to this page, at the box on the home page, with the box ticked or not
-  const companyKeys = [...document.querySelectorAll('a[data-way]')];   // in the panel, and beside a reel (askHtml, service/joining.mjs)
+  const companyKeys = [...document.querySelectorAll('a[data-way]')];
   const aim = () => {
     const back = encodeURIComponent(location.pathname + (location.pathname === '/' ? '#make' : ''));
     for (const key of companyKeys) key.href = `/account/${key.dataset.way}?back=${back}${news?.checked ? '&news=1' : ''}`;
@@ -1184,9 +1187,9 @@ export function startDoor() {
     },
     /**
      * Opens the account panel, saying `why` (what the box said: SIGN_UP_SAYS) and what a free account gives, or on the step
-     * of a sign-in under way in this tab; closed, the keyboard goes back to `from`, the button pressed. `said`, instead of both, and `to`, what they are signing in to buy (ticket).
+     * of a sign-in under way in this tab; closed, the keyboard goes back to `from`, the button pressed. `kept` where what they wrote waits for them (KEPT_SAYS). `said`, instead of all that, and `to`, what they are signing in to buy (ticket).
      */
-    signUp(why = '', { from: opener = null, said = panelSays(why, offer), to = null } = {}) {
+    signUp(why = '', { from: opener = null, kept = false, said = [panelSays(why, offer), kept && KEPT_SAYS].filter(Boolean).join(' '), to = null } = {}) {
       if (why) for (const one of document.querySelectorAll('.promise-start')) one.hidden = true;   // "No sign-up to start", under a box that asks for one
       if (!resume(opener)) open({ said, opener, to });
     },

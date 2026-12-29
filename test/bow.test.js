@@ -67,8 +67,8 @@ describe('the end of a reel', () => {
   it('has nobody back on at the end of any reel but one of the site\'s own questions, unchanged: there it is the reel\'s own pictures, or plain, as before there was a bow', () => {
     const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
     assert.match(watch, /\n {4}const theirs = !moment\.plays \|\| play\.changed \|\| root\.querySelector\('\.reel-end \.reel-by'\)/);
-    assert.match(watch, /\n {4}const after = theirs \? \(film \? lastStrip\(\{ player, show, words: play\.changed \? '' : sky \}\) : undefined\) : windUpThen\(bow, \{/, 'only the reel\'s own pictures on their film (laststrip.js), and where it is not even that, none (player.js)');
-    assert.match(watch, /\n {4}if \(taught && \(!theirs \|\| \(film && !play\.changed\)\)\) end\.over = /, 'and what it taught is said in words, not hidden for a picture that is not there');
+    assert.match(watch, /\n {4}const after = theirs \? note \?\? \(film \? lastStrip\(\{ player, show, words: play\.changed \? '' : sky \}\) : undefined\) : windUpThen\(bow, \{/, 'only a letter with what it comes to on it (letterend.js), or the reel\'s own pictures on their film (laststrip.js), and where it is neither, none (player.js)');
+    assert.match(watch, /\n {4}if \(taught && \(!theirs \|\| note \|\| \(film && !play\.changed\)\)\) end\.over = /, 'and what it taught is said in words, not hidden for a picture that is not there');
     assert.equal(watch.split('paintBow(').length, 2, 'drawn nowhere else');
   });
 });

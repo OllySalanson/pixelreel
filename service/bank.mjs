@@ -67,8 +67,10 @@ export const PLACE_COLOURS = 8;
 
 const NAME = /^[a-z][a-z0-9-]{1,39}$/;
 
+/** Text that is so already but for its dashes, as nearly every one of the bank's 14,000 names and words is: compared as the rest is, they were half the time it takes to be read. */
+const PLAIN = /^[a-z0-9]+(?:[ -][a-z0-9]+)*$/;
 /** Text as it is compared: small letters and numbers, one space between words, no accents or apostrophes. */
-const plain = (text) => String(text ?? '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const plain = (text) => (typeof text === 'string' && PLAIN.test(text) ? text.replaceAll('-', ' ') : String(text ?? '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim());
 
 /** A name as the bank writes one: "Honey jar" is honey-jar. Null for what is not a plain, short name. */
 export function bankName(text) {
@@ -251,8 +253,9 @@ export function keysOf(text) {
 
 /** The keys a picture's own name or word is filed under: as written, and run together. */
 export function filedUnder(text) {
-  const words = plain(text).split(' ').filter(Boolean);
-  return words.length ? [...new Set([words.join(' '), words.join('')])] : [];
+  const said = plain(text);
+  if (!said) return [];
+  return said.includes(' ') ? [said, said.replaceAll(' ', '')] : [said];
 }
 
 /** A picture with no empty row or column round it, so it stands on its bottom row and is as wide as it is drawn. */
@@ -440,8 +443,8 @@ export const readNames = (dir = BANK_DIR) => Object.entries(readGroups(join(dir,
  * What a picture is and the words that find it are its name's on the lists (bank/names), so a
  * word added to a name finds the picture it has already.
  */
-export function readPictures(dir = BANK_DIR) {
-  const listed = new Map(readNames(dir).filter((entry) => typeof entry.name === 'string').map((entry) => [entry.name, entry]));
+export function readPictures(dir = BANK_DIR, names = readNames(dir)) {
+  const listed = new Map(names.filter((entry) => typeof entry.name === 'string').map((entry) => [entry.name, entry]));
   return Object.entries(readGroups(join(dir, 'pictures'))).flatMap(([group, lines]) => lines.map((picture) => {
     const entry = listed.get(picture.name);
     return { group, ...picture, ...(entry ? { says: entry.says, words: entry.words ?? [] } : {}) };
@@ -536,7 +539,7 @@ export function bankPlaces(dir = BANK_DIR) {
  * a country's, but a stage is only ever at a country's.
  */
 export function createBank(pictures, names, { twoMeanings, senses } = {}) {
-  if (pictures === undefined) { pictures = readPictures(); names ??= readNames(); twoMeanings ??= readTwoMeanings(); senses ??= readSenses(); }
+  if (pictures === undefined) { names ??= readNames(); pictures = readPictures(BANK_DIR, names); twoMeanings ??= readTwoMeanings(); senses ??= readSenses(); }
   const meant = new Map();
   for (const line of senses ?? []) if (typeof line?.word === 'string') for (const key of filedUnder(line.word)) meant.set(key, [...(meant.get(key) ?? []), { is: line.is, near: line.near }]);
   const barred = new Map();
@@ -590,8 +593,8 @@ export function createBank(pictures, names, { twoMeanings, senses } = {}) {
     clashes: [...new Set(clashes)],
     named,
     twoMeanings: twoMeaning,
-    /** Which way the picture called `wanted` faces: 'left', as every animal and vehicle in the bank does, or null for what has no front. */
-    front(wanted) { return FACES_LEFT.has(this.find(wanted)?.group) ? 'left' : null; },
+    /** Which way the picture called `wanted` faces: 'left', as every animal and vehicle in the bank does, and the dinosaurs, or null for what has no front. */
+    front(wanted) { return facesLeft(this.find(wanted)) ? 'left' : null; },
     senses: (wanted) => meant.get(keysOf(wanted).find((key) => meant.has(key))) ?? [],
     places: pictures.filter(isPlace).map((picture) => ({ name: picture.name, says: picture.says ?? picture.name.replace(/-/g, ' ') })).sort((a, b) => (a.name < b.name ? -1 : 1)),
     /** Takes one more picture ({ name, says, rows, colours? }), unless its name finds one already or means two things. True if it was taken. */
@@ -1005,7 +1008,7 @@ export function fill(given, bank, { matched = null, standIns = null, chosen = fa
       }
     }
     // the bank's animals and vehicles face left, so one that walks to the right is turned round: a bee flew in backwards
-    for (const thing of things) if (thing?.flip === undefined && Object.hasOwn(drawings, thing?.is) && FACES_LEFT.has(bank.find(thing.is)?.group) && goesRight(thing, moves)) thing.flip = true;
+    for (const thing of things) if (thing?.flip === undefined && Object.hasOwn(drawings, thing?.is) && bank.front(thing.is) === 'left' && goesRight(thing, moves)) thing.flip = true;
   }
   // what carries something along in a picture of ways is a thing as any other
   for (const picture of Array.isArray(raw?.scenes) ? raw.scenes.map((scene) => scene?.picture) : []) if (picture?.type === 'ways' && Array.isArray(picture.ways)) {
@@ -1089,6 +1092,11 @@ function inColours(raw, bank, drawings) {
 
 /** The groups of the bank whose pictures have a front, drawn facing left. */
 const FACES_LEFT = new Set(['animals-land', 'animals-air-water', 'vehicles']);
+/** And what goes about by itself, or is pushed or ridden, in the other groups: a dinosaur is in history, and it walked to the right tail first. */
+export const FACE_LEFT_TOO = new Set(['ankylosaurus', 'brachiosaurus', 'diplodocus', 'mammoth', 'plesiosaur', 'pterodactyl', 'sabre-tooth-cat', 'spinosaurus', 'stegosaurus', 'triceratops', 'tyrannosaurus', 'velociraptor',
+  'battering-ram', 'chariot', 'trireme', 'trojan-horse', 'dragon', 'griffin', 'phoenix', 'sea-dragon', 'unicorn', 'space-shuttle', 'spaceship', 'robot-dog',
+  'electric-wheelchair', 'mobility-scooter', 'pram', 'pushchair', 'sledge', 'wheelbarrow', 'wheelchair']);
+const facesLeft = (picture) => FACES_LEFT.has(picture?.group) || FACE_LEFT_TOO.has(picture?.name);
 
 /** Whether any walk of `thing` takes it to the right of where it then is. */
 function goesRight(thing, moves) {

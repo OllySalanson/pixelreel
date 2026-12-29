@@ -43,10 +43,10 @@
 
 /* the ledge */
 .tip-stays { margin-top: 1.75rem; max-width: 34rem; }
-.tip-stays ul { display: flex; align-items: end; gap: 1.75rem; min-height: 6rem; margin-top: 0.5rem; padding: 0 1rem; border-bottom: 14px solid #b9bfc6; box-shadow: 0 4px 0 0 #141b2d; }
-.tip-stays li { display: grid; grid-template-columns: auto auto; column-gap: 0.75rem; align-items: center; font-size: 1.0625rem; line-height: 1.3; }
-.tip-stays .tip-pic { grid-row: 1 / span 2; }
-.tip-stays li strong { align-self: end; } .tip-stays li > span:last-child { align-self: start; }
+.tip-stays ul { display: flex; align-items: end; gap: 1.25rem; min-height: 6rem; margin-top: 0.5rem; padding: 0 1rem; border-bottom: 14px solid #b9bfc6; box-shadow: 0 4px 0 0 #141b2d; }
+/* its words over each thing: beside it, "Your reels at their own links" was five lines of a word or two on a laptop (25 Dec 2026) */
+.tip-stays li { flex: 1 1 0; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: end; gap: 0.2rem; font-size: 1.0625rem; line-height: 1.3; text-align: center; }
+.tip-stays .tip-pic { grid-row: 3; margin-top: 0.4rem; }
 
 /* gone: the lights are off, the lorry has it, and only what stays is left on its ledge */
 .tip[data-gone] { --kerb: #2f3a50; --road: #0b1020; --focus: #ffffff; color: #f4f1dc; background: #141b2d; }
@@ -88,6 +88,4 @@
   .tip-ask { margin: 4px; }
   .tip-stays { margin-top: 0.75rem; }
   .tip-stays ul { gap: 0.75rem; padding: 0 0.25rem; }
-  .tip-stays li { flex: 1 1 0; min-width: 0; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: end; gap: 0.2rem; text-align: center; }
-  .tip-stays .tip-pic { grid-row: 3; }
 }

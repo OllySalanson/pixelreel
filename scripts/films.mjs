@@ -36,7 +36,7 @@ export function pngOf({ cells, colours }) {
 export function readFilm(png) {
   const parts = {};
   for (let at = 8; at < png.length;) { const size = png.readUInt32BE(at), name = png.toString('latin1', at + 4, at + 8); parts[name] = png.subarray(at + 8, at + 8 + size); at += size + 12; }
-  const rows = inflateSync(parts.IDAT), cells = new Uint8Array(wide * high);
+  const rows = inflateSync(parts.IDAT), wide = parts.IHDR.readUInt32BE(0), high = parts.IHDR.readUInt32BE(4), cells = new Uint8Array(wide * high);
   for (let y = 0; y < high; y++) cells.set(rows.subarray(y * (wide + 1) + 1, (y + 1) * (wide + 1)), y * wide);
   return { cells, colours: parts.PLTE.toString('hex').match(/.{6}/g).map((c) => `#${c}`) };
 }

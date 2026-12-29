@@ -957,7 +957,7 @@ describe('the page of plans', () => {
       [{ ...paying('on'), plans: [big] }, [['big', '£4']], '', true],
       [{ ...paying('on', { name: 'Big' }), plans: [] }, [], 'That is the biggest plan there is.', true],
       [{ ...paying('on', { name: 'Big', left: 0 }), plans: [] }, [], 'That is the biggest plan there is. More come on 23 January.', true],
-      [{ ...paying('ends'), plans: [big] }, [['big', '£4']], 'You have stopped. Nothing more will be taken. 9 reels left, until 23 January.', true]
+      [{ ...paying('ends'), plans: [big] }, [['big', '£4']], 'You have stopped. Nothing more will be taken. 9 reels left, until midday on 23 January.', true]
     ]) await open(now, async ({ $, document }) => {
       startPlans(doorWith(JO));
       await settle();

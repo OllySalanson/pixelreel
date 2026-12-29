@@ -36,7 +36,7 @@
     {
       "title": "Who you are",
       "caption": "An account, only if you make one.",
-      "say": "It only asks who you are if you make a free account. Then it keeps your email address, the day you joined, and how many reels you made. Close it any time, and the address goes at once.",
+      "say": "It only asks who you are if you make a free account. Then it keeps your email address, the day you joined, and how many reels you made. Close it any time. The address goes at once, and our spare copies within fourteen days.",
       "picture": {
         "type": "list",
         "items": [

@@ -103,8 +103,16 @@ A free voice is given the words of the line, with the figures it would stumble o
 pounds forty", and "at 8.45" is "at eight forty-five". What is on the screen stays as it was
 written. As they were written, Peter stopped dead at some sums of money, so that the rest of the
 line was lost, and a phone number came out as a jumble (24 December 2026). Speechify's voices say all of
-these right as they are written, and are given them so. Plain numbers and years
-are left to the voice, which reads them well. So is a line in another language.
+these right as they are written, and are given them so. A line in another language is left as it is.
+
+Peter is given every plain number from a hundred up, and every year and temperature, in words too
+(`PLAIN`, 25 December 2026). Forty lines were read twice as figures and twice in words, and two listening
+programs wrote down what they heard: as figures 14 of the 40 were wrong, "206 bones" as 26, 1,665 as "one", 1914 as
+"nineteen", and in words none was. Below a hundred, with a point or a per cent, he had every one right as it is
+written, so those are left. A number that is a name is given him figure by figure (`NAMED`): "account ending 4821" was
+42021 at every reading, and "Room 204" two out of four. One with a unit or a letter against it is left. Kokoro is given them as they are, as it was. A recording is named by the words it was given, so one read before this has the name it had then,
+and is still found and played by it (`namesBefore` in `scripts/voices.mjs`); only where a line of its reel is changed is each with such a number in it read again, as one in three was wrong. What is
+measured or counted (`MEASURES`, `MANY`) is said as a sum, never as a year is: "your loan is 1250 pounds" was "twelve fifty pounds", which is £12.50 to whoever hears it.
 
 A line Pocket TTS still stops dead in, which is one read in under 0.03 seconds a letter, is read again, three times
 at most, and the longest is kept (`scripts/pocket_speak.py`).

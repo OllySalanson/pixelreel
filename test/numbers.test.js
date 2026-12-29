@@ -6,7 +6,7 @@ import { entryOf, madeOf } from '../service/daybook.mjs';
 import { Accounts, emailOf } from '../service/accounts.mjs';
 import { MemoryDb } from '../service/db.mjs';
 import { RateLimit } from '../service/limits.mjs';
-import { broughtBy, FAILED, FROM, GAP_MOST, LINKS_DAY, Numbers, STEPS, TOLD_DAY, WRONG_DAY } from '../service/numbers.mjs';
+import { broughtBy, FAILED, FROM, GAP_MOST, LINKS_DAY, Numbers, STEPS, TOLD_DAY, TOLD_HOUR, WRONG_DAY } from '../service/numbers.mjs';
 import { numbersHtml, rangeHtml } from '../service/owner-page.mjs';
 import { quietOf } from '../service/site.mjs';
 import { lookAt, weekSays } from '../service/week.mjs';
@@ -44,6 +44,19 @@ describe('who came', () => {
     const { ranges, lines, days } = await numbers.show();
     assert.deepEqual([1, 7, 30].map((many) => ranges[many].came), [2, 4, 4]);
     assert.deepEqual([days.length, days.at(-1), lines.came.at(-1), lines.came.at(-4), lines.came[0]], [30, '2027-02-14', 2, 2, 1]);
+  });
+
+  // 60 an hour was six people: a school's connection came, and nothing it did was seen (25 Dec 2026)
+  it('is a whole class too, on the one connection they share', async () => {
+    const { numbers, device } = counted(), limit = new RateLimit({ perHour: TOLD_HOUR, perDay: Infinity, now: () => NOON });
+    let told = 0;
+    for (let i = 0; i < 30; i++) {
+      const one = device(), tell = (step) => { told += numbers.came({ step, gap: 30 }, { caller: 'a school', limit }); };
+      for (const step of ['opened', 'came', 'pressed', 'watched', 'guest']) tell(step);
+      told += WATCHED.filter((far) => numbers.came({ step: 'reel', did: [far], topic: 'cooking', length: 'usual', voice: 'peter' }, { caller: 'a school', limit })).length;
+      one('came');
+    }
+    assert.equal(told, 300);
   });
 
   it('is nobody who did nothing: they are robots, said apart', async () => {
@@ -122,7 +135,7 @@ describe('who came', () => {
     assert.deepEqual([week.from, week.to, week.earlier, week.since, week.unread, week.paying], ['2027-02-01', '2027-02-07', '2027-01-25', '2027-01-25', 0, 0]);
     assert.deepEqual([week.last.came, week.before.came, week.last.reels, week.before.reels, week.last.joined, week.last.taken, week.last.buyers], [3, 5, 2, 1, 1, 300, 1]);
     const told = weekSays({ ...week, paying: 1 });
-    assert.deepEqual([told.title, ...told.lines], ['Your week, 1 to 7\u00a0February', 'Look at this: nothing stands out this week.', '3 people came, 2 fewer than the week before.', '2 reels were made, 1 more.', '1 new account, 1 more.', '£3.00 came in. Reels cost £0.00.', '1 person pays now. 1 started, and none stopped.']);
+    assert.deepEqual([told.title, ...told.lines], ['Your week, 1 to 7\u00a0February', 'Look at this: nothing stands out this week.', '3 people came, 2 fewer than the week before.', '2 reels were made, 1 more.', '1 new account, 1 more.', '£3.00 came in, before anything given back. Reels cost £0.00.', '1 person pays now. 1 started, and none stopped.']);
     // with people counted only from part of a week, or not in the one before, neither is set beside the other
     const first = (since) => weekSays({ ...week, since }).lines.slice(1, 3);
     assert.deepEqual([first('2027-02-04'), first('2027-01-28')], [['3 people came, counted from 4\u00a0February.', '2 reels were made, 1 more than the week before.'], ['3 people came.', '2 reels were made, 1 more than the week before.']]);
@@ -133,12 +146,13 @@ describe('who came', () => {
 
   it('finds the one thing to look at in a week: whoever pays first, then what keeps people from a reel, then from the site, then where most stop', () => {
     const waits = (many, slow) => ({ all: { many, slow } }), none = { came: 0, pressed: 0, watched: 0, joined: 0, buyers: 0, plans: { stopped: 0, failed: 0 }, failed: [], wrong: [], letters: [], waits: waits(0, 0) };
-    const look = (more, before = null) => lookAt({ ...none, ...more }, before);
+    const look = (more, before = null) => lookAt({ ...none, far: { joined: more.joined ?? 0, paid: (more.buyers ?? 0) + (more.returned ?? 0) }, ...more }, before);
     assert.doesNotMatch(look({ plans: { stopped: 1, failed: 0 }, returned: 1 }), /stopped paying/, 'one stopped, and one who had stopped before is back');
     assert.doesNotMatch(look({ came: 40, pressed: 30, watched: 20, joined: 10, returned: 9 }), /paying/, 'and those who came back paid');
+    assert.match(look({ came: 40, pressed: 30, watched: 20, joined: 19, far: { joined: 2, paid: 0 } }), /^most people stop before making an account\. Of those we can follow, 20 watched their reel, and 2 made an account\.$/, 'of people followed from the start, as the page says it');
     const busy = { came: 312, pressed: 96, watched: 71, joined: 14, buyers: 3 };
     assert.equal(look({}), 'nothing stands out this week.');
-    assert.equal(look(busy), 'most people stop before making an account. 71 watched their reel, and 14 made an account.');
+    assert.equal(look(busy), 'most people stop before making an account. Of those we can follow, 71 watched their reel, and 14 made an account.');
     assert.equal(look({ came: 40 }), 'most people stop before pressing Make it. 40 came, and nobody pressed Make it.');
     assert.equal(look(busy, { came: 700 }), 'far fewer people came. 312, and 700 the week before.');
     const slow = { ...busy, waits: waits(80, 95) };
@@ -227,12 +241,12 @@ describe('who came', () => {
     on(3); numbers.reeled(24); numbers.reeled(0); numbers.reeled(Infinity); numbers.reeled(Infinity, true); on(0); numbers.reeled(3, true); numbers.reeled(0, true); await settle();
     const { weeks, each } = await numbers.show();
     assert.deepEqual(weeks, [
-      { week: '2027-02-08', joined: 1, after: ['later', 'later'] }, { week: '2027-01-25', joined: 1, after: [1, 'later'] },
-      { week: '2027-01-11', joined: 2, after: [1, 'later'] }, { week: '2027-01-04', joined: 1, after: ['unknown', 0] }
-    ]);
+      { week: '2027-02-08', joined: 1, after: ['later', 'later'] }, { week: '2027-01-25', joined: 1, after: ['later', 'later'] },
+      { week: '2027-01-11', joined: 2, after: [1, 'later'] }, { week: '2027-01-04', joined: 1, after: ['unknown', 'later'] }
+    ], 'a week is told of once it is over for whoever joined on its Sunday');
     assert.deepEqual(each, { free: { people: 2, reels: 4 }, payer: { people: 1, reels: 3 } });
     assert.deepEqual([[], weeks.slice(0, 1), weeks, [{ joined: 96, after: [40, 'later'] }], [{ joined: 9, after: [0, 'later'] }]].map(weeksSays),
-      ['Nobody has joined yet.', 'It is too soon to say.', '3 people joined. 2 made a reel the week after.', '96 people joined. 40, 4 in 10, made a reel the week after.', '9 people joined. None made a reel the week after.']);
+      ['Nobody has joined yet.', 'It is too soon to say.', '2 people joined. 1 made a reel the week after.', '96 people joined. 40, 4 in 10, made a reel the week after.', '9 people joined. None made a reel the week after.']);
   });
 
   it('says how the money lasts: what each month brought, who was new, who stopped, whose card did not pay, and why they say they stopped', async () => {
@@ -308,6 +322,24 @@ describe('what they made and paid', () => {
     assert.deepEqual([today.spent, week.spent, week.taken - today.taken, week.left], [12, 13, 300, week.taken - 13]);
     assert.ok(today.taken > 600 && today.taken < 900, 'dollars are counted as pounds');
     assert.deepEqual(today.failed, [{ name: FAILED.voice, many: 2 }, { name: FAILED.given, many: 1 }]);
+  });
+
+  // everybody's money was divided by visitors' reels alone, and how far they got had accounts in it of people who are never counted as they come (25 Dec 2026)
+  it('says what one reel cost by all that were written, a kept copy costing nothing, and how far those got who are counted from the start', async () => {
+    const { numbers, db, store, device } = counted(), entry = (how, made) => entryOf({ title: 'Something typed', scenes: [] }, { how, topic: 'cooking', made: madeOf({ way: 'website', place: 'GB', ...made }) });
+    await book(store, 'a', entry('website', {}), NOON); await book(store, 'b', entry('website', { ours: true }), NOON); await book(store, 'c', entry('a kept copy', {}), NOON); await book(store, 'd', entry('a kept copy', {}), NOON);
+    for (const [id, from] of [['a', 'google'], ['b', null], ['c', null]]) await db.create(`accounts/${id}`, { joined: '2027-02-14', ...(from ? { from } : {}) });
+    device()('came', { from: 'google' }); numbers.paid(300, 'gbp', true, { from: 'google' }); numbers.paid(300, 'gbp', true, {}); await settle();
+    const { 1: today } = (await numbers.show()).ranges;
+    assert.deepEqual([today.reels, today.written, today.joined, today.buyers, today.far], [3, 2, 3, 2, { joined: 1, paid: 1 }]);
+  });
+
+  it('counts what was written on a day kept before that was, once', async () => {
+    const { numbers, db, store } = counted(), day = dayOf(NOON - 3 * DAY);
+    await db.create(`numbers/reels-${day}`, { reels: 1, topics: { cooking: 1 }, places: {} });
+    for (const [id, how] of [['a', 'website'], ['b', 'connector'], ['c', 'a kept copy']]) await book(store, id, entryOf({ title: 'Something typed', scenes: [] }, { how, topic: 'cooking', made: madeOf({ way: 'website', place: 'GB', ...(id === 'b' ? { ours: true } : {}) }) }), NOON - 3 * DAY);
+    assert.equal((await numbers.show()).ranges[7].written, 2);
+    assert.deepEqual((await db.get(`numbers/reels-${day}`)).data, { reels: 1, written: 2, topics: { cooking: 1 }, places: {} }, 'and is kept so, with the rest as it was');
   });
 
   it('reads a day that is over once', async () => {
@@ -483,13 +515,18 @@ describe('a visitor\'s own device', () => {
   it('tells of the shop, and of what somebody does once their free reels are used up, each once', async () => {
     const kept = {}, steps = (told) => told.map(({ step }) => step), paid = { pay: { name: 'Small', amount: 100, currency: 'gbp' } };
     await there(({ told, press }) => { press('pointerdown'); mention('shop', { step: 'plan' }); mention('shop', { step: 'plan' }); assert.deepEqual(steps(told), ['opened', 'came', 'prices', 'plan']); }, { kept, path: '/plans' });
-    // the last free one made: the same day nothing is said to come after it but what does
+    // the last free one made: the same day nothing is said to come after it but what does. Each page after says there are none left, and is another day all the same
     await there(({ told, press }) => { mention('last_free'); mention('last_free'); press('pointerdown'); assert.deepEqual(steps(told), ['used']); }, { kept });
     await there(({ told, press }) => {
       press('pointerdown'); countJoined({ signedIn: true, joined: true }); mention('shop', { step: 'stripe' }); mention('shop', { step: 'unpaid' }); countPaid(paid); countPaid(paid);
       assert.deepEqual(steps(told), ['opened', 'came', 'then_back', 'prices', 'then_prices', 'joined', 'then_joined', 'stripe', 'unpaid', 'then_paid']);
     }, { kept, path: '/plans', day: NOON + DAY });
     await there(({ told, press }) => { press('pointerdown'); countPaid(paid); assert.deepEqual(steps(told), ['opened', 'came', 'prices']); }, { kept, path: '/plans', day: NOON + 2 * DAY });
+    // as a page says so before anything is pressed: "came back another day" was near nothing for ever (25 Dec 2026)
+    const out = {};
+    await there(({ told, press }) => { mention('last_free'); press('pointerdown'); assert.deepEqual(steps(told), ['opened', 'used', 'came']); }, { kept: out });
+    await there(({ told, press }) => { mention('last_free'); press('pointerdown'); assert.deepEqual(steps(told), ['opened', 'used', 'came', 'then_back']); }, { kept: out, day: NOON + DAY });
+    await there(({ told, press }) => { mention('last_free'); press('pointerdown'); assert.deepEqual(steps(told), ['opened', 'used', 'came']); }, { kept: out, day: NOON + 2 * DAY });
     // one who never ran out
     await there(({ told, press }) => { press('pointerdown'); countPaid(paid); assert.deepEqual(steps(told), ['opened', 'came', 'prices']); }, { path: '/plans' });
   });

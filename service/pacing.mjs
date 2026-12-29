@@ -7,7 +7,7 @@
 // stage's moves its `at`, to start as the narrator says its cue. Pure: no files, no clock.
 import { clipLookup } from '../src/reel.js';
 import { LEAD, spokenAt, spokenWords } from '../src/said.js';
-import { BRINGS, leftBy, takenBy } from '../src/stage.js';
+import { BRINGS, isBack, leftBy, takenBy } from '../src/stage.js';
 import { stepsOf } from '../src/demos.js';
 
 export { spokenAt, spokenWords };
@@ -167,7 +167,8 @@ export function paceStage(picture, say, seconds, words = null) {
     const [i0, t0] = before ?? [-1, Math.min(0.6, last)], [i1, t1] = after ?? [moves.length, last];
     return t0 + ((t1 - t0) * (i - i0)) / (i1 - i0);
   });
-  const comes = moves.map((m, i) => i).filter((i) => BRINGS.has(moves[i].do)), first = comes.reduce((a, b) => (at[b] < at[a] ? b : a), comes[0]);
+  // who comes back was there to begin with: the nurse alone was brought in before she had gone, and never came back (25 Dec 2026)
+  const comes = moves.map((m, i) => i).filter((i) => BRINGS.has(moves[i].do) && !isBack(moves, at, i)), first = comes.reduce((a, b) => (at[b] < at[a] ? b : a), comes[0]);
   if (at[first] > EMPTY_WAIT && picture.things?.every((th) => comes.some((i) => moves[i].who === th.id))) at[first] = WITH_SCENE;
   // a move listed after one it depends on waits for it
   for (let j = 1; j < at.length; j++) for (let i = 0; i < j; i++) if (mustFollow(moves[i], moves[j])) at[j] = Math.max(at[j], at[i] + BEAT);

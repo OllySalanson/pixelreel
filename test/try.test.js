@@ -937,6 +937,21 @@ describe('the writer', () => {
     assert.equal(silent.asked.length, 1);
   });
 
+  it('sends the whole of a reply back where one bracket too many leaves only a scene of it to be read', async () => {
+    // asked why the Romans left Britain, the site made a reel of a treasure found in 1992: all it had kept of the first reply was its last scene (26 Dec 2026)
+    const broken = JSON.stringify(tea).replace('"scenes":[{', '"scenes":[{"title":"First","caption":"The answer.","say":"This is the answer.","picture":{"type":"title","text":"TEA"}}},{');
+    assert.throws(() => JSON.parse(broken));
+    const client = fakeClient(reply(broken), reply(JSON.stringify(tea)));
+    assert.deepEqual(await createWriter({ client })({ kind: 'notes', notes: ['why did the romans leave britain'] }), tea);
+    assert.equal(client.asked.length, 2);
+    assert.deepEqual(client.asked[1].messages[1], { role: 'assistant', content: broken }, 'Claude is shown all it wrote, never the one scene that could be read');
+    assert.match(client.asked[1].messages[2].content, /could not be read as one JSON object/);
+    // and a second reply no better is no reel, never one to be made up from what is left of it
+    const stubborn = fakeClient(reply(broken), reply(broken));
+    await assert.rejects(createWriter({ client: stubborn })({ kind: 'notes', notes: ['why did the romans leave britain'] }), (err) => err instanceof TryError && err.blank);
+    assert.equal(stubborn.asked.length, 2);
+  });
+
   it('carries on a turn the page fetch paused', async () => {
     const paused = { model: 'claude-sonnet-5-5', stop_reason: 'pause_turn', content: [{ type: 'server_tool_use', id: 't1', name: 'web_fetch', input: {} }], usage: { input_tokens: 10, output_tokens: 5 } };
     const client = fakeClient(paused, reply(JSON.stringify(tea)));
@@ -2710,6 +2725,37 @@ describe('a deploy, as the copy that was running hands over to the next', () => 
       assert.equal(old.limits.tries.made(), 1, 'one go, and the visitor has their reel for it');
     } finally {
       release();
+      closeAll(copies);
+    }
+  });
+
+  it('answers whoever has just asked for a reel before it goes, as one cut off is asked for again and counted twice', async () => {
+    const copies = await twoCopies(async () => tea, { perHour: 5 }), [old] = copies, { begin } = old.reels;
+    let goOn, came;
+    const slow = new Promise((ok) => { goOn = ok; }), here = new Promise((ok) => { came = ok; });
+    old.reels.begin = async (...given) => { came(); await slow; return begin.apply(old.reels, given); };
+    try {
+      const said = [], answer = ask(old.local, 'why do owls hoot at night').then(async (res) => { const { id } = await res.json(); said.push('answered'); return id; });
+      await here;   // counted, and not answered yet, as the host says stop
+      const going = old.server.finish(5000).then((cut) => { said.push('gone'); return cut; });
+      await new Promise((ok) => { setTimeout(ok, 50); });
+      assert.deepEqual(said, []);
+      goOn();
+      assert.equal(await going, 0);
+      const id = await answer;
+      assert.deepEqual(said.sort(), ['answered', 'gone']);
+      assert.equal((await old.reels.status(id)).state === 'writing', false, 'and its reel is written before it goes');
+      // one who is never answered holds it no longer than it may wait, and not at all a copy that stays (leaving.mjs), as their answer waits for that one's going
+      old.server.goOn();
+      const asked = new Promise((ok) => { old.reels.begin = () => { ok(); return new Promise(() => {}); }; });
+      ask(old.local, 'why do cats purr').catch(() => {});
+      await asked;
+      const took = async (...given) => { const from = Date.now(); await old.server.finish(...given); return Date.now() - from; };
+      assert.ok(await took(5000, 0, 0) < 1000);
+      const waited = await took(0, 0, 300);
+      assert.ok(waited > 250 && waited < 2000, `told to stop, though it knew it was to go: ${waited}`);
+    } finally {
+      goOn();
       closeAll(copies);
     }
   });

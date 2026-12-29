@@ -731,6 +731,16 @@ describe('npm run voices with Speechify', { skip: !ffmpeg && 'needs ffmpeg' }, (
     assert.deepEqual([away, peter.length], [[{ account: false, characters: 60 }], 2]);
   });
 
+  it('has Peter read a reel that names no reader, whoever the list of its recordings names', async () => {
+    // Harper could not be had, and the copy that found out was replaced before Peter had read a line: the next one asked for her again, and the reel failed (25 Dec 2026)
+    const reel = reelIn('handed-on'), read = [];
+    mkdirSync(join(reel, 'audio'), { recursive: true });
+    writeFileSync(join(reel, 'audio', 'manifest.json'), JSON.stringify({ engine: 'speechify', voice: 'harper_32', model: ENGINES.speechify.model, clips: [] }));
+    const speaker = (todo, settings, threads, onDone) => { for (const { text, wav } of todo) { writeFileSync(wav, toneWav(text.length * 0.05)); read.push(settings.engine); onDone(wav); } };
+    await recordWith(speaker)(reel, () => {}, () => {}, {});
+    assert.deepEqual([...new Set(read)], ['pocket']);
+  });
+
   it('has Peter read a reel Speechify answers with no audio, and a kept reel read afresh given as it was', async () => {
     const key = process.env.PIXELREEL_SPEECHIFY_KEY, fetch = globalThis.fetch;
     const peter = [];

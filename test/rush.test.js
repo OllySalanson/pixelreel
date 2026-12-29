@@ -54,6 +54,24 @@ describe('a rush of visitors', () => {
     assert.equal(drawing.length, 13, 'and every video is made in the end');
   });
 
+  it('says who reads a reel as soon as that changes, not once they have read it all', async () => {
+    // "Pixel Reel is adding Harper's voice", said its page, all the while Peter read it (25 Dec 2026)
+    const { reels, reading, read, draw } = rush({ refused: (title) => title === 'Away', fails: (title) => title === 'Away' });
+    const [away, well] = [await reels.create(reelOf('Away'), { narrator: 'harper' }), await reels.create(reelOf('Well'), { narrator: 'harper' })];
+    const who = async ({ id }) => { const { state, narrator, stoodFor } = await reels.status(id); return [state, narrator, stoodFor]; };
+    await soon(() => reading.length === 2);
+    await soon(async () => (await reels.status(away.id)).stoodFor);
+    assert.deepEqual(await who(away), ['recording', undefined, 'harper'], 'while it is read');
+    assert.deepEqual(await who(well), ['recording', 'harper', undefined]);
+    const beside = await reels.begin('Writing it', { notes: ['why is tea brown'], narrator: 'harper', beside: away.id });
+    read('Away', 'Well');
+    draw('Away', 'Well');
+    await reels.idle();
+    assert.deepEqual([await who(away), await who(well)], [['ready', undefined, 'harper'], ['ready', 'harper', undefined]]);
+    await reels.asKept(beside.id, `reels/${away.id}`);
+    assert.deepEqual(await who(beside), ['ready', undefined, 'harper'], 'and one that somebody else asked for just then, given the same reading');
+  });
+
   it('has a reel\'s video lined up before anyone can read that the reel is ready', async () => {
     // asked for the moment it reads ready, a video not lined up yet was not found, and was made last instead of next (requestVideo)
     const store = new DiskStore(mkdtempSync(join(tmp, 'store-'))), put = store.put.bind(store), found = [];

@@ -74,7 +74,7 @@ describe('a lasting page', () => {
     assert.equal(html.match(/<section class="watch[\s\S]*?<\/section>/)[0].match(/btn-gold|class="reel-big"/g).length, 2, 'Play, and at its end Ask your own: nothing else is gold');
     assert.match(html, /<div class="reel-screen">\s*<img class="reel-still" src="\/watch\/why-does-popcorn-pop\/1\.png"[^>]*><canvas/);
     assert.ok(html.indexOf('reel-still') < html.indexOf('class="strip"'));
-    assert.match(html, /<span class="on" data-room="42 seconds">Play<\/span>/, 'with room for how long it is, which the script puts there');
+    assert.match(html, /<span class="on" data-room="42 seconds"><svg class="ico"[^>]*>.*?<\/svg>Play<\/span>/, 'with room for how long it is, which the script puts there');
     assert.doesNotMatch(lastingPage(NAME, BASE), /data-room="[^"]*seconds/, 'and none for a length it does not know');
   });
 
@@ -376,7 +376,7 @@ describe('the lasting pages, served', () => {
     await server.saved.lengths();
     const page = await ask(`/watch/${NAME}`), html = await page.text();
     assert.deepEqual([page.status, page.headers.get('x-robots-tag')], [200, null]);
-    assert.match(html, /<span class="on" data-room="[^"]+">Play/, `and has room for it once it is known: ${html.match(/data-room="[^"]*"/g)}`);
+    assert.match(html, /<span class="on" data-room="[^"]+"><svg class="ico"[^>]*>.*?<\/svg>Play/, `and has room for it once it is known: ${html.match(/data-room="[^"]*"/g)}`);
     assert.ok(html.includes('data-here="on"') && html.split('id="mynotes-box"').length === 2, 'with the box in its last square, as reels are made here');
     const reel = await (await ask(`/reels/${NAME}/reel.json`)).json(), { clips } = await (await ask(`/reels/${NAME}/audio/manifest.json`)).json();
     assert.deepEqual(clips.map(({ text }) => text), said);

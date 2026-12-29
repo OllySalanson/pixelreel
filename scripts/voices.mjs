@@ -20,7 +20,7 @@ import { REEL_NAME } from '../src/reel.js';
 import { wordTimes } from '../src/said.js';
 import { asRead } from './as-read.mjs';
 import { heardTimes, speechIn } from './heard.mjs';
-import { LOUD, levelled, loudnessOf } from './loudness.mjs';
+import { ending, FFMPEG_MS, LOUD, levelled, loudnessOf } from './loudness.mjs';
 import { readReel, REEL_FILES, reelFile } from './reel-file.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -43,14 +43,21 @@ const KOKORO_VOICE = /^[a-z][fm]_[a-z]+$/;
 
 /**
  * The file name a clip gets: the same words, the same narrator and the same loudness always give the same name. `loud` null
- * names the one it had before every narrator was brought to one loudness (24 Dec 2026).
+ * names the one it had before every narrator was brought to one loudness (24 Dec 2026), and `plain` false the one a line with a plain number
+ * in it had before Pocket TTS was given those in words (25 Dec 2026).
  */
-export function clipFile(text, { engine, voice, speed, lang, model }, loud = LOUD) {
+export function clipFile(text, { engine, voice, speed, lang, model }, loud = LOUD, plain = true) {
   // Kokoro and --command clips keep the names they had before there was a choice of engine
   // (and Pocket TTS's English clips the names they had before it spoke anything else)
   const narrator = engine === 'pocket' ? `pocket|${voice}${lang ? `|${lang}` : ''}` : engine === 'speechify' ? `speechify|${voice}|${model}` : `${voice}|${speed}|${lang}`;
-  return createHash('sha256').update(`${narrator}|${stumbles({ engine, lang }) ? asRead(text) : text}${loud === null ? '' : `|${loud} LUFS`}`).digest('hex').slice(0, 16) + '.mp3';
+  return createHash('sha256').update(`${narrator}|${given(text, { engine, lang }, plain)}${loud === null ? '' : `|${loud} LUFS`}`).digest('hex').slice(0, 16) + '.mp3';
 }
+
+/** Every name a recording of `text` by `by` may have had before today's (clipFile). */
+export const namesBefore = (text, by) => [clipFile(text, by, null), clipFile(text, by, null, false), clipFile(text, by, LOUD, false)].filter((file, i, all) => file !== clipFile(text, by) && all.indexOf(file) === i);
+
+/** `text` as the voice of `settings` is given it. */
+const given = (text, { engine, lang }, plain = true) => (stumbles({ engine, lang }) ? asRead(text, { plain: plain && engine === 'pocket' }) : text);
 
 /** Whether the voice of `settings` stumbles over figures, so that they are put in words for it (asRead): in English, and never Speechify's, who say 999 and £212.40 right as they are written (listened to on 24 Dec 2026). */
 const stumbles = ({ engine, lang }) => engine !== 'speechify' && (!lang || /^en/i.test(lang));
@@ -180,16 +187,16 @@ function lookForFfmpeg() {
 
 /**
  * Runs ffmpeg with `args`, and gives how many bytes it wrote to its output. Never in the way of whatever else is going on: the
- * service records several reels at once, and answers everybody's pages meanwhile. Throws, after `failed`, what it said if it could not.
+ * service records several reels at once, and answers everybody's pages meanwhile. Throws, after `failed`, what it said if it could not, or not `within` its time.
  */
-function runFfmpeg(ffmpeg, args, failed) {
+function runFfmpeg(ffmpeg, args, failed, within = FFMPEG_MS) {
   return new Promise((ok, fail) => {
-    const child = spawn(ffmpeg, ['-loglevel', 'error', ...args], { stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(ffmpeg, ['-loglevel', 'error', ...args], { stdio: ['ignore', 'pipe', 'pipe'], ...ending(within) });
     let bytes = 0, said = '';
     child.stdout.on('data', (data) => { bytes += data.length; });
     child.stderr.on('data', (data) => { said += data; });
     child.on('error', (err) => fail(new Error(`${failed}: ${err.message}`)));
-    child.on('close', (code) => (code === 0 ? ok(bytes) : fail(new Error(`${failed}: ${said.trim()}`))));
+    child.on('close', (code) => (code === 0 ? ok(bytes) : fail(new Error(`${failed}: ${code === null ? 'it did not end by itself' : said.trim()}`))));
   });
 }
 
@@ -202,8 +209,8 @@ export async function evened(was, to) {
 }
 
 /** How long an audio file lasts, in seconds, worked out by decoding it with ffmpeg. */
-export async function audioSeconds(ffmpeg, file) {
-  const bytes = await runFfmpeg(ffmpeg, ['-i', file, '-ac', '1', '-ar', '16000', '-f', 's16le', '-'], `ffmpeg could not read ${file}`);
+export async function audioSeconds(ffmpeg, file, within) {
+  const bytes = await runFfmpeg(ffmpeg, ['-i', file, '-ac', '1', '-ar', '16000', '-f', 's16le', '-'], `ffmpeg could not read ${file}`, within);
   return Math.round((bytes / 32000) * 100) / 100;   // 16000 two-byte samples a second
 }
 
@@ -540,7 +547,7 @@ export async function main(args = process.argv.slice(2), { log = console.log, on
     const ffmpeg = findFfmpeg();
     const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-'));
     const byWav = new Map(todo.map((c, i) => [join(tmp, `${i}.wav`), c]));
-    const lines = [...byWav].map(([wav, c]) => ({ text: stumbles(settings) ? asRead(c.text) : c.text, wav }));
+    const lines = [...byWav].map(([wav, c]) => ({ text: given(c.text, settings), wav }));
     let done = 0;
     const encodeOne = async (wav, seconds, { characters = 0, marks = null } = {}) => {
       billed += characters;
