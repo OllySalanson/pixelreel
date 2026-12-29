@@ -53,7 +53,7 @@ export const GOES_ON = [
   '- There are many ways to keep a letter.'
 ];
 /** What it comes to in the end, and what it says last, whatever it was asked. */
-export const ENDS = ['# In summary', 'So, what does this letter want? Usually, nothing at all.', 'I hope this helps! Would you like me to go into more detail?'];
+export const ENDS = ['# In summary', 'So, what does this letter want? Usually nothing, unless your letter gives a date to reply by.', 'I hope this helps! Would you like me to go into more detail?'];
 
 /** Words a grown-up reads in a minute, to themselves: the middle of 190 studies (Brysbaert, 2019). */
 const A_MINUTE = 238;
