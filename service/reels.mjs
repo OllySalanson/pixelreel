@@ -156,7 +156,7 @@ function notesIn(bytes) {
  * What the status of a reel that could not be made keeps (forget()), and nothing else, so that a thing added to a status later is not kept for good by mistake. `typed` is whether anything was typed beside the photo or
  * the page it was made from (typedBeside), as its notes are gone, and danger typed there opens the page on 999 whenever it is heard; `follows` and `again` are the reel before it, for its page to go back to.
  */
-const FAILED_KEEPS = ['id', 'state', 'scenes', 'seconds', 'created', 'video', 'error', 'plain', 'paused', 'givenBack', 'unread', 'notCounted', 'cannot', 'language', 'typed', 'momentAsked', 'momentMade', 'follows', 'again'];
+const FAILED_KEEPS = ['id', 'state', 'scenes', 'seconds', 'created', 'video', 'error', 'plain', 'paused', 'givenBack', 'wont', 'unread', 'notCounted', 'cannot', 'language', 'typed', 'momentAsked', 'momentMade', 'follows', 'again'];
 /** And where its page says who to ring: what that goes by (helpOf, helpSent). */
 const HELP_KEEPS = ['help', 'reads', 'topic', 'checked', 'example', 'facts'];
 /** How many reels that failed as none could be made for anybody have what they were asked with kept in memory, for their pages (forget()). */
@@ -1796,11 +1796,12 @@ export class Reels {
    * Gives up on a reel started with begin(), saying why in words for whoever is waiting on its page; `paused` if no reel
    * could be made for anyone just then (the Claude API turned the service itself away), so its page offers the ready ones;
    * `givenBack` if it is not counted as one of its maker's reels, as it failed through no doing of theirs (door.mjs);
+   * `wont` where its writer would not write it: 'back' if that went back as its maker's one of those that day, 'kept' if it did not (Door.refused);
    * `unread` if the page it was given would not open, or had nothing in it to make one of, so its maker's box can say that of the link and of no other (settleAsked, site/js/notes.js);
    * `given` where what it was given could not be read at all, whatever the page says of it, as the site's owner has that counted (FAILED, numbers.mjs);
    * `plain` unless `error` is its writer's own words, which may say again what was asked (whyNot()).
    */
-  async fail(id, error, { paused = false, givenBack = false, unread = false, given = false, plain = true } = {}) {
+  async fail(id, error, { paused = false, givenBack = false, wont = null, unread = false, given = false, plain = true } = {}) {
     this.writing.delete(id);
     this.beside.delete(id);
     this.notes.delete(id);
@@ -1811,7 +1812,7 @@ export class Reels {
     if (this.handed.has(id)) return;
     await this.tell(id, async () => {
       if (this.writing.has(id) || this.beside.has(id) || (await this.status(id))?.state !== 'writing') return;   // the same press may have begun it again meanwhile
-      await this.update(id, { state: 'failed', error, ...(plain ? { plain: true } : {}), ...(paused ? { paused: true } : {}), ...(givenBack ? { givenBack: true } : {}), ...(unread ? { unread: true } : {}), ...(given ? { given: true } : {}) });
+      await this.update(id, { state: 'failed', error, ...(plain ? { plain: true } : {}), ...(paused ? { paused: true } : {}), ...(givenBack ? { givenBack: true } : {}), ...(wont ? { wont } : {}), ...(unread ? { unread: true } : {}), ...(given ? { given: true } : {}) });
     });
   }
 

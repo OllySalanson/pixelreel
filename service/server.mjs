@@ -224,8 +224,8 @@ async function handleReel(req, res, id, rest, context) {
     const before = status.follows ?? status.again ?? null;
     const mine = (before || status.cannot || status.help || status.changed || reels.isUncounted(status) || reels.momentOf || reels.letters.has(id) || reels.moment(status).asked || ['writing', 'failed'].includes(status.state)) && await reels.owns(id, req.headers['x-reel-key']);
     // `paused`: no reel could be made for anyone just then (Pause, limits.mjs), so its page offers the reels that are ready
-    // `givenBack`: it did not count as one of its maker's, which their page says; `unread`: the page it was given would not open
-    if (status.state === 'failed') Object.assign(play, { error: whyNot(status, mine) }, status.paused ? { paused: true } : {}, mine && status.givenBack ? { givenBack: true } : {}, mine && status.unread ? { unread: true } : {});
+    // `givenBack`: it did not count as one of its maker's, which their page says; `wont`: Claude would not write it, and that was their one of those today to go back ('back'), or not ('kept'); `unread`: the page it was given would not open
+    if (status.state === 'failed') Object.assign(play, { error: whyNot(status, mine) }, status.paused ? { paused: true } : {}, mine && status.givenBack ? { givenBack: true } : {}, mine && status.wont ? { wont: status.wont } : {}, mine && status.unread ? { unread: true } : {});
     // and the reel kept ready nearest to what it was asked with, for its page to play at once instead (saved.mjs)
     if (mine && status.state === 'failed' && status.paused && mayOffer(await notes(), reels.moment(status).asked)) {
       const instead = await context.saved?.nearest((await notes()).join(' '), { place: whereOf(req.headers).place });
@@ -1220,8 +1220,10 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
     // Their hour keeps that, so that nobody can have links tried all day.
     // So is one lost to a fault of the service's own (the store failing as it was kept, say), whose hour is kept too.
     // And only so many of those a day (Door.mayGoBack).
+    // One Claude would not write is given back too, once a day to a visitor (Door.refused): it was somebody's one free reel, and their page never said it had gone (29 Dec 2026).
     const paidFor = err instanceof ReelError || (err instanceof TryError && !err.free && (err.ours || err.unread || err.blank)), full = Boolean(paidFor && door && admitted && !door.mayGoBack(admitted));
-    const theirs = full || (err instanceof TryError && !(err.free || err.unread || err.ours || err.blank)), givenBack = !theirs && await door?.giveBack(admitted, id);
+    const wont = err instanceof TryError && err.wont && !(err.free || err.unread || err.ours || err.blank) ? door?.refused(admitted, id) ?? null : null;
+    const theirs = full || (err instanceof TryError && !(err.free || err.unread || err.ours || err.blank || wont === 'back')), givenBack = !theirs && await door?.giveBack(admitted, id);
     const known = err instanceof TryError || err instanceof ReelError;
     if (!known) log(`try: ${id} could not be written: ${err.stack ?? err}`);
     const why = err instanceof TryError ? err.message : err instanceof ReelError ? 'Claude could not write that reel. Try again, or try other words.' : 'Something went wrong. Try again in a while.';
@@ -1232,7 +1234,7 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
     // its page offers the reels that are ready, not the box again, when no reel can be made just now (watch.js)
     // a link that would not open, and a paper or a picture nobody could: no fault of ours, nor of whoever writes. One that may open later (`again`) may be the page reader itself, down for everybody
     const given = err instanceof TryError && !err.ours && !err.wont && Boolean((err.unread && !err.again) || (err.final && !err.away) || [BROKEN_PDF_SAYS, LONG_PDF_SAYS].includes(err.message));
-    await reels.fail(id, why, { paused, given, givenBack: Boolean(admitted && givenBack), unread: err instanceof TryError && !(err.ours || err.again) && Boolean(err.unread || err.wont), plain: !(err instanceof TryError && err.wont) }).catch((failure) => log(`try: ${id} could not be marked as failed: ${failure.stack ?? failure}`));
+    await reels.fail(id, why, { paused, given, wont, givenBack: Boolean(admitted && givenBack), unread: err instanceof TryError && !(err.ours || err.again) && Boolean(err.unread || err.wont), plain: !(err instanceof TryError && err.wont) }).catch((failure) => log(`try: ${id} could not be marked as failed: ${failure.stack ?? failure}`));
   }
 }
 

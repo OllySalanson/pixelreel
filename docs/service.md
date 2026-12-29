@@ -2515,7 +2515,7 @@ sitemap, called by its question, described by its first line, and shown by its o
 ### Letters people search for
 
 Somebody with a letter they cannot face types what is written on it: "my tax code is 1257l what does this mean", "what is a p800 letter from hmrc",
-"why have i got a letter from dwp saying i owe them money" (what Google and Bing offered on 26 Dec 2026). Each such letter has a page at
+"why have i got a letter from dwp saying i owe them money" (what Google and Bing offered on 26 Dec 2026; three more were chosen so on 29 Dec). Each such letter has a page at
 `/watch/<name>`, in the sitemap (`service/letter-pages.mjs`): its question, answered in a sentence with who says so, its cartoon, every word of it as a
 comic, what else the letter may say, and the box to put their own in. It is laid out by `lastingPage`, as an answer's page is.
 
@@ -2523,10 +2523,15 @@ comic, what else the letter may say, and the box to put their own in. It is laid
   people, hands, paper, coins; `npm run drawn-reels`), and its voice is recorded and kept with them (`npm run voices`), so nobody waits for a line.
 - **Every line is held to the pages it names**, by somebody who did not write it, on the day it says (`on`), which the page says too. Money, dates and time
   limits change, each April above all: open every page in `from` again, mend the words, and only then move the day. A letter whose rules nobody
-  official explains has no page.
+  official explains has no page: a TV licence letter is the most asked about of all, and has none, as nothing official was found on "do I have to reply?", and
+  TV Licensing's own site does not let a program read it, so it could not be held to it again each year (29 Dec 2026).
   The DWP page says nobody need ask to have a Carer's Allowance debt looked at again, as https://www.gov.uk/carers-allowance did on 29 Dec 2026: once DWP has a form
   for the older ones there, whose records it no longer has, the page has to say so.
-- **No number to ring stands on one** but "the number on your letter": those are only ever from `service/official.mjs` ("Who to ring").
+- **The DWP one names what a carer may earn** (£204 a week, from April 2026): put the new figure in each April, with the tax ones.
+- **The payment on account one names HMRC's interest** (8% a year, December 2026), which moves with the Bank of England's: look at it whenever that does.
+- **Two of them name years, and go stale by themselves**: the Simple Assessment page (which letters are due by 31 January 2027), and the payment on account
+  one (31 January 2027 and 2028; in 2027 the day is a Sunday, and who the penalties of Making Tax Digital are for). Put the next years in as each January goes by.
+- **No number to ring stands on one**, and nobody is sent to the one on their letter, which may be a fake, but to GOV.UK's: those are only ever from `service/official.mjs` ("Who to ring").
 - **Few of them.** A page is for a letter many people ask about in the same words, and says what no list of links would. Google calls many thin pages made
   for a search spam, and so would whoever landed on one.
 
@@ -2909,6 +2914,9 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    A reel stopped before it was written ("Stop and change my question", or deleted from Your reels) is given back and the box says how
    many are left (`Door.stopped`). Claude has been paid for it all the same, so an account has three a day back (`STOPS_A_DAY`), and
    without one each still counts against the connection; the hour's limit counts every one.
+   One that Claude would not write is given back once a day to a visitor (`REFUSED_A_DAY`, `Door.refused`), an account or, without one, a device, and
+   the page says so, and that another like it today would count; any more that day count, and the page says that. Claude has been paid for each, so the connection keeps
+   every one: a device that has forgotten what it made is a new visitor, and what its connection may have in a day is no more than it was.
    A reel that showed who to ring and so is on no list (`putsAway`, `service/moment.mjs`) is not counted, as a number one lower told a whole
    family that somebody had made one (`Door.unlisted`, `Accounts.quietly`): not even as it is begun where the plain rules know it, with none
    left too; and where only Claude or the reel itself says so, it is given back then, once. Three a day (`QUIET_A_DAY`), for an account or, without one, a
@@ -3407,7 +3415,8 @@ watched their reel, made an account, paid), with the step most stop at marked; a
 - **The numbers, handed over** (`npm run numbers`, `scripts/numbers.mjs`; `test/numbers-command.test.js`): each of the last 30 days by itself, for whoever plans what to
   try next, and what each link with a name brought. Said as a table, or put in a file with `-- --to <file>`, whose shape is at the top of the script. It reads the
   live database and bucket with a maintainer's own sign-in and can write in neither (`onlyReads`), and has only counts: no name, address or id. A day from
-  before people were counted says so, not nought, and reels made in testing are among the reels.
+  before people were counted says so, not nought, and reels made in testing are among the reels. `next` is how many pressed one of the two questions the front page's
+  film ends on (`next_pressed`, how `film`), each device once a day as the rest: only here, not on the page, and not said of the days before anybody first did.
 - **Of fewer than thirty people no share is said**, only how many (`ENOUGH`, `site/js/numbers.js`).
 - **It has a brake**: a connection may tell of 600 things in an hour, as a whole school may share one, and everybody of 20,000 in a day (`TOLD_HOUR`, `TOLD_DAY`). Past that nothing is counted.
 - Google Analytics' own figures are not on it: reading them needs a key of its own, and its people are not only people.
@@ -3679,7 +3688,7 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 | `cartoon_changed`, `cartoon_sent` | In the picture bank, a line of the cartoon turned over, or the cartoon was sent | `part` (`who`, `does`, `what`, `where` or `all`), or `method` (`share` or `copy`) |
 | `add_to_claude` | A press on a link to `/claude` (`step: page`) or to Claude itself (`step: add`) | `step`, `where` (`bar`, `menu`, `foot`, `theatre`, `reel end` or `page`) |
 | `make_button` | A press on a link to the box (`/#make`, `#mynotes-box` where it is on the page itself, or the old `/make`) | `where` |
-| `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try under the empty box on the home page), `mic_on`, `file_added`, `make_pressed` (`how`: button, enter, tried (a thing to try whose reel is ready, played by the one press), shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `more`, true when it asked more about the reel just watched from the home page), `reel_begun`, `make_failed` (`why`: full, when the day's reels were all made; hour, when the visitor's hour was used up; busy, when too much was waiting to be recorded, or reels under way held the rest of the day's money; paused, when the Claude API had turned the service away; robot, when the robot check could not be passed, or the network blocks it), `make_stopped` (Stop pressed while the reel was written), `instead_pressed` (Watch this one instead pressed on the page of a reel that could not be made: the nearest kept ready), `next_pressed` (a question tapped at the end of a reel: `how`, same, on the subject of the reel somebody was sent, or other, or cast, the one that somebody in their own reel left them with), `cast_pressed` (somebody in it pressed at the end of a reel, to hear what they say) | `step`, `from` (`make`, `notes` in the box beside a reel for whoever made it, `own` in the box beside a reel for whoever was sent it, or in the last square of the comic under one of the site's own or on an answer's own page, or `again`) |
+| `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try under the empty box on the home page), `mic_on`, `file_added`, `make_pressed` (`how`: button, enter, tried (a thing to try whose reel is ready, played by the one press), shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `more`, true when it asked more about the reel just watched from the home page), `reel_begun`, `make_failed` (`why`: full, when the day's reels were all made; hour, when the visitor's hour was used up; busy, when too much was waiting to be recorded, or reels under way held the rest of the day's money; paused, when the Claude API had turned the service away; robot, when the robot check could not be passed, or the network blocks it), `make_stopped` (Stop pressed while the reel was written), `instead_pressed` (Watch this one instead pressed on the page of a reel that could not be made: the nearest kept ready), `next_pressed` (a question tapped at the end of a reel: `how`, same, on the subject of the reel somebody was sent, or other, or cast, the one that somebody in their own reel left them with; or film, one of the two at the end of the front page's film), `cast_pressed` (somebody in it pressed at the end of a reel, to hear what they say) | `step`, `from` (`make`, `notes` in the box beside a reel for whoever made it, `own` in the box beside a reel for whoever was sent it, or in the last square of the comic under one of the site's own or on an answer's own page, or `again`) |
 
 - **Two of Google's own events** say that somebody made an account (`sign_up`, nothing with it) and that a plan was paid for (`purchase`,
   its name and price, on the way back from Stripe): `countJoined` and `countPaid`, never who, nor an id. Whoever owns the site is not counted (`OURS`).

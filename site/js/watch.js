@@ -1249,7 +1249,7 @@ export function startWatching() {
       // it can have failed before Claude had read what was typed: asked on, as while one plays, so that who to ring still comes (24 Dec 2026)
       if (play.state === 'failed' && !moment.known) for (const ms of [1000, ...HEARS_MS]) setTimeout(() => hearAgain(), ms);
       if (stage) tab(play.state === 'failed' ? 'Not made: ' : '');
-      nothingToPlay(play.state === 'gone' ? 'THIS REEL HAS GONE' : 'NO REEL THIS TIME', play.state === 'gone' ? GONE_SAYS : failedSays(play.error, { paused: play.paused === true, kept: back.length > 0, givenBack: play.givenBack === true }));
+      nothingToPlay(play.state === 'gone' ? 'THIS REEL HAS GONE' : 'NO REEL THIS TIME', play.state === 'gone' ? GONE_SAYS : failedSays(play.error, { paused: play.paused === true, kept: back.length > 0, givenBack: play.givenBack === true, wont: play.wont }));
       if (play.givenBack) oneMore();
       if (play.state === 'failed') {
         // no reel could be made for anyone just then (no credit left): something else would fail too. Where a reel kept

@@ -3587,6 +3587,37 @@ describe('a new reel through the front door', () => {
     assert.deepEqual([mine, { ...mine, caller: '192.0.2.86' }, { ...mine, account: 'b'.repeat(32) }].map((one) => door.mayGoBack(one)), [false, false, true]);
   });
 
+  it('gives back one a day that Claude would not write, to a device or an account, and never to the connection', async () => {
+    const at = { 'x-forwarded-for': '192.0.2.87' }, words = 'Claude would not write a reel about that. Try something else.', connection = door.connections.count(at['x-forwarded-for']);
+    const refuse = async (headers) => {
+      answers = [new TryError(words, { wont: true })];
+      const asked = await ask({ ...at, ...headers, 'x-reel-check': token() });
+      assert.equal(asked.status, 200);
+      await written();
+      const { id, key } = await asked.json(), { givenBack, wont } = await reels.status(id);
+      const play = await (await fetch(`${local}/r/${id}/play.json`, { headers: { 'x-reel-key': key } })).json(), sent = await (await fetch(`${local}/r/${id}/play.json`)).json();
+      assert.deepEqual([play.error, play.givenBack, play.wont], [words, givenBack, wont], 'its maker\'s page can say so');
+      assert.deepEqual([sent.givenBack, sent.wont], [undefined, undefined], 'and nobody else\'s does');
+      return { said: [givenBack, wont], cookie: cookieOf(asked, MADE_COOKIE) };
+    };
+    const first = await refuse({}), second = await refuse({ cookie: first.cookie });
+    assert.deepEqual([first.said, second.said], [[true, 'back'], [undefined, 'kept']]);
+    assert.equal(door.connections.count(at['x-forwarded-for']) - connection, 2, 'the connection keeps both, or a device that forgets could go on for ever');
+    assert.deepEqual((await refuse({})).said, [true, 'back'], 'another device on it has its own');
+    assert.equal((await ask({ ...at, 'x-reel-check': token() })).status, 401, 'but no more devices than the connection may have reels');
+    const away = { 'x-forwarded-for': '198.51.100.187' }, last = await ask({ ...away, 'x-reel-check': token(), cookie: second.cookie });
+    assert.equal(last.status, 200, 'the first device has had one of its two');
+    assert.equal((await ask({ ...away, 'x-reel-check': token(), cookie: cookieOf(last, MADE_COOKIE) })).status, 401);
+    await written();
+    // an account has its own too, on whatever device
+    const { id } = await door.accounts.signIn(emailOf('refused@example.org'), 'email'), mine = { cookie: door.sessions.cookie(id, 0).split(';')[0] };
+    const made = async () => door.accounts.made(await door.accounts.find(id), { period: 'day' }), said = [];
+    for (const from of ['192.0.2.88', '192.0.2.89']) said.push([...(await refuse({ ...mine, 'x-forwarded-for': from })).said, await made()]);
+    assert.deepEqual(said, [[true, 'back', 0], [undefined, 'kept', 1]]);
+    // and one that was never counted has nothing to go back
+    assert.deepEqual([door.refused(null, 'x'), door.refused({ account: id, taken: null }, 'x'), door.refused({ connection: 1, device: null }, 'x')], [null, null, null]);
+  });
+
   it('signs somebody in with an emailed link or its number, never to a throwaway address', async () => {
     const at = { 'x-forwarded-for': '192.0.2.90' };
     mails.length = 0;

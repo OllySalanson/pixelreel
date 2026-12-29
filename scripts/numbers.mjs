@@ -21,7 +21,7 @@ import { liveSide as liveStore } from './ready.mjs';
 
 /** What each count is, in the order somebody does them. */
 export const NAMES = {
-  came: 'People who came', pressed: 'Pressed Make it', reels: 'Reels made', watched: 'Watched their reel', sent: 'Reels sent to somebody',
+  came: 'People who came', next: 'Pressed a question at the end of the front page\'s film', pressed: 'Pressed Make it', reels: 'Reels made', watched: 'Watched their reel', sent: 'Reels sent to somebody',
   joined: 'Made an account', prices: 'Looked at the prices', paid: 'Paid for the first time'
 };
 

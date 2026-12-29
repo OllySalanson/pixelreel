@@ -5,6 +5,7 @@ import { syncBuiltinESMExports } from 'node:module';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { textArt } from '../scripts/site-art.mjs';
+import { LETTERS } from '../service/letter-pages.mjs';
 import { inTwoLines, shapeOf, widest } from '../service/namewidth.mjs';
 import { SEARCHED } from '../service/found.mjs';
 import { FIRST_EXAMPLE, SPARE_EXAMPLE, addressMeant, addToClaudeLink, EXAMPLES, linkSaysOf, NARRATORS, narratorsHtml, notesHtml, pageFacts, postersHtml, VOICE_SOURCES, playerHtml, reelPictureAlt, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage, spriteSvg, stepsHtml, STOP_WORDS, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage, watchTitle } from '../service/site.mjs';
@@ -1589,7 +1590,8 @@ describe('waiting for a reel that is being made', () => {
     // under them moved down 31 pixels when it came
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
     assert.match(watch, /\n {2}if \(heading\.textContent === WRITING_TITLE\) player\.keepNameRoom\(LONG_NAME\);\n {2}const asked = /, 'from the first, before what was asked for');
-    const titles = readdirSync(root('reels')).filter((name) => existsSync(root(`reels/${name}/reel.json`))).map((name) => JSON.parse(readFileSync(root(`reels/${name}/reel.json`), 'utf8')).title);
+    // not a letter's, which has a page of its own with its name on it from the first (service/letter-pages.mjs)
+    const titles = readdirSync(root('reels')).filter((name) => !LETTERS.includes(name) && existsSync(root(`reels/${name}/reel.json`))).map((name) => JSON.parse(readFileSync(root(`reels/${name}/reel.json`), 'utf8')).title);
     assert.ok(titles.includes(LONG_NAME), 'a real reel\'s name');
     assert.ok(titles.every((title) => title.length <= LONG_NAME.length), 'the longest of the reels here');
   });

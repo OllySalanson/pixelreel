@@ -517,7 +517,7 @@ describe('the reels service', () => {
     const early = await reels.early(id);
     assert.deepEqual(early.clips.map((c) => [c.text, c.seconds]), [['Boil the kettle.', 6]]);
     assert.equal(String(await store.get(`reels/${id}/audio/${early.clips[0].file}`)), 'said: Boil the kettle.', 'the recording is there to be played');
-    assert.deepEqual(early.guesses, [{ text: 'Pour it.', seconds: 1.38 }], 'with a guess at the line still to come');
+    assert.deepEqual(early.guesses, [{ text: 'Pour it.', seconds: 1.39 }], 'with a guess at the line still to come');
     assert.deepEqual(early.reel.scenes[1].picture, { type: 'icons', items: [{ icon: 'cup', label: 'Tea' }], start: 0.5, every: 1.4 }, 'and its pictures timed to that guess for now');
     assert.equal(early.playable, true, 'half a second a second of speech: the recorder will stay well ahead');
     assert.equal(early.readyIn, undefined, 'and needs no time to say when');
@@ -2069,7 +2069,7 @@ describe('the service limits', () => {
       'scene 1: picture.items has 9; keep it to 8'
     ]);
     const long = { ...tea, scenes: Array.from({ length: 12 }, () => scene({ say: 'word '.repeat(70).trim() })) };
-    assert.deepEqual(problems(long), ['the reel would run about 5:01; keep it under 4:00, with fewer or shorter scenes']);
+    assert.deepEqual(problems(long), ['the reel would run about 5:05; keep it under 4:00, with fewer or shorter scenes']);
     assert.deepEqual(problems({ ...long, scenes: long.scenes.slice(0, 11) }), [], 'eleven such scenes fit');
     const wordy = { ...tea, scenes: Array.from({ length: 12 }, () => scene({ say: `${'words '.repeat(64)}`.trim().slice(0, 326) })) };
     assert.deepEqual(problems(wordy), [], 'nor is one turned away that was let in before its lines were read calmly');
@@ -2092,7 +2092,7 @@ describe('the service limits', () => {
     assert.ok(lines >= 75, `${lines} lines of his to go by`);
     assert.ok(off / lines < 0.75, `on average ${(off / lines).toFixed(2)} seconds out a line`);
     assert.ok(Math.abs(over / lines) < 0.25, `and neither long nor short overall: ${(over / lines).toFixed(2)} seconds a line`);
-    assert.equal(peterMs('  Boil the kettle.  '), 850 + 66 * 16, 'spaces round a line are not said');
+    assert.equal(peterMs('  Boil the kettle.  '), 850 + 67 * 16, 'spaces round a line are not said');
     // a reel of six ordinary lines is told to Claude as about what it will really run
     const six = reelFromData({ ...tea, scenes: Array.from({ length: 6 }, () => scene({ say: 'First, find it. Gas meters often live in a box outside, in the hall, or under the stairs.' })) });
     assert.equal(Math.round(reelMs(six) / 1000), 48);
