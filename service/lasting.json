@@ -221,7 +221,7 @@
  ], "also": [
   ["What blocks Wi-Fi the most?", "Metal is the worst. Concrete is bad too, brick is in the middle, and wood hardly gets in the way.", "Apple", "https://support.apple.com/en-us/102319"],
   ["Is 2.4 GHz or 5 GHz better through walls?", "2.4 GHz. It gets through walls better and reaches further. 5 GHz is faster, but walls weaken it more.", "Netgear, which makes routers", "https://www.netgear.com/hub/wifi/routers/difference-2-4-ghz-5-ghz-and-6-ghz/"],
-  ["Does Wi-Fi go through walls or bounce off them?", "Both. Most of it gets through a light inside wall, but every wall soaks up some or bounces some back. Metal can bounce it away.", "eero, which makes routers", "https://eero.com/blog/articles/how-to-boost-wifi-signals-through-walls"]
+  ["Does Wi-Fi go through walls or bounce off them?", "Both. It gets through a light inside wall fairly well, but every wall soaks up some or bounces some back. Metal can bounce it away.", "eero, which makes routers", "https://eero.com/blog/articles/how-to-boost-wifi-signals-through-walls"]
  ] },
  "how-does-your-phone-know-which-way-is-up": { "question": "How does your phone know which way is up?", "from": [["Explain That Stuff", "https://www.explainthatstuff.com/accelerometers.html"]], "scenes": [
   ["Gravity tells it", "Gravity tells your phone which way is up.", "Your phone knows up from down because it can feel Earth's gravity pulling on a tiny weight inside it."],
@@ -547,8 +547,8 @@
   ["Not every plate", "Some plates can heat or spark.", "But not every plate stays cool. Metal rims can spark, and damp clay or some glazes absorb waves, so those plates can heat up themselves."],
   ["A useful test", "Now you can tell where the heat came from.", "And that tells you something useful. A hot mug may just have borrowed heat from its drink. The drink heats first, and the mug follows."]
  ], "also": [
-  ["Then why does my plate get hot in the microwave?", "Some plates soak up microwaves themselves. Most kitchen china takes in very little, but some takes in more, and can get hotter than the food. If yours does, pick it up with a cloth, and use another one next time.", "the University of Illinois", "https://van.physics.illinois.edu/ask/listing/19124"],
-  ["How can I tell if a plate is safe in a microwave?", "Look for the words microwave safe, or a little picture of a microwave or wavy lines. If you can't find either, use another plate. Never use one with a gold or silver edge, as it can spark.", "Which?", "https://www.which.co.uk/reviews/microwaves/article/microwave-containers-what-you-can-and-cant-put-in-microwave-a3AbC0e015Aw"]
+  ["Then why does my plate get hot in the microwave?", "Usually the heat comes from the food. But a few plates soak up microwaves themselves, and can get very hot. Pick a hot plate up with dry oven gloves. If it's hotter than the food, use another one next time.", "the University of Illinois", "https://van.physics.illinois.edu/ask/listing/19124"],
+  ["How can I tell if a plate is safe in a microwave?", "Look for the words microwave safe, or a little picture of a microwave with wavy lines. If you can't find either, use another plate. Never use one with a gold or silver edge.", "Hoover, which makes microwaves", "https://www.hoover-home.com/en_GB/blogs/news/what-can-go-in-the-microwave-a-guide-to-microwave-safe-materials"]
  ] },
  "why-dont-satellites-fall-down": { "question": "Why don't satellites fall down?", "from": [["NASA, for children, on orbits", "https://spaceplace.nasa.gov/orbits/en/"], ["NOAA, who fly the weather satellites", "https://www.nesdis.noaa.gov/news/why-dont-satellites-fall-out-of-the-sky"]], "scenes": [
   ["Falling round Earth", "They fall, but keep missing Earth.", "Satellites do fall, constantly, but they race sideways so fast they keep missing the ground. That's why they stay up."],
