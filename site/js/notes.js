@@ -16,7 +16,7 @@ import { joinPictures, shrinkPicture } from './maker.js';
 import { asCopied } from './pagewords.js';
 import { pagesOf } from './pages.js';
 import { blackOut, penKey, penReady, spotsOn } from './pen.js';
-import { COMPANIES, ELSEWHERE_SAYS, FOUND, keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, STILL_SAYS, throughDoor, TICK_SAYS } from './door.js';
+import { ACCOUNT_FULL_SAYS, COMPANIES, ELSEWHERE_SAYS, FOUND, keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, STILL_SAYS, throughDoor, TICK_SAYS } from './door.js';
 import { canRecord, recordForService, wakeHearing } from './hearing.js';
 import { reach, submit } from './older.js';
 import { currentPlace, placeHeaders } from './place.js';
@@ -355,20 +355,26 @@ export const KEPT_SAYS = 'Your words are kept for later.';
 /** Said after it where a reel that could not be made was given back: told only to try again, nobody could know (24 Dec 2026). */
 export const GIVEN_BACK_SAYS = 'It did not use up one of your reels.';
 
+/** And of one Claude would not write, which goes back once a day (Door.refused, service/door.mjs): `back`, as that one does, with what the next will do, and `kept`, any more that day. */
+export const WONT = { back: 'It did not use up one of your reels, but another like it today would.', kept: 'It used up one of your reels, as we only give back one like it a day.' };
+
 /**
  * What the page of a reel that could not be made says: `error` is why, from the service. Where no reel could be made for
  * anyone (`paused`), that says sorry itself (PAUSED_SAYS), and `kept` says the words asked with went back in the box.
- * `givenBack`: it was not counted as one of theirs.
+ * `givenBack`: it was not counted as one of theirs. `wont`: Claude would not write it, and it went back ('back') or did not ('kept').
  */
-export const failedSays = (error, { paused = false, kept = false, givenBack = false } = {}) => {
+export const failedSays = (error, { paused = false, kept = false, givenBack = false, wont = null } = {}) => {
   const why = String(error ?? '').trim();
   if (paused && /^Sorry\b/.test(why)) return kept ? `${why} ${KEPT_SAYS}` : why;
-  return `Sorry, this reel could not be made. ${why}${givenBack ? ` ${GIVEN_BACK_SAYS}` : ''}`.trim();
+  const counts = wont === 'kept' ? WONT.kept : givenBack ? (wont ? WONT.back : GIVEN_BACK_SAYS) : '';
+  return `Sorry, this reel could not be made. ${why} ${counts}`.trim();
 };
 /** What the box beside a reel says where Make it is pressed before the reel's last line is there: it can be played by then, so only its end is still being made. Its words stay, and the press is kept (early). */
 export const WAIT_SAYS = 'Yours is next. It starts by itself in a moment.';
 /** Whether the page knows already that whoever is on it is to sign in for their next reel: signed out, with their last without an account made (LAST, door.js; boot.js). */
 export const signsInFirst = ({ last, account }) => Boolean(last) && account === 'out';
+/** And whether it knows that they are signed in with none left (markLeft, door.js). */
+export const noneLeft = ({ left, account }) => left === 'none' && account === 'in';
 
 /** Where a page with no things to try sends the visitor for the reels that are ready: the home page's box, offering them (startMaking). */
 export const READY_HREF = '/#ready';
@@ -1948,6 +1954,13 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   function tooEarly(notes) {
     const kind = lookNow();   // the panel never opens over who to ring, not for words typed the moment before
     if (door && signsInFirst(document.documentElement.dataset) && (!kind || kind === 'unsure')) return askIn(SIGN_UP_SAYS.more, notes, clipped);
+    // with none left it is no: told that theirs was next, whoever had made their last waited for the reel to end to be told so (29 Dec 2026)
+    if (door && noneLeft(document.documentElement.dataset)) {
+      offerReady(ACCOUNT_FULL_SAYS.now);
+      if (!unkept()) sayPlans(says);   // nothing is sold under who to ring
+      keepShort(tab, id);
+      return;
+    }
     early = { notes: notes.join('\n'), clipped };
     tell(WAIT_SAYS);
   }
