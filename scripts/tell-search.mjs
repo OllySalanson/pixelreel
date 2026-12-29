@@ -9,6 +9,7 @@
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { INDEXNOW_KEY } from '../service/site.mjs';
+import { steady } from './live-check.mjs';
 import { liveSide } from './ready.mjs';
 
 export const TOLD = 'search/told.json';
@@ -28,7 +29,7 @@ export const pagesIn = (xml, site) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].
 /** What each page of `site` says now: { address: hash }. Throws where any cannot be read, as a page missed would be told of as gone. */
 async function read(site, fetch) {
   const ask = async (at) => {
-    const res = await fetch(at, { redirect: 'manual', signal: AbortSignal.timeout(WAIT_MS) });
+    const res = await fetch(at, { redirect: 'manual' });
     if (res.status !== 200) throw new Error(`${at} answered ${res.status}`);
     return res.text();
   };
@@ -38,8 +39,12 @@ async function read(site, fetch) {
   return all;
 }
 
-/** Tells them, or only says what it would. `side` is the live service's: { site, key, store }. Gives back whether all is well. */
-export async function tellSearch({ go = false, side = live, fetch = globalThis.fetch, out = console.log } = {}) {
+/**
+ * Tells them, or only says what it would. `side` is the live service's: { site, key, store }. Gives back whether all is well. An ask that does not get through is made
+ * again, `gap` ms later, and why it did not is said: at the end of a release the first one failed, for a reason nobody has found (29 Dec 2026).
+ */
+export async function tellSearch({ go = false, side = live, fetch: plain = globalThis.fetch, out = console.log, gap = 5000 } = {}) {
+  const fetch = steady((at, how) => plain(at, { ...how, signal: AbortSignal.timeout(WAIT_MS) }), { gap, out });
   const { site, key, store } = side();
   if (!key) { out('Search engines are not told of changes: PIXELREEL_INDEXNOW is not set (docs/deploy.md).'); return true; }
   if (!INDEXNOW_KEY.test(key)) { out('PIXELREEL_INDEXNOW is no key: 8 to 128 letters, numbers and dashes.'); return false; }
@@ -49,7 +54,7 @@ export async function tellSearch({ go = false, side = live, fetch = globalThis.f
   out(`${changed.length} of ${Object.keys(now).length} pages new or changed${gone.length ? `, ${gone.length} gone` : ''}${go ? '' : ': nobody was told (--go tells them)'}.`);
   if (!go) { for (const at of tell) out(`  ${at}`); return true; }
   const res = await fetch(ASK, {
-    method: 'POST', headers: { 'content-type': 'application/json; charset=utf-8' }, signal: AbortSignal.timeout(WAIT_MS),
+    method: 'POST', headers: { 'content-type': 'application/json; charset=utf-8' },
     body: JSON.stringify({ host: new URL(site).host, key, keyLocation: `${site}/${key}.txt`, urlList: tell })
   });
   // 202 is "received, and the key is yet to be looked at", as the first time is

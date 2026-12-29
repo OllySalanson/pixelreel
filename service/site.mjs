@@ -1677,6 +1677,16 @@ export function watchPage(name, baseUrl, { listed = false, here = false, mic = f
   });
 }
 
+/** What people type next (`also`, lastingOf), each answered where it is asked, or nothing: whoever searched for one of them finds it here in its own words. */
+const alsoHtml = (also) => (also.length ? `<section class="section also-part" aria-labelledby="also-title">
+  <div class="wrap">
+    <h2 id="also-title">And the next thing you'd ask.</h2>
+    <div class="also">
+${also.map(({ question, answer, name, url }) => `      <div><h3>${escapeHtml(question)}</h3><p>${escapeHtml(answer)}</p><p class="also-from">From <a href="${escapeHtml(url)}">${escapeHtml(name)}</a>${endsItself(name) ? '' : '.'}</p></div>`).join('\n')}
+    </div>
+  </div>
+</section>` : '');
+
 /** What the player of an answer's own page is called before Play. */
 const OR_WATCH = 'Or watch it';
 
@@ -1685,7 +1695,7 @@ const OR_WATCH = 'Or watch it';
  * empty, for whoever is reading, with the box that makes one in it, and more of the questions. `lasts` is how many seconds each question's reel is (Saved.lengths).
  */
 export function lastingPage(name, baseUrl, { listed = false, here = false, mic = false, counting = null, door = null, lasts = null } = {}) {
-  const { question, search, scenes, from } = lastingOf(name), pictures = lastingReel(name).scenes.map(({ picture }) => picture), seconds = lasts?.get(question) ?? null, says = scenes[0].say, saysSo = from.find(({ aside }) => !aside);
+  const { question, search, scenes, from, also } = lastingOf(name), pictures = lastingReel(name).scenes.map(({ picture }) => picture), seconds = lasts?.get(question) ?? null, says = scenes[0].say, saysSo = from.find(({ aside }) => !aside);
   const player = playerHtml(name, { reel: { title: question, intro: lastingReel(name).intro, scenes }, long: seconds ? lengthSaid(seconds * 1000) : null })
     .replace('<canvas', `<img class="reel-still" src="/watch/${name}/1.png" width="856" height="488" alt="" fetchpriority="high"><canvas`)
     // the question is the page's own, over it: before Play the player says what it is instead (player.js)
@@ -1711,6 +1721,7 @@ export function lastingPage(name, baseUrl, { listed = false, here = false, mic =
       strip: scenes.map(({ caption, say }, i) => `<li${i ? '' : ' class="on-paper"'}><div class="strip-shows"><img src="/watch/${name}/${i + 1}.png" width="856" height="488"${i ? ' loading="lazy"' : ''} decoding="async" alt="${escapeHtml(caption)}">${overStill(pictures[i])}</div><p>${escapeHtml(say)}</p></li>`).join('\n      '),
       asks: escapeHtml(question[0].toLowerCase() + question.slice(1)),
       from: from.length ? `<p class="strip-from">See for yourself: ${from.map(({ name: who, url }) => `<a href="${escapeHtml(url)}">${escapeHtml(who)}</a>`).join('; ')}${endsItself(from.at(-1).name) ? '' : '.'}</p>` : '',
+      also: alsoHtml(also),
       others: moreAsked(question, { lasts })
     }
   });
