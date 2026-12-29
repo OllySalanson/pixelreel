@@ -7,7 +7,7 @@ export const says = [
   'Each collapse makes a tiny shock in the water, like a little tap. Millions together sound like singing, then rumbling.',
   'As more water warms, bubbles rise farther before collapsing. Soon almost all the water is near 100 Celsius, which is 212 Fahrenheit.',
   'Then a bubble can rise all the way without collapsing. With far fewer collapses, the noise suddenly drops.',
-  'At a rolling boil, big bubbles burst at the surface and steam escapes. So it gets noisy again, just not in the same way.'
+  'At a rolling boil, big bubbles burst at the surface and steam escapes. You can still hear that, but it\'s a much softer sound.'
 ];
 export const seconds = [6.9, 7.4, 7, 8.3, 6.9, 7.2];
 
@@ -147,5 +147,5 @@ export function draw(scene, t, px) {
     const u = (sec * 0.42 + [0, 0.52, 0.27, 0.78][i]) % 1, x = CX - 17 + i * 11, r = 3 + 3 * s;
     if (u < 0.7) bubble(x + Math.sin(u * 9 + i), k.base - r - (k.base - k.wt - r) * u / 0.7, r * Math.min(1, 0.4 + u)); else { const q = (u - 0.7) / 0.3, h = R(5 * Math.sin(q * Math.PI)); for (const d of [-1, 0, 1]) { px.rect(x + d * R(2 + q * 5) - 1, k.wt - 1 - h - (d ? 0 : 1), 2, 2, '#4a97d6'); px.set(x + d * R(2 + q * 5) - 1, k.wt - 1 - h - (d ? 0 : 1), '#ffffff'); } if (q < 0.5) { px.rect(x - 5, k.wt - 1, 3, 1, '#ffffff'); px.rect(x + 3, k.wt - 1, 3, 1, '#ffffff'); } }
   }
-  steam(CX - 38, 14, 1.3, s); sound(82, 34, 0.7 * E(0.4, 0.6), 1, 14);
+  steam(CX - 38, 14, 1.3, s); sound(82, 34, 0.3 * E(0.4, 0.6), 1, 14);
 }

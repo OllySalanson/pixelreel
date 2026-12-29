@@ -1678,6 +1678,16 @@ export function watchPage(name, baseUrl, { listed = false, here = false, mic = f
   });
 }
 
+/** What people type next (`also`, lastingOf), each answered where it is asked, or nothing: whoever searched for one of them finds it here in its own words. */
+const alsoHtml = (also) => (also.length ? `<section class="section also-part" aria-labelledby="also-title">
+  <div class="wrap">
+    <h2 id="also-title">And the next thing you'd ask.</h2>
+    <div class="also">
+${also.map(({ question, answer, name, url }) => `      <div><h3>${escapeHtml(question)}</h3><p>${escapeHtml(answer)}</p><p class="also-from">From <a href="${escapeHtml(url)}">${escapeHtml(name)}</a>${endsItself(name) ? '' : '.'}</p></div>`).join('\n')}
+    </div>
+  </div>
+</section>` : '');
+
 /** What the player of an answer's own page is called before Play. */
 const OR_WATCH = 'Or watch it';
 /** What the empty square asks after a letter: whoever came from a search for one has one of their own in their hand. */
@@ -1691,7 +1701,7 @@ const dayWritten = (day) => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-
  * And that of a letter people search for (letter-pages.mjs), laid out as those are: with what else it may say, the day it was held to its pages, and the other letters.
  */
 export function lastingPage(name, baseUrl, { listed = false, here = false, mic = false, counting = null, door = null, lasts = null } = {}) {
-  const letter = letterOf(name), { question, search = question, scenes, from } = letter ?? lastingOf(name), reel = letter?.reel ?? lastingReel(name), pictures = reel.scenes.map(({ picture }) => picture);
+  const letter = letterOf(name), { question, search = question, scenes, from, also = [] } = letter ?? lastingOf(name), reel = letter?.reel ?? lastingReel(name), pictures = reel.scenes.map(({ picture }) => picture);
   const seconds = letter?.seconds ?? lasts?.get(question) ?? null, says = scenes[0].say, saysSo = from.find(({ aside }) => !aside);
   const player = playerHtml(name, { reel: { title: question, intro: reel.intro ?? lastingIntro, scenes }, long: seconds ? lengthSaid(seconds * 1000) : null })
     .replace('<canvas', `<img class="reel-still" src="/watch/${name}/1.png" width="856" height="488" alt="" fetchpriority="high"><canvas`)
@@ -1718,7 +1728,7 @@ export function lastingPage(name, baseUrl, { listed = false, here = false, mic =
       strip: scenes.map(({ caption, say }, i) => `<li${i ? '' : ' class="on-paper"'}><div class="strip-shows"><img src="/watch/${name}/${i + 1}.png" width="856" height="488"${i ? ' loading="lazy"' : ''} decoding="async" alt="${escapeHtml(caption)}">${overStill(pictures[i])}</div><p>${escapeHtml(say)}</p></li>`).join('\n      '),
       yoursasks: letter ? YOUR_LETTER : YOURS_ASKS, turn: letter ? 'Put your letter in' : 'Ask your own',
       onpaper: letter ? ['What I need to do:', 'By when:'].map((words, i) => `<p>${words}</p><p class="strip-line"></p>${i ? '' : '<p class="strip-line"></p>'}`).join('') : `<p>In your own words: ${escapeHtml(question[0].toLowerCase() + question.slice(1))}</p><p class="strip-line"></p><p class="strip-line"></p><p>What would you ask next?</p><p class="strip-line"></p>`,
-      besides: letter ? `<section class="section besides" aria-labelledby="besides-title">
+      also: letter ? `<section class="section besides" aria-labelledby="besides-title">
   <link rel="stylesheet" href="/site/css/besides.css">
   <div class="wrap">
     <h2 id="besides-title">${escapeHtml(letter.over)}</h2>
@@ -1726,7 +1736,7 @@ export function lastingPage(name, baseUrl, { listed = false, here = false, mic =
       ${letter.more.map(([over, words]) => `<div><h3>${escapeHtml(over)}</h3><p>${escapeHtml(words)}</p></div>`).join('\n      ')}
     </div>
   </div>
-</section>` : '',
+</section>` : alsoHtml(also),
       from: from.length ? `<p class="strip-from">${letter ? `As it was on ${dayWritten(letter.on)}` : 'See for yourself'}: ${from.map(({ name: who, url }) => `<a href="${escapeHtml(url)}">${escapeHtml(who)}</a>`).join('; ')}${endsItself(from.at(-1).name) ? '' : '.'}</p>` : '',
       nexttitle: letter ? 'Got a different letter?' : 'Somebody had to ask these too.',
       others: letter ? lettersHtml({ besides: name, here, lasts }) : moreAsked(question, { lasts })

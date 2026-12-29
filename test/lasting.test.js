@@ -191,6 +191,22 @@ describe('a lasting page', () => {
     assert.deepEqual(round.map(([dx, dy]) => at(soon, dx, dy) === filled), [true, false, false, false], 'and only a little while after the brush');
   });
 
+  it('answers what people type next, each in a line or two with who says so, and has no such part where it has none', () => {
+    const with_ = LASTING.filter((name) => lastingOf(name).also.length);
+    assert.ok(with_.length >= 5);
+    for (const name of with_) {
+      const { question, also } = lastingOf(name), page = lastingPage(name, BASE);
+      assert.equal(page.split('class="section also-part"').length, 2);
+      for (const { question: asks, answer, name: who, url } of also) {
+        assert.ok(asks.endsWith('?') && asks !== question, asks);
+        assert.ok(answer.split(' ').length <= 45, `${asks}: ${answer.split(' ').length} words`);
+        assert.ok(new URL(url).protocol === 'https:' && who, asks);
+      }
+      assert.equal([...page.matchAll(/<div><h3>[^<]+\?<\/h3><p>[^<]+<\/p><p class="also-from">From <a href="https:[^"]+">[^<]+<\/a>\.?<\/p><\/div>/g)].length, also.length, name);
+    }
+    assert.ok(!html.includes('also-part'));
+  });
+
   it('says where its facts can be looked up, on the page and on paper', () => {
     const flamingos = lastingPage('why-do-flamingos-stand-on-one-leg', 'https://reels.example');
     assert.match(flamingos, /<p class="strip-from">See for yourself: <a href="https:\/\/[^"]+">[^<]+<\/a>; <a href="https:\/\/[^"]+">[^<]+<\/a>\.<\/p>/);

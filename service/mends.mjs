@@ -11,6 +11,14 @@ import { createHash } from 'node:crypto';
 import { leftBehind, withLine } from '../src/line.js';
 
 export const MENDS = [
+  // why don't microwaves heat the plate: usually, as the next scene tells of plates that heat up by themselves
+  { was: 'So if the plate feels warm afterwards, that heat has travelled across from the food. It did not come from the microwaves themselves.',
+    say: 'So if the plate feels warm afterwards, that heat has usually travelled across from the food. It didn\'t come straight from the microwaves.' },
+
+  // why do kettles go quiet before they boil: bubbles that burst at the top make a softer sound than those that shut under it, never a second loud one
+  { was: 'At a rolling boil, big bubbles burst at the surface and steam escapes. So it gets noisy again, just not in the same way.',
+    say: 'At a rolling boil, big bubbles burst at the surface and steam escapes. You can still hear that, but it\'s a much softer sound.' },
+
   // what actually is a hiccup
   { was: 'Fizzy drinks, laughing, or a sudden chill can set it off too. Usually the irritation fades, so the hiccups stop by themselves.',
     caption: 'Fizz, laughter or a chill can set it off.' },
@@ -219,7 +227,8 @@ export const MENDS = [
     say: 'Each water molecule has two ends, positive and negative. The waves flip them back and forth, so billions twist and knock into each other until hot.',
     title: 'Twisting molecules', caption: 'Twisting molecules knock together and heat up.' },
   { was: 'And that tells you something useful. A hot mug may just have borrowed heat from its drink, which is why the food is ready before the plate.',
-    say: 'And that tells you something useful. A hot mug may just have borrowed heat from its drink. The drink heats first, and the mug follows.' },
+    say: 'So here\'s a useful test. A mug no hotter than its drink was warmed by the drink. One that\'s much hotter soaked up the microwaves itself, so use another.',
+    since: 'And that tells you something useful. A hot mug may just have borrowed heat from its drink. The drink heats first, and the mug follows.' },
 
   // why does chilli feel hot: it builds up as the fruit grows and is at its most about when it is full size, then stays or falls as it ripens
   { was: 'Most capsaicin sits in the pale ribs holding the seeds, not in the pepper\'s flesh. Ripe chillies make more of it.',

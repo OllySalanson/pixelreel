@@ -17,11 +17,12 @@ export const LASTING = Object.keys(WORDS);
 /**
  * Page `name`'s question, its scenes, each { title, caption, say }, and the pages its words were held to, each { name, url }, and `aside` for one that bears out something else on the page than the answer; or null where there is no
  * such page. `search` is the question as people type it, for the page's title, where its own is in words of ours ("How does a key know its own lock?").
+ * `also` is what people type next, each { question, answer, name, url }: answered in a line or two under the strip, with who says so.
  */
 export function lastingOf(name) {
   if (!Object.hasOwn(WORDS, name)) return null;
-  const { question, search = question, scenes, from = [] } = WORDS[name];
-  return { question, search, from: from.map(([name, url, aside]) => ({ name, url, ...(aside ? { aside: true } : {}) })), scenes: scenes.map(([title, caption, say]) => ({ title, caption, say })) };
+  const { question, search = question, scenes, from = [], also = [] } = WORDS[name];
+  return { question, search, from: from.map(([name, url, aside]) => ({ name, url, ...(aside ? { aside: true } : {}) })), scenes: scenes.map(([title, caption, say]) => ({ title, caption, say })), also: also.map(([question, answer, name, url]) => ({ question, answer, name, url })) };
 }
 
 const byQuestion = new Map(LASTING.map((name) => [WORDS[name].question, name]));
