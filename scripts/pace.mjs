@@ -15,6 +15,8 @@ export const CALMEST = 140, QUICKEST = 168;
 const LETTER = 0.062, BREATH = 0.45;
 /** What nobody hears: a line this near its pace is left as it was read. */
 const NEAR = 1.03;
+/** As far as a recording can be slowed at once: one that needs more broke off part way through its line, and ffmpeg refuses it, which lost the whole reel (29 Dec 2026). */
+const MOST = 2;
 
 /** How many words `text` is read aloud in: "1866" is three, and "£212.40" six. */
 export const wordsSaid = (text) => (asRead(text).replace(/\d[\d,.:]*\d|\d/g, (figures) => ` ${figuresSaid(figures)} `).match(/[\p{L}\p{N}'’]+/gu) ?? []).length;
@@ -28,7 +30,7 @@ export function slowedBy(text, seconds) {
   if (!words || !(seconds > 0)) return 1;
   const calm = wordsOf(text).reduce((sum, { beats, pause }) => sum + beats + pause, 0) * LETTER + BREATH;
   const by = Math.min((words / CALMEST) * 60, Math.max((words / QUICKEST) * 60, calm)) / seconds;
-  return by < NEAR ? 1 : by;
+  return by < NEAR ? 1 : Math.min(by, MOST);
 }
 
 const hundredth = (n) => Math.round(n * 100) / 100;

@@ -274,7 +274,7 @@ function prize(px, s) {
 const SCENES = [(s, px) => first(px, s), (s, px) => scan(px, s), (s, px) => gut(px, s), (s, px) => rocks(px, s), (s, px) => slope(px, s), (s, px) => prize(px, s)];
 
 /** Its pictures go on through the moment after each line, as the player does, and are drawn oftener than an answer's, as so much in them moves. */
-export const after = 1.15, pace = 12;
+export const film = true, pace = 12, title = null;
 /** How many times as long each line lasts as when its pictures were timed to it: Peter was brought to a calm pace afterwards (scripts/pace.mjs), and what is seen goes at his. */
 const SLOWER = [1.211, 1, 1.203, 1.174, 1.284, 1.198];
 export const draw = (scene, t, px) => SCENES[scene](px.seconds / SLOWER[scene], px);

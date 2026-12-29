@@ -4,6 +4,7 @@ import { mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
+import { LOUD } from '../scripts/loudness.mjs';
 import { clipFile } from '../scripts/voices.mjs';
 import { LASTING, lastingOf } from '../service/lasting.mjs';
 import { MENDS, mends } from '../service/mends.mjs';
@@ -49,10 +50,10 @@ describe('what Peter has read of the answers, kept with their drawings', () => {
 describe('a film on the wall whose lines were put right', () => {
   const question = 'Why is the sky blue?', now = ['Sunlight is every colour at once.', 'Air scatters the blue about.', 'So blue comes from all over.'], was = now.with(1, 'Air soaks the blue up.');
   const film = (lines) => ({ format: 'pixelreel/1', title: 'Blue sky', scenes: lines.map((say, i) => ({ title: `Part ${i + 1}`, caption: 'Look up.', say, picture: { type: 'big', text: 'BLUE' } })) });
-  const clips = (lines, who, loud) => lines.map((text) => ({ text, file: clipFile(text, who, ...(loud ? [] : [null])), seconds: 3 }));
+  const clips = (lines, who, loud) => lines.map((text) => ({ text, file: clipFile(text, who, ...(loud === 'quick' ? [LOUD, true, false] : loud ? [] : [null])), seconds: loud === 'quick' ? 1 : 3 }));
 
   /** The film kept as `own` read it, with what else has been `read` of it as it is now, and what Peter has read of it `here`. */
-  async function onTheWall(name, { own = PETER, read = [], here = now.slice(1, 2), usual = 'imogen', as = was } = {}) {
+  async function onTheWall(name, { own = PETER, read = [], here = now.slice(1, 2), usual = 'imogen', as = was, loud: kept = false, reads = true } = {}) {
     const store = new DiskStore(join(tmp, name)), key = keyOf(question), at = `saved/${key}/1`, mended = mends([{ was: was[1], say: now[1] }]), mark = mended.mark(film(as)), said = [], recorded = [], louder = [];
     const put = async (to, lines, who, loud) => {
       const reel = film(lines), list = clips(lines, who, loud);
@@ -60,8 +61,8 @@ describe('a film on the wall whose lines were put right', () => {
       for (const { file, text } of list) await store.put(`${to}/audio/${file}`, `${who.voice}${loud ? '' : ', quiet'}: ${text}`);
       await store.put(`${to}/audio/manifest.json`, JSON.stringify({ ...who, clips: list }));
     };
-    await put(at, as, own, false);
-    for (const who of read) { await put(`${at}${mark}.${readerOf(who)}`, now, who, true); await store.put(`${at}${mark}.${readerOf(who)}/reading.json`, JSON.stringify({ title: 'Blue sky', scenes: 3, seconds: 9 })); }
+    await put(at, as, own, kept);
+    for (const who of read) { await put(`${at}${mark}.${readerOf(who)}`, now, who, reads); await store.put(`${at}${mark}.${readerOf(who)}/reading.json`, JSON.stringify({ title: 'Blue sky', scenes: 3, seconds: 9 })); }
     await store.put(`saved/${key}/entry.json`, JSON.stringify({ key, at: '1', print: 'p', example: true, question, title: 'Blue sky', scenes: 3, seconds: 9, topic: 'science', facts: 'passed' }));
     const ours = { manifest: { ...PETER, clips: clips(here, PETER, true) }, sound: async (file) => { const clip = ours.manifest.clips.find((one) => one.file === file); return clip ? Buffer.from(`kept here: ${clip.text}`) : null; } };
     const reels = new Reels({ store, record: async () => { recorded.push(1); throw new Error('nobody is to read a word'); }, video: async () => {}, picture: async () => Buffer.from('card'), narrators: ['imogen', 'hugh'], usual, videoAfterVoice: false });
@@ -151,6 +152,28 @@ describe('a film on the wall whose lines were put right', () => {
     cannot.saved.even = async () => { throw new Error('no ffmpeg'); };
     const quiet = await cannot.saved.give(question, { chosen: false });
     assert.deepEqual([quiet.state, await cannot.heard(quiet.id), cannot.recorded], ['ready', now.map((line) => `peter_yearsley, quiet: ${line}`), []]);
+  });
+
+  it('is given at once as it was read where it is only quicker than today\'s, and calm at the next press: nobody waits as its lines are slowed (29 Dec 2026)', async () => {
+    const lines = now.map((line) => `peter_yearsley: ${line}`), one = await onTheWall('quick', { as: now, here: [], loud: 'quick' });
+    let go; const held = new Promise((done) => { go = done; }), even = one.saved.even;
+    one.saved.even = async (...what) => { await held; return even(...what); };
+    const first = await one.saved.give(question, { narrator: 'peter' }), long = (await one.reels.status(first.id)).seconds;
+    assert.deepEqual([first.state, await one.heard(first.id), one.louder.length], ['ready', lines, 0], 'while not a line of it is slowed yet');
+    go();
+    await one.saved.settled();
+    assert.ok(await one.store.get(`${one.at}.peter.calm/reading.json`));
+    const next = await one.saved.give(question, { narrator: 'peter' });
+    assert.deepEqual([next.state, one.louder.length, one.recorded], ['ready', 3, []]);
+    assert.ok((await one.reels.status(next.id)).seconds > long);
+
+    // and so where a line of it was put right, and he has read it all since
+    const right = await onTheWall('quick-right', { read: [IMOGEN], reads: 'quick' }), hers = await right.saved.give(question, { narrator: 'imogen' });
+    assert.deepEqual([hers.state, await right.heard(hers.id), right.recorded], ['ready', now.map((line) => `${IMOGEN.voice}: ${line}`), []]);
+    await right.saved.settled();
+    const after = await right.saved.give(question, { narrator: 'imogen' });
+    assert.ok((await right.reels.status(after.id)).seconds > (await right.reels.status(hers.id)).seconds);
+    assert.deepEqual([right.louder.length, right.recorded], [3, []]);
   });
 
   it('is played by a page that was open as its voice changed, under the names that page has for it', async () => {

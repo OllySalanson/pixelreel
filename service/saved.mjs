@@ -568,8 +568,17 @@ export class Saved {
     const own = readerOf(copy.manifest), asIs = async () => (had && await this.handOut(entry, at, had, options)) || this.handOut(entry, copied, entry, options);
     const under = readAt(copied, mended.mark(copy.reel), narrator), of = anew ? { ...entry, taught: mended.taught(copy.reel, entry.taught) } : entry;
     for (const who of new Set(entry.example && !chosen ? [narrator, this.reels.usual, 'peter'] : [narrator])) {
-      if (who === own && !anew && !evenly(copy.manifest).some(({ was }) => was)) return asIs();
-      const whole = readAt(copied, mended.mark(copy.reel), who), read = (await this.json(`${whole}/${READING}`)) ?? (await this.pieced(entry, of, words, who, whole)), given = read ? await this.handOut(entry, whole, read, options) : null;
+      const lines = who === own && !anew ? evenly(copy.manifest) : [];
+      if (lines.length && !lines.some(({ was }) => was)) return asIs();
+      const whole = readAt(copied, mended.mark(copy.reel), who), calm = await this.json(`${whole}/${READING}`);
+      // one that is only quicker than today's is given as it was read, and is calm for whoever presses it next: nobody waits as its lines are slowed (29 Dec 2026)
+      const quicker = `${copied}${mended.mark(copy.reel)}.${who}`, quick = calm ? null : lines.length && !lines.some(({ quiet }) => quiet) ? [copied, entry] : [quicker, await this.json(`${quicker}/${READING}`)];
+      if (quick?.[1]) {
+        const now = await this.handOut(entry, ...quick, options);
+        this.afterwards(() => this.pieced(entry, of, words, who, whole), 'a kept reel could not be brought to a calm pace');
+        if (now) return now;
+      }
+      const read = calm ?? (await this.pieced(entry, of, words, who, whole)), given = read ? await this.handOut(entry, whole, read, options) : null;
       if (given) return given;
       if (who === own && !anew) return asIs();   // as quiet or as quick as it was read, as it cannot be put right just now, but nobody waits for it, and nothing is paid
     }
@@ -598,7 +607,7 @@ export class Saved {
     if (!had?.clips.every(Boolean)) return null;
     const clips = [...new Set(had.clips)], sounds = await readEach(clips, ({ file }) => this.soundOf(had, file, { quietly: false }));
     if (!sounds.every(Boolean)) return null;
-    const manifest = { ...readings.find((one) => one.who === who).manifest, clips: clips.map(({ was: _, by: __, ...clip }) => clip) }, reel = paceReel(raw, manifest);
+    const manifest = { ...readings.find((one) => one.who === who).manifest, clips: clips.map(({ was: _, by: __, quiet: ___, ...clip }) => clip) }, reel = paceReel(raw, manifest);
     const known = { ...Object.fromEntries(['title', 'scenes', 'topic', 'missing', 'taught', 'facts', 'example'].filter((key) => of[key]).map((key) => [key, of[key]])), seconds: lengthOf(reel, manifest) };
     await Promise.all(clips.map(({ file }, i) => this.store.put(`${under}/audio/${file}`, sounds[i])));
     for (const [name, value] of [['reel.json', reel], ['audio/manifest.json', manifest], [HANDED, { since: new Date(this.now()).toISOString() }], [READING, known]]) await this.store.put(`${under}/${name}`, JSON.stringify(value));   // the last says it is whole

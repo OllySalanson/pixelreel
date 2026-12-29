@@ -29,7 +29,7 @@ export const peterMs = (say) => Math.round(850 + 66 * String(say ?? '').trim().l
 export const reelMs = (reel) => reel.scenes.reduce((ms, scene) => ms + Math.max(MIN_SCENE_MS, peterMs(scene.say)) + GAP_MS, 0);
 
 /** How far past LIMITS.minutes a reel is turned away: as many words as before each line was read at a calm pace (26 Dec 2026), so that none is turned away for being read slowly. */
-const ROOM = 1.17;
+const ROOM = 1.25;
 
 /** Everything about a checked reel (from reelFromData) and its raw JSON that is past the service's limits. */
 export function limitProblems(reel, raw) {

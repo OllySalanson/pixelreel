@@ -9,6 +9,7 @@ import { after, describe, it } from 'node:test';
 import { bankOnceAsked } from '../service/bank.mjs';
 import { calmed } from '../service/calm.mjs';
 import { writerHints } from '../service/makers.mjs';
+import { practise } from '../service/practise.mjs';
 
 const tick = () => new Promise((ok) => { setImmediate(ok); });
 
@@ -62,6 +63,27 @@ describe('the picture bank', () => {
     assert.equal(asked, 1);
     assert.deepEqual(await hints({ kind: 'words', about: 'where does honey come from', notes: [] }), ['honey-jar']);
     assert.equal(asked, 1, 'and is not put together again');
+  });
+});
+
+describe('the first question after it wakes', () => {
+  it('has no pictures chosen ahead of its answer until they are read, as reading them held that answer up', async () => {
+    let read = 0, asked = 0;
+    const bank = { get size() { read++; return 1; }, things: () => { read++; return [{ name: 'honey-jar', says: 'a jar of honey', words: ['honey'] }]; }, find: () => ({ name: 'honey-jar' }), senses: () => [] };
+    const client = { messages: { stream: () => { asked++; throw new Error('nobody there'); }, create: async () => { asked++; throw new Error('nobody there'); } } };
+    const hints = await writerHints({}, { bank, asks: () => ({ client }) }), ask = () => hints.ahead({ kind: 'words', about: 'where does honey come from', notes: [] });
+    assert.deepEqual([ask(), read, asked], [undefined, 0, 0]);
+    hints.ready();
+    assert.equal(typeof ask(), 'function', 'begun ahead from then on');
+  });
+
+  it('is read by rules that have been used already, with room between them for whoever asks for something', async () => {
+    let turns = 0, over = false;
+    const count = () => { turns++; if (!over) setImmediate(count); };
+    setImmediate(count);
+    await practise({ languages: ['french'], narrators: ['anna', 'vera'] });
+    over = true;
+    assert.ok(turns > 5, `${turns} turns`);
   });
 });
 

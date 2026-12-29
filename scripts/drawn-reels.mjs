@@ -1,11 +1,12 @@
 // Writes the pictures of the website's drawn reels (reels/<name>/reel.json) from the programs that draw them (reels/<name>/draw.mjs):
-// npm run drawn-reels, or npm run drawn-reels -- the-big-bang for some of them. A program gives `title`, which its first scene has over it (or none), and
-// draw(scene, t, px), as an answer's does (scripts/answers.mjs); and where its pictures go on once a line is read, `after`, for how many seconds, and `pace`, how many moments a second. The words are kept in reel.json, and changed there. Never edit the
+// npm run drawn-reels, or npm run drawn-reels -- the-big-bang for some of them. A program gives `title`, which its first scene has over it, and
+// draw(scene, t, px), as an answer's does (scripts/answers.mjs). One that is a `film` goes on moving through the pause after each line, so t is a
+// share of all the time its scene is seen, and may say its own `pace`, in drawings a second; its title may be null, where its first picture has words of its own. The words are kept in reel.json, and changed there. Never edit the
 // written pictures: change the program, and run this again (test/drawn-reels.test.js asks).
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { MIN_SCENE_MS } from '../src/timing.js';
+import { GAP_MS, MIN_SCENE_MS } from '../src/timing.js';
 import { pictureOf } from './answers.mjs';
 
 const REELS = join(fileURLToPath(new URL('.', import.meta.url)), '..', 'reels');
@@ -26,10 +27,10 @@ function secondsOf(name, scenes) {
 /** Reel `name` as it is kept, with its pictures from its program. */
 export async function drawnReel(name) {
   const reel = JSON.parse(readFileSync(join(REELS, name, 'reel.json'), 'utf8')), seconds = secondsOf(name, reel.scenes);
-  const { title = null, draw, after = 0, pace } = await import(pathToFileURL(join(REELS, name, 'draw.mjs')).href);
-  const lasts = (i) => (after ? Math.round((Math.max(seconds[i], MIN_SCENE_MS / 1000) + after) * 100) / 100 : seconds[i]);
+  const { title, draw, pace, film = false } = await import(pathToFileURL(join(REELS, name, 'draw.mjs')).href);
+  if (film) seconds.forEach((said, i) => { seconds[i] = Math.round(Math.max(MIN_SCENE_MS, said * 1000) + GAP_MS) / 1000; });
   // and each told how long its line lasts: with nothing said the player goes through it in six seconds (src/drawn.js), and it stood still for the rest (26 Dec 2026)
-  return { ...reel, scenes: reel.scenes.map((scene, i) => ({ ...scene, picture: { ...pictureOf(draw, i, lasts(i), !after && i === 0 ? title : null, pace), seconds: lasts(i) } })) };
+  return { ...reel, scenes: reel.scenes.map((scene, i) => ({ ...scene, picture: { ...pictureOf(draw, i, seconds[i], i === 0 ? title : null, pace), seconds: seconds[i] } })) };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
