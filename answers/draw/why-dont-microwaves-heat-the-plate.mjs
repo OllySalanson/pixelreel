@@ -6,9 +6,9 @@ export const says = [
   'Microwaves are invisible waves that water soaks up well. Your oven sends them flying through the food, and that is where they do their work.',
   'Each water molecule has two ends, positive and negative. The waves flip them back and forth, so billions twist and knock into each other until hot.',
   'A glass or ceramic plate holds hardly any water, so the waves have almost nothing to grab. With so little water to flip about, most of them pass through.',
-  'So if the plate feels warm afterwards, that heat has travelled across from the food. It did not come from the microwaves themselves.',
+  'So if the plate feels warm afterwards, that heat has usually travelled across from the food. It didn\'t come straight from the microwaves.',
   'But not every plate stays cool. Metal rims can spark, and damp clay or some glazes absorb waves, so those plates can heat up themselves.',
-  'And that tells you something useful. A hot mug may just have borrowed heat from its drink. The drink heats first, and the mug follows.'
+  'So here\'s a useful test. A mug no hotter than its drink was warmed by the drink. One that\'s much hotter soaked up the microwaves itself, so use another.'
 ];
 export const seconds = [6.7, 7.4, 9.8, 7.8, 7, 8.6, 8.9];
 
@@ -71,7 +71,7 @@ export function draw(scene, t, px) {
     px.rect(53, 0, 1, 61, K); const c = mix(CLAY, HOT, h * 0.8); px.outlined(() => { px.poly([[57, 34], [105, 34], [95, 44], [67, 44]], c); px.rect(71, 44, 20, 2, c); }); px.rect(58, 34, 47, 2, mix(CLAY1, WARM, h * 0.6)); for (const [i, x] of [70, 81, 92].entries()) { const a = h > 0 ? sec * 2.4 + i : i * 1.3; for (const b of [-0.92, 0.92]) px.ellipse(x + 2.4 * Math.cos(a + b), 40 + 2.4 * Math.sin(a + b), 1, 1, '#ffffff'); px.ellipse(x, 40, 1.6, 1.6, '#a8201a'); } for (const x of [70, 81, 92]) wave(x - 1, 0, 32 * E(0.4, 0.54)); if (h > 0.4) for (let i = 0; i < 4; i++) { const f = (i * 0.27 + sec * 0.25) % 1; heat([62, 75, 86, 98][i], 29 - 14 * f); }
     if (t > 0.34) px.label('metal rim', 26, 53); if (t > 0.6) px.label('damp clay', 81, 55); return;
   }
-  // the drink is hot, and hands its heat to the mug round it: so the mug tells you nothing about the waves
+  // the drink is hot, and hands its heat to the mug round it: as warm as the drink and no warmer
   px.rect(0, 0, 107, 61, WALL); for (let x = 9; x < 107; x += 18) px.rect(x, 0, 1, 54, WALL1); px.rect(0, 54, 107, 7, TAB); px.rect(0, 54, 107, 1, TAB1); const g = E(0.14, 0.6), c = mix(PL, WARM, g);
   px.outlined(() => px.poly([[64, 20], [74, 20], [79, 25], [79, 37], [74, 42], [64, 42], [64, 37], [71, 37], [74, 34], [74, 28], [71, 25], [64, 25]], c)); px.outlined(() => px.rect(25, 12, 41, 42, c)); px.outlined(() => px.rect(31, 15, 29, 33, HOT)); px.rect(31, 15, 29, 2, HOT1); for (let i = 0; i < 5; i++) px.rect(33 + (i * 11) % 22, 21 + (i * 7) % 24, 4, 1, WARM); for (const x of [38, 46, 54]) steam(x, 9, 9);
   if (g > 0.3) for (let i = 0; i < 6; i++) { const f = (i / 6 + sec * 0.16) % 1; heat([12, 17, 8, 88, 93, 98][i], 50 - 34 * f); }
