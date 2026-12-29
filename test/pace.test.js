@@ -29,6 +29,7 @@ describe('the pace of a line', () => {
     assert.ok(by > 1.3 && pace >= CALMEST - 0.1 && pace <= QUICKEST + 0.1, `${by} times as long is ${pace} words a minute`);
     assert.equal(slowedBy(GABBLED, 6.64 * by), 1, 'and never slowed twice');
     assert.equal(slowedBy('Seventy-nine. Eighty. Eighty-one.', 5), 1);
+    assert.equal(slowedBy(GABBLED, 3), 2, 'nor further than ffmpeg can: a line that broke off is kept as it is, and not the whole reel lost');
     assert.deepEqual([slowedBy('', 2), slowedBy('Hello.', 0)], [1, 1]);
   });
   it('is slower in words for a line of long ones, which would be a gabble at the same count', () => {

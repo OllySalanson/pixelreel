@@ -34,7 +34,7 @@ export function spoken(folder = HERE) {
 
 /**
  * The clips of `manifest` as they are at the loudness and the pace of today. One made before every narrator was as loud as the next (scripts/loudness.mjs), or as calm
- * (scripts/pace.mjs), has the name its recording is kept under as `was`, and how many times as long it is to last as `by`: Peter's of then are a third as loud, or a gabble,
+ * (scripts/pace.mjs), has the name its recording is kept under as `was`, and how many times as long it is to last as `by`: Peter's of then are a third as loud (`quiet`), or a gabble,
  * so one of his lines beside one of today would make anybody jump.
  */
 export const evenly = (manifest) => (manifest?.clips ?? []).map((clip) => {
@@ -42,7 +42,7 @@ export const evenly = (manifest) => (manifest?.clips ?? []).map((clip) => {
   const plain = clip?.file ? [true, false].find((how) => asItWas(clip.text, manifest, how).includes(clip.file)) : undefined;
   if (plain === undefined) return clip;
   const by = calmed(manifest) ? slowedBy(clip.text, clip.seconds) : 1;
-  return { ...slowed(clip, by), file: clipFile(clip.text, manifest, undefined, plain), was: clip.file, by };
+  return { ...slowed(clip, by), file: clipFile(clip.text, manifest, undefined, plain), was: clip.file, by, quiet: clip.file === clipFile(clip.text, manifest, null, plain) };
 });
 
 /** The recording `bytes`, as loud as the rest and `by` times as long. Throws where how loud it is cannot be told, as with too many at it at once: a quiet one kept for a loud one would be quiet for good. */

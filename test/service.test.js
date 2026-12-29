@@ -1956,6 +1956,8 @@ describe('the service limits', () => {
     const long = { ...tea, scenes: Array.from({ length: 12 }, () => scene({ say: 'word '.repeat(70).trim() })) };
     assert.deepEqual(problems(long), ['the reel would run about 5:01; keep it under 4:00, with fewer or shorter scenes']);
     assert.deepEqual(problems({ ...long, scenes: long.scenes.slice(0, 11) }), [], 'eleven such scenes fit');
+    const wordy = { ...tea, scenes: Array.from({ length: 12 }, () => scene({ say: `${'words '.repeat(64)}`.trim().slice(0, 326) })) };
+    assert.deepEqual(problems(wordy), [], 'nor is one turned away that was let in before its lines were read calmly');
   });
 
   it("guesses how long Peter takes over a line from how long he took over the site's own", () => {
