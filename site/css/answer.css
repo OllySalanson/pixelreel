@@ -1,6 +1,6 @@
 /* The lasting page of one of the site's questions (service/lasting.mjs): its player as on any reel's page, then its words as a comic strip. */
 /* its first picture is there before any script is: the player draws over it */
-.answer .reel-screen { background: none; }
+.answer .reel-screen:has(> .reel-still) { background: none; }
 .reel-still { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
 /* and gone once the player has drawn: beside a long line said whole (all of Peter's words, in Easier reading) the screen is taller than its picture, and a strip of the first one stood under every other (29 Dec 2026) */
 .reel:is(.all-words, :not(.big-shown)) > .reel-screen > .reel-still { visibility: hidden; }
@@ -13,6 +13,12 @@
 .answer-says { max-width: min(100%, 52rem); margin-top: 0.4rem; font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem); line-height: calc(var(--leading) - 0.2); }
 .answer-from { margin-top: 0.3rem; font-size: 1rem; }
 .answer-from a { color: inherit; }
+/* and a question of their own: a button and what it gets them beside it, as one row that leaves Play on a phone's first screen */
+.answer-own { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.answer-head > .answer-own { margin-top: 0.75rem; }
+/* whole on a line where there is room, and on two in the biggest letters: "Put your letter in" ran off a phone's screen, its end at 448 of 360 (29 Dec 2026) */
+.answer-own > .btn { flex: 0 1 auto; width: auto; max-width: calc(100% - 2 * var(--u)); margin: var(--u); white-space: normal; }
+.answer-own > span { flex: 1 1 10rem; font-size: 1rem; line-height: 1.35; text-wrap: balance; }
 .watch.answer { padding-top: 0.75rem; }
 /* and held on its side the words stand beside the picture: over it, in a column as narrow as it is, they pushed the whole cartoon off the screen on 79 of 80 (25 Dec 2026) */
 @media screen and (orientation: landscape) and (max-height: 500px) {

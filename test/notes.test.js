@@ -2689,7 +2689,8 @@ describe('the box beside a reel still being made', () => {
   });
 
   // whole-jobs bug hunt, 12 Dec 2026 (Sam): Enter in Ask more about it while the reel was still being made did nothing, and nothing was said.
-  it('says, when Make it is pressed before the reel can be followed, that it is still being made, and makes nothing', async () => {
+  // 29 Dec 2026: it said to press again in a moment, and a few seconds on the line was gone and nothing was made: whoever had looked away never knew
+  it('keeps the press when Make it is pressed before the reel can be followed, and makes the next as it can, unless its words have changed', async () => {
     const { startNotes, WAIT_SAYS } = await import('../site/js/notes.js');
     const { parts, heard, document } = page();
     const was = ['document', 'getComputedStyle', 'addEventListener', 'MutationObserver'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
@@ -2700,28 +2701,56 @@ describe('the box beside a reel still being made', () => {
       MutationObserver: class { observe() {} }
     });
     try {
+      let made = 0;
+      parts['mynotes-add'].requestSubmit = () => { made++; };
       const notes = startNotes('r1');
       const box = parts['mynotes-box'], says = parts['mynotes-says'], make = parts['mynotes-make'];
+      const submitted = async () => { heard.get('mynotes-add:submit')({ preventDefault() {} }); await new Promise((ok) => { setTimeout(ok, 0); }); };
+      await submitted();
+      assert.equal(says.textContent, '', 'with nothing written, nothing is next');
       box.value = 'make it shorter please';
       const press = enter();
       heard.get('mynotes-box:keydown')(press);
       assert.equal(press.stopped, true, 'no new line in the box');
       assert.equal(make.pressed, true, 'Enter is Make it');
       assert.equal(make.disabled, false);
-      heard.get('mynotes-add:submit')({ preventDefault() {} });
+      await submitted();
       assert.equal(says.textContent, WAIT_SAYS);
       assert.equal(box.value, 'make it shorter please', 'the words stay in the box');
-      make.pressed = undefined;
+      box.value = 'make it longer please';
+      heard.get('mynotes-box:input')({});
+      assert.equal(says.textContent, '', 'other words are not what it was pressed for, so none starts by itself');
       notes.ready();
-      assert.equal(says.textContent, '', 'once it can be followed, the line has said what it had to');
+      assert.equal(made, 0);
+      make.pressed = undefined;
       heard.get('mynotes-box:keydown')(enter());
       assert.equal(make.pressed, true, 'and Enter presses Make it');
+      // and with the words as they were
+      const other = page(), said = other.parts['mynotes-says'];
+      globalThis.document = other.document;
+      other.parts['mynotes-add'].requestSubmit = () => { made++; };
+      const again = startNotes('r2');
+      other.parts['mynotes-box'].value = 'and on Mars?';
+      other.heard.get('mynotes-add:submit')({ preventDefault() {} });
+      await new Promise((ok) => { setTimeout(ok, 0); });
+      assert.equal(said.textContent, WAIT_SAYS);
+      again.ready();
+      assert.equal(said.textContent, '', 'once it can be followed, the line has said what it had to');
+      assert.equal(made, 1, 'and the next one starts by itself, once');
+      again.ready();
+      assert.equal(made, 1);
     } finally {
       for (const [name, had] of was) {
         if (had) Object.defineProperty(globalThis, name, had);
         else delete globalThis[name];
       }
     }
+  });
+
+  it('asks whoever must sign in for the next one at once, not once the reel is made', async () => {
+    const { signsInFirst } = await import('../site/js/notes.js');
+    assert.equal(signsInFirst({ last: 'yes', account: 'out' }), true);
+    for (const page of [{ last: 'yes', account: 'in' }, { account: 'out' }, { last: 'yes' }, {}]) assert.equal(signsInFirst(page), false, JSON.stringify(page));
   });
 
   // 23 Dec 2026: at the end of a reel they were sent, Make your own now left Make it under the foot of every iPhone tried, as
@@ -2741,12 +2770,16 @@ describe('the box beside a reel still being made', () => {
     document.documentElement.dataset.motion = 'off';
     Object.assign(globalThis, { document, getComputedStyle: () => ({ visibility: 'visible' }), addEventListener() {}, MutationObserver: class { observe() {} }, innerHeight: 664, matchMedia: () => ({ matches: false, addEventListener() {} }) });
     try {
-      const notes = startNotes('r1'), kept = { preventScroll: true }, up = { block: 'start', behavior: 'auto' };
+      const notes = startNotes('r1'), kept = { preventScroll: true }, up = { block: 'start', behavior: 'instant' };
       const pressed = (from) => { top = from; moved.length = 0; notes.focus(); return [...moved]; };
       assert.deepEqual(pressed(560), [kept, up], 'Make it under the foot of an iPhone 13, 664 tall');
       assert.deepEqual(pressed(430), [kept, up], 'Make it on the screen, the promises under it not');
       assert.deepEqual(pressed(-300), [kept, up], 'gone up past the top');
       assert.deepEqual(pressed(40), [kept, up], 'its name under the bar');
+      // 29 Dec 2026: a smooth one stopped half way in Safari's engine, as Make a reel joined the bar, and left the box 2,000 pixels further down with the cursor in it
+      document.documentElement.dataset.motion = 'on';
+      assert.deepEqual(pressed(2600), [kept, up], 'at once for whoever has asked for no less movement too, so that nothing can stop it on its way');
+      document.documentElement.dataset.motion = 'off';
       assert.deepEqual(pressed(136), [kept], 'all in sight, as beside a reel on a laptop: nothing moves');
       bar = -200;
       assert.deepEqual(pressed(-20), [kept, up], 'on a phone on its side the bar has gone up, and the box after it');

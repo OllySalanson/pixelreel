@@ -2,7 +2,7 @@
 export const question = 'Why do kettles go quiet before they boil?', title = 'WHY SO QUIET?';
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
-  'Kettles go quiet just before boiling because bubbles stop collapsing as they rise. They survive and reach the top.',
+  'The noise is bubbles collapsing in cooler water. Just before a kettle boils, the water is hot all through, so they reach the top instead, and it goes quiet.',
   'At first, only water near the hot base makes bubbles. The water above is cooler, so those bubbles shrink and collapse.',
   'Each collapse makes a tiny shock in the water, like a little tap. Millions together sound like singing, then rumbling.',
   'As more water warms, bubbles rise farther before collapsing. Soon almost all the water is near 100 Celsius, which is 212 Fahrenheit.',

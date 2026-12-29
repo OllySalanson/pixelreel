@@ -80,6 +80,15 @@ html:not([data-scripts]) :is(.ff-press, .ff-hold, .ff-key) { display: none; }
     & > .mynotes:not([data-closed]) .mynotes-try:has(> .first-guess) > .mynotes-try-head { grid-row: 4; }
   }
 }
+/* what the wary look for before they type stands in the box, beside the camera: it was just under a phone's first screen, and three readers in three there expected to be asked for an
+   account or money, where none of three on a computer did, who had it beside the box (29 Dec 2026). It is not said again under it. On the smallest phone, or in bigger or wider letters,
+   that row has no room for it, and it stays under the box */
+@container hero (min-width: 22rem) and (max-width: 33.99rem) {
+  :root[data-scripts]:not([data-account="in"], [data-size], [data-font], [data-space], [data-last], [data-begun]) #make[data-here="on"] {
+    & .mynotes-start:not([hidden]) { display: block; max-width: 11.5em; margin-inline: auto 0.5rem; font-size: 1rem; line-height: 1.3; text-align: end; text-wrap: balance; }
+    & .promises > .promise-start { display: none; }
+  }
+}
 @container hero not (min-width: 24rem) { .ff-hold { top: 0.6rem; } }   /* on a narrow one the note ends over that corner */
 @container hero not (min-width: 22rem) { .ff { --least: 5.5rem; } }
 /* what this is, in the sky over the film, where a phone's first screen with its browser's bars on it ended before the line came under the box. With bigger or wider letters, or on a short phone, there is no room for it there, and it is under the box as before */

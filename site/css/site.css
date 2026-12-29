@@ -382,6 +382,7 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
    the ink's own colour readers took them for a heading. What it does is said over it, "a short cartoon" marked, or on a phone under its
    key. A browser with no nested styles, one with no scripts, and a page where no reel can be made, have the words over the box, as before */
 .mynotes-hint, .mynotes-get, .mynotes-voice.in-row { display: none; }
+.mynotes-start { display: none; }   /* only in the box on a phone's front page (first.css) */
 :root[data-account="in"] .mynotes-voice.in-row { display: flex; }
 :is(.hero-lead, .mynotes-get) > mark { padding: 0 0.2em; font-weight: 800; color: #141b2d; white-space: nowrap;
   background: linear-gradient(var(--gold) calc(100% - var(--u)), var(--gold-lip) 0) 50% calc(50% + var(--u) / 2) / 100% calc(1.25em + var(--u)) no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone; }   /* as tall as its words, not as its letters' box: OpenDyslexic's is so tall that it cut the lines over and under it */
@@ -1448,6 +1449,27 @@ html:not([data-made], [data-asked], [data-low]) .watch .reel.big-shown:not(.is-f
 .doc code { font: 500 0.95em ui-monospace, 'Cascadia Mono', Consolas, monospace; letter-spacing: 0; word-spacing: 0; background: var(--tint); padding: 0.1em 0.4em; overflow-wrap: anywhere; }
 .doc code.address { display: block; width: fit-content; max-width: 100%; margin-top: 0.5rem; padding: 0.6rem 0.9rem; font-size: 1.125rem; background: var(--navy); color: var(--cream); }
 .doc em { font-style: normal; font-weight: 500; color: var(--ink-soft); }
+/* the blog: a post is a plain page with reels in it, as wide as its words, and the first of them on the first screen */
+.post { padding-top: clamp(1.5rem, 4vw, 3.5rem); }
+.post h1 { font-size: clamp(2.1rem, 3.4vw + 1rem, 3.5rem); margin-bottom: 0.75rem; }
+.post .post-first { margin-top: 0; font-size: clamp(1.125rem, 0.5vw + 1rem, 1.375rem); color: var(--ink-soft); }
+.post .reel { margin-top: 1.5rem; margin-bottom: 2.25rem; }
+.post .post-by { color: var(--ink-soft); font-size: 1.0625rem; }
+.post .reel:has(+ .post-said) { margin-bottom: 1.25rem; }
+.post-said { margin-bottom: 1.75rem; }
+.post-said summary { width: fit-content; min-height: 2.75rem; display: flex; align-items: center; font-weight: 500; text-decoration: underline; text-decoration-thickness: 0.12em; text-underline-offset: 0.2em; cursor: pointer; }
+.post-said ol { margin-top: 0.25rem; font-size: 1.0625rem; }
+.post-said strong { display: block; }
+.post-paste { margin-top: 0.75rem; }
+.post-paste pre { margin: 0 0 0.9rem; padding: 0.9rem 1.1rem; background: var(--navy); color: var(--cream); white-space: pre-wrap; overflow-wrap: anywhere; }
+.post pre.post-two { margin: 0.75rem 0 1rem; padding: 0.9rem 1.1rem; background: var(--navy); color: var(--cream); font-size: 1.0625rem; line-height: 1.8; }
+.post pre.post-two code { padding: 0; background: none; color: inherit; }
+.post-two mark { background: var(--gold); color: #141b2d; }
+@media (max-width: 37.49rem) { .post-paste .post-code code { font-size: 0.875rem; } .post-paste .post-code { padding-inline: 0.75rem; } }   /* its longest line is on a phone whole */
+.post-paste .post-code { white-space: pre; overflow-wrap: normal; overflow-x: auto; }   /* code is not folded, which nobody can read on a phone: it is moved along */
+.post-paste .post-code:focus-visible { outline: var(--u) solid var(--gold); outline-offset: calc(var(--u) / 2); }
+.post p code, .post li code { display: inline-block; max-width: 100%; }   /* in one piece on a line of its own, and folded only where the line is shorter than it */
+.post-paste pre code { padding: 0; background: none; color: inherit; font-size: 1.0625rem; line-height: 1.6; }
 .doc .doc-reel { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin: 0 0 2rem; }
 .doc .doc-reel:not(:has(> :not([hidden]))), html:not([data-speech]) .doc .doc-reel:not(:has(> :not([hidden]):not([data-needs-speech]))) { display: none; }   /* nothing in it to show: no gap left for it */
 

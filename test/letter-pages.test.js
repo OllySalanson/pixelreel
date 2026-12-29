@@ -45,6 +45,8 @@ describe('a letter people search for', () => {
     const here = main(lastingPage(LETTERS[0], BASE, { here: true })), away = main(lastingPage(LETTERS[0], BASE));
     assert.match(here, /<h2 class="mynotes-title" id="mynotes-title">What does your letter say\?<\/h2>/);
     assert.match(here, /<a class="btn btn-gold" href="#mynotes-box">Put your letter in<\/a>/);
+    // and beside its first picture, for whoever came from a search: their letter, not any question
+    for (const [page, to] of [[here, '#mynotes-box'], [away, '/#make']]) assert.ok(page.includes(`<p class="answer-own" data-quiet><a class="btn btn-paper" href="${to}">Put your letter in</a> <span>What yours says, in a cartoon like this. `), to);
     assert.match(away, /<a href="\/#make"><span>What does your letter say\?<\/span>/);
     assert.ok(here.includes('What I need to do:') && !here.includes('In your own words'));
     assert.doesNotMatch(here, /What have you always wondered/);

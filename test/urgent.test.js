@@ -247,8 +247,11 @@ describe('where the line is said', () => {
   });
 
   it('has the account panel, which covers a phone, open over an emergency only once the same words are pressed again', () => {
-    assert.match(notes, /const covered = err\.signUp && \(!kind \|\| kind === 'unsure' \|\| pressedOver === box\.value\);\n {6}pressedOver = box\.value;\n {6}if \(covered && door\) \{\n(?: {8}[^\n]*\n)* {8}door\.signUp\(/);
-    assert.equal(notes.match(/\.signUp\(/g).length, 1, 'and nothing else on the box opens it');
+    assert.match(notes, /const covered = err\.signUp && \(!kind \|\| kind === 'unsure' \|\| pressedOver === box\.value\);\n {6}pressedOver = box\.value;\n {6}if \(covered && door\) \{\n(?: {8}[^\n]*\n)* {8}askIn\(/);
+    // pressed before the reel can be followed, where the page knows already that they must sign in: never over an emergency, however lately it was typed
+    assert.match(notes, /const kind = lookNow\(\);[^\n]*\n {4}if \(door && signsInFirst\([^)]*\) && \(!kind \|\| kind === 'unsure'\)\) return askIn\(/);
+    assert.equal(notes.match(/\.signUp\(/g).length, 1);
+    assert.equal(notes.match(/(?<!function )askIn\(/g).length, 2, 'and nothing else on the box opens it');
   });
 
   it('is over the reel on its own page too, and never stops one', () => {
