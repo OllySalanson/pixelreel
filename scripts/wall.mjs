@@ -3,6 +3,7 @@
 // moments of it one under another: the first three, which are the biggest at any price, have more of them. They go in three packs
 // (site/art/wall-<n>.films, `unpack` in films.js), so that a page asks for three files and not a hundred, and what it plays first is here first.
 import { readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { drawn, DRAWN } from '../src/drawn.js';
 import { FILM, PACKS } from '../site/js/films.js';
 import { pngOf } from '../service/still.mjs';
@@ -26,9 +27,14 @@ export function packed(films) {
   return Buffer.concat([long, list, ...films.map(({ png }) => png)]);
 }
 
-const films = WALL.map(({ words, name, scene }, i) => ({ words, png: pngOf({ wide, ...stripOf(JSON.parse(readFileSync(new URL(`answers/${name}.json`, ROOT), 'utf8')).scenes[scene], momentsOf(i)) }) }));
-for (const [k, last] of PACKS.entries()) {
-  const pack = packed(films.slice(PACKS[k - 1] ?? 0, last));
-  writeFileSync(new URL(`site/art/wall-${last}.films`, ROOT), pack);
-  console.log(`wall-${last}.films: ${Math.round(pack.length / 1024)} KB`);
+/** The strip of film `i` of the wall, from its answer as that is drawn now. */
+export const stripAt = (i) => stripOf(JSON.parse(readFileSync(new URL(`answers/${WALL[i].name}.json`, ROOT), 'utf8')).scenes[WALL[i].scene], momentsOf(i));
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const films = WALL.map(({ words }, i) => ({ words, png: pngOf({ wide, ...stripAt(i) }) }));
+  for (const [k, last] of PACKS.entries()) {
+    const pack = packed(films.slice(PACKS[k - 1] ?? 0, last));
+    writeFileSync(new URL(`site/art/wall-${last}.films`, ROOT), pack);
+    console.log(`wall-${last}.films: ${Math.round(pack.length / 1024)} KB`);
+  }
 }
