@@ -1,0 +1,55 @@
+{
+  "format": "pixelreel/1",
+  "title": "Why is my Universal Credit being reviewed?",
+  "transition": "dissolve",
+  "scenes": [
+    {
+      "title": "Why you?",
+      "caption": "To check the amount. It can be anybody.",
+      "say": "DWP is checking that you're getting the right amount. It can happen to anybody on Universal Credit, at any time. Being picked doesn't mean you've done anything wrong.",
+      "picture": {
+        "type": "drawn"
+      }
+    },
+    {
+      "title": "Two things",
+      "caption": "Some documents, and a phone call.",
+      "say": "It usually starts with a message in your online journal. It'll ask you for two things: some documents, and a phone appointment.",
+      "picture": {
+        "type": "drawn"
+      }
+    },
+    {
+      "title": "The documents",
+      "caption": "Your bank statements, just as they are.",
+      "say": "They'll want your bank statements. Send them just as they are, with nothing crossed out. They may ask about other things too, like your rent, your pay, your savings or your childcare.",
+      "picture": {
+        "type": "drawn"
+      }
+    },
+    {
+      "title": "Does the money stop?",
+      "caption": "Not because of the review itself.",
+      "say": "Does your money stop? Not just because you're being reviewed. It can stop if you don't send the documents, if you miss the phone appointment, or if it turns out you can't get Universal Credit.",
+      "picture": {
+        "type": "drawn"
+      }
+    },
+    {
+      "title": "If you're stuck",
+      "caption": "Tell them in your journal, before the day.",
+      "say": "Can't find something? Can't make that day? Say so in your journal, before the day comes. The person doing your review is called a claim review agent, and you can ask them for help.",
+      "picture": {
+        "type": "drawn"
+      }
+    },
+    {
+      "title": "What happens after",
+      "caption": "Up, down, or the same.",
+      "say": "Then a message tells you if anything changes. Your money could go up, go down, or stay the same. Been paid too much? You may have to pay it back. Think they've got it wrong? You usually have one month from the date of the decision to ask them to look again.",
+      "picture": {
+        "type": "drawn"
+      }
+    }
+  ]
+}

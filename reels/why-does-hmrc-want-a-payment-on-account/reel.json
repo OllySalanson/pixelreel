@@ -1,0 +1,55 @@
+{
+  "format": "pixelreel/1",
+  "title": "Why does HMRC want a payment on account?",
+  "transition": "dissolve",
+  "scenes": [
+    {
+      "title": "Next year's tax, early",
+      "caption": "Part of your next tax bill, paid early.",
+      "say": "A payment on account is part of your next tax bill, paid early. There are two a year, and each one is usually half of what you owed last time. It isn't a fine, and it isn't extra tax.",
+      "picture": {
+        "type": "drawn"
+      }
+    },
+    {
+      "title": "Why it's so big",
+      "caption": "Last year's bill, and half as much again.",
+      "say": "The first time can be a shock. Say you owe £3,000 for last year. By 31 January you pay that, and half as much again towards your next bill. That's £4,500.",
+      "picture": {
+        "type": "drawn"
+      }
+    },
+    {
+      "title": "Then July",
+      "caption": "By July, £3,000 is paid towards the next.",
+      "say": "Then it's another £1,500 by 31 July. So before your next bill is due, you've already paid £3,000 towards it.",
+      "picture": {
+        "type": "drawn"
+      }
+    },
+    {
+      "title": "When the bill comes",
+      "caption": "What you've already paid comes off it.",
+      "say": "When that bill comes, HMRC takes off what you've already paid. Still owe some? You pay that, and the first half towards the one after. Paid too much? You may be able to claim it back.",
+      "picture": {
+        "type": "drawn"
+      }
+    },
+    {
+      "title": "Earning less?",
+      "caption": "Ask to pay less. Don't guess too low.",
+      "say": "Do you expect your next bill to be smaller? You can ask HMRC to make the payments smaller, in your online tax account. But don't guess too low. If your bill turns out bigger, you pay interest on the difference.",
+      "picture": {
+        "type": "drawn"
+      }
+    },
+    {
+      "title": "Who doesn't pay them",
+      "caption": "Under £1,000? Then you don't.",
+      "say": "Not everybody has to pay them. You don't if you owed less than £1,000 last time, or if more than 80% of your tax had already been taken, from your wages, say. Can't pay in time? Tell HMRC, and ask about a payment plan.",
+      "picture": {
+        "type": "drawn"
+      }
+    }
+  ]
+}

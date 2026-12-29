@@ -1,0 +1,55 @@
+{
+  "format": "pixelreel/1",
+  "title": "What is a Simple Assessment letter from HMRC?",
+  "transition": "dissolve",
+  "scenes": [
+    {
+      "title": "A bill, worked out",
+      "caption": "A bill for tax you still owe. HMRC has done the sum.",
+      "say": "A Simple Assessment is a tax bill from HMRC, with the sum already done for you. It says how much tax you still owe for a year that's over, and how to pay it.",
+      "picture": {
+        "type": "drawn"
+      }
+    },
+    {
+      "title": "Why you got one",
+      "caption": "Tax that couldn't come out of your pay or pension.",
+      "say": "It isn't a fine. HMRC sends one when it couldn't take all the tax from your pay or your pension. It can be for tax on your State Pension, or on the interest from your savings.",
+      "picture": {
+        "type": "drawn"
+      }
+    },
+    {
+      "title": "Is it real?",
+      "caption": "Look in your tax account. Don't tap a link.",
+      "say": "Could it be a fake? HMRC does send these: it said about 1.8 million in 2026. To check yours, don't use a link in a text or an email. Go to GOV.UK yourself, sign in to your tax account, and see what it says you owe.",
+      "picture": {
+        "type": "drawn"
+      }
+    },
+    {
+      "title": "Check its numbers",
+      "caption": "Its numbers, beside your own.",
+      "say": "Before you pay, check it. Put its numbers beside your own: your P60, your bank statements, and the letters about your pension or your benefits.",
+      "picture": {
+        "type": "drawn"
+      }
+    },
+    {
+      "title": "Something wrong?",
+      "caption": "Tell HMRC within 60 days. Still pay on time.",
+      "say": "Does something look wrong, or is some of your income missing? Tell HMRC within 60 days of the date on the letter. But still pay by the deadline, unless HMRC tells you that you can wait.",
+      "picture": {
+        "type": "drawn"
+      }
+    },
+    {
+      "title": "Paying it",
+      "caption": "All at once, or in bits, by the day it says.",
+      "say": "The letter says when to pay by. You can pay it all at once, or a bit at a time, as long as it's all paid by that day. Can't manage that? Tell HMRC, and ask about a payment plan.",
+      "picture": {
+        "type": "drawn"
+      }
+    }
+  ]
+}
