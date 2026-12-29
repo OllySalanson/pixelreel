@@ -42,7 +42,7 @@ import { APPS, FIRST, homeScreen } from './pocket.mjs';
 import { codeVersion, ofVersion } from './static.mjs';
 
 /** Each address the site answers, and the page in site/pages/ it shows. */
-export const SITE_PAGES = { '/': 'home', '/examples': 'examples', '/how': 'how', '/yours': 'yours', '/claude': 'claude', '/app': 'app', '/press': 'press', '/privacy': 'privacy', '/terms': 'terms', '/credits': 'credits', '/bank': 'bank', '/blog/a-file-that-stops-a-server': 'blog-slow-pattern', '/offline': 'offline' };
+export const SITE_PAGES = { '/': 'home', '/examples': 'examples', '/how': 'how', '/yours': 'yours', '/claude': 'claude', '/app': 'app', '/press': 'press', '/privacy': 'privacy', '/terms': 'terms', '/credits': 'credits', '/bank': 'bank', '/blog/a-file-that-stops-a-server': 'blog-slow-pattern', '/blog/two-tabs-one-list': 'blog-two-tabs', '/offline': 'offline' };
 
 /** Pages that are no use to a search engine: the one shown when there is no internet (see site/js/sw.js), and those about somebody's own account. */
 const UNLISTED_PAGES = new Set(['/offline', '/you', '/yours', '/stop', '/account/delete', '/owner']);
