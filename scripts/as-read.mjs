@@ -131,14 +131,23 @@ function counted(n, before, after) {
  * A website's address, or the end of an e-mail's. Given one as it is written, Peter left out every dot, seven addresses of seven: "Check it on gov.uk before you pay" was heard as "on Gov, you keep before
  * you pay", and "www.gov.uk" as "WWWK". Given "dot" in words he had all seven right (29 Dec 2026). Only the endings here, so that a file (README.md) or a name (Node.js) is none.
  */
-const SITE = /(?<![\p{L}\d./-])(?:https?:\/\/)?(?:www\.)?([a-z\d][a-z\d-]*(?:\.[a-z\d-]+)*\.(?:com|org|net|info|io|gov|edu|uk|eu|ie|scot|wales|pro|app|dev))(?![\p{L}\d@-]|\.[\p{L}\d])((?:\/[a-z\d-]+)*)\/?/giu;
-/** The names in an address that are said letter by letter. */
-const LETTERS = /\b(?:uk|eu|ie|io|nhs|bbc|rspca|rspb|nspcc)\b/gi;
-const site = (_, name, path) => `${name.replaceAll('.', ' dot ').replace(LETTERS, (part) => part.toUpperCase())}${path.replaceAll('/', ' slash ')}`;
+const ENDINGS = 'com|org|net|info|io|co|gov|edu|uk|eu|ie|scot|wales|pro|app|dev|shop|online|top|xyz|ly';
+const SITE = new RegExp(`(?<![\\p{L}\\d./-])(?:https?:\\/\\/)?(?:www\\.)?([a-z\\d][a-z\\d-]*(?:\\.[a-z\\d-]+)*\\.(?:${ENDINGS}))(?![\\p{L}\\d@-]|\\.[\\p{L}\\d])((?:\\/@?[a-z\\d-]+)*)(?:\\/(?![?#_~]))?`, 'giu');
+/** An ending by itself, as advice about scams has it: "The real ones end in .gov.uk". */
+const ENDING = new RegExp(`(?<=^|[\\s("'\u2018\u201c])\\.((?:(?:co|org|gov|nhs|ac|police)\\.)?(?:${ENDINGS}))(?![\\p{L}\\d@/-]|\\.[\\p{L}\\d])`, 'gu');
+/** What stands before the @ of an e-mail's address, where it has dots in it. */
+const BOX = /(?<![\p{L}\d._-])[a-z\d_-]+(?:\.[a-z\d_-]+)+(?=@[a-z\d])/giu;
+/** A full stop with no space after it, where the next sentence opens on a word that is an ending too ("on the bill.Info on your rights"): no address, but for GOV.UK. */
+const NO_SPACE = /[\p{Ll}\d]\.\p{Lu}[^.]*$/u;
+/** The names in an address that are said letter by letter, and the figures one opens with, which are rung: 111.nhs.uk. */
+const LETTERS = /\b(?:uk|eu|ie|io|nhs|bbc|rspca|rspb|nspcc)\b/gi, FIGURES = /^\d{3}(?= dot )/;
+const dotted = (name) => name.replace(/\bGOV\b/g, 'gov').replaceAll('.', ' dot ').replace(LETTERS, (part) => part.toUpperCase()).replace(FIGURES, rung);
+const site = (all, name, path) => (NO_SPACE.test(name) && !/^gov\.uk$/i.test(name) ? all : `${dotted(name)}${path.replaceAll('/', ' slash ')}`);
+const withDots = (say) => say.replace(BOX, dotted).replace(SITE, site).replace(ENDING, (_, name) => `dot ${dotted(name)}`);
 
 /** `say` with what the voice stumbles over in words: every plain number too, unless not `plain`, as for Kokoro, which nobody has heard stumble over one, and a website's address (`sites`) for Peter alone too. A line with none of them in it comes back as it is. */
 export function asRead(say, { plain = true, sites = plain } = {}) {
-  if (sites) say = say.replace(SITE, site);
+  if (sites) say = withDots(say);
   if (!/[\p{N}]/u.test(say)) return say;
   return say
     .replace(/([£$€]\d[\d,]*(?:\.\d+)?)(?: ?(pw|p\/w|pcm|ph|p\/h|pa|p\/a|p\.a\.)|(pm|p\/m))(?![\p{L}\d])/gu, (_, sum, how, glued) => `${sum} ${EVERY[how ?? glued]}`)
