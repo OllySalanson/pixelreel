@@ -101,6 +101,20 @@ describe('a question, as it is compared', () => {
     assert.match(keyOf('How does a plane stay up?'), /^[0-9a-f]{32}$/, 'a hash: the store never has the question for a name');
   });
 
+  it('is without the marks and spaces at its end, of any kind, and one of more than 600 letters is never one to keep', () => {
+    assert.deepEqual(['Why?!', 'Why ? . ', 'Why?\u00a0?', 'Why.\n'].map(tidy), ['why', 'why', 'why', 'why']);
+    assert.equal(tidy('?! .'), '');
+    assert.equal(tidy('Is it 3.5?'), 'is it 3.5', 'and those inside it stay');
+    const long = `Why is the sky blue${' '.repeat(600)}?`;
+    assert.deepEqual([impersonal(long), timeless(long)], [false, false]);
+    for (const part of ['?!', '.', ' ?', ' ', 'a']) {
+      const words = `Why${part.repeat(60_000 / part.length)}x`, from = performance.now();
+      assert.ok(tidy(words).endsWith('x'));
+      assert.equal(impersonal(words) || timeless(words), false);
+      assert.ok(performance.now() - from < 1000, 'and it is done with at once');
+    }
+  });
+
   it('has a print of what decides a reel, which any change to it changes', () => {
     const now = printOf({ told: 'draw a bee as a bee', model: 'm1' }, null, { told: 'look hard' });
     assert.match(now, /^[0-9a-f]{16}$/);

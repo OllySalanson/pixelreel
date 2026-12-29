@@ -8,7 +8,7 @@ import { frameLayout, MADE_WITH, NAME_MS, renderVideo } from '../scripts/video.m
 import { findFfmpeg } from '../scripts/voices.mjs';
 import { UPRIGHT_SIZE, VIDEO_SIZE, videoWith } from '../service/reels.mjs';
 import { WINDUP_S } from '../site/js/windup.js';
-import { drawName } from '../site/js/ending.js';
+import { ASK_YOURS, drawName } from '../site/js/ending.js';
 import { createKit } from '../src/kit.js';
 import { GAP_MS, MIN_SCENE_MS } from '../src/timing.js';
 import { LANGUAGES } from '../src/reel.js';
@@ -211,7 +211,25 @@ describe('npm run video', { skip }, () => {
   });
 
   it('has the words for its end in every language a reel can be in', () => {
-    assert.deepEqual(Object.keys(MADE_WITH).sort(), [...LANGUAGES].sort());
+    for (const words of [MADE_WITH, ASK_YOURS]) assert.deepEqual(Object.keys(words).sort(), [...LANGUAGES].sort());
+  });
+
+  it('says at its end what to ask for and that it is free, each on a line that fits, clear of an app\'s own bar, and neither after a reel about somebody\'s own trouble', async () => {
+    const { createCanvas, GlobalFonts } = await import('@napi-rs/canvas'), { uprightLayout } = await import('../scripts/upright.mjs');
+    GlobalFonts.registerFromPath(join(import.meta.dirname, '..', 'fonts', 'orange-kid.woff2'), 'Orange Kid');
+    const linesOf = (layout, language, how) => {
+      const g = createCanvas(layout.width, layout.height).getContext('2d'), fill = g.fillText.bind(g), lines = [];
+      g.fillText = (text, x, y) => { const { actualBoundingBoxAscent: up, actualBoundingBoxDescent: down, width } = g.measureText(text); if (y > layout.picture) lines.push({ text, width, top: y - up, foot: y + down }); fill(text, x, y); };
+      drawName(g, createKit(g, {}), layout, layout.width / 320, language, how);
+      return lines;
+    };
+    for (const layout of [frameLayout(4), uprightLayout(3).end]) for (const language of LANGUAGES) {
+      const [ask, free] = ASK_YOURS[language], lines = linesOf(layout, language);
+      assert.deepEqual(lines.map(({ text }) => text), [ask, 'pixelreel.pro', free]);
+      const foot = layout.height > layout.width ? layout.height * 0.88 : layout.height;
+      lines.forEach((line, i) => assert.ok(line.width <= layout.width * 0.93 && line.top > (lines[i - 1]?.foot ?? layout.picture) && line.foot < foot, `${language}: ${JSON.stringify(line)}`));
+      assert.deepEqual(linesOf(layout, language, { still: true }).map(({ text }) => text), ['pixelreel.pro']);
+    }
   });
 
   it('makes a silent video of a reel with no recordings', async () => {

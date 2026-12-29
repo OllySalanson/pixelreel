@@ -168,6 +168,11 @@ describe('a line as the voice is given it', () => {
     ['It is 180% of it.'], ['Take 500mg, or 500 mg.'], ['No more than 4,000 mg in a day.'], ['It weighs 1,665.5 kilograms.'], ['2024/25 was dry.'], ['From 1809-1865 he lived.'], ['Boeing 747s fly.'], ['A 200m race.']
   ]));
 
+  it('says a tax code as people say theirs, and is no tank of water', () => reads([
+    ['Tax code 1257L means the usual amount.', 'Tax code twelve fifty-seven L means the usual amount.'], ['Your code is S1100L, or 1205M.', 'Your code is S eleven hundred L, or twelve oh five M.'],
+    ['Plain 1257L? Check your code.', 'Plain twelve fifty-seven L? Check your code.'], ['The tank holds 1500L.']
+  ]));
+
   it('is the line itself where there is nothing to put right', () => reads([
     ['First, find it. Gas meters often live outside.'], ['You used 91 kilowatt hours in 9 days.'], ['Your 24-month contract ends soon.']
   ]));

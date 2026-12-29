@@ -2,7 +2,7 @@
 export const question = 'How do vending machines know a coin?', title = 'THE COIN TEST';
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
-  'Most machines don\'t go by the picture on a coin. They measure its size and metal, and check that they fit a genuine coin.',
+  'Most machines measure a coin\'s size and metal, then match them to the coins they know. So they can tell a pound from a 10p without looking at the picture.',
   'A coin too wide or too thick won\'t fit the slot, and one too small can drop straight to the return cup. The right size rolls on.',
   'Then it rolls past an electrical sensor, rather like a metal detector at the beach. Its metal makes tiny swirling currents, strong or weak by type.',
   'The machine compares those currents with the pattern it has stored for each coin it accepts. A close match means the size and metal are right together.',

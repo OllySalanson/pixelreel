@@ -365,8 +365,10 @@ export const failedSays = (error, { paused = false, kept = false, givenBack = fa
   if (paused && /^Sorry\b/.test(why)) return kept ? `${why} ${KEPT_SAYS}` : why;
   return `Sorry, this reel could not be made. ${why}${givenBack ? ` ${GIVEN_BACK_SAYS}` : ''}`.trim();
 };
-/** What the box beside a reel says where Make it is pressed before the reel's last line is there: it can be played by then, so only its end is still being made. Its words stay. */
-export const WAIT_SAYS = 'The end of this reel is still being made. Press again in a moment.';
+/** What the box beside a reel says where Make it is pressed before the reel's last line is there: it can be played by then, so only its end is still being made. Its words stay, and the press is kept (early). */
+export const WAIT_SAYS = 'Yours is next. It starts by itself in a moment.';
+/** Whether the page knows already that whoever is on it is to sign in for their next reel: signed out, with their last without an account made (LAST, door.js; boot.js). */
+export const signsInFirst = ({ last, account }) => Boolean(last) && account === 'out';
 
 /** Where a page with no things to try sends the visitor for the reels that are ready: the home page's box, offering them (startMaking). */
 export const READY_HREF = '/#ready';
@@ -1042,6 +1044,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   const barFoot = () => Math.max(0, document.querySelector('.top')?.getBoundingClientRect().bottom ?? 0);
   // beside a reel drawn as made, from the first moment: who somebody is may be known before the reel has come, and what they signed in to have made was refused as asked too soon, and dropped (25 Dec 2026)
   let followable = document.getElementById('watch')?.dataset.state === 'ready', busy = false, went = null;   // and the reel last asked for here, for a page kept whole for Back
+  let early = null;   // what Make it was pressed for before this reel was made to its end: { notes, clipped }
   let clipping = Promise.resolve();   // a photo or PDF that is still being looked at, or blacked out (rubOut): the reel waits for it
   let halts = 0;   // how many times what was given could not go in, or not all of it, and the box said so
   /** Once nothing is, whatever was begun meanwhile. */
@@ -1485,7 +1488,11 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     keep();
   });
   box.addEventListener('input', grown);
-  box.addEventListener('input', () => dropWanted(storage));   // no longer what Make it was pressed for
+  box.addEventListener('input', () => {   // no longer what Make it was pressed for
+    dropWanted(storage);
+    early = null;
+    if (saidIn(says) === WAIT_SAYS) says.textContent = '';
+  });
   // and it is measured again when its width or its letters change (the screen is turned, Easier reading, a font arriving)
   if (typeof ResizeObserver === 'function') new ResizeObserver(grow).observe(form);
   new MutationObserver(grow).observe(document.documentElement, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space'] });
@@ -1846,8 +1853,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       const covered = err.signUp && (!kind || kind === 'unsure' || pressedOver === box.value);
       pressedOver = box.value;
       if (covered && door) {
-        const waits = !unkept() && notes.join('\n') === given().join('\n') && keepWanted(storage, id, { file: Boolean(clip), notes, more: follows?.id, own: tab });   // not a page shared from a phone, with something else in the box
-        door.signUp(err.message, { from: make, kept: waits && !clip });   // a file too big to wait in the tab is not kept (keepFileAway)
+        askIn(err.message, notes, clip, follows?.id);
       }
       settle();
       sayAside();
@@ -1926,9 +1932,24 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     if (document.readyState === 'complete') show();
     else addEventListener('load', show, { once: true });
   }
+  /** Opens the ways to sign in, which say `line`: `notes`, and the file (`clip`) with them, wait for whoever pressed Make it to come back in. Only where it may cover the box (who to ring, urgent.js). */
+  function askIn(line, notes, clip, more) {
+    const waits = !unkept() && notes.join('\n') === given().join('\n') && keepWanted(storage, id, { file: Boolean(clip), notes, more, own: tab });   // not a page shared from a phone, with something else in the box
+    door.signUp(line, { from: make, kept: waits && !clip });   // a file too big to wait in the tab is not kept (keepFileAway)
+  }
+  /**
+   * Make it was pressed for `notes` before the reel it would follow was made to its end (WAIT_SAYS): the press is kept, and the next one begins as
+   * that is (ready). Told to press again in a moment, whoever did found the line gone a few seconds on, and nothing made (29 Dec 2026). Where the
+   * page knows already that they are to sign in for it (signsInFirst), they are asked now, not after waiting for nothing.
+   */
+  function tooEarly(notes) {
+    const kind = lookNow();   // the panel never opens over who to ring, not for words typed the moment before
+    if (door && signsInFirst(document.documentElement.dataset) && (!kind || kind === 'unsure')) return askIn(SIGN_UP_SAYS.more, notes, clipped);
+    early = { notes: notes.join('\n'), clipped };
+    tell(WAIT_SAYS);
+  }
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (!followable) { stopListening(); tell(WAIT_SAYS); return; }   // the reel it would follow is still being made; what is written stays, with what was being said
     const how = pressedBy, before = halts;
     await clippedOn();
     if (busy) return;   // pressed twice while it waited: one reel, not two
@@ -1942,8 +1963,10 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     if (refused) { tell(refused); box.select(); return; }
     // only marks in the line ("???"), with nothing else given: said at once, for nothing, as the service would turn it away (saysSomething)
     if (!link && !clipped && box.value.trim() && !saysSomething(box.value)) { tell(NOTHING_SAYS); box.select(); return; }
-    if (canMake({ link: Boolean(link), clipped: Boolean(clipped), words: notes.length > (link ? 1 : 0) })) makeFrom(notes, clipped, how);
-    else box.focus();   // nothing to make a reel from yet: here is where to write it
+    if (canMake({ link: Boolean(link), clipped: Boolean(clipped), words: notes.length > (link ? 1 : 0) })) {
+      if (followable) makeFrom(notes, clipped, how);
+      else tooEarly(notes);
+    } else box.focus();   // nothing to make a reel from yet: here is where to write it
   });
 
   // A photo or a PDF, chosen with the paperclip (or taken, on a phone), dropped on the page
@@ -2367,6 +2390,9 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       followable = true;
       if (saidIn(says) === WAIT_SAYS) says.textContent = '';   // Make it makes one now, which is what it waited for
       settle();
+      const pressed = early;
+      early = null;
+      if (pressed && !busy && pressed.clipped === clipped && pressed.notes === given().join('\n')) submit(form);   // and by itself, where it was pressed for just this
     },
     /** Says `line` in the box and offers the reels that are ready instead (offerReady). */
     offer: offerReady,
@@ -2385,7 +2411,10 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       box.focus({ preventScroll: true });
       const foot = Math.max(make.getBoundingClientRect().bottom, panel.querySelector('.promises')?.getBoundingClientRect().bottom ?? 0);
       if (panel.getBoundingClientRect().top >= barFoot() && foot <= innerHeight) return;   // all in sight already, as beside a reel on a computer: nothing moves
-      panel.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
+      // at once, and never a smooth scroll: Make a reel joins the bar as the key that was pressed goes off the screen (startMakeKey, menu.js), and that stops Safari's
+      // engine where it is. From the end of an answer's film it left the box some 2,000 pixels further down, the cursor in it, 6 presses of 6 (29 Dec 2026).
+      // 'instant', as 'auto' is still smooth here (html in site.css)
+      panel.scrollIntoView({ block: 'start', behavior: 'instant' });
     },
     add,
     /** Clips a photo or a PDF to the box; with `andMake`, makes the reel at once (something shared from a phone), of it and the `words` that came with it. */

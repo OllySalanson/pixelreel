@@ -11,6 +11,14 @@ import { createHash } from 'node:crypto';
 import { leftBehind, withLine } from '../src/line.js';
 
 export const MENDS = [
+  // how does wi-fi get through walls: its first line said the question again
+  { was: 'Wi-Fi passes through walls because radio waves go through many materials. They arrive weaker, especially through thick or solid walls.',
+    say: 'Wi-Fi is radio waves, and most walls stop only part of them. A wall soaks up some and bounces some back, and the rest comes out the other side, weaker.' },
+
+  // why do kettles go quiet before they boil: its first line never said that the collapsing is the noise
+  { was: 'Kettles go quiet just before boiling because bubbles stop collapsing as they rise. They survive and reach the top.',
+    say: 'The noise is bubbles collapsing in cooler water. Just before a kettle boils, the water is hot all through, so they reach the top instead, and it goes quiet.' },
+
   // how do you open a stuck jar: levered, the glass can chip into what is in it
   { was: 'Still tight? Warm the lid with warm water, then lift one edge gently with a spoon. Air hisses in and pressure equalises.',
     say: 'Still tight? Warm the lid with warm water, then lift one edge gently with a spoon until air hisses in. If the glass chips, throw it all away.' },
@@ -229,7 +237,8 @@ export const MENDS = [
 
   // why don't microwaves heat the plate: alone at the top of its page, over the name of an office whose own page says a plate can get hot from the food, "your plate stays cool" could burn somebody
   { was: 'Your plate stays cool because microwaves pass straight through it. They heat the water in your food instead of the dish itself.',
-    say: 'Microwaves pass straight through most plates. They heat the water in your food, and the plate only gets warm from the food.', title: 'Hot food', caption: 'Microwaves pass through most plates.' },
+    since: 'Microwaves pass straight through most plates. They heat the water in your food, and the plate only gets warm from the food.',
+    say: 'Microwaves pass straight through most plates. They heat the water in your food, but hot food can still make the plate hot.', title: 'Hot food', caption: 'Microwaves pass through most plates.' },
   // why don't microwaves heat the plate: it is not rubbing, but turning water molecules knocking into their neighbours and shaking them; and the mug's own heat never was why the food is ready first
   { was: 'Each water molecule has two ends, positive and negative. The waves flip them back and forth, so billions spin and rub until hot.',
     say: 'Each water molecule has two ends, positive and negative. The waves flip them back and forth, so billions twist and knock into each other until hot.',
@@ -479,7 +488,8 @@ export const MENDS = [
     say: 'Cheap wind-up alarm clocks came in from the late eighteen hundreds. By the nineteen forties they had put most of the knockers out of work.', caption: 'Cheap alarm clocks came in from the late 1800s.' },
   // how do vending machines know a coin: a few do look at its picture, one that is the wrong size falls through, and now and then a foreign one of the same size and metal gets by
   { was: 'It doesn\'t recognise a coin by its picture. Vending machines measure its size and metal, checking them against a genuine coin.',
-    say: 'Most machines don\'t go by the picture on a coin. They measure its size and metal, and check that they fit a genuine coin.' },
+    since: 'Most machines don\'t go by the picture on a coin. They measure its size and metal, and check that they fit a genuine coin.',
+    say: 'Most machines measure a coin\'s size and metal, then match them to the coins they know. So they can tell a pound from a 10p without looking at the picture.' },
   { was: 'Narrow guides feel the coin as it drops in. Too wide, too thick or too small, and it is pushed straight back out.',
     say: 'A coin too wide or too thick won\'t fit the slot, and one too small can drop straight to the return cup. The right size rolls on.' },
   { was: 'That\'s why a washer or foreign coin is rejected, even when the slot fits. Looking right isn\'t enough; it has to measure right too.',
@@ -515,7 +525,8 @@ export const MENDS = [
 
   // how do vending machines know a coin: one too big never goes in, and only one too small drops through (US patents 4,726,457 and 4,126,217)
   { was: 'Most don\'t go by the picture on a coin. They measure its size and metal, and check them against a genuine coin.',
-    say: 'Most machines don\'t go by the picture on a coin. They measure its size and metal, and check that they fit a genuine coin.' },
+    since: 'Most machines don\'t go by the picture on a coin. They measure its size and metal, and check that they fit a genuine coin.',
+    say: 'Most machines measure a coin\'s size and metal, then match them to the coins they know. So they can tell a pound from a 10p without looking at the picture.' },
   { was: 'The machine compares that pattern with its stored pattern for each coin it accepts. A close match means the size and metal are right together.',
     say: 'The machine compares those currents with the pattern it has stored for each coin it accepts. A close match means the size and metal are right together.' },
   { was: 'If they match, it adds the value and unlocks your drink. If they don\'t, it drops the coin into the return cup below.',

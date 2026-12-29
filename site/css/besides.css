@@ -1,0 +1,9 @@
+/* Under a letter's comic (service/letter-pages.mjs), what else it may say: each code or question over its answer, two to a row where there is room, and all of it open, as whoever is worried should press nothing more */
+.section.besides { padding-block: clamp(2.25rem, 4vw, 3.5rem); background: var(--tint); }
+.besides h2 { margin: 0 0 1.25rem; }
+.besides-all { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 2) clamp(1.5rem, 3vw, 2.5rem); }
+.besides-all > div { padding-top: 0.75rem; border-top: var(--u) solid var(--line); }
+.besides-all h3 { max-width: none; margin: 0 0 0.25rem; font-size: 1.375rem; line-height: 1.2; }
+.besides-all p { max-width: 38rem; margin: 0; padding-bottom: 0.75rem; font-size: 1.125rem; }
+@media (min-width: 48rem) { .besides-all { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media print { .page-answer main > .besides { display: block !important; } .besides-all { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.5rem; } .besides-all > div { break-inside: avoid; } .besides-all h3 { font-size: 1.125rem; } .besides-all p { font-size: 1rem; } }

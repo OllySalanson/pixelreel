@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { textArt } from '../scripts/site-art.mjs';
 import { inTwoLines, shapeOf, widest } from '../service/namewidth.mjs';
+import { SEARCHED } from '../service/found.mjs';
 import { FIRST_EXAMPLE, SPARE_EXAMPLE, addressMeant, addToClaudeLink, EXAMPLES, linkSaysOf, NARRATORS, narratorsHtml, notesHtml, pageFacts, postersHtml, VOICE_SOURCES, playerHtml, reelPictureAlt, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage, spriteSvg, stepsHtml, STOP_WORDS, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage, watchTitle } from '../service/site.mjs';
 import { byAccent, NARRATORS as VOICES, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { keyOf, timeless } from '../service/saved.mjs';
@@ -813,8 +814,8 @@ describe('a page for each example reel', () => {
       const page = watchPage(name, 'https://reels.example');
       for (const scene of JSON.parse(readFileSync(root(`reels/${name}/reel.json`), 'utf8')).scenes) assert.doesNotMatch(scene.title, /^Scene \d+$/, `${name}: each scene has a name of its own under its picture`);
       assert.ok(page.includes(`<title>${watchTitle(name)}</title>`), name);
-      assert.ok(page.includes(`<h1 class="sr-only" id="watch-title">${title(name)}</h1>`), name);
-      assert.ok(page.includes(`<div class="reel big-shown" data-reel="${name}">`), `${name}: its player is on the page`);
+      assert.ok(page.includes(`<h1 id="watch-title" data-quiet>${SEARCHED[name].search ?? title(name)}</h1>`), `${name}: called what people search for, as a search shows it`);
+      assert.ok(page.includes(`<div data-asks="Or watch it" class="reel big-shown" data-reel="${name}">`), `${name}: its player is on the page`);
       assert.ok(page.includes(`<link rel="canonical" href="https://reels.example/watch/${name}">`), name);
       assert.ok(page.includes(`<meta property="og:image" content="https://reels.example/watch/${name}/card.png">`), `${name}: a message shows its own picture`);
       assert.ok(page.includes(`<link rel="preload" as="fetch" crossorigin href="/reels/${name}/reel.json">`), `${name}: its reel is asked for early`);
@@ -1147,7 +1148,7 @@ describe('making a reel starts on the home page', () => {
     // someone sent a link with no words met what Pixel Reel is only on the fifth screen of a phone, after six scenes (round 57)
     for (const page of ['reel', 'watch']) {
       const html = readFileSync(root(`site/pages/${page}.html`), 'utf8');
-      const own = html.indexOf('<h2 id="own-title">Want one of your own?</h2>'), sheet = html.indexOf('<section class="section sheet-part strip-part" id="sheet"'), player = html.indexOf('<section class="watch sky"');
+      const own = html.indexOf('<h2 id="own-title">Want one of your own?</h2>'), sheet = html.indexOf('<section class="section sheet-part strip-part" id="sheet"'), player = html.search(/<section class="watch sky(?: answer)?"/);
       assert.ok(player >= 0 && own > player && sheet > own, `the ${page} page: the reel, what made it, then its scenes`);
     }
     assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /document\.getElementById\('own'\)\?\.setAttribute\('hidden', ''\)/, 'whoever made the reel has the scenes straight after it');
@@ -1183,7 +1184,7 @@ describe('making a reel starts on the home page', () => {
     assert.match(notes, /if \(to\.origin !== location\.origin \|\| to\.pathname !== location\.pathname \|\| to\.hash !== place\) return;\n {4}e\.preventDefault\(\);\n {4}const back = link\.closest\('\.reel'\)\?\.pixelreel\?\.leaveFull\(\) \?\? Promise\.resolve\(\);\n {4}link\.closest\('dialog'\)\?\.close\(\);\n {4}back\.then\(\(\) => notes\.focus\(\)\);/);
     assert.match(notes, /e\.button !== 0 \|\| e\.metaKey \|\| e\.ctrlKey \|\| e\.shiftKey \|\| e\.altKey\) return;/, 'not one opened in a new tab');
     assert.match(notes, /\n {2}bringsBack\(notes, '#make'\);[\s\S]*\n {2}bringsBack\(notes, '#mynotes-box'\);/, 'on the home page, and beside or under a reel');
-    assert.match(notes, /\n {4}focus\(\) \{\n {6}box\.focus\(\{ preventScroll: true \}\);[\s\S]*?panel\.scrollIntoView\(\{ block: 'start', behavior: calm\(\) \? 'auto' : 'smooth' \}\);\n {4}\},/, 'all of it, Make it too, where it is not in sight already (test/notes.test.js)');
+    assert.match(notes, /\n {4}focus\(\) \{\n {6}box\.focus\(\{ preventScroll: true \}\);[\s\S]*?panel\.scrollIntoView\(\{ block: 'start', behavior: 'instant' \}\);\n {4}\},/, 'all of it, Make it too, where it is not in sight already (test/notes.test.js)');
   });
 
   it('leaves the home page none of what it had for reading, which How it works holds', () => {
@@ -4572,12 +4573,11 @@ describe('a reel\'s own page says what a reel is', () => {
   const what = '<p class="watch-what" id="watch-what" data-quiet>A short cartoon, read aloud.</p>';
 
   it('in one line over its player, to everyone, as it cannot tell who made it', () => {
-    for (const page of [html.reel, html['watch/offside-rule']]) {
-      assert.ok(page.includes(what), 'the line');
-      assert.ok(page.indexOf('id="watch-title"') < page.indexOf(what) && page.indexOf(what) < page.indexOf('class="reel'), 'after its name for a screen reader, and over the player');
-      assert.doesNotMatch(page, /[Ss]ent to you/, 'nothing it cannot know');
-    }
-    assert.ok(!html.home.includes('watch-what'), 'not on the home page, a page about making one');
+    const page = html.reel;
+    assert.ok(page.includes(what), 'the line');
+    assert.ok(page.indexOf('id="watch-title"') < page.indexOf(what) && page.indexOf(what) < page.indexOf('class="reel'), 'after its name for a screen reader, and over the player');
+    assert.doesNotMatch(page, /[Ss]ent to you/, 'nothing it cannot know');
+    for (const other of ['home', 'watch/offside-rule']) assert.ok(!html[other].includes('watch-what'), `${other}: a page about making one, and one that says its answer there`);
   });
 
   it('takes its room from the room over the player, so the player is where it was', () => {
@@ -6078,7 +6078,7 @@ describe('on Dark paper, which is chosen so that nothing dazzles', () => {
   it('makes the top of the home page and the band round a reel a morning on every paper but Dark, and keeps the night everywhere else', () => {
     // the site flow report's third question (11 December 2026): morning for the main pages, night kept inside the player
     assert.match(html.home, /<section class="hero sky" aria-labelledby="hero-title">\s*<canvas class="scene" data-scene="hero"/);
-    for (const page of ['reel', 'watch']) assert.match(readFileSync(root(`site/pages/${page}.html`), 'utf8'), /<section class="watch sky" aria-labelledby="watch-title">\s*<canvas class="scene" data-scene="sky"/, page);
+    for (const page of ['reel', 'watch']) assert.match(readFileSync(root(`site/pages/${page}.html`), 'utf8'), /<section class="watch sky(?: answer)?" aria-labelledby="watch-title">\s*<canvas class="scene" data-scene="sky"/, page);
     assert.match(html.home, /<section class="section night cinema" id="examples"/, 'the examples are still a cinema');
     assert.match(html.home, /<footer class="foot night">/, 'and the foot of the page still night, Reelie asleep in it');
     assert.match(css, new RegExp(`--sky: ${SKY};`), 'the sky behind the scene is the one it draws');
@@ -6868,7 +6868,7 @@ describe('the keys of a reel', () => {
     assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /const player = new ReelPlayer\(root\)[^\n]*\n {2}player\.takePageKeys\(\);/);
     assert.match(readFileSync(root('site/js/main.js'), 'utf8'), /if \(root\.closest\('section\.watch'\)\) player\.takePageKeys\(\);/);
     assert.doesNotMatch(readFileSync(root('site/js/theatre.js'), 'utf8'), /takePageKeys/);
-    for (const page of ['reel', 'watch']) assert.match(readFileSync(root(`site/pages/${page}.html`), 'utf8'), /<section class="watch sky"/, page);
+    for (const page of ['reel', 'watch']) assert.match(readFileSync(root(`site/pages/${page}.html`), 'utf8'), /<section class="watch sky(?: answer)?"/, page);
   });
 });
 

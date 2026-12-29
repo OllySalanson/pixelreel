@@ -68,8 +68,18 @@ import { namesBefore } from '../scripts/voices.mjs';
 
 const hex = (text) => createHash('sha256').update(text).digest('hex');
 
+/** `words` without the marks and spaces at their end. */
+const unmarked = (words) => {
+  let end = words.length;
+  while (end && /[\s?!.]/u.test(words[end - 1])) end--;
+  return words.slice(0, end);
+};
+
+/** The longest a question may be, as it was typed, and still be one that is kept (impersonal, timeless). */
+const QUESTION_MOST = 600;
+
 /** A question as it is compared: capitals, spaces and the last question mark make no difference. A raised number does: 2³ is 2^3, never 23, as the letters made plain would have it. */
-export const tidy = (question) => String(question ?? '').replace(/[\u207a\u207b]?[\u2070\u00b9\u00b2\u00b3\u2074-\u2079]+/gu, '^$&').normalize('NFKC').toLowerCase().replace(/\s+/gu, ' ').trim().replace(/[\s?!.]+$/u, '');
+export const tidy = (question) => unmarked(String(question ?? '').replace(/[\u207a\u207b]?[\u2070\u00b9\u00b2\u00b3\u2074-\u2079]+/gu, '^$&').normalize('NFKC').toLowerCase().replace(/\s+/gu, ' ').trim());
 
 /**
  * Where a question's kept reel is, under saved/: a hash, so the store never has the question for a name. One key, of two things:
@@ -100,6 +110,7 @@ const STEER = new RegExp(String.raw`(([,;:]|\s(and|then|also|but|plus))\s*(pleas
  * It errs towards false: a question it is wrong about is only made afresh, as it would have been.
  */
 export function impersonal(question) {
+  if (String(question ?? '').length > QUESTION_MOST) return false;
   const words = tidy(question);
   if (words.length < 8 || words.length > 120 || /[\n\r]/.test(String(question).trim())) return false;   // first, as it is said at once of a whole page somebody pasted
   if (troubleIn(question)) return false;   // somebody's own trouble goes on no shelf, however it is put
@@ -121,6 +132,7 @@ export function impersonal(question) {
  * whoever asks it a week later. It errs towards false, as impersonal does.
  */
 export function timeless(question) {
+  if (String(question ?? '').length > QUESTION_MOST) return false;
   const words = tidy(question);
   if (AGED.test(words) && !DEEP_TIME.test(words)) return false;
   return !/(^|[^\p{L}\p{N}])(today|today's|today’s|tonight|tonight's|tonight’s|tomorrow|tomorrow's|tomorrow’s|yesterday|yesterday's|yesterday’s|now|nowadays|currently|current|latest|recent|recently|this (morning|afternoon|evening|week|month|year|season|spring|summer|autumn|winter|christmas)|next|last|ago|until|till|til|(days|weeks|months|years|hours|minutes|sleeps) (left|to go)|so far|monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekend|since|anniversary|how long (has|have|is it|was it)|(what|which) (time|day|date|month|year) is it|(what is|what's|what’s|whats) the (time|date))(?![\p{L}\p{N}])/u.test(words);
@@ -1189,7 +1201,7 @@ export class Saved {
    * asked what they may hint at (mayHint in moment.mjs).
    */
   async heardOnce(question, ask) {
-    const key = `${tidy(question)}${/\?[\s?!.]*$/u.test(question) ? '?' : ''}`, at = this.now();
+    const key = `${tidy(question)}${question.slice(unmarked(question).length).includes('?') ? '?' : ''}`, at = this.now();
     let heard = this.heard.get(key);
     if (!heard || at - heard.at >= DAY) {
       heard = { at, said: [] };
