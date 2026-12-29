@@ -58,6 +58,11 @@ docker run -p 8787:8787 -e PIXELREEL_URL=https://reels.example -v pixelreel-data
 - `PIXELREEL_LISTED=1` lets search engines list the website, for once Pixel Reel is open to
   everyone. Until then leave it off: every page asks them to keep out, which also keeps
   their robots from waking a sleeping copy.
+- `PIXELREEL_INDEXNOW=<a key you make up>` (8 to 128 letters, numbers and dashes, such as `openssl rand -hex 16` gives; it is
+  no secret) has every release tell Bing, whose list DuckDuckGo uses too, and the other engines that take
+  [IndexNow](https://www.indexnow.org/documentation) which pages are new, changed or gone, the one
+  that sets it first. It needs `PIXELREEL_LISTED=1`, and no account. Google does not take it: give Google the site map in Search
+  Console. `npm run tell-search` says what would be told, and `-- --go` tells it.
 
 ## What the host needs
 
