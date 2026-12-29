@@ -2519,6 +2519,8 @@ comic, what else the letter may say, and the box to put their own in. It is laid
 - **Every line is held to the pages it names**, by somebody who did not write it, on the day it says (`on`), which the page says too. Money, dates and time
   limits change, each April above all: open every page in `from` again, mend the words, and only then move the day. A letter whose rules nobody
   official explains has no page.
+  The DWP page says nobody need ask to have a Carer's Allowance debt looked at again, as https://www.gov.uk/carers-allowance did on 29 Dec 2026: once DWP has a form
+  for the older ones there, whose records it no longer has, the page has to say so.
 - **No number to ring stands on one** but "the number on your letter": those are only ever from `service/official.mjs` ("Who to ring").
 - **Few of them.** A page is for a letter many people ask about in the same words, and says what no list of links would. Google calls many thin pages made
   for a search spam, and so would whoever landed on one.
