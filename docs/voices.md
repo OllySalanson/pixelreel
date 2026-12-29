@@ -114,6 +114,7 @@ written, so those are left. A number that is a name is given him figure by figur
 42021 at every reading, and "Room 204" two out of four. One with a unit or a letter against it is left. Kokoro is given them as they are, as it was. A recording is named by the words it was given, so one read before this has the name it had then,
 and is still found and played by it (`namesBefore` in `scripts/voices.mjs`); only where a line of its reel is changed is each with such a number in it read again, as one in three was wrong. What is
 measured or counted (`MEASURES`, `MANY`) is said as a sum, never as a year is: "your loan is 1250 pounds" was "twelve fifty pounds", which is £12.50 to whoever hears it.
+A website's address is said with its dots (`SITE`, 29 December 2026): Peter left them out of all seven he was given as they are written, and "gov.uk" was heard as "Gov, you keep"; given "gov dot UK" he had all seven right.
 
 A line Pocket TTS still stops dead in, which is one read in under 0.03 seconds a letter, is read again, three times
 at most, and the longest is kept (`scripts/pocket_speak.py`).

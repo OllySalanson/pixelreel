@@ -48,7 +48,7 @@ export const calmed = ({ engine, lang }) => (engine === 'pocket' && !lang) || en
 /**
  * The file name a clip gets: the same words, the same narrator, the same loudness and the same pace always give the same name. `loud` null
  * names the one it had before every narrator was brought to one loudness (24 Dec 2026), `plain` false the one a line with a plain number
- * in it had before Pocket TTS was given those in words (25 Dec 2026), and `calm` false the one it had before it was brought to a calm pace (26 Dec 2026).
+ * in it had before Pocket TTS was given those in words (25 Dec 2026) and 'numbers' the one a line with a website's address in it had before it was given that so (29 Dec 2026), and `calm` false the one it had before it was brought to a calm pace (26 Dec 2026).
  */
 export function clipFile(text, { engine, voice, speed, lang, model }, loud = LOUD, plain = true, calm = loud !== null) {
   // Kokoro and --command clips keep the names they had before there was a choice of engine
@@ -61,12 +61,12 @@ export function clipFile(text, { engine, voice, speed, lang, model }, loud = LOU
 export const asItWas = (text, by, plain = true) => [clipFile(text, by, LOUD, plain, false), clipFile(text, by, null, plain)].filter((file) => file !== clipFile(text, by, LOUD, plain));
 
 /** Every name a recording of `text` by `by` may have had before today's (clipFile). */
-export const namesBefore = (text, by) => [...new Set([...asItWas(text, by), clipFile(text, by, LOUD, false), ...asItWas(text, by, false)])].filter((file) => file !== clipFile(text, by));
+export const namesBefore = (text, by) => [...new Set([...asItWas(text, by), ...['numbers', false].flatMap((plain) => [clipFile(text, by, LOUD, plain), ...asItWas(text, by, plain)])])].filter((file) => file !== clipFile(text, by));
 
 /** `text` as the voice of `settings` is given it. */
-const given = (text, { engine, lang }, plain = true) => (stumbles({ engine, lang }) ? asRead(text, { plain: plain && engine === 'pocket' }) : text);
+const given = (text, { engine, lang }, plain = true) => (stumbles({ engine, lang }) ? asRead(text, { plain: Boolean(plain) && engine === 'pocket', sites: plain === true && engine === 'pocket' }) : text);
 
-/** Whether the voice of `settings` stumbles over figures, so that they are put in words for it (asRead): in English, and never Speechify's, who say 999 and £212.40 right as they are written (listened to on 24 Dec 2026). */
+/** Whether the voice of `settings` stumbles over figures and addresses, so that they are put in words for it (asRead): in English, and never Speechify's, who say 999 and £212.40 right as they are written (listened to on 24 Dec 2026). */
 const stumbles = ({ engine, lang }) => engine !== 'speechify' && (!lang || /^en/i.test(lang));
 
 /** The narrator a manifest says its clips were recorded with, or null when it was --command or unknown. */
