@@ -18,14 +18,15 @@ const shop = () => ({
   ]
 });
 const record = async (reel, dir) => { throw Object.assign(new Error('no voice here'), { reel, dir }); };
-const reels = () => new Reels({ store: new DiskStore(mkdtempSync(join(tmp, 'reels-'))), record, video: async () => {}, log: () => {} });
+const reels = (recorder = record) => new Reels({ store: new DiskStore(mkdtempSync(join(tmp, 'reels-'))), record: recorder, video: async () => {}, log: () => {} });
 
 describe('a long dash in a reel', () => {
   it('is a plain one in every word that is seen or said, however the reel comes', async () => {
     // strangers F4, 23 Dec 2026: "12 Mill Lane (a long dash) ring 01632 960123 to book." at the end of a shop's own video
     const byChat = reels(), { id } = await byChat.create(shop());
     await byChat.idle();
-    const bySite = reels(), begun = await bySite.begin('Hollis Cycles');
+    let taught;   // read as it is recorded: a reel that could not be made keeps none of it
+    const bySite = reels(async (...of) => { ({ taught } = await bySite.status(begun.id)); return record(...of); }), begun = await bySite.begin('Hollis Cycles');
     await bySite.write(begun.id, { ...shop(), taught: 'Book early \u2014 spring is busy.' });
     await bySite.idle();
     for (const raw of [await byChat.reel(id), await bySite.reel(begun.id)]) {
@@ -38,7 +39,7 @@ describe('a long dash in a reel', () => {
       assert.equal(raw.scenes[1].caption, 'Open 9\u20135.', 'a range is as it was');
       assert.equal(raw.scenes[1].picture.text, '9\u20135 - daily');
     }
-    assert.equal((await bySite.status(begun.id)).taught, 'Book early - spring is busy.');
+    assert.equal(taught, 'Book early - spring is busy.');
   });
 
   it('stays in code, and a reel with none is given back itself', () => {

@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import { FILM, momentOf, PACKS, paintFilm, SHAPE, unpack } from '../site/js/films.js';
 import { momentsOf, WALL } from '../service/wall.mjs';
 import { staticFile } from '../service/static.mjs';
+import { readFilm } from '../scripts/films.mjs';
+import { stripAt } from '../scripts/wall.mjs';
 
 const pack = (last) => unpack(new Uint8Array(staticFile(`/site/art/wall-${last}.films`).bytes));
 
@@ -16,6 +18,11 @@ describe('the hundred little reels', () => {
       assert.deepEqual([head.toString('latin1', 1, 4), head.readUInt32BE(16), head.readUInt32BE(20)], ['PNG', FILM.wide, FILM.high * momentsOf(i)], words);
     }
     assert.equal(new Set(WALL.map(({ name, scene }) => `${name} ${scene}`)).size, WALL.length, 'none of them twice');
+  });
+
+  it('are as their answers are drawn now', () => {
+    const behind = PACKS.flatMap(pack).filter(({ png }, i) => { const { cells, colours } = readFilm(Buffer.from(png)), now = stripAt(i); return Buffer.compare(cells, now.cells) !== 0 || colours.join() !== now.colours.join(); });
+    assert.deepEqual(behind.map(({ words }) => words), [], 'their answers are drawn again since: npm run wall');
   });
 
   it('are all scenes of answers that are drawn', () => {

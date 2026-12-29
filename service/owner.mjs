@@ -46,8 +46,14 @@ export const whenOf = (kind) => (KINDS[kind].weekly ? ['each', 'off'] : ['each',
 const ZONE = 'Europe/London';
 export const EVENING = 19;
 
-/** How many of the things that need them are said by name in one alert. */
-const SAID = 5;
+/** How many of the things that need them, or became of what somebody pays, are said by name in one alert, and the kinds whose are. */
+const SAID = 5, NAMED = ['stops', 'trouble'];
+
+/** The kinds that are emailed, whatever they chose, where no phone or computer of theirs took the alert: a card refused as a push service stumbled was told of nowhere (25 Dec 2026). */
+const MUST = ['payments', 'stops', 'notes', 'trouble'];
+
+/** How many reels in a row that could not be made, for the same reason (FAILED in numbers.mjs), with none that could between, are told of, and in what words. */
+const ROW = 3, ROW_SAYS = { writing: 'could not be written', voice: 'could not be read aloud' };
 
 /** How long after they are told that Claude turned the site away they are told of it again, where it still does. */
 const ONCE_MS = 12 * HOUR;
@@ -101,13 +107,17 @@ const list = (words) => (words.length < 2 ? words.join('') : `${words.slice(0, -
 const topicsSay = (topics) => Object.entries(topics).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 4).map(([topic, n]) => `${topic} ${n}`).join(', ');
 /** Whether a topic says anything (TOPICS, daybook.mjs). */
 const tells = (topic) => Boolean(topic) && !['other', 'unknown'].includes(topic);
+/** How many of a kind it makes `today`; nothing where that is not to be said (0), as of what is told the morning after. */
+const todaySays = (today, from = 1) => (today >= from ? `${today} today.` : '');
+/** Where a device at push address `endpoint` is one of. */
+const deviceSays = (endpoint) => (/apple/.test(endpoint) ? 'an iPhone, an iPad or a Mac' : /mozilla/.test(endpoint) ? 'Firefox' : 'Chrome, Brave or Edge');
 
 /** What an alert says at `now`, { title, body }, of `parts` ({ kind, n, topics, words, since }) told `how`: each, hour, quiet or day. */
 export function alertSays(parts, how, now = Date.now()) {
   const [only] = parts;
-  if (parts.length === 1 && only.n === 1 && only.words && how !== 'day') return only.words;
+  if (parts.length === 1 && only.n === 1 && only.words && how !== 'day') return how === 'quiet' ? { ...only.words, body: `In your quiet hours. ${only.words.body}`.trim() } : only.words;
   const all = list(parts.map(({ kind, n }) => KINDS[kind].many(n))), about = topicsSay(parts.find(({ kind }) => kind === 'reels')?.topics ?? {});
-  const more = [parts.find(({ said }) => said)?.said.join(' '), about && `Reels about: ${about}.`].filter(Boolean).join(' ');   // what needs them, by name: "2 things to look at" alone said neither, and nothing else did (25 Dec 2026)
+  const more = [...parts.flatMap(({ said }) => said ?? []), about && `Reels about: ${about}.`].filter(Boolean).join(' ');   // what needs them, by name: "2 things to look at" alone said neither, and nothing else did (25 Dec 2026)
   // told an hour after the first of them, but for a service that slept until somebody came
   if (how === 'hour') return { title: `${all} ${now - only.since < 1.2 * HOUR ? 'in the last hour' : `since ${local.format(only.since).slice(-8, -3)}`}`, body: more };
   if (how === 'quiet') return { title: all, body: ['In your quiet hours.', more].filter(Boolean).join(' ') };
@@ -150,6 +160,8 @@ export class Owner {
     this.next = 0;             // when something next waits to be told: looked for at once as the service starts
     this.timer = null;
     this.notes = new Set();    // the notes seen already
+    this.row = {};             // how many reels in a row could not be made (ROW), for each reason, by this copy of the service
+    this.rowOver = new Set();  // the reasons that some have got past since such a row was told of
   }
 
   /** Whether `account` (Door.who) is the owner's. One a company says is theirs, and has not proved, is not. */
@@ -191,7 +203,7 @@ export class Owner {
     if (this.is(account)) return Promise.resolve();
     return this.#tell('accounts', async () => {
       const total = await this.#accounts();
-      return (today) => ({ title: 'A new account', body: [total && `That makes ${total}.`, today > 1 && `${today} today.`].filter(Boolean).join(' ') });
+      return (today) => ({ title: 'A new account', body: [total && `That makes ${total}.`, todaySays(today, 2)].filter(Boolean).join(' ') });
     });
   }
 
@@ -204,17 +216,31 @@ export class Owner {
 
   /** Reel `entry` (its line in the day book, daybook.mjs) was made. */
   reel(entry) {
+    if (entry.how === 'website') this.went('writing');
     if (isOurs(entry)) return Promise.resolve();
     const topic = tells(entry.topic) ? entry.topic : null;
     // what `stopped` said is over: a kept reel, or one written in Claude, was made all the while
     const over = entry.how !== 'website' ? [] : /^claude/i.test(entry.writer?.model ?? '') ? ['none', 'some'] : ['none'];
-    return this.#tell('reels', async () => (today) => ({ title: topic ? `A reel about ${topic}` : 'A reel', body: `${today} today.` }), { topic, over });
+    return this.#tell('reels', async () => (today) => ({ title: topic ? `A reel about ${topic}` : 'A reel', body: todaySays(today) }), { topic, over });
   }
 
-  /** A reel failed, `status` its status then, or somebody who wanted one was turned away (`why`, FAILED in numbers.mjs): for their numbers. */
+  /**
+   * A reel failed, `status` its status then, or somebody who wanted one was turned away (`why`, FAILED in numbers.mjs): for their numbers. As the ROWth in a row could not be made they are told: with
+   * the voice out, or a key refused, every reel failed and nothing said so till Monday (25 Dec 2026).
+   */
   lost(why, status = null) {
     if (!why || (status && isOurs({ title: status.title, ...status.made }))) return;
     this.numbers.failed(why);
+    // nor of a question its writer would not take, which is said in the writer's own words (`plain`, Reels.fail)
+    if (!ROW_SAYS[why] || status?.plain !== true || (this.row[why] = (this.row[why] ?? 0) + 1) < ROW) return;
+    const once = `row-${why}`, over = this.rowOver.delete(why) ? [once] : [];
+    this.#tell('trouble', async () => () => ({ title: `${ROW} reels in a row ${ROW_SAYS[why]}`, body: 'Make one yourself, to see whether it goes on.' }), { once, over, after: why === 'writing' ? ['none', 'some'] : [] });
+  }
+
+  /** A reel could be made as far as `why` (ROW_SAYS), anybody's: whatever kept the last from it is over, and the next such row is told of, however soon. One is written before it is read: with the voice out each was, and then failed. */
+  went(why) {
+    this.row[why] = 0;
+    this.rowOver.add(why);
   }
 
   /** Account `account` had stopped paying, and started again: for their numbers. */
@@ -241,7 +267,7 @@ export class Owner {
     if (this.is(account)) return Promise.resolve();
     if (which === 'paid') {
       this.numbers.paid(given.amount, given.currency, given.first && !given.again, account);
-      if (given.again) this.numbers.count({ payers_back: 1 });   // as good as new to the week, which said that nobody had started
+      if (given.again) this.numbers.count({ payers_back: 1, ...(account.from ? { payers_back_known: 1 } : {}) });   // as good as new to the week, which said that nobody had started
       if (given.resumes) this.numbers.plan('kept');   // stopped, and then a bigger plan bought: they never left
     }
     else this.numbers.plan(which);
@@ -286,7 +312,7 @@ export class Owner {
       const note = JSON.parse(String(body));
       this.notes.add(id);
       if (this.now() - Date.parse(note.at) > 120_000 || note.person === me) return;
-      this.#tell('notes', async () => (today) => ({ title: 'A new note', body: `${today} today.` }));
+      this.#tell('notes', async () => (today) => ({ title: 'A new note', body: todaySays(today) }));
     };
     return new Proxy(store, {
       get: (target, name) => {
@@ -306,10 +332,10 @@ export class Owner {
     return many;
   }
 
-  #tell(kind, says, { topic = null, once = null, over = [] } = {}) {
+  #tell(kind, says, { topic = null, once = null, after = [], over = [] } = {}) {
     return this.during('the owner being told', (async () => {
       for (let tries = 1; ; tries++) {
-        try { await this.rounds.ask({ kind, topic, once, over, says: await says() }); return; } catch (err) {
+        try { await this.rounds.ask({ kind, topic, once, after, over, says: await says() }); return; } catch (err) {
           if (tries === 3) { this.log(`owner: ${KINDS[kind].name.toLowerCase()} could not be told: ${err.message}`); return; }
           await new Promise((done) => { setTimeout(done, tries * 1000).unref?.(); });
         }
@@ -337,9 +363,10 @@ export class Owner {
     throw new Error('what the owner is told kept changing');
   }
 
-  /** Counts one thing that happened, and gives its alert, if it is to be told at once. */
-  #take(told, set, { kind, topic, once, over = [], says }, now) {
+  /** Counts one thing that happened, and gives its alert, if it is to be told at once: nothing where what it comes of (`after`, told `once`) has been told. */
+  #take(told, set, { kind, topic, once, after = [], over = [], says }, now) {
     for (const what of over) delete told.once?.[what];
+    if (after.some((what) => told.once?.[what] > now - ONCE_MS)) return null;
     if (once) {
       if (told.once?.[once] > now - ONCE_MS) return null;
       told.once = { ...told.once, [once]: now };
@@ -348,18 +375,19 @@ export class Owner {
     const add = (to, { title } = {}) => {
       to.n = (to.n ?? 0) + 1; to.topics ??= {};
       if (topic) to.topics[topic] = (to.topics[topic] ?? 0) + 1;
-      if (kind === 'trouble' && title) to.said = [...new Set([...to.said ?? [], `${title}.`])].slice(0, SAID);
+      if (NAMED.includes(kind) && title) to.said = [...new Set([...to.said ?? [], `${title}.`])].slice(0, SAID);
     };
     if (told.today.day !== day) told.today = { day, n: {} };
     const today = told.today.n[kind] = (told.today.n[kind] ?? 0) + 1;
     if (how.when === 'off' || !(how.email || set.devices.length)) return null;   // nor kept for later, or turning it on would bring a flood
     if (how.when === 'day') { add(told.daily[kind] ??= {}, says(today)); return null; }
-    const one = told.kinds[kind] ??= { sent: [], held: null }, quiet = quietUntil(set.quiet, now), words = says(today);
+    const one = told.kinds[kind] ??= { sent: [], held: null }, quiet = quietUntil(set.quiet, now);
     one.sent = one.sent.filter((at) => at > now - HOUR);
-    if (!quiet && !one.held && one.sent.length < KINDS[kind].few) { one.sent.push(now); return { how: 'each', parts: [{ kind, n: 1, words }] }; }
+    if (!quiet && !one.held && one.sent.length < KINDS[kind].few) { one.sent.push(now); return { how: 'each', parts: [{ kind, n: 1, words: says(today), ...(once ? { at: now } : {}) }] }; }
+    const words = says(quiet ? 0 : today), later = says(0);   // `later` where it is told on another day, when a count of today's is of one that is over
     one.held ??= { due: quiet || now + HOUR, quiet: quiet > 0, since: now };
     add(one.held, words);
-    if (one.held.n === 1) one.held.words = words; else delete one.held.words;
+    if (one.held.n === 1) Object.assign(one.held, { words, later }); else { delete one.held.words; delete one.held.later; }
     return null;
   }
 
@@ -374,7 +402,7 @@ export class Owner {
       const one = told.kinds[kind], { held } = one, { few } = KINDS[kind];
       one.held = null;
       one.sent = Array(held.n >= few ? few : 1).fill(now);   // as busy as that, the next hour's are told together too
-      return { kind, n: held.n, topics: held.topics, ...(held.said ? { said: held.said } : {}), since: held.since, quiet: held.quiet, ...(held.words ? { words: held.words } : {}) };
+      return { kind, n: held.n, topics: held.topics, ...(held.said ? { said: held.said } : {}), since: held.since, quiet: held.quiet, ...(held.words ? { words: clock(held.since).day === clock(now).day ? held.words : held.later ?? held.words } : {}) };
     });
     const night = parts.filter((part) => part.quiet);
     if (night.length) alerts.push({ how: 'quiet', parts: night });
@@ -411,11 +439,11 @@ export class Owner {
     for (const { parts, how, from, to } of alerts) {
       try {
         if (how === 'week') { await this.#week(set); continue; }
-        if (set.devices.length) await this.#push(set.devices, { ...alertSays(parts, how, this.now()), tag: how === 'each' ? `${parts[0].kind}-${this.now()}` : `${how}-${parts[0].kind}` });
-        const mailed = parts.filter(({ kind }) => set.kinds[kind].email);
+        const heard = set.devices.length ? await this.#push(set.devices, { ...alertSays(parts, how, this.now()), kept: parts.some(({ kind }) => MUST.includes(kind)), tag: how === 'each' ? `${parts[0].kind}-${this.now()}` : `${how}-${parts[0].kind}` }) : null;
+        const mailed = parts.filter(({ kind }) => set.kinds[kind].email || (heard === 0 && MUST.includes(kind)));
         if (!mailed.length) continue;
         const { title, body } = alertSays(mailed, how, this.now());
-        await this.post?.owner(this.to, { title, lines: [body, ...(how === 'day' && mailed.some(({ kind }) => kind === 'reels') ? await this.#summary(from, to) : [])].filter(Boolean) }, { now: mailed.some(({ kind }) => kind === 'trouble') });
+        await this.post?.owner(this.to, { title, lines: [body, ...(how === 'day' && mailed.some(({ kind }) => kind === 'reels') ? await this.#summary(from, to) : [])].filter(Boolean) }, { now: mailed.some(({ kind }) => kind === 'trouble' || (heard === 0 && kind === 'stops')), once: mailed.some(({ kind }) => kind === 'trouble') ? String(mailed.find(({ at }) => at)?.at ?? '') : String(this.now()) });   // one told `once` is told by one copy of the service alone: a second row of failures the same day has the first one's very words
       } catch (err) {
         this.log(`owner: ${parts.map(({ kind }) => KINDS[kind].name.toLowerCase()).join(', ')} could not be told: ${err.message}`);
       }
@@ -436,7 +464,7 @@ export class Owner {
     return summaryLines(summaryOf(entries.filter((entry) => !isOurs(entry) && Date.parse(entry.at) > from && Date.parse(entry.at) <= to), dayOf(to)));
   }
 
-  /** Sends `message` to `devices`: how many took it. One that has gone is forgotten, and where that was the last, they are told by email, once, as nothing else would. */
+  /** Sends `message` to `devices`: how many took it. One that has gone is forgotten, and they are told by email, once, as nothing else would: with a laptop still told, a phone that was told no more said nothing (25 Dec 2026). */
   async #push(devices, message) {
     const keys = await this.#keys(), gone = [];
     const send = (device) => push(device, { ...message, url: OWNER_PATH }, { keys, from: this.baseUrl, fetch: this.fetch, now: this.now() });
@@ -456,7 +484,10 @@ export class Owner {
     }));
     if (gone.length) {
       const set = await this.#change((kept) => ({ ...kept, devices: kept.devices.filter(({ endpoint }) => !gone.includes(endpoint)) }));
-      if (!set.devices.length) await this.post?.owner(this.to, { title: 'Your alerts have stopped', lines: ['The last phone or computer they went to has turned them off. Open this page on it to turn them on again.'] });
+      const left = set.devices.length, were = [...new Set(gone.map(deviceSays))].join(', and ');
+      await this.post?.owner(this.to, left
+        ? { title: `${gone.length === 1 ? 'One' : gone.length} of your devices ${gone.length === 1 ? 'gets' : 'get'} no more alerts`, lines: [`It was ${were}. ${left === 1 ? 'One other still gets them' : `${left} others still get them`}. If you have not turned them on there again since, open this page on it to do so.`] }
+        : { title: 'Your alerts have stopped', lines: [`The last phone or computer they went to has turned them off: ${were}. Open this page on it to turn them on again. Until then, only what you ticked for email reaches you.`] }, { now: true, once: gone.join() });
     }
     return went.filter(Boolean).length;
   }

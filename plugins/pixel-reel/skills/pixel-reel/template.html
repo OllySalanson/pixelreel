@@ -7610,6 +7610,10 @@ const BRINGS = new Set(['arrive', 'grow']);
 const TAKES = new Set(['leave', 'shrink', 'launch']);
 /** The id of the thing that is gone once move `m` is done: the one that leaves, or the one that is eaten. Undefined for a move that takes nothing away. */
 const takenBy = (m) => (m.do === 'eat' ? m.what : TAKES.has(m.do) ? m.who : undefined);
+/** Whether move `i` of `moves`, begun at their `times`, brings back a thing that has been on the stage and gone from it: the nurse who goes at noon and is back at six. */
+const isBack = (moves, times, i) => BRINGS.has(moves[i].do) && moves.some((m, j) => takenBy(m) === moves[i].who && (times[j] < times[i] || (times[j] === times[i] && j < i)));
+/** Whether what move `i` did to somebody went with them: by time `t` they have left and are back, and the goodbye over their head, or the fire under a rocket, is not (isBack). */
+const wentWith = (moves, times, t, i) => { const id = moves[i].on ?? moves[i].who; return id !== undefined && moves.some((m, j) => m.who === id && times[j] <= t && (times[j] > times[i] || (times[j] === times[i] && j > i)) && isBack(moves, times, j)); };
 /** The id of the thing that leaves its own spot free once move `m` is done, other than by a walk: one that is gone (takenBy), or put on another. */
 const leftBy = (m) => (m.do === 'put' ? m.what : takenBy(m));
 /** What falls as the weather does, drawn as the weather is rather than as a picture: rain, snow and confetti, by the names a reel may give them. */
@@ -8069,7 +8073,8 @@ function stillSo(pictures) {
 const NOT_LEFT = new Set(['leave', 'launch', 'shrink', 'break', 'burst', 'change']);
 /** The ids of the things on stage `p` that stand where stage `was`, before it in the same place, left them. */
 function standing(p, was) {
-  const left = was.things.filter((th) => !was.moves.some((m) => (NOT_LEFT.has(m.do) && m.who === th.id) || (m.do === 'eat' && [th.id, th.is].includes(m.what))))
+  const back = (i, id) => was.moves.some((m, j) => j > i && BRINGS.has(m.do) && m.who === id);
+  const left = was.things.filter((th) => !was.moves.some((m, i) => (NOT_LEFT.has(m.do) && m.who === th.id && !(TAKES.has(m.do) && back(i, th.id))) || (m.do === 'eat' && [th.id, th.is].includes(m.what))))
     .map((th) => ({ ...th, spot: was.moves.findLast((m) => m.do === 'walk' && m.who === th.id)?.to ?? th.spot }));
   const same = (a, b) => a.spot === b.spot && (a.up === true) === (b.up === true) && (a.is === b.is || (isSomeone(a) && isSomeone(b))) && (a.id === b.id || (a.label !== undefined && a.label === b.label));
   return p.things.filter((th) => left.some((one) => same(th, one))).map((th) => th.id);
@@ -8524,7 +8529,7 @@ function landings(p, times) {
   let n = 0;
   return p.things.map((th) => {
     if (p.stands?.includes(th.id)) return -1;
-    if (p.moves.some((m) => BRINGS.has(m.do) && m.who === th.id)) return 0;
+    if (p.moves.some((m, i) => BRINGS.has(m.do) && m.who === th.id && !isBack(p.moves, times, i))) return 0;
     const first = Math.min(Infinity, ...times.filter((_, i) => ['who', 'on', 'from', 'to', 'what'].some((key) => p.moves[i][key] === th.id)));
     return Math.max(0, Math.min(LANDS * n++, first - IN_TIME));
   });
@@ -8615,6 +8620,14 @@ function layout(t, p, times, drawn, still = false) {
     if (m.do === 'cheer' && m.who === undefined) { for (const th of things.values()) if (isSomeone(th)) th.events.push({ do: 'cheer', at, rests: rests[i] }); return; }
     const th = things.get(m.who ?? m.on);
     if (!th) return;
+    if (isBack(p.moves, times, i)) {
+      // there until it goes, and again from when it is back, with nothing left on it of how it went: it was not seen at all, before or after (25 Dec 2026)
+      if (t < at) return;
+      if (th.put) th.x = th.put.x;   // at their own place, and not in the bed they were put to
+      Object.assign(th, { gone: Infinity, events: [], walking: false });
+      delete th.put;
+      delete th.orbits;
+    }
     if (m.do === 'arrive') th.from = at;
     if (m.do === 'leave') th.gone = Math.min(th.gone, at);
     if (m.do === 'walk' && t >= at) {
@@ -8678,6 +8691,7 @@ function lastLeft(p, times, things) {
   p.moves.forEach((m, i) => {
     const id = m.do === 'burst' && things.get(m.who)?.up && !m.again ? m.who : takenBy(m);
     if (things.has(id) && !(goes.get(id)?.at <= times[i])) goes.set(id, { at: times[i], by: m.do });
+    if (isBack(p.moves, times, i)) goes.delete(m.who);
   });
   if (!goes.size || goes.size < things.size) return null;
   const [id, { by }] = [...goes].reduce((a, b) => (b[1].at >= a[1].at ? b : a));
@@ -9537,7 +9551,7 @@ const AROUND = ['glow', 'rise', 'burn', 'fall'];
 function drawEvents(t, px, p, times, things, behind, drawn, still) {
   p.moves.forEach((m, i) => {
     const at = times[i], since = still && t >= at && !m.over ? HELD[m.do] ?? t - at : t - at, rests = still ? Infinity : restsAt(p, times, i);
-    if (since < 0) return;
+    if (since < 0 || wentWith(p.moves, times, t, i)) return;
     const th = things.get(m.on ?? m.who);
     // nothing goes on round a thing that has gone: a fire burnt on where a log had been (25 Dec 2026)
     if (th && AROUND.includes(m.do) && (t >= th.gone + 0.3 || (th.pose.shown === false && t >= th.from))) return;
@@ -10129,6 +10143,18 @@ function shotAt(t, px, stage, look, drawn, still) {
   return kept.glides ? towards(from, shot, t) : shot;
 }
 
+/** What a bar does where its words say so: "its temperature falls", "goes down", "cut by half". But not "writes it down", "drops of water" or "falls asleep". */
+const FALLS = /\b(?:(?:falls?|falling|fallen|fell)(?! (?:asleep|behind|in|into|on|over|under|term)\b)|drops?(?! (?:of|in|into)\b)|dropp(?:ed|ing)|(?:(?:go|goes|going|went|gone|come|comes|coming|came|brings?|bringing|brought|cuts?|cutting|turns?|turned|turning) (?:[\w']+ ){0,3}|(?:is|are) )down\b(?! to the\b)|cut (?:by|in|to)|lower(?:s|ed|ing)?|(?:reduc|decreas|declin|dwindl|halv)(?:e|es|ed|ing)|plummet(?:s|ed)?|drain(?:s|ed|ing)?|(?:runs?|ran|running) (?:out|low)|empt(?:ies|ied|ying)|shr[aiu]nks?|shrinking|loses?|losing|lost|s[aiu]nks?(?! in\b)|sinking|fades?|fading|(?:used|uses|using) up|wears? o(?:ff|ut)|nearly gone|cools?|cooled|cooling)\b/i;
+/** And words that say it fills, or that it does not fall: "the rain falls and the barrel fills", "it does not go down". */
+const NO_FALL = /\b(?:fill(?:s|ed|ing)?|ris(?:es?|ing)|charg(?:es?|ing)|grow(?:s|n|ing)?|climb(?:s|ed|ing)?|(?:go|goes|going|went|come|comes|coming|came) up|returns?|never|not|nobody|without|cool,? dark|(?:rain|snow|night) falls|eye drops)\b|n['\u2019]t\b/i;
+/** A bar told to stop above half has more often filled that far than fallen that far ("eighty per cent is used up"), but for a cue that ends on the fall itself: "its temperature falls". */
+const goesDown = ({ to = 1, cue = '' }) => to < 1 && FALLS.test(cue) && !NO_FALL.test(cue) && (to <= 0.5 || /\b(?:falls|falling|fell|fallen|drops|dropping|dropped|(?:goes|going|gone|went|comes|coming|came) down|cools|cooling)[.!?]?$/i.test(cue.trim()));
+/** How full the bar of move `i` is as it begins: as the one before it on the same thing left it, all of it where its own words say that it falls or it ends with nothing, or not at all. It always filled up from nothing: "its temperature falls" was a bar going up. */
+function fullBefore(moves, times, i) {
+  const before = moves.filter((m, j) => m.do === 'meter' && m.on === moves[i].on && (times[j] < times[i] || (times[j] === times[i] && j < i))).at(-1);
+  return before ? before.to ?? 1 : moves[i].to === 0 || goesDown(moves[i]) ? 1 : 0;
+}
+
 /** Draws all that is on stage `stage` at time t, in front of its place: what stands there, its labels, and what happens (`now`, from staged). */
 function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, drawn, shot = null) {
   const live = (i) => t >= times[i], rests = p.moves.map((_, i) => (still ? Infinity : restsAt(p, times, i)));
@@ -10137,7 +10163,7 @@ function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, 
 
   // behind the things: streams and waves
   px.around(() => p.moves.forEach((m, i) => {
-    if (!live(i)) return;
+    if (!live(i) || wentWith(p.moves, times, t, i)) return;
     const a = things.get(m.from), b = things.get(m.to), on = whereItIs(things.get(m.on));
     if (m.do === 'pulse' && on && t >= on.from) {
       // rings that spread and fade, from just outside it, down as far as the ground it stands on: one no bigger than
@@ -10210,7 +10236,7 @@ function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, 
 
   // in front of the things: what flies, rises, piles up and is said
   p.moves.forEach((m, i) => {
-    if (!live(i)) return;
+    if (!live(i) || wentWith(p.moves, times, t, i)) return;
     const at = times[i], a = things.get(m.from), b = things.get(m.to), th = things.get(m.on ?? m.who);
     if (m.do === 'send' && a && b) {
       // held still, each is half way, in the widest gap there is between what stands there, and the last of those between the same two has it
@@ -10233,7 +10259,7 @@ function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, 
     }
     if (m.do === 'meter') {
       const w = Math.max(44, th.w), { x, y } = plateAt(px, th, w, 7, 12, things);
-      const k = px.tween(t, at, 2, 0, m.to ?? 1, 'linear');
+      const k = px.tween(t, at, 2, fullBefore(p.moves, times, i), m.to ?? 1, 'linear');
       px.rect(INK, x - 1, y - 1, w + 2, 9); px.rect(LIGHT, x, y, w, 7); px.rect(GREEN, x, y, Math.round(w * k), 7);
     }
     // one number over a thing at a time: the next takes the last one's place
@@ -10261,7 +10287,7 @@ function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, 
   });
 }
 
-return { GROUND, AIR, PLACES, PLACE_SIZE, isPlaceDrawing, isPlaceName, SKY, openingStage, SPOTS, SIZES, CAST, MOVES, BRINGS, TAKES, takenBy, leftBy, WEATHER, weatherOf, LIQUIDS, liquidOf, STAINS, stainOf, LINES, lineOf, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, crowded, OWN_MAX, DRAWN_MAX, dayNamed, timeNamed, clockAt, stageProblems, drawingsProblems, moveTimes, stillSo, arrivals, carriedOn, GOES, isSomeone, isBlankCard, stainLost, stainOn, countSays, SHADE_UNDER, drawStage, shotOf };
+return { GROUND, AIR, PLACES, PLACE_SIZE, isPlaceDrawing, isPlaceName, SKY, openingStage, SPOTS, SIZES, CAST, MOVES, BRINGS, TAKES, takenBy, isBack, leftBy, WEATHER, weatherOf, LIQUIDS, liquidOf, STAINS, stainOf, LINES, lineOf, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, crowded, OWN_MAX, DRAWN_MAX, dayNamed, timeNamed, clockAt, stageProblems, drawingsProblems, moveTimes, stillSo, arrivals, carriedOn, GOES, isSomeone, isBlankCard, stainLost, stainOn, countSays, SHADE_UNDER, drawStage, shotOf };
 })();
 
 __m['grave.js'] = (() => {
@@ -11899,8 +11925,12 @@ const LABELLED = {
   woman: /\b(?:mums?|mummy|mam|mother|wife|widow|daughter|sister|niece|aunt(?:ie|y)?|gran(?:ny|dma|dmother|ddaughter)?|nan(?:a|na|ny)?|girl(?:friend)?|lady|woman|bride|queen|princess|nun|mrs|miss|ms)\b/i,
   man: /\b(?:dads?|daddy|father|husband|widower|son|brother|nephew|uncle|grand(?:ad|dad|pa|father|son)|boy(?:friend)?|lad|man|groom|bridegroom|king|prince|monk|mr)\b/i
 };
+/** What `label` calls somebody, without whose they are: "teacher", of "Your son's teacher". */
+const ownWord = (label) => String(label ?? '').replace(/^.*['\u2019]s?\s+(?=\S)/u, '');
+/** The labels of a child: "Your child", "Pupil", "Sam, aged 7", but no "Child benefit officer". */
+const A_CHILD = /\b(?:child|kid|toddler|little one|girl|boy|pupil|school(?:child|girl|boy|kid))(?=$|[,.!?(]| (?:in|with|at|on|after|before|aged?|asleep|awake|feels|gets|has|is|who)\b)|\baged? (?:[2-9]|1[0-2])\b(?! (?:months?|weeks?))/i;
 /** Which of LABELLED `label` is, or null; "Your son's teacher" is no son. */
-const labelledAs = (label) => { const own = String(label ?? '').replace(/^.*['\u2019]s?\s+(?=\S)/u, ''), [is, more] = Object.keys(LABELLED).filter((kind) => LABELLED[kind].test(own)); return is && !more ? is : null; };
+const labelledAs = (label) => { const own = ownWord(label), [is, more] = Object.keys(LABELLED).filter((kind) => LABELLED[kind].test(own)); return is && !more ? is : null; };
 /** What a letter to somebody is about that tells which they are: "You", in a gown for a smear test, was drawn as a man (25 Dec 2026). Never where it is about somebody of theirs. */
 const ABOUT = { woman: /\b(?:cervical|cervix|smear tests?|mammograms?|breast (?:screening|clinic)|pregnant|pregnancy|maternity|antenatal|postnatal|midwi(?:fe|ves)|womb|ovar(?:y|ies|ian)|menopaus\w+|gynaecolog\w+|endometriosis)\b/i, man: /\b(?:prostate|testic\w+|vasectomy)\b/i };
 const OF_THEIRS = /\b(?:your|my|his|her|their) (?:wife|partner|husband|girlfriend|boyfriend|mum|dad|mother|father|daughter|son|sister|brother|friend)\b/i;
@@ -11937,6 +11967,7 @@ const bare = (label) => label?.replace(/^(your|my|our|his|her|their|the)\s+(?=\S
  * Whoever is dressed for a job is somebody, with a face, skin and hair of their own: a faceless outline is all one colour, so a
  * nurse's uniform gave a nurse a blue head with no eyes (24 Dec 2026). They are a woman or a man as their label says ("Your dad"), or as `says` has them, what is said
  * in each scene ("she", "his"; for whoever is watching, what it is about: a smear test), or else as often the one as the other, by who they are, and the same all through the reel.
+ * A child is a girl or a boy: "Your child", in a school uniform, was a grown man in one (25 Dec 2026).
  *
  * The person called You, in any scene, or known as `you`, is whoever is watching, in every scene, its words and whatever is under them there aside. Where they have said how they look, `you` draws them, dressed as a scene has them:
  * you(wears) gives { rows, colours }, all through the reel, but never You as a baby or a child, long ago. Where they have not, they are anybody, as above (24 Dec 2026: of 215
@@ -11966,6 +11997,7 @@ function samePeople(pictures, says = [], you = null, named = () => false) {
       who.skin ??= th.skin;
       who.hair ??= th.hair;
       if (th.wears && WEARS[th.wears]) who.dressed = true;
+      if (A_CHILD.test(ownWord(th.label)) || (th.wears === 'school-uniform' && PEOPLE[th.is].outline)) who.child = true;
       who.usual ??= usualLook(th) ?? undefined;
       if (lettersOf(th.id) === 'you' || IS_YOU.test(th.label?.trim() ?? '')) who.you = true;
       who.told ??= labelledAs(th.label) ?? undefined;
@@ -11997,8 +12029,8 @@ function samePeople(pictures, says = [], you = null, named = () => false) {
       }
       const [kind] = who.kinds, outline = PEOPLE[th.is].outline === true, [called] = who.called;
       const seenAs = who.told ?? (who.you || /^(?:the )?patient$/i.test(who.as) ? about : who.called.size === 1 ? called : null);   // what a line says of "she" is of somebody else than whoever is watching
-      const somebody = seenAs ?? (hash(`${who.as} at work`) % 2 ? 'woman' : 'man');
-      const seen = outline && who.named && who.kinds.size === 1 && GROWN.has(kind) ? kind : outline && who.dressed ? somebody : th.is;
+      const adult = seenAs ?? (hash(`${who.as} at work`) % 2 ? 'woman' : 'man'), somebody = !who.child ? adult : adult === 'woman' ? 'girl' : 'boy';
+      const seen = outline && who.named && who.kinds.size === 1 && (GROWN.has(kind) || (who.dressed && ['girl', 'boy'].includes(kind))) ? kind : outline && who.dressed ? somebody : th.is;
       return { ...th, is: seen, known: { as: who.as, skin: who.skin, hair: who.hair, ...(who.usual ? { usual: who.usual } : {}), ...(you && who.you && (outline || GROWN.has(th.is)) ? { you: you(th.wears ?? null) } : {}) } };
     })
   }));

@@ -206,7 +206,7 @@
       if (left?.more) root.dataset.more = 'yes';   // there is more to buy, and they pay for nothing (markLeft, door.js)
       if (left?.nomore) root.dataset.nomore = 'yes';   // or there is nothing more to buy, so nothing here offers it
       if (left?.late) root.dataset.unpaid = 'yes';   // their card did not pay: said in the place of how many are left
-      // nor has a device without an account any left until then (LAST): the page of a reel made here asks them to join beside it
+      // nor has a device without an account any left until then (LAST): the page of a reel made here says under its box what the next one asks of them
       if (root.dataset.account === 'out' && Number(localStorage.getItem('pixelreel-last')) > Date.now()) root.dataset.last = 'yes';
     } catch {
       // nothing kept: door.js says
@@ -420,7 +420,7 @@
   let kept = null, rests = null;
   const loadsAgain = () => document.querySelector('.reload a')?.focus();
   addEventListener('click', (e) => {
-    const key = e.target?.closest?.('button[data-choose], button[data-open], button[data-reel], button[data-reels], button[data-starter], #mynotes-file, #mynotes-turn, .mynotes-try-one, #munch-ask, #mynotes-make, .today-who, button[data-hear], button[data-accent]');
+    const key = e.target?.closest?.('button[data-choose], button[data-open], button[data-reel], button[data-reels], button[data-starter], #mynotes-file, #mynotes-turn, .mynotes-try-one, #munch-ask, #mynotes-make, .today-who, .first-who, button[data-hear], button[data-accent]');
     if (!key || key.pixelreel) return;
     if (lost || (key === kept && root.dataset.lost)) { loadsAgain(); return; }
     if (key === kept) return;

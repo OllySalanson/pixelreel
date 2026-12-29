@@ -158,7 +158,7 @@
     const example = result?.structuredContent?.example;
     const id = result?.structuredContent?.id ?? (typeof example === 'string' && /^[a-z0-9-]+$/.test(example) ? `watch/${example}` : null);
     if (result?.isError || !id) {
-      say('Pixel Reel', ['No reel to show', 'Claude will say what needs fixing.']);
+      say('Pixel Reel', ['No reel to show', 'Claude will say why.']);
       return;
     }
     if (shown === id) return;

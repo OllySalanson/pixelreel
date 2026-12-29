@@ -32,7 +32,10 @@ export function spoken(folder = HERE) {
  * The clips of `manifest` under the names they have at the loudness of today. One made before every narrator was as loud as the next (scripts/loudness.mjs)
  * has the name its recording is kept under as `quiet`: Peter's of then are a third as loud, so one of his lines beside one of today would make anybody jump.
  */
-export const evenly = (manifest) => (manifest?.clips ?? []).map((clip) => (clip?.file && clip.file === clipFile(clip.text, manifest, null) ? { ...clip, file: clipFile(clip.text, manifest), quiet: clip.file } : clip));
+export const evenly = (manifest) => (manifest?.clips ?? []).map((clip) => {
+  const plain = clip?.file ? [true, false].find((how) => clip.file === clipFile(clip.text, manifest, null, how)) : undefined;   // and named so whether or not its plain numbers were given in words
+  return plain === undefined ? clip : { ...clip, file: clipFile(clip.text, manifest, undefined, plain), quiet: clip.file };
+});
 
 /** The recording `bytes`, as loud as the rest. Throws where that cannot be told of it, as with too many at it at once: a quiet one kept for a loud one would be quiet for good. */
 export async function louder(bytes) {

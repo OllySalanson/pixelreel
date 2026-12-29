@@ -55,7 +55,7 @@ import { plainCards } from './bank.mjs';
 import { everyday } from './everyday.mjs';
 import { asItIs } from './keep-awake.mjs';
 import { layoutInShort, laidOut } from './layout.mjs';
-import { isFine, makersMoment } from './moment.mjs';
+import { gravest, isFine, makersMoment } from './moment.mjs';
 import { voiceHold } from './money.mjs';
 import { countsFromNow, markFor, MARKS, needsReel, ofAnOldRule, ofItsYear, weakness, wontPlay } from './older.mjs';
 import { EVERYWHERE, reaches, spotOf } from './reach.mjs';
@@ -64,6 +64,7 @@ import { paceReel } from './pacing.mjs';
 import { BusyError, factsStand, FILM_KINDS, FILMS, HANDED, languageName, lengthOf, READING, readerOf } from './reels.mjs';
 import { evenly, louder, spoken } from './spoken.mjs';
 import { oneQuestion } from './try.mjs';
+import { namesBefore } from '../scripts/voices.mjs';
 
 const hex = (text) => createHash('sha256').update(text).digest('hex');
 
@@ -161,6 +162,9 @@ const PAGES_PER_DAY = 200;
 const UNASKED = 0.75;
 /** The most better reels made in one day to take the place of weak ones (improve()): each costs what a visitor's does, and is one of the day's. */
 const BETTER_PER_DAY = 10;
+
+/** How long what was said of a question with a kept reel stands for whoever presses it next, in ms, how many times it is asked before it does, and of how many questions (Saved.heardOnce). */
+const DAY = 86_400_000, TIMES_HEARD = 30, MOST_HEARD = 2000;
 /**
  * One file of every question a reel is kept for, as the index has it (indexed()): read at a start, so a question is matched by
  * meaning to every kept one from the first, and kept up to date as reels are kept and go (note()). Without it the index was
@@ -267,6 +271,7 @@ export class Saved {
     this.meant = new Map();   // a question, tidied, that was found to mean the same as a kept one: that one's key
     this.offers = new Map();  // the things to try kept for each place, as last read: { at, list, kept } (offered(), lengths())
     this.long = new Map();    // and how long each was then, by place: lengths()
+    this.heard = new Map();   // what was said today of each question that a kept reel is handed out for: { at, said }, `said` the askings of it (heardOnce())
   }
 
   /**
@@ -895,7 +900,7 @@ export class Saved {
     const at = this.now(), memo = this.offers.get(place);
     if (memo && at - memo.at < OFFERED_MS) return memo.list;
     if (this.offers.size >= 300) this.offers.clear();   // one for each place there is, at most
-    const kept = readEach(this.examples, async (question) => { const entry = await this.offering(question, place); return entry ? [question, entry.seconds] : null; })
+    const kept = readEach(this.examples, async (question) => { const entry = await this.offering(question, place); return entry ? [question, entry.lasts?.seconds ?? entry.seconds] : null; })
       .then((all) => all.filter(Boolean))
       .catch((err) => {
         this.log(`saved: the things to try that are kept could not be read: ${err.stack ?? err}`);
@@ -914,6 +919,26 @@ export class Saved {
   async lengths(place = null) {
     const now = this.offered(place).then(() => this.offers.get(place)?.kept).then((all) => { if (all) this.long.set(place, new Map(all)); return all ? this.long.get(place) : null; });
     return this.long.get(place) ?? now;
+  }
+
+  /**
+   * Notes with each thing to try that has had a line put right how long it is as it is given today (`lasts`, under the mark of its lines), in the first voice that hand() would give it in. Its
+   * picture on the wall said 0:50, as it was first recorded, and the film was 0:54 (25 Dec 2026). It looks at what is kept, and writes only where that has changed; what cannot be read is as it was.
+   */
+  async measure() {
+    const { mended, usual } = this.reels;
+    let changed = false;
+    await readEach(this.examples, async (question) => {
+      const entry = await this.offering(question, UK), raw = entry && await this.json(`${SAVED}/${entry.key}/${entry.at}/reel.json`), mark = raw ? mended.mark(raw) : '';
+      if (!raw || (entry.lasts?.mark ?? '') === mark) return;
+      const words = mended.respoken(raw), whole = mark && rested(await this.readings(entry), words.scenes.map(({ say }) => say), [usual, 'peter']).find(({ clips }) => clips.every(Boolean));
+      if (mark && !whole) return;
+      const now = await this.entryAt(entry.key), lasts = mark ? { mark, seconds: lengthOf(paceReel(words, whole), whole) } : undefined;
+      if (now?.at !== entry.at) return;   // another took its place meanwhile
+      await this.store.put(`${SAVED}/${entry.key}/entry.json`, JSON.stringify({ ...now, lasts }));
+      changed = true;
+    });
+    if (changed) this.offers.clear();
   }
 
   /** What is kept of a thing to try, `question`, for `place` (offered()), or null: as found() would look, the reel itself aside. */
@@ -975,10 +1000,8 @@ export class Saved {
    * long as it. Peter reads a line a little differently each time: a line listed as 9.0 seconds lasted 8.1, and its pictures were timed to the other (25 Dec 2026).
    */
   played(manifest) {
-    return evenly(manifest).map((clip) => {
-      const here = this.ours.manifest.clips.find(({ file }) => file === clip?.file);
-      return here ? { ...here, ...(clip.quiet ? { quiet: clip.quiet } : {}) } : clip;
-    });
+    const same = readerOf(manifest) === readerOf(this.ours.manifest);
+    return evenly(manifest).map((clip) => (same && this.ours.manifest.clips.find(({ text }) => text === clip?.text)) || clip);
   }
 
   /**
@@ -988,7 +1011,7 @@ export class Saved {
   async soundBefore(question, file) {
     const entry = await this.offering(question, UK);
     for (const one of entry ? await this.readings(entry) : []) {
-      const clip = one.clips.find((clip) => clip && [clip.file, clip.quiet].includes(file)), sound = clip && await this.soundOf(one, clip.file);
+      const clip = one.clips.find((clip) => clip && [clip.file, ...namesBefore(clip.text, one.manifest)].includes(file)), sound = clip && await this.soundOf(one, clip.file);
       if (sound) return sound;
     }
     return null;
@@ -1060,6 +1083,7 @@ export class Saved {
   async review() {
     await this.sweep();
     try {
+      await this.measure();
       const stale = await this.stale();
       if (stale.length) {
         const each = stale.slice(0, NAMED).map((one) => `"${one.question}" (${Saved.why(one)})`);
@@ -1103,6 +1127,29 @@ export class Saved {
    * said (`reach`) and the rules in reach.mjs agree (spotOf). Their reel stays their own: what is kept is
    * a copy. Does its work after returning (settled() waits for it), and never throws.
    */
+  /**
+   * What `ask` says of typed `question`, which has a reel kept or being written for it, however many press it: whoever is among the first TIMES_HEARD to press it in a day is asked about, and
+   * told what was said of theirs, as whoever types anything else is; whoever presses it after them is told the gravest of what was said. So one question in a link that thousands follow never
+   * uses up the day's looks, which are for words nobody has asked before. Where just one of them was heard to be anything but fine, that may be one misreading, which everybody would be told all
+   * day, or the one that heard it: then each is asked about as before. Where it could not say, that is none of them. With its question mark and without it are two, as only words with none are
+   * asked what they may hint at (mayHint in moment.mjs).
+   */
+  async heardOnce(question, ask) {
+    const key = `${tidy(question)}${/\?[\s?!.]*$/u.test(question) ? '?' : ''}`, at = this.now();
+    let heard = this.heard.get(key);
+    if (!heard || at - heard.at >= DAY) {
+      heard = { at, said: [] };
+      this.heard.delete(key);   // so that the oldest is the first of them
+      this.heard.set(key, heard);
+      if (this.heard.size > MOST_HEARD) this.heard.delete(this.heard.keys().next().value);
+    }
+    const enough = () => heard.said.length >= TIMES_HEARD;
+    if (enough() && heard.said.filter((kind) => !isFine(kind)).length !== 1) return gravest(heard.said);
+    const said = await ask().catch(() => null);
+    if (said && !enough()) heard.said.push(said);
+    return said;
+  }
+
   /** True if a reel written for typed `question` may be given to others who ask it while it is written (lead()): one that would be kept (later()). */
   joinable(question) { return this.typed && impersonal(question) && timeless(question); }
 

@@ -25,7 +25,9 @@ docker run -p 8787:8787 -e PIXELREEL_URL=https://reels.example -v pixelreel-data
   says how soon. Whoever wakes a service that sleeps is waiting, so what can wait (its spare voice,
   the picture bank, the look over the reels it has kept) begins once they have their page and all it
   asks for, or after ten seconds (`calmed` in [`service/calm.mjs`](../service/calm.mjs)): anything new
-  that is slow as it starts goes there too.
+  that is slow as it starts goes there too. The rules every question is read by are used once there as well
+  (`service/practise.mjs`), as their first use is half a second's work. The scripts and styles are squeezed
+  as the image is built (`scripts/squeeze.mjs`), each kept by its tag: one that is not there is squeezed as it is asked for.
   It is answered before anything else and sets nothing going: no count, no look at whether the owner
   is to be told something or Claude's words are to be read again. So where the service is paid for only
   while a request is open, asking for it is paid for as long as the answer takes and no longer.
@@ -521,6 +523,19 @@ each step changing nothing a visitor sees until the last:
      --member serviceAccount:pixelreel-run@pixelreel-515501.iam.gserviceaccount.com --role roles/datastore.user \
      --condition 'title=pixelreel-database-only,expression=resource.name=="projects/pixelreel-515501/databases/pixelreel"'
    ```
+
+   **Its spare copies** (Olly's yes, 26 Dec 2026): Google copies the whole of it once a day and keeps each copy 14 days, which
+   comes to a fraction of a cent a month at this size. Before that it kept one hour of its past and nothing else. The privacy page, its cartoon and
+   `/account/delete` say the 14 days, so they change with it:
+
+   ```sh
+   gcloud firestore backups schedules create --database pixelreel --recurrence daily --retention 14d --project pixelreel-515501
+   gcloud firestore backups list --project pixelreel-515501
+   ```
+
+   A copy is only ever brought back into a new database (`gcloud firestore databases restore`), never over this one. Whoever
+   deleted their account after the copy was made has it again in there: delete those again before the site is given it. The ones the
+   old database has as `closed` are they.
 
    Nothing there needs a rule that deletes by age: an account is deleted by closing it, a day's sums (`days/`) are a
    few numbers, and a sign-in (`signins/<id>`) holds no address, only hashes, the day's sending times, and when an email there last came back (`SignIns.became`).

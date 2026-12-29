@@ -20,7 +20,7 @@ import { dayFullSays, LIMITS } from './limits.mjs';
 import { voiceHold } from './money.mjs';
 import { EMERGENCY } from './emergency.mjs';
 import { OWN_CASE, promptList, promptMessages, QUESTION, WHAT_TO_PUT_IN } from './prompts.mjs';
-import { BusyError, byAccent, languageName, SINCE_THE_CARDS, whyNot } from './reels.mjs';
+import { BusyError, byAccent, languageName, SINCE_THE_CARDS, unchecked, whyNot } from './reels.mjs';
 import { STILL_SO } from './rules.mjs';
 import { TOPICS } from './daybook.mjs';
 import { LASTING, lastingOf } from './lasting.mjs';
@@ -149,6 +149,9 @@ const HAND_OVER = 'Many people who ask for a reel find reading hard work, so onc
  * already made with a stage play either way.
  */
 export const PICTURE_MODES = ['stage', 'cards'];
+
+/** What is said with a reel's problems once so many have been sent back that no more names are looked for first (LOOKS_PER_HOUR): somebody under a name we do not have is then a plain card, which "only a person wears anything" says nothing of. */
+const SURE_SAYS = 'Pixel Reel cannot look for new names just now, so "is" has to be a name from reel_format: "person" for anybody.';
 
 /** Pictures Claude is not told of: an image (no pictures from elsewhere, limits.mjs), a drawn answer (thousands of cells to a moment, for a program to give), and with cards, the stage and those that came after it. */
 const untold = (pictures) => (pictures === 'cards' ? ['image', ...SINCE_THE_CARDS] : ['image', 'drawn']);
@@ -620,10 +623,13 @@ function describe(status, baseUrl, { earlier = null, also = [] } = {}) {
   // they chose by name; "Peter is recording" named someone they never met, and a storyteller recording was a real person
   // reading their text to a fresh marker (16 Dec 2026)
   const voice = status.narrator ? `${languageName(status.narrator)}'s voice` : 'its voice';
-  const plays = `It can be played within seconds, in the chat where the player shows or at ${watch}, while the rest is recorded.`;
+  // no sooner than is so: in another language its first lines are half a minute's work, and with others before it nobody can say, where all were told "within seconds" (25 Dec 2026)
+  const where = `in the chat where the player shows or at ${watch}`;
+  const plays = `It can be played ${status.language && !(status.recorded > 0) ? 'in about half a minute' : 'within seconds'}, ${where}, while the rest is recorded.`;
+  const inTurn = `It plays by itself, ${where}, once its turn comes and its first lines are read.`;
   const said = {
     writing: `"${status.title}" is still being written. It plays by itself at ${watch}, as soon as it is written and its first lines are recorded.`,
-    queued: `"${status.title}" is made (${about}) and waiting its turn: another reel is being recorded first. ${plays}\n${HAND_OVER} There is no need to check on it.`,
+    queued: `"${status.title}" is made (${about}) and waiting its turn: another reel is being recorded first. ${inTurn}\n${HAND_OVER} There is no need to check on it.`,
     recording: `"${status.title}" is made (${about}) and ${voice} is being added now${status.lines ? ` (${status.recorded} of ${status.lines} lines done)` : ''}. ${plays}\n${HAND_OVER} There is no need to check on it.`,
     ready: `"${status.title}" is ready: ${scenesOf(status.scenes)}, ${clockTime(status.seconds * 1000)}${status.language ? `, in ${languageName(status.language)}` : ''}${status.narrator ? `, read by ${languageName(status.narrator)}` : ''}. Watch it at ${watch}\n${HAND_OVER}`,
     failed: `"${status.title}" could not be made. ${whyNot(status) ?? ''}`.trim()
@@ -642,7 +648,7 @@ function describe(status, baseUrl, { earlier = null, also = [] } = {}) {
 
 /**
  * An MCP server for `reels` (a Reels), giving links on `baseUrl` (such as https://pixelreel.example).
- * `limits` ({ reels, videos }, each a RateLimit) count what `client` (the caller's address) asks for. `reads(name)` is told of a lasting page about to be
+ * `limits` ({ reels, videos, looks }, each a RateLimit) count what `client` (the caller's address) asks for. `reads(name)` is told of a lasting page about to be
  * played in the chat, to have what nobody has read of it read.
  */
 export function createMcpServer({ reels, baseUrl, client = 'local', limits = null, money = null, till = false, reads = null, version = '0.1.0', log = (line) => console.error(line) }) {
@@ -721,7 +727,9 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
         if (refused) return failure(`No more reels for now. ${refused}`);
         // counted before anything is waited for, or thirty asked for at one moment all pass the check; and taken back where no reel is made
         const counted = limits?.reels.count(client), back = () => limits?.reels.undo(counted);
-        let held = null;
+        // and a look for its pictures, which is paid for whether or not a reel comes of it: past so many that none came of, a reel has to be right before they are looked for
+        const sure = Boolean(limits?.looks?.check(client)), look = sure ? undefined : limits?.looks?.count(client);
+        let held = null, wasted = false;
         try {
           // its voice and pictures are paid for, so what reading its words costs is held against the day's safety stop where there is one (money.mjs)
           held = money ? await money.hold(voiceHold(unwrapped(args).scenes)) : null;
@@ -739,7 +747,7 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
           const word = (value) => (typeof value === 'string' ? value : null);
           const from = word(improves) && reelId(improves), who = word(narrator)?.trim().toLowerCase();
           const made = await reels.create(await withExamples(reel.format === undefined ? { format: REEL_FORMAT, ...reel } : reel, reels.bank),
-            { improves: from, language: typeof language === 'string' ? languageNamed(language) : null, narrator: who, wishes, topic: word(topic), owned: true });
+            { improves: from, language: typeof language === 'string' ? languageNamed(language) : null, narrator: who, wishes, topic: word(topic), owned: true, sure });
           if (held) money.bind(held.ticket, made.id);
           // whatever was asked and is not so, said as it is made: nobody looks for what they were never told is missing
           const earlier = await earlierOf(made), also = [
@@ -752,9 +760,12 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
         } catch (err) {
           back();   // only a reel that is made counts: one sent back to be fixed does not
           if (held) money.end(held.ticket);
-          if (err instanceof ReelError) return failure(`This reel has problems. Fix them all, then call make_reel again:\n- ${err.problems.join('\n- ')}`);
+          wasted = err?.looked === true;
+          if (err instanceof ReelError) return failure(`This reel has problems. Fix them all, then call make_reel again:\n- ${err.problems.join('\n- ')}${sure ? `\n${SURE_SAYS}` : ''}`);
           if (err instanceof BusyError) return failure(err.message);
           throw err;
+        } finally {
+          if (look && !wasted) limits.looks.undo(look);
         }
       }
       case 'get_reel': {
@@ -770,11 +781,12 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
         if (!status) return failure(`There is no reel with the id "${id}". It may have been deleted.`);
         const result = describe(status, baseUrl), raw = status.scenes ? await reels.written(id) : null;
         if (!raw) return result;
+        // but not the last line the service puts on one of the website's ("Checked on 24 December 2026. From: GOV.UK."), which nothing sent back here has been
         // its scenes too, so a reel from another chat can be changed: Claude has only its link to go on there
         // with the language they are in and who reads them, which are not part of the reel and which its scenes alone do not say: sent
         // again without, a French reel was read by an English voice (24 Dec 2026). Not the usual narrator, who reads unless one is named
         const asked = status.stoodFor ?? status.narrator, reader = narrators.length && !status.language ? asked ?? 'peter' : asked;
-        const reel = { ...asWritten(raw), ...(status.language ? { language: status.language } : {}), ...(reader && reader !== usual && [...narrators, 'peter'].includes(reader) ? { narrator: reader } : {}) };
+        const reel = { ...asWritten(unchecked(raw, status.checked, status.language ?? 'english')), ...(status.language ? { language: status.language } : {}), ...(reader && reader !== usual && [...narrators, 'peter'].includes(reader) ? { narrator: reader } : {}) };
         const words = `${result.content[0].text}\nTo change it, send these scenes to make_reel with your changes and "improves": "${id}"${unpictured(reel)}:\n${JSON.stringify(reel)}`;
         return told(words, { ...result.structuredContent, reel });
       }

@@ -29,9 +29,12 @@ const STOP = new Set(`a an the and or but nor so yet if then than as of to in on
   get gets got getting make makes made making happen happens happened cause causes caused explain tell show describe please
   mean means meaning like kind sort way ways thing things something anything lot lots well good use used`.split(/\s+/));
 
+/** "bee's" without its "'s". */
+const unowned = (word) => (word.endsWith('s') ? word.replace(/['’]s$/u, '') : word);
+
 /** A word as it is compared: "bees" is "bee", "flies" is "fly", "landing" is "land", "boiled" is "boil". */
 export function stem(word) {
-  let w = word.replace(/['’]s$/u, '').replace(/['’]/gu, '');
+  let w = unowned(word).replace(/['’]/gu, '');
   if (w.length > 4 && w.endsWith('ies')) return `${w.slice(0, -3)}y`;
   if (w.length > 5 && w.endsWith('ing')) w = w.slice(0, -3);
   else if (w.length > 4 && w.endsWith('ed')) w = w.slice(0, -2);
@@ -43,7 +46,7 @@ export function stem(word) {
 /** The words a question is about, stemmed, each once and in order: "How do bees make honey?" is bee, honey. */
 export function wordsOf(question) {
   const words = String(question ?? '').normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}'’]+/gu) ?? [];
-  const kept = words.filter((word) => /^\d$/u.test(word) || (word.length > 1 && !STOP.has(word.replace(/['’]s$/u, ''))));
+  const kept = words.filter((word) => /^\d$/u.test(word) || (word.length > 1 && !STOP.has(unowned(word))));
   return [...new Set(kept.map(stem).filter((word) => word && !STOP.has(word)))];
 }
 

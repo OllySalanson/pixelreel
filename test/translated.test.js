@@ -182,7 +182,7 @@ describe('a page the browser has translated', () => {
 
   it('shows Play, Pause and Again by their places in the key', () => {
     const [, key] = /class="reel-play"[^>]*>(.*?)<\/button>/.exec(playerHtml('gas-meter'));
-    assert.deepEqual([...key.matchAll(/<span[^>]*>([^<]+)<\/span>/g)].map(([, says]) => says), ['Play', 'Pause', 'Again']);
+    assert.deepEqual([...key.matchAll(/<\/svg>([^<]+)<\/span>/g)].map(([, says]) => says), ['Play', 'Pause', 'Again']);
     const player = readFileSync(new URL('../site/js/player.js', import.meta.url), 'utf8');
     assert.match(player, /const word = state\.playing \? 1 : state\.ended \? 2 : 0;\n\s+\[\.\.\.this\.playKey\.children\]\.forEach\(\(span, i\) => span\.classList\.toggle\('on', i === word\)\);/);
   });

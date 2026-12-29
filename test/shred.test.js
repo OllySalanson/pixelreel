@@ -20,7 +20,7 @@ describe('the privacy page', () => {
     assert.match(all, /data-read-page/);
     assert.equal(all.match(/<h1/g).length, 1);
     assert.doesNotMatch(all, /\{\{/);
-    assert.match(words(markdownHtml(privacyDoor(door).nobody)), /the address and the list go at once\.[\s\S]* When you delete your account a little stays, under a code made from your address, so we know it if you come back: how many reels you made that day or month, how often you signed out, and when we last sent you a sign-in email\./, 'as the shelf says of an account, and /account/delete of the numbers');
+    assert.match(words(markdownHtml(privacyDoor(door).nobody)), /the address and the list go at once\. A spare copy of every account is made each day, in case something goes wrong, and goes after 14 days\. What you change or delete can be in one until then\.[\s\S]* When you delete your account a little stays, under a code made from your address, so we know it if you come back: how many reels you made that day or month, how often you signed out, and when we last sent you a sign-in email\./, 'as the shelf says of an account, and /account/delete of the numbers');
     // put in the middle of the list, it made what somebody paid read as staying, which goes; and with no accounts the page spoke of "your account if you have one" (25 Dec 2026)
     const paying = words(markdownHtml(privacyDoor({ ...door, till: { least: null } }).nobody));
     assert.ok(paying.indexOf('If you pay') < paying.indexOf('a little stays') && /If you paid, Stripe keeps its own record of it\./.test(paying), paying);
@@ -34,16 +34,16 @@ describe('the privacy page', () => {
   });
 
   it('says beside the shredder who reads a letter first, and how long they keep it', () => {
-    assert.match(words(page()), /An AI reads it, and makes your cartoon\. Anthropic runs that AI\. Its copy goes within 30 days, unless its safety checks flag it or the law says to keep it\./);
+    assert.match(words(page()), /Anthropic runs the AI that reads it\. Its copy goes within 30 days ?, unless its safety checks flag it or the law says to keep it\./);
     assert.doesNotMatch(words(page()), /Anthropic or Google runs/);
-    assert.match(words(page({ other: EMBER })), /Anthropic or Google runs that AI\. Its copy goes within 30 days, unless its safety checks flag it or the law says to keep it\./);
+    assert.match(words(page({ other: EMBER })), /Anthropic or Google runs the AI that reads it\. Its copy goes within 30 days ?, unless its safety checks flag it or the law says to keep it\./);
     assert.match(page(), /within 30 days<\/a>, unless it breaks Anthropic(?:'|&#39;)s rules or the law says to keep it\./, 'with where they say so, and that it is not every letter');
   });
 
   it('says of a photo what it says of a photo: the start of a letter that is pasted is kept', () => {
     for (const file of ['js/shred.js', 'pages/privacy.html']) {
       const said = readFileSync(new URL(`../site/${file}`, import.meta.url), 'utf8');
-      assert.ok(said.includes('Photo or PDF: never kept') && !said.includes('Your letter: never kept'), file);
+      assert.ok(said.includes('We keep no photo or PDF') && !/never kept/.test(said), `${file}: and only of us, as the AI's own copy is kept up to 30 days`);
     }
   });
 
@@ -69,8 +69,8 @@ describe('the privacy page', () => {
     assert.match(code, /words: 'First 100 words: kept'/);
     // nor do the big words, or the sign as the page opens, say it of a letter: whoever has five seconds and is about to paste one believed them
     assert.match(page(), /<h1 id="shred-title">Your photo goes in the shredder\.<\/h1>/);
-    assert.match(page(), /data-shred-says role="status">Photo or PDF: never kept</);
-    assert.match(code, /photo: 'Photo or PDF: never kept'/);
+    assert.match(page(), /data-shred-says role="status">We keep no photo or PDF</);
+    assert.match(code, /photo: 'We keep no photo or PDF'/);
   });
 
   it('puts an email address on the shelf only where there are accounts', () => {
@@ -91,6 +91,15 @@ describe('the privacy page', () => {
       assert.match(said, /It also keeps your words/, name);
       assert.doesNotMatch(said, /nothing (?:that says|about) who you are/i, name);
     }
+  });
+
+  it('says wherever it says an account goes at once that our spare copies of it go within 14 days', () => {
+    // the database of accounts is copied once a day and each copy kept 14 days (docs/deploy.md, "Its spare copies"), so "at once" alone was no longer the whole of it
+    assert.match(words(page({ door })), /Close it, and they go at once\. Our spare copies go within 14 days\./, 'the shelf');
+    assert.match(words(sitePage('delete', AT, { door, values: { here: 'on' } })), /Our spare copies of your account go within 14 days\./, 'the page it is deleted on');
+    const { scenes } = JSON.parse(readFileSync(new URL('../reels/site-privacy-door/reel.json', import.meta.url), 'utf8'));
+    assert.match(scenes.map(({ say }) => say).join(' '), /The address goes at once, and our spare copies within fourteen days\./, 'the cartoon');
+    assert.doesNotMatch(words(page()), /spare copy of every account/, 'and no word of it where there are no accounts');
   });
 
   it('feeds the shredder in play only: nothing it does is sent or kept', () => {

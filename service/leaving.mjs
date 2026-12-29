@@ -47,8 +47,8 @@ export function leaving({ reels, server, keepAwake, handover = null, tally, log 
     untaken.clear();
     for (const id of ids) keepAwake.during('a reel taken back', reels.takeBack(id).catch((err) => log(`${id} could not be taken back: ${err.stack ?? err}`)));
   };
-  const written = async (ms) => {
-    const cut = await server.finish(ms, handing);
+  const written = async (ms, answers) => {
+    const cut = await server.finish(ms, handing, answers);
     if (cut) log(`stopping: ${cut} reel${cut === 1 ? '' : 's'} still being written failed, and ${cut === 1 ? 'its visitor was' : 'their visitors were'} told to make it again`);
   };
   const replaced = async () => {
@@ -60,7 +60,7 @@ export function leaving({ reels, server, keepAwake, handover = null, tally, log 
     // it has its processor while one of its own requests is open still, and may finish what it is reading aloud; without one it leaves that at once
     if (!keepAwake.open.size) await reels.letGo();
     else if (first) keepAwake.during('what it has in hand as it is replaced', Promise.race([jobs, wait(most)]).then(() => { if (known) return reels.letGo(); }));
-    await written(first && keepAwake.open.size ? writing : 0);
+    await written(first && keepAwake.open.size ? writing : 0, 0);   // it stays, and answers whoever has just asked: their answer waits for this (KeepAwake.answer), so this never waits for them
     await Promise.all([reels.passed(), tally.flush()]);
   };
   const restored = () => {
@@ -80,7 +80,7 @@ export function leaving({ reels, server, keepAwake, handover = null, tally, log 
     // no job is started, and the reels being written are waited for a moment, then handed to the copy that takes over, which writes them
     // from the start. Only where none takes one is whoever waits on it told to make it again (server.finish), not left watching "Writing it"
     const jobs = known ? reels.letGo() : reels.stop();
-    await written(known ? 0 : writing);
+    await written(known ? 0 : writing, writing);
     await jobs;
     await reels.passed();
     await tally.stop();
