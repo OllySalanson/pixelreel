@@ -102,9 +102,9 @@
           {"id": "you", "is": "man", "spot": "right", "label": "You", "skin": "light", "hair": "brown", "wears": "sports-kit"}
         ],
         "moves": [
-          {"do": "say", "who": "mate", "text": "When it's passed", "cue": "one moment", "at": 0.8},
-          {"do": "glow", "on": "mate", "cue": "The moment", "at": 2},
-          {"do": "send", "what": "football", "from": "mate", "to": "you", "cue": "passes the ball", "at": 3}
+          {"do": "say", "who": "mate", "text": "When it's passed", "cue": "one moment", "at": 1},
+          {"do": "glow", "on": "mate", "cue": "The moment", "at": 2.4},
+          {"do": "send", "what": "football", "from": "mate", "to": "you", "cue": "passes the ball", "at": 3.7}
         ]
       }
     },
@@ -264,10 +264,10 @@
           {"id": "late", "is": "man", "spot": "right", "label": "When it lands", "skin": "light", "hair": "brown", "wears": "sports-kit"}
         ],
         "moves": [
-          {"do": "mark", "on": "you", "with": "tick", "cue": "when the ball is played", "at": 1.8},
-          {"do": "arrive", "who": "late", "cue": "Not where you are", "at": 3.2},
-          {"do": "mark", "on": "late", "with": "cross", "cue": "when you get it", "at": 3.9},
-          {"do": "cheer", "who": "you", "cue": "explain it", "at": 5.6}
+          {"do": "mark", "on": "you", "with": "tick", "cue": "when the ball is played", "at": 2.6},
+          {"do": "arrive", "who": "late", "cue": "Not where you are", "at": 4.6},
+          {"do": "mark", "on": "late", "with": "cross", "cue": "when you get it", "at": 5.6},
+          {"do": "cheer", "who": "you", "cue": "explain it", "at": 8.1}
         ]
       }
     }

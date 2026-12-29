@@ -347,7 +347,7 @@ log(`awake: ${((performance.now() - answering) / 1000).toFixed(1)} seconds after
 // with `npm run ready -- make` (scripts/ready.mjs), and a kept one is handed out wherever there is one. At each start, where
 // they are kept (PIXELREEL_READY=1, which the image has), the log says which were made by the reel maker as it was, and
 // saved reels that are faulty are taken away, and no others (Saved.review, older.mjs).
-if (writer && process.env.PIXELREEL_READY === '1') during('what is kept being looked at', calm.then(() => server.review())).catch((err) => log(`what is kept could not be looked at: ${err.stack ?? err}`));
+if (writer && process.env.PIXELREEL_READY === '1') during('what is kept being looked at', calm.then(() => server.review()).then(() => server.calmed())).catch((err) => log(`what is kept could not be looked at: ${err.stack ?? err}`));
 
 // A deploy wakes this copy before the one it replaces is told to stop, and that one goes on writing and recording until it
 // has (ten seconds on Cloud Run): what it leaves, a reel written as it stopped but not recorded, or one cut short, is picked

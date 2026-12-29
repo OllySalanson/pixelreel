@@ -4,61 +4,81 @@
   "clips": [
     {
       "text": "There's an app on your phone that you never open. Put Pixel Reel there instead. When a letter lands, take its photo, and a short cartoon tells you what it says.",
-      "file": "0c2d127684d21e9b.mp3",
-      "seconds": 10.24,
+      "file": "7b2976ef77ebe7a6.mp3",
+      "seconds": 11.09,
       "said": [
-        0.3,
-        0.6,
-        0.7,
-        0.84,
-        0.94,
-        1.12,
-        1.34,
-        1.52,
-        1.66,
-        1.88,
-        2.99,
-        3.18,
-        3.47,
-        3.72,
-        4.01,
-        5.52,
-        5.72,
-        5.79,
-        6.07,
-        6.8,
-        7.05,
-        7.25,
-        8.05,
-        8.22,
-        8.3,
-        8.57,
-        8.93,
-        9.2,
-        9.37,
-        9.59,
-        9.72
+        0.32,
+        0.65,
+        0.76,
+        0.91,
+        1.02,
+        1.21,
+        1.45,
+        1.65,
+        1.8,
+        2.04,
+        3.24,
+        3.44,
+        3.76,
+        4.03,
+        4.34,
+        5.98,
+        6.19,
+        6.27,
+        6.57,
+        7.36,
+        7.63,
+        7.85,
+        8.72,
+        8.9,
+        8.99,
+        9.28,
+        9.67,
+        9.96,
+        10.15,
+        10.39,
+        10.53
       ]
     },
     {
       "text": "There's no app shop to visit. On an Android phone, you press one button and say yes. On an iPhone it's a few small presses, and this page shows you each one.",
-      "file": "a55565aba3c9e984.mp3",
-      "seconds": 9.2
+      "file": "c60bdf644c286705.mp3",
+      "seconds": 11.43
     },
     {
       "text": "After that, one press and it opens. And it never sends you a notification. Not a single one.",
-      "file": "4258e77afdf3c1e3.mp3",
-      "seconds": 6.56
+      "file": "1672dfcf26f2a208.mp3",
+      "seconds": 7.04
     },
     {
       "text": "It works with no internet, too. Press Save to Your reels under a reel, and it stays on your phone. So it still plays on the train.",
-      "file": "7c53597b9d78e37e.mp3",
-      "seconds": 7.44
+      "file": "2a736183cb0da95a.mp3",
+      "seconds": 9.64
     },
     {
       "text": "And if you change your mind, take it off again, like any other app. I shan't be offended.",
-      "file": "6fbe009159c742ef.mp3",
-      "seconds": 4.56
+      "file": "a3b7ffacd8b20f16.mp3",
+      "seconds": 6.64,
+      "said": [
+        0.41,
+        0.6,
+        0.74,
+        0.92,
+        1.26,
+        1.5,
+        1.99,
+        2.24,
+        2.39,
+        2.57,
+        3.07,
+        3.31,
+        3.5,
+        3.8,
+        5.32,
+        5.42,
+        5.8,
+        5.96
+      ]
     }
   ]
 }

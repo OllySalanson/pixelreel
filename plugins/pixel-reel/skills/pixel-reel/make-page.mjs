@@ -12364,7 +12364,7 @@ const sameWord = (a, b) => plain(a) === plain(b) || manyOf(a, b) || manyOf(b, a)
 const namesIn = (name) => (String(name ?? '').toLowerCase().match(/[\p{L}\p{N}'’]+/gu) ?? []).filter((w) => w.length > 2 && !SMALL_WORDS.has(w));
 
 /** How long a steady narrator takes over a letter, in seconds, for a line none of whose moves tells how fast it is read. */
-const LETTER = 0.053;
+const LETTER = 0.062;
 /** The share of a line a move's cue must come after to tell how fast the line is read. */
 const TELLS = 0.15;
 
