@@ -232,3 +232,15 @@
 {"name":"wet-hand","says":"a hand dripping with water","words":["wet hands","dripping hand","soaking hand"]}
 {"name":"wrinkly-fingers","says":"fingertips gone wrinkly from a long soak in the bath","words":["wrinkled fingers","pruney fingers","wrinkly fingertips","prune fingers","wrinkled fingertips","pruney hands","pruney hand"]}
 {"name":"human-body","says":"a whole human body as a plain pale-cream outline, no face, as in a diagram","words":["body outline","human figure outline","outline of a body"]}
+{"name":"wrist-bent-over","says":"a wrist curled right over, with the nerve pinched at the bend","words":["bent wrist","curled wrist","pinched wrist nerve"]}
+{"name":"inflamed-shoulder-joint","says":"a shoulder's ball and socket wrapped in tight, red tissue","words":["frozen shoulder joint","stiff shoulder joint"]}
+{"name":"acid-rising-from-stomach","says":"a stomach cut open, with green-yellow acid pushing up into the red food pipe","words":["acid reflux","heartburn","stomach acid rising"]}
+{"name":"stomach-full-of-food","says":"a stomach cut open, packed to the top with lumps of food","words":["full stomach","food in the stomach"]}
+{"name":"worn-knee-joint","says":"a knee's bones worn thin, touching at a red patch","words":["worn knee","arthritic knee","knee arthritis"]}
+{"name":"bulging-spinal-disc","says":"a squashed disc between two back bones, on a nerve","words":["bulging disc","trapped nerve in the back"]}
+{"name":"swollen-blocked-nose","says":"a nose cut open, its passage nearly shut by red swelling","words":["blocked nose","stuffy nose","stuffed up nose"]}
+{"name":"swollen-red-tonsils","says":"an open mouth with two swollen red tonsils at the back","words":["swollen tonsils","tonsillitis","sore throat inside"]}
+{"name":"wax-blocked-ear-canal","says":"an ear cut open, its tunnel plugged with brown wax","words":["blocked ear","ear wax plug","ear blocked with wax"]}
+{"name":"swollen-narrow-airway","says":"a breathing tube cut across, its puffy red wall leaving only a tiny hole","words":["narrow airway","swollen airway","asthma airway"]}
+{"name":"tooth-with-abscess","says":"a tooth cut in half, with a pocket of pus at its root","words":["tooth abscess","infected tooth","rotten tooth inside"]}
+{"name":"bloodshot-red-eye","says":"one open eye between its lids, the white covered in branching red veins","words":["bloodshot eye","sore red eye","red eye"]}
