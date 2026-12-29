@@ -149,6 +149,7 @@ wrong:
    passed on that commit (it waits up to 20 minutes for CI still running, and up to 15 while
    GitHub turns us away for asking too often). An unmerged or red
    commit is never deployed.
+   Where GitHub started no run for the merge (29 Dec 2026), `gh workflow run ci.yml --ref main` starts it.
 2. It waits for any other build of the service to finish. Two deploys can still be on their way at once, one building as
    the other goes live, so it asks live once more just before step 4, and stops where live has a commit that main did not
    have when this one began: else the older of the two could land on top of the newer.
