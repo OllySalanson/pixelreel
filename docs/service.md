@@ -4095,6 +4095,17 @@ meats. Without it 13 of the 56 looked something up, which is dear, and with it 2
 writer look every rule up instead cost about 0.65p a look-up by that writer's route and 5.9p by Claude's, which is where questions about health, money and law go, so nearly 1p a
 reel on hard questions about those; and it left the scams wrong, as the writer had no doubt to look up.
 
+**The figures the UK sets.** A limit, a rate or a fare changes every year, and a rule written for each once it is seen wrong never keeps up. So the 25 that people ask about most stand on one sheet
+(`FIGURES` in `service/uk-figures.mjs`: ISAs, the minimum wage, the State Pension, tax, Universal Credit, mileage, bus fares, the energy cap and the like), each from the page of whoever sets it, with
+next year's beside this year's where it is known, and the last day all of it is true (`until`). They are told exactly as the rules above are, only where the question or the reel touches one, so
+a reel about anything else is told nothing more; and a question they answer needs no look-up. The writer is told them only of a question known to be asked in the UK. **The day after a line's last day it is told
+to nobody**, by the clock, so such a question is looked up again and stays right with nobody doing anything. `npm run figures` says which have run out or do in the next 14 days, and on which page to read the
+new figure: write it in, with its new last day, and run `npm run rules`. No test goes by today's date, so none of it can stop a release.
+
+Measured on 29 December 2026 on the first thing the writer answers, Claude writing. Of 12 questions where a figure is a side matter, twice each, 9 of 24 asked for a look-up without the sheet and none with it; of six
+that ask for the figure itself, 20 of 22 and none of 24. Each figure from the sheet was right in all 48. Ten questions near a line that ask what it does not give (the best cash ISA rate, the wait for a
+driving test) asked 20 times of 20 both ways. By its price a line or two adds about 0.06p to a reel that touches one, both looks at its facts with it.
+
 - **What goes in.** Only a rule that a reel, or the check, was seen to get wrong, in few words, from the page of whoever makes it; with its dates in it ("on or after 1
   January 2027"), so that it is still right the day after it changes.
 - **Keeping it true.** `npm run rules` opens the page of every rule in both lists, and says which has gone or no longer has the words its rule was read from. It costs

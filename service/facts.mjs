@@ -521,7 +521,7 @@ export function createFactCheck({ client = claudeClient({ timeout: 45_000, maxRe
       const source = sourceParts(given), typed = source ? given.typed ?? '' : '';
       const opening = source
         ? [{ type: 'text', text: `The source${source.cut ? ', cut short' : ''}, as its writer was given it, with what the visitor asked for and the day it was made, is everything before "The reel to check".\n\n` }, ...source.parts, { type: 'text', text: '\n\nThe reel to check:' }]
-        : [{ type: 'text', text: [`The question it answers: ${asked || raw.title}`, rulesJudged(`${asked} ${wordsOf(raw)}`, place)].filter(Boolean).join('\n\n') }];
+        : [{ type: 'text', text: [`The question it answers: ${asked || raw.title}`, rulesJudged(`${asked} ${wordsOf(raw)}`, place, now())].filter(Boolean).join('\n\n') }];
       const ask = async (by, hard, system, reel, more = '') => {
         const response = await askWhole(client, {
           model: by, max_tokens: 8000, output_config: { effort: hard }, system: keptToHand(system, AN_HOUR),

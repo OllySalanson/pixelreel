@@ -850,7 +850,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
     const mayOwn = pictures !== 'cards' && !before && !looked && mayBeOwn(source) ? OWN_WORDS : null;
     // and what is so now of a rule reels were seen to tell wrong (rules.mjs), for a question that touches one: never with a page, a paper or
     // what was looked up, as a reel of those says only what is there
-    const known = looked || !searchable(source) || paperIn(source) ? '' : rulesLine(wordsGiven(source), source.where?.place);
+    const known = looked || !searchable(source) || paperIn(source) ? '' : rulesLine(wordsGiven(source), source.where?.place, now());
     // and what a date with no year means, for a question or a page that has one: a paper's rule says it (ITS_DAYS)
     const noYear = !paperIn(source) && datesIn(wordsGiven(source, { pages: given })).length ? NO_YEAR : '';
     const more = [first && reader ? readBy(reader) : null, looked ? `${first ? `${searchRules('found')}\n` : ''}${foundNotes(looked)}` : nowElsewhere ? [NOW_FIRST, asksFor && SEARCH_FOR].filter(Boolean).join('\n\n') : asksFor ? SEARCH_FOR : rule, first && rule ? CAREFUL_SAID : null, mayOwn, spelled, looked ? null : reach, known, noYear, hintLine(fit)].filter(Boolean).join('\n\n');
