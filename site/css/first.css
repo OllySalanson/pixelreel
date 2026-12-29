@@ -77,11 +77,14 @@ html:not([data-scripts]) :is(.ff-press, .ff-hold, .ff-key) { display: none; }
       & .mynotes-get { display: none; }
       & > .ff { margin-top: 0.9rem; }
       & .ff-perch { right: 0.5rem; }
-      & .ff-hello { right: 0; top: calc(100% + var(--u) + 0.6rem); }   /* under him, on the film's sky: beside him are the words */
+      & .ff-note { z-index: 2; }   /* he looks over the end of it: he stood on its last word */
+      & .ff-hello { right: 0; top: calc(100% + var(--u) + 1.1rem); }   /* under him, on the film's sky: beside him are the words */
       & .ff-hello::after { left: auto; right: 1.4rem; bottom: 100%; clip-path: polygon(33.4% 0, 66.7% 0, 66.7% 33.4%, 100% 33.4%, 100% 100%, 0 100%, 0 33.4%, 33.4% 33.4%); }
     }
   }
 }
+/* the shortest phones, whose key ended two pixels under the screen */
+@media (max-height: 37.99rem) { .ff { --rest: 27.4rem; } }
 /* bigger or wider letters make the box taller, so the film gives way to it */
 :root:is([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"]) .ff { --rest: 31rem; --least: 5rem; }
 /* OpenDyslexic's letters are so wide that a phone with its browser's bars on has room for the box alone: the key ended up to 239 pixels under the screen */
