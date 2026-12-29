@@ -7,14 +7,16 @@ import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
+import { bankOnceAsked, fill } from '../service/bank.mjs';
 import { TOPICS } from '../service/daybook.mjs';
-import { EXAMPLE_REEL, EXAMPLE_STAGE_REEL, formatGuide, toolList } from '../service/mcp.mjs';
+import { EXAMPLE_ANSWER, EXAMPLE_REEL, EXAMPLE_SCENES, EXAMPLE_SEEN, EXAMPLE_STAGE_REEL, formatGuide, toolList } from '../service/mcp.mjs';
 import { Reels } from '../service/reels.mjs';
 import { createService } from '../service/server.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { instructions } from '../service/writer.mjs';
 import { reelFromData } from '../src/format.js';
 import { THINGS } from '../src/library.js';
+import { GAS_BILL } from './gas-bill.js';
 import { told } from './told.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-switch-'));
@@ -50,7 +52,8 @@ describe('the pictures switch', () => {
   it('with the stage, tells Claude to show what is happening, and offers the library', () => {
     const guide = formatGuide([], [], { pictures: 'stage' }), website = instructions(null, null, { pictures: 'stage' });
     for (const text of [guide, website]) {
-      assert.match(text, /what is happening here\?/);
+      assert.match(text, /in every scene something happens that somebody with the sound off would see and understand/);
+      assert.match(text, /what is different at the end of this scene from how it began/);
       assert.match(text, /A stage is \{ "type": "stage"/);
       for (const name of Object.keys(THINGS)) assert.ok(text.includes(name), `offers ${name}`);
       assert.ok(text.includes(JSON.stringify(EXAMPLE_STAGE_REEL.scenes[1].picture.things[0])), 'shows the stage example');
@@ -77,14 +80,22 @@ describe('the pictures switch', () => {
     assert.deepEqual([thing.rows, thing.colours], [undefined, undefined]);
     assert.equal(stage.properties.moves.items.properties.what.type, 'string');
     assert.deepEqual(make.properties.topic.enum, TOPICS);
-    assert.deepEqual(reelFromData(EXAMPLE_STAGE_REEL).scenes.length, EXAMPLE_STAGE_REEL.scenes.length, 'the example is a reel');
+    // every picture Claude is shown is one that plays, with what the bank hands it, and lacks nothing
+    const shown = [EXAMPLE_STAGE_REEL, { format: 'pixelreel/1', title: 'Scenes', scenes: [...EXAMPLE_SCENES, ...EXAMPLE_SEEN.map(([line, picture]) => [EXAMPLE_ANSWER[line - 1], picture])].map(([say, picture]) => ({ title: 'One', caption: 'One', say, picture })) }];
+    for (const one of shown) {
+      const { raw, missing, unplaced } = fill(one, bankOnceAsked());
+      assert.deepEqual([missing, unplaced], [[], []], one.title);
+      assert.equal(reelFromData(raw).scenes.length, one.scenes.length, 'an example is a reel');
+      for (const { say, picture } of one.scenes) for (const { cue } of picture.moves ?? []) assert.ok(say.includes(cue), `Peter says "${cue}"`);
+    }
+    assert.notEqual(EXAMPLE_STAGE_REEL.scenes[0].picture.type, 'title', 'and it opens on something happening, as the guide asks');
     assert.ok(reelFromData(EXAMPLE_REEL));
   });
 
   it('with the stage, makes a stage reel, keeps its wishes apart from it, and times its moves to the voice', async () => {
     const { reels, store, client, stop } = await serviceWith('stage');
     after(stop);
-    const { format, ...reel } = EXAMPLE_STAGE_REEL;
+    const { format, ...reel } = GAS_BILL;
     const made = await client.callTool({ name: 'make_reel', arguments: { ...reel, wishes: ['Gas Meter', 'smart meter', '<script>'], topic: 'bills' } });
     assert.ok(!made.isError, words(made));
     const id = made.structuredContent.id;
@@ -113,7 +124,7 @@ describe('the pictures switch', () => {
   it('with the cards, turns a stage away as it did before the stage, and takes no wishes, while old stage reels still play', async () => {
     const { reels, client, stop } = await serviceWith('cards');
     after(stop);
-    const { format, ...reel } = EXAMPLE_STAGE_REEL;
+    const { format, ...reel } = GAS_BILL;
     const refused = await client.callTool({ name: 'make_reel', arguments: reel });
     assert.equal(refused.isError, true);
     assert.match(words(refused), /scene 2: picture\.type must be one of: title, list, terminal, code, chat, big, image, icons, flow, compare, table, sprite\n/);

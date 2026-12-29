@@ -4,79 +4,79 @@
   "clips": [
     {
       "text": "Can a butterfly flap its wings, and start a tornado on the far side of the world? Not by itself. It hasn't got the puff. But that's not the end of it.",
-      "file": "2010f8c98ceee732.mp3",
-      "seconds": 8.64
+      "file": "63d62771aed0f1e7.mp3",
+      "seconds": 11.43
     },
     {
       "text": "Put a ball on the very top of a roof. One tiny breath, and it rolls down this side. A breath the other way, and it's down that side. The breath only picked. The roof did the rest.",
-      "file": "e5f82883c6e1e4b3.mp3",
-      "seconds": 11.52
+      "file": "b5e7aaa0478cd7dc.mp3",
+      "seconds": 13.57
     },
     {
       "text": "Weather does it too. Two puffs of warm air float up. This one's a touch too cool, and it fizzles out. That one's a touch warmer, so it keeps on going, and can grow into a thunderstorm.",
-      "file": "6c1412b5b32b22d3.mp3",
-      "seconds": 11.44
+      "file": "b27ceeb84e3f2909.mp3",
+      "seconds": 13.21
     },
     {
       "text": "And a storm can change the weather next door, and that can change the weather next door to that. It's like dropping two balls down a board of pegs, a hair apart. Bounce, bounce, bounce. By the bottom, they can be nowhere near each other.",
-      "file": "239df01521fb6688.mp3",
-      "seconds": 12.8
+      "file": "62c779227b5d58fd.mp3",
+      "seconds": 16.35
     },
     {
       "text": "Edward Lorenz saw it in 1961, on a computer. He ran the same pretend weather twice. Only the second time, the numbers were rounded off, by a hair. At first, you couldn't tell them apart. Then, completely different weather.",
-      "file": "a506c8e2e757f0aa.mp3",
-      "seconds": 14.08,
+      "file": "cdba3f5d3cca48dd.mp3",
+      "seconds": 16.81,
       "said": [
-        0.26,
-        0.61,
-        0.96,
+        0.31,
+        0.73,
         1.15,
-        1.29,
-        1.43,
-        2.61,
-        2.75,
-        2.83,
-        4.26,
-        4.38,
-        4.54,
-        4.7,
-        4.91,
-        5.25,
-        5.59,
-        6.6,
-        6.8,
-        6.97,
-        7.26,
-        7.62,
-        7.78,
+        1.37,
+        1.54,
+        1.71,
+        3.12,
+        3.28,
+        3.38,
+        5.09,
+        5.23,
+        5.42,
+        5.61,
+        5.86,
+        6.27,
+        6.67,
+        7.88,
         8.12,
         8.32,
-        8.66,
-        8.98,
-        9.09,
-        9.17,
-        9.83,
+        8.67,
+        9.1,
+        9.29,
+        9.7,
         9.93,
-        10.3,
-        10.44,
-        10.79,
-        10.97,
-        11.16,
-        12.35,
-        12.69,
-        13.13,
-        13.53
+        10.34,
+        10.72,
+        10.85,
+        10.95,
+        11.74,
+        11.86,
+        12.3,
+        12.47,
+        12.88,
+        13.1,
+        13.33,
+        14.75,
+        15.15,
+        15.68,
+        16.16
       ]
     },
     {
       "text": "That's why tomorrow's forecast is good, and for a day next month, it's a guess. Nobody can measure every little breath of air. And what we miss can grow with time.",
-      "file": "60a2e9afbe49a440.mp3",
-      "seconds": 8.96
+      "file": "37b99667b91027df.mp3",
+      "seconds": 11.28
     },
     {
       "text": "So could one flap, weeks later, mean a storm here instead of there? Scientists still argue about that. But it'd only be the breath. The weather does the rest. And it could just as easily stop a storm as start one.",
-      "file": "ae9682c4f8ae982e.mp3",
-      "seconds": 12.48
+      "file": "81caed224b787010.mp3",
+      "seconds": 14.87
     }
   ]
 }

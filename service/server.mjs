@@ -1508,6 +1508,7 @@ const DEPLOYED = (() => {
  * (how many proxies are in front, or true for one) takes the caller's address from the
  * X-Forwarded-For they set;
  * `listed` lets search engines list the website (never the reels), for once it is open to all;
+ * `searchKey` is shown at /<key>.txt, so that search engines know who tells them of a changed page (scripts/tell-search.mjs);
  * `fresh` has browsers check for a newer copy of the site's files every time, for working on it;
  * `writer` (see service/writer.mjs) switches on Make it right here, which costs money a reel;
  * `hearing` (a Hearing, service/hear.mjs) writes down notes said aloud, at POST /hear, for
@@ -1529,7 +1530,7 @@ const DEPLOYED = (() => {
  * `keepAwake` (keep-awake.mjs) keeps the service awake while it has work nobody waits for, where its processor stops between requests.
  * `refresh` (createRefresh, refresh.mjs) may have what Claude is told read again as anything at all is asked for; nobody waits for it.
  */
-export function createService({ reels, baseUrl, log = () => {}, limits = null, trustProxy = false, listed = false, fresh = false, writer = null, hearing = null, hearFor = [], bottle = {}, counting = null, extensions = [], kept = {}, pause = new Pause(), door = null, money = null, hello = null, mailed = null, handover = null, refresh = null, keepAwake = null }) {
+export function createService({ reels, baseUrl, log = () => {}, limits = null, trustProxy = false, listed = false, searchKey = null, fresh = false, writer = null, hearing = null, hearFor = [], bottle = {}, counting = null, extensions = [], kept = {}, pause = new Pause(), door = null, money = null, hello = null, mailed = null, handover = null, refresh = null, keepAwake = null }) {
   const during = keepAwake?.during ?? asItIs;
   const context = {
     reels, baseUrl: baseUrl.replace(/\/$/, ''), log, limits, listed, fresh, writer, hearing, counting, pause, door: writer ? door : null, money, handover, during, stopping: false, answering: new Set(), presses: new Map(), begun: new Map(), pages: new Map(), cards: new Map(), stills: new Map(), voices: new Map(), lastings: new Map(), writing: new Map(),
@@ -1639,6 +1640,10 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
         res.writeHead(200, { ...SAFE, 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600' }).end(robotsTxt(context.baseUrl, listed));
         return;
       }
+      if (reading && listed && searchKey && path === `/${searchKey}.txt`) {
+        res.writeHead(200, { ...SAFE, 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600' }).end(searchKey);
+        return;
+      }
       if (reading && path === '/sitemap.xml' && listed) {
         res.writeHead(200, { ...SAFE, 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' }).end(sitemapXml(context.baseUrl, context.door?.page ?? null, { lasting: Boolean(context.saved) }));
         return;
@@ -1746,6 +1751,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
    * maker as it was, and makes none of them. Resolves with those, none where the service has no writer.
    */
   server.review = () => context.saved?.review() ?? Promise.resolve([]);
+  server.calmed = () => context.saved?.calmed() ?? Promise.resolve(0);
   server.saved = context.saved;
   return server;
 }

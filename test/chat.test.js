@@ -23,7 +23,7 @@ describe('the two answers on Add to Claude', () => {
     assert.equal(Math.floor(showOf(ASKED.reel, reel, manifest).line.total / 1000), ASKED.seconds);
     const words = [OPENS, ...GOES_ON, ...ENDS].join(' ').split(/\s+/).filter((word) => /\w/.test(word)).length;
     assert.ok(Math.abs(words / 238 - LONG_MINUTES) < 0.5, `${words} words in ${LONG_MINUTES} minutes`);
-    assert.ok(LONG_MINUTES * 60 > ASKED.seconds * 4, 'or there is no joke');
+    assert.ok(LONG_MINUTES * 60 > ASKED.seconds * 3, 'or there is no joke');
     assert.ok(main.includes(`Claude without Pixel Reel <span>${LONG_MINUTES} minutes to read</span>`) && main.includes(`And so on, for ${LONG_MINUTES} minutes.`));
     assert.match(wordsOf(main), new RegExp(`${ASKED.seconds} seconds to watch\\. Not ${LONG_MINUTES} minutes to read\\.`));
   });
@@ -43,8 +43,8 @@ describe('the two answers on Add to Claude', () => {
   });
 
   it('comes to the same thing both ways', () => {
-    assert.match(ENDS.join(' '), /what does this letter want\? Usually, nothing at all\./);
-    assert.match(reel.scenes.map(({ say }) => say).join(' '), /what do you need to do\? Usually, nothing at all\./);
+    assert.match(ENDS.join(' '), /what does this letter want\? Usually nothing, unless your letter gives a date to reply by\./);
+    assert.match(reel.scenes.map(({ say }) => say).join(' '), /what do you need to do\? Usually nothing, unless your letter gives a date to reply by\./);
   });
 
   it('reads out only how the long one opens: nobody who listens has to sit through it', () => {

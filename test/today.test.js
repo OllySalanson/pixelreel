@@ -99,11 +99,11 @@ describe('a question a day', () => {
     assert.doesNotMatch(sitePage('home', 'https://reels.example', { values: {} }), /promise-today/, 'and not where there is none');
     assert.match(css, /\n:root:not\(\[data-begun\]\) \.promise-today, :root\[data-begun\] #make :is\(\.promise-start, \.promise-new\) \{ display: none; \}/);
   });
-  it('stands under the box on a phone, small, under the letter and in the place of two of the things to try', () => {
+  it('stands under the box on a phone, small, first there and in the place of two of the things to try', () => {
     // it was three screens down there, and nobody new to the site came to it (25 Dec 2026)
     const day = '2026-12-27', guess = firstGuessHtml({ day, lasts: new Map([['Why is the sea salty?', 52]]) }), css = readFileSync(new URL('../site/css/today.css', import.meta.url), 'utf8');
     const page = sitePage('home', 'https://reels.example', { values: { here: 'on', guess, today: todayHtml({ day, alone: true }) } });
-    assert.match(page, /id="munch-ask"[\s\S]{0,900}?<\/button>\n {4}<div class="first-guess" data-day="2026-12-27">[\s\S]*?\n {4}<\/div>\n {4}<ul class="mynotes-try-list"/);
+    assert.match(page, /Easier reading<\/span><\/button>\n {4}<\/div>\n {4}<div class="first-guess" data-day="2026-12-27">[\s\S]*?\n {4}<\/div>\n {4}<ul class="mynotes-try-list"/);
     assert.match(guess, /<span id="first-says" role="status">Today's guess\. A new one every day\.<\/span><\/p>\s*<h2 class="first-asks" id="first-asks">Why is the sea salty\?<\/h2>/);
     assert.match(guess, /<a class="first-why" href="\/watch\/why-is-the-sea-salty" aria-describedby="first-says" data-still="[a-z-]+" data-it="It was the rivers\." hidden><svg[\s\S]*?<\/svg><span>Watch why <small>52 seconds<\/small><\/span><\/a>/, 'which whoever has the keyboard is taken to, and is read what was said with it');
     for (let n = 0; n < DAYS.length; n++) {
@@ -117,8 +117,7 @@ describe('a question a day', () => {
     assert.doesNotMatch(css.slice(css.indexOf('.first-guess {')), /visibility: visible/);
     // laid out only where the browser knows how: one without :has() drew it and the two others on top of each other, and one without containers lost the question from the page
     assert.doesNotMatch(css.slice(css.indexOf('.first-guess {')), /:has\(/);
-    const letter = /\n@container hero not \(min-width: 34rem\) \{\n {2}(\S+ \S+ > \S+) \.munch-ask \{ display: flex; \}/.exec(readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8'))[1];
-    assert.ok(css.includes(`@container hero not (min-width: 34rem) {\n  ${letter} .first-guess { display: block; }`));
+    assert.ok(css.includes('@container hero not (min-width: 34rem) {\n  :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] > .mynotes:not([data-closed]) .first-guess { display: block; }'), 'not with no scripts, nor signed in, nor where no reels are made');
     assert.doesNotMatch(sitePage('home', 'https://reels.example', { values: { here: 'on' } }), /first-guess/, 'and none where there is no question');
   });
   it('is asked of nobody who cannot answer it: with no scripts, or on paper, which has yesterday\'s', () => {

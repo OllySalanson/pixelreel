@@ -74,7 +74,7 @@ import { Money, moneySaid } from './money.mjs';
 import { isPlayful } from './next.mjs';
 import { oneFree } from './one-free.mjs';
 import { Owner } from './owner.mjs';
-import { measurementOf } from './site.mjs';
+import { INDEXNOW_KEY, measurementOf } from './site.mjs';
 import { DiskStore, S3Store } from './store.mjs';
 import { Till, tillSettings } from './till.mjs';
 import { POCKET_LANGUAGES } from '../scripts/voices.mjs';
@@ -316,7 +316,7 @@ if (process.env.PIXELREEL_MAILED_HOOK && owner) {
 }
 // a reel being written as a release stops this copy goes to the next one, signed with the store's secret, which every copy has (handover.mjs)
 const handover = process.env.PIXELREEL_S3_SECRET ? new Handover({ secret: process.env.PIXELREEL_S3_SECRET, url: baseUrl }) : null;
-const server = createService({ reels, baseUrl, log, limits, writer, refresh, hello, mailed, door, handover, keepAwake, money: door ? money : null, kept: { typed: process.env.PIXELREEL_READY === '1', judge }, hearing, hearFor, bottle, counting, extensions: extensions.filter((id) => /^[a-p]{32}$/.test(id)), trustProxy: Number(process.env.PIXELREEL_TRUST_PROXY) || 0, listed: process.env.PIXELREEL_LISTED === '1', fresh: process.env.NODE_ENV !== 'production' });
+const server = createService({ reels, baseUrl, log, limits, writer, refresh, hello, mailed, door, handover, keepAwake, money: door ? money : null, kept: { typed: process.env.PIXELREEL_READY === '1', judge }, hearing, hearFor, bottle, counting, extensions: extensions.filter((id) => /^[a-p]{32}$/.test(id)), trustProxy: Number(process.env.PIXELREEL_TRUST_PROXY) || 0, listed: process.env.PIXELREEL_LISTED === '1', searchKey: INDEXNOW_KEY.test(process.env.PIXELREEL_INDEXNOW ?? '') ? process.env.PIXELREEL_INDEXNOW : null, fresh: process.env.NODE_ENV !== 'production' });
 // It answers as soon as it can: the service sleeps when nobody uses it, so the visitor who wakes it is waiting.
 // What it does on waking that can wait (the voice, the picture bank, the look over what is kept) begins once they have their page and all it asks for (calm.mjs).
 await tallied;
@@ -349,7 +349,7 @@ log(`awake: ${((performance.now() - answering) / 1000).toFixed(1)} seconds after
 // with `npm run ready -- make` (scripts/ready.mjs), and a kept one is handed out wherever there is one. At each start, where
 // they are kept (PIXELREEL_READY=1, which the image has), the log says which were made by the reel maker as it was, and
 // saved reels that are faulty are taken away, and no others (Saved.review, older.mjs).
-if (writer && process.env.PIXELREEL_READY === '1') during('what is kept being looked at', calm.then(() => server.review())).catch((err) => log(`what is kept could not be looked at: ${err.stack ?? err}`));
+if (writer && process.env.PIXELREEL_READY === '1') during('what is kept being looked at', calm.then(() => server.review()).then(() => server.calmed())).catch((err) => log(`what is kept could not be looked at: ${err.stack ?? err}`));
 
 // A deploy wakes this copy before the one it replaces is told to stop, and that one goes on writing and recording until it
 // has (ten seconds on Cloud Run): what it leaves, a reel written as it stopped but not recorded, or one cut short, is picked

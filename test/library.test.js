@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createKit } from '../src/kit.js';
-import { DRESS_LOOKS, LEGS, outfitOn, PEOPLE, personRows, THING_GROUPS, THINGS, TOPS, WEARS } from '../src/library.js';
+import { DRESS_LOOKS, FACED, LEGS, outfitOn, PEOPLE, personRows, THING_GROUPS, THINGS, TOPS, WEARS } from '../src/library.js';
 import { PALETTE } from '../src/palette.js';
 import { HAIRS, pictureProblems, samePeople, SKINS, stageLook } from '../src/pictures.js';
 import { normalizeReel } from '../src/reel.js';
@@ -44,6 +44,18 @@ describe('the library', () => {
     assert.ok(skins.size > 1, 'nobody is one skin by default');
     assert.equal(stageLook({ id: 'g', is: 'older-man', label: 'Grandad' }).H, HAIRS.grey, 'an older person has grey hair unless told');
     assert.equal(stageLook({ id: 'p', is: 'person' }).S, undefined, 'a person is an outline: anyone at all');
+  });
+
+  it('gives anybody at all eyes and a mouth, and nobody else the colour You are', () => {
+    // of 42 strangers shown one film with and without, all 30 who saw a difference chose the faces (26 Dec 2026)
+    const seen = (raw) => { const g = fakeContext(), s = normalizeReel({ title: 'R', scenes: [{ title: 'S', caption: 'c', say: 'c', picture: { type: 'stage', place: 'plain', things: [{ id: 'a', is: 'person', spot: 'middle', ...raw }], moves: [{ do: 'pulse', on: 'a', at: 9 }] } }] }).scenes[0]; s.draw(5, createKit(g), s); return g.rects.map((r) => r.c); };
+    assert.ok(seen({ label: 'You' }).includes(PALETTE.R), 'a mouth');
+    const eyes = (rows) => rows.filter((r) => r.includes('kFkFkFk')).length;
+    assert.equal(eyes(PEOPLE.person.rows), 0);
+    assert.equal(eyes(FACED), 1);
+    assert.deepEqual(FACED.map((r) => r.length), PEOPLE.person.rows.map((r) => r.length), 'and stands where the outline stood');
+    const you = stageLook({ id: 'y', is: 'person', label: 'You' }).C;
+    for (const label of ['Citizens Advice', 'Your nose', 'Neighbour', 'Ana', 'Ben', 'Cy', 'Dee', 'Eli', 'Fay', 'Gus', 'Hal', 'Ida']) assert.notEqual(stageLook({ id: 'p', is: 'person', label }).C, you, label);
   });
 
   it('gives somebody in their own people\'s dress a look that goes with it, in every scene, and draws anybody described as they are described', () => {

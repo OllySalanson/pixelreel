@@ -11,7 +11,7 @@
 export const SEARCHED = {
   'pixel-reel': { since: '2026-11-22', says: 'Give it a question or a letter, and it comes back as a short cartoon, read aloud to you. This one explains itself.' },
   'gas-meter': { since: '2026-11-22', says: 'Find the meter, write the numbers down from left to right, and stop at a red one or a dot. A short cartoon, read aloud.' },
-  'pension-letter': { since: '2026-11-22', search: 'Your pension statement explained, in plain words', says: 'The letter your pension sends once a year: what is in the pot, what went in, what you might get. Usually there is nothing you need to do. A short cartoon, read aloud.' },
+  'pension-letter': { since: '2026-11-22', search: 'Your pension statement explained, in plain words', says: 'What is in the pot, what went in, and what you might get. Usually there is nothing to do, unless your letter gives a date to reply by. A short cartoon, read aloud.' },
   volcano: { since: '2026-11-22', search: 'How does a volcano work?', says: 'Deep down it is so hot that rock melts. Gas pushes the melted rock up, harder and harder, until it bursts out of the top. A short cartoon, read aloud.' },
   'cup-of-tea': { since: '2026-11-22', says: 'Fresh water, properly boiling, the bag in first, three whole minutes, and the milk last. A short cartoon, read aloud. No arguments.' },
   'offside-rule': { since: '2026-11-22', search: 'The offside rule explained', says: 'It is where you are when the ball is played, not where you are when you get it. A short cartoon, read aloud, for anybody who has to explain it.' },
@@ -24,7 +24,8 @@ export const SEARCHED = {
   'butterfly-tornado': { since: '2026-12-24', says: 'Not by itself. Why the weather a month from now is anybody\'s guess. A short cartoon, read aloud.' },
   'bigger-infinities': { since: '2026-12-24', search: 'Are some infinities bigger than others?', says: 'Yes, and a hotel that never ends can show you: a coach with no back to it fits in, and one crowd in scarves never can. A short cartoon, read aloud.' },
   'what-bitcoin-is': { since: '2026-12-24', search: 'What is Bitcoin and how does it work?', says: 'There is no coin. There is a notebook of who has paid who, kept by thousands of computers, and bitcoins are lines in it. A short cartoon, read aloud.' },
-  'dracula-letter': { since: '2026-12-24', says: 'He drove over the Dartford Crossing and forgot to pay. What his long, cross letter says, and what he can do about it. A short cartoon, read aloud.' }
+  'dracula-letter': { since: '2026-12-24', says: 'He drove over the Dartford Crossing and forgot to pay. What his long, cross letter says, and what he can do about it. A short cartoon, read aloud.' },
+  'square-poo': { since: '2026-12-29', says: 'A wombat\'s gut is stiff in some parts and stretchy in others, so its squeezes give it corners. A short cartoon, read aloud.' }
 };
 
 /** The day the answers' own pages began (lasting.mjs). */

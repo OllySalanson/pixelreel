@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { Linter } from 'eslint';
-import { createBank, keptBank, shrunk, STAND_IN } from '../service/bank.mjs';
+import { bankOnceAsked, createBank, fill, keptBank, shrunk, STAND_IN } from '../service/bank.mjs';
 import { campaignDays, CLAUDE_ADDRESSES, dayFullSays, inRanges, LIMITS, limitProblems, limitSet, peterMs, RateLimit, reelMs, SearchAllowance, slipProblems } from '../service/limits.mjs';
 import { ONLY } from '../src/library.js';
 import { lastingOf } from '../service/lasting.mjs';
@@ -517,8 +517,8 @@ describe('the reels service', () => {
     const early = await reels.early(id);
     assert.deepEqual(early.clips.map((c) => [c.text, c.seconds]), [['Boil the kettle.', 6]]);
     assert.equal(String(await store.get(`reels/${id}/audio/${early.clips[0].file}`)), 'said: Boil the kettle.', 'the recording is there to be played');
-    assert.deepEqual(early.guesses, [{ text: 'Pour it.', seconds: 1.34 }], 'with a guess at the line still to come');
-    assert.deepEqual(early.reel.scenes[1].picture, { type: 'icons', items: [{ icon: 'cup', label: 'Tea' }], start: 0.4, every: 1.4 }, 'and its pictures timed to that guess for now');
+    assert.deepEqual(early.guesses, [{ text: 'Pour it.', seconds: 1.38 }], 'with a guess at the line still to come');
+    assert.deepEqual(early.reel.scenes[1].picture, { type: 'icons', items: [{ icon: 'cup', label: 'Tea' }], start: 0.5, every: 1.4 }, 'and its pictures timed to that guess for now');
     assert.equal(early.playable, true, 'half a second a second of speech: the recorder will stay well ahead');
     assert.equal(early.readyIn, undefined, 'and needs no time to say when');
     clock += 2000;
@@ -2069,8 +2069,10 @@ describe('the service limits', () => {
       'scene 1: picture.items has 9; keep it to 8'
     ]);
     const long = { ...tea, scenes: Array.from({ length: 12 }, () => scene({ say: 'word '.repeat(70).trim() })) };
-    assert.deepEqual(problems(long), ['the reel would run about 4:07; keep it under 4:00, with fewer or shorter scenes']);
+    assert.deepEqual(problems(long), ['the reel would run about 5:01; keep it under 4:00, with fewer or shorter scenes']);
     assert.deepEqual(problems({ ...long, scenes: long.scenes.slice(0, 11) }), [], 'eleven such scenes fit');
+    const wordy = { ...tea, scenes: Array.from({ length: 12 }, () => scene({ say: `${'words '.repeat(64)}`.trim().slice(0, 326) })) };
+    assert.deepEqual(problems(wordy), [], 'nor is one turned away that was let in before its lines were read calmly');
   });
 
   it("guesses how long Peter takes over a line from how long he took over the site's own", () => {
@@ -2090,10 +2092,10 @@ describe('the service limits', () => {
     assert.ok(lines >= 75, `${lines} lines of his to go by`);
     assert.ok(off / lines < 0.75, `on average ${(off / lines).toFixed(2)} seconds out a line`);
     assert.ok(Math.abs(over / lines) < 0.25, `and neither long nor short overall: ${(over / lines).toFixed(2)} seconds a line`);
-    assert.equal(peterMs('  Boil the kettle.  '), 920 + 53 * 16, 'spaces round a line are not said');
+    assert.equal(peterMs('  Boil the kettle.  '), 850 + 66 * 16, 'spaces round a line are not said');
     // a reel of six ordinary lines is told to Claude as about what it will really run
     const six = reelFromData({ ...tea, scenes: Array.from({ length: 6 }, () => scene({ say: 'First, find it. Gas meters often live in a box outside, in the hall, or under the stairs.' })) });
-    assert.equal(Math.round(reelMs(six) / 1000), 41);
+    assert.equal(Math.round(reelMs(six) / 1000), 48);
   });
 
   it('counts each caller by the hour, and everyone by the day', () => {
@@ -2483,7 +2485,10 @@ describe('the service over HTTP', async () => {
     for (const [name, note] of Object.entries(ONLY)) assert.ok(staged.includes(` ${name} (${note})`), `${name} is a library thing, and says what it is`);
     assert.match(staged, /A thing with a note is only that: name any other kind plainly \("computer keyboard", "letter A"/);
     assert.doesNotMatch(formatGuide([], [], { pictures: 'cards' }), /a piano's/, 'the cards are told what they always were');
-    assert.deepEqual(limitProblems(reelFromData(stageExample), stageExample), []);
+    // it names places and things the bank has, as a writer does, and plays with what the bank hands it
+    const { raw: played, missing, unplaced } = fill(stageExample, bankOnceAsked());
+    assert.deepEqual([missing, unplaced], [[], []]);
+    assert.deepEqual(limitProblems(reelFromData(played), stageExample), []);
     assert.ok(stageExample.scenes.filter((s) => s.picture.type === 'stage').length >= stageExample.scenes.length / 2, 'most of its scenes are a stage');
     for (const scene of stageExample.scenes) for (const m of scene.picture.moves ?? []) assert.ok(scene.say.includes(m.cue), `"${m.cue}" is said in scene "${scene.title}"`);
     // and with the cards alone, the cards' example, as before the stage
