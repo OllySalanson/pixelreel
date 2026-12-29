@@ -1,14 +1,16 @@
 # Twenty-five UK figures, each with the day it runs out
 
-- **What changed, in a line.** Then why: what somebody met before, and how it was seen.
-
-| What the picture shows: before, then now |
-| --- |
-| ![What is in it, for somebody who cannot see it](../../log/2026-12-29-twenty-five-uk-figures-each-with-the-0705.jpg) |
+- **A reel about UK money or rules is now told this year's figures, and next year's where they are known.** The 25 that people ask about most stand on one sheet (`service/uk-figures.mjs`): ISAs, the minimum wage, the State Pension, tax, Universal Credit, mileage, bus fares, the energy cap and the like. Each was read on the page of GOV.UK, the NHS or Ofgem that sets it.
+- **Why.** A figure that only comes up in passing was written from memory, and memory is a year behind: it left out what changes in April, or gave a cut that had been dropped.
+- **Seen in a test of our own**, on the first thing the writer answers. Twelve questions where a figure is a side matter, twice each: 9 of 24 asked to look something up before, and none of 24 with the sheet. Six that ask for the figure itself: 20 of 22 before, and none of 24. Every figure from the sheet was right in all 48.
+- **What the sheet does not have is still looked up.** Ten questions near one of its lines, such as the best cash ISA rate today or the wait for a driving test: all 20 of 20 asked, before and after.
+- **A reel about anything else is told nothing more**, and none kept ready is made again.
+- **Nobody has to remember it.** A test goes red a week before the first line runs out, and says which figure to read again, and where. The first is due on 25 March 2027.
+- `npm run rules` now opens each page once, a few at a time, and tries a slow one again.
 
 ## Walked
 
 - **Step**: 3. Make
-- **Who and where**:
-- **Before**:
-- **After**:
+- **Who and where**: somebody in England asking on 29 December what a single bus fare costs
+- **Before**: a look-up first, and where there was none, a £3 limit said to last until March
+- **After**: £3 at most now, and £2 from 1 January to the end of 2027
