@@ -3,7 +3,7 @@
 - **The card with the plain facts of a plan ran to the edge of the screen**, past everything else on the step, on a small phone in the biggest letters. Its email address is one long word, and its column was as wide as that.
   No words were lost. The column is now never wider than the page, and the address breaks after its @, as it does in Your account (`addressBits`).
 
-| What the picture shows: before, then now |
+| The end of the card in the biggest letters, before and now |
 | --- |
 | ![The end of the card on a small phone in the biggest letters: before, too wide for the screen, by its address; now as wide as the rest, and the address is on two lines](../../log/2026-12-29-the-card-over-pay-fits-a-small-9a4a.jpg) |
 
