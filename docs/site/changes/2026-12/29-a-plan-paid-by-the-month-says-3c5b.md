@@ -7,7 +7,7 @@
 - **The email that says goodbye has the day a plan ends in its big words.** It was in the small words. So do those of a plan ended early and of an account deleted.
 - **Why now.** A new law asks for each of these from 1 January 2027 (`docs/service.md`, "What the law asks of a plan"). No price, plan or number of reels has changed.
 
-![The step before Pay, before and now, and the reminder and the goodbye as they arrive](../../log/2026-12-29-a-plan-paid-by-the-month-says-3c5b.jpg)
+![The step before Pay, before and now, and the thank you, the reminder and the goodbye as they arrive](../../log/2026-12-29-a-plan-paid-by-the-month-says-3c5b.jpg)
 
 ## Walked
 
