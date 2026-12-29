@@ -4,6 +4,7 @@
 // the council tax line 2 times in 7: what it remembered was the old rule too. So those a reel got wrong are written down here, for
 // both writers, Claude in a chat (formatGuide) and the fact check (facts.mjs).
 import { countryOf } from '../site/js/place.js';
+import { FIGURES, londonDay } from './uk-figures.mjs';
 
 /** The rules reels have told as they once were: what is `so`, and the `page` it is from. Add one only from the page of whoever makes the rule or of its law, and take it out if it changes. */
 export const RULES_NOW = [
@@ -24,7 +25,7 @@ export const RULE_ASKED = `a rule, a right, a punishment, a fee or a limit: is i
 export const RULE_JUDGED = `A rule, a right, a punishment, a fee or a limit has to be so on the day the question was asked, and in every part of the place the line names: ${PARTS}. One that has been banned or ended is not so, and one said of "the UK", "Britain" or "England and Wales" is not so where one of them has ended it: name the part it is true of instead. ${KNOWN} But what you remember may itself be the old rule: where the line gives a newer one than you know, leave it.`;
 
 /** When every rule here was last read on its page. */
-export const RULES_SEEN = '2026-12-23';
+export const RULES_SEEN = '2026-12-29';
 
 /**
  * Rules that changed lately, or that a reel left out, and that few questions touch: told only of a question or a reel that does (`about`, any
@@ -43,9 +44,6 @@ export const RULES_WHEN = [
   { id: 'savings', about: /^(?=.*\b(banks?|building societ\w*|savings?|money|cash|deposits?|credit unions?|isas?)\b).*\b(safe\w*|bust|fail\w*|collaps\w*|crash\w*|go(es|ing)? under|protect\w*|cover(ed)?|guarantee\w*|lose|loose|fscs)\b/,
     so: 'Savings in a UK bank, building society or credit union that fails: the FSCS protects up to £120,000 for each person with each firm. It was £85,000 until 30 November 2025.',
     page: 'https://www.fscs.org.uk/what-we-cover/banks-building-societies-credit-unions/', shows: '£120,000' },
-  { id: 'cash isa', about: /\bisas?\b|^(?=.*\btax\b)(?=.*\b(savings?|save|interest)\b)/,
-    so: 'ISAs in the UK: anybody aged 18 or over may put in up to £20,000 a tax year, shared across all their ISAs, and all of it may be cash. That stays so after April 2027: the planned cut to £12,000 of cash for under-65s was dropped in the Budget of 28 October 2026.',
-    page: 'https://www.gov.uk/government/publications/budget-2026-document/budget-2026-html', shows: 'the government has decided not to reduce the cash ISA limit' },
   { id: 'fraud', about: /\b(scam\w*|fraud\w*|con(ned| ?man| ?men| artists?)|phish\w*|hack\w*|ripped off|tricked|duped|action fraud|(card|bank) details|redelivery|safe account|crypto|blocked me|(sent|paid|pay|gave|give|transfer\w*|lost|put|moved|charged|took)\b.{0,60}(£ ?\d|\b(\d+ ?(quid|pounds?|grand)|money|savings|deposit|vouchers?|gift cards?)\b)|(money|quid|pounds|savings|account|site|website|seller|bloke)\b.{0,30}\b(gone|taken|stolen|missing|vanished|dis+ap+eared|emptied)\b)|£ ?\d\w* .{0,20}\b(gone|taken|stolen|missing)\b/,
     so: 'Reporting fraud or an online scam: in England and Wales it is to Report Fraud, on 0300 123 2040 or online, the service that replaced Action Fraud in 2025; in Scotland, to Police Scotland, on 101. Never send anybody to Action Fraud.',
     page: 'https://www.gov.uk/report-suspicious-emails-websites-phishing', shows: 'Contact Report Fraud' },
@@ -62,20 +60,28 @@ export const RULES_WHEN = [
 
 const plain = (words) => String(words ?? '').toLowerCase().replace(/['\u2018\u2019`]/g, '').replace(/[^\p{L}\p{N}£]+/gu, ' ').trim();
 
-/** Those of RULES_WHEN that `words`, a question or a reel's, touch: none for a `place` outside the UK, as each is a rule of the UK. */
-export function rulesFor(words, place = null) {
-  const said = plain(words);
-  return place && countryOf(place) !== 'GB' ? [] : RULES_WHEN.filter(({ about }) => about.test(said));
+/**
+ * Those of RULES_WHEN, and of the UK's figures (uk-figures.mjs), that `words`, a question or a reel's, touch: none for a `place` outside the UK, as each is a
+ * rule of the UK. A figure whose last day has passed `at` this time is none of them, so a question about it goes back to being looked up by itself.
+ */
+export function rulesFor(words, place = null, at = Date.now()) {
+  if (place && countryOf(place) !== 'GB') return [];
+  const said = plain(words), day = londonDay(at);
+  return [...RULES_WHEN, ...FIGURES.filter(({ until }) => day <= until)].filter(({ about }) => about.test(said));
 }
 
 /** What both looks at a reel's facts are told of them, after its question, or "" where `words` touch none: each remembers the old rule, and would mend a right line back to it. */
-export function rulesJudged(words, place = null) {
-  const rules = rulesFor(words, place).map(({ so }) => `- ${so}`);
+export function rulesJudged(words, place = null, at = Date.now()) {
+  const rules = rulesFor(words, place, at).map(({ so }) => `- ${so}`);
   return rules.length ? `These rules are so on the day it was asked, read on their official pages, and may be newer than what you learnt:\n${rules.join('\n')}\nA line that agrees with one is right: never question it, nor mend it to what you remember. A line that goes against one is wrong. No line is wrong for leaving one out.` : '';
 }
 
-/** What the writer of a reel is told of them, as part of its request, or "" for a question in `words` that touches none. */
-export function rulesLine(words, place = null) {
-  const rules = rulesFor(words, place).map(({ so }) => `- ${so}`);
-  return rules.length ? `These are so now, read on their official pages, and may be newer than what you learnt. Where the answer needs one, say it as it is here, only as much of it as answers what was asked; leave out any that does not belong, and never say that you were told it.\n${rules.join('\n')}` : '';
+/**
+ * What the writer of a reel is told of them, as part of its request, or "" for a question in `words` that touches none. A figure is told only of a question
+ * known to be asked in the UK, as one from nobody knows where is answered for anyone in any country; and with it, leave to write at once.
+ */
+export function rulesLine(words, place = null, at = Date.now()) {
+  const told = rulesFor(words, place, at).filter((rule) => place || !FIGURES.includes(rule)), rules = told.map(({ so }) => `- ${so}`);
+  const enough = told.some((rule) => FIGURES.includes(rule)) ? ' Where they give all that the answer needs of what changes, nothing is to be looked up: write the reel.' : '';
+  return rules.length ? `These are so now, read on their official pages, and may be newer than what you learnt. Where the answer needs one, say it as it is here, only as much of it as answers what was asked; leave out any that does not belong, and never say that you were told it.${enough}\n${rules.join('\n')}` : '';
 }
