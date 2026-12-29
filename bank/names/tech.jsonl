@@ -244,3 +244,5 @@
 {"name":"quantum-chip","says":"a special computer chip that works using tiny particles","words":["qubit chip"]}
 {"name":"game-case","says":"a plastic box that holds a video game disc","words":["game box","video game case","disc case"]}
 {"name":"tangled-wires","says":"a knotted tangle of cables","words":["tangled cable","tangled cables","knotted wires","tangle of wires","messy cables"]}
+{"name":"battery-with-crust-inside","says":"a battery cut open, with a rough crust growing inside","words":["worn out battery inside","old battery cut open","battery crust"]}
+{"name":"bank-card-with-wire-inside","says":"a see-through bank card with a wire looping round inside","words":["inside a bank card","contactless card inside","card aerial"]}

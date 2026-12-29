@@ -355,3 +355,8 @@
 {"name":"sweetener","says":"tiny sweet tablets used instead of sugar","words":["sweetener tablets","artificial sweetener","sugar substitute","sweeteners"]}
 {"name":"stale-bread","says":"a hard, dry, stale loaf of bread, its crust cracked","words":["stale loaf","hard bread","old bread","dry bread"]}
 {"name":"soggy-biscuit","says":"a soft, soggy biscuit drooping and bending","words":["soft biscuit","soggy cookie","limp biscuit","damp biscuit","soggy biscuits"]}
+{"name":"bread-slice-full-of-holes","says":"a big cut slice of sourdough with a brown crust, full of round holes","words":["holey bread","sourdough slice","bread bubbles"]}
+{"name":"melted-cheese-lump","says":"a lump of cheese gone soft and slumped in a puddle","words":["melted cheese","sagging cheese","slumped cheese"]}
+{"name":"pie-cut-open-cold-middle","says":"a pie cut in half, its outer inch hot and red and its middle cold and blue","words":["cold in the middle","food cut in half"]}
+{"name":"leftovers-in-a-ring","says":"a plate from above with leftovers spread in a ring and a gap in the middle","words":["ring of food","plate of leftovers"]}
+{"name":"pizza-slices-in-a-row","says":"thin pizza slices laid side by side, top to tail, making a rough oblong","words":["pizza slices top to tail","pizza cut into slices"]}

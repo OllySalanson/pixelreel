@@ -59,6 +59,7 @@ describe('a change into the same thing in another colour', () => {
   it('leaves alone a name with a picture of its own, somebody, and a reel with room for no more', () => {
     assert.equal(filled([[{ is: 'nail' }], [change({ what: 'rusty nail' })]]).first.moves[0].what, 'rusty-nail', 'drawn already, and better');
     assert.equal(fill(reel([[{ is: 'panda' }], [change({ what: 'red panda' })]]), bank).raw.scenes[0].picture.moves[0].what, 'red-panda');
+    for (const [is, what, says] of [['nail', 'rusty nail', 'Rusty nail'], ['leaf', 'yellow leaf', 'Yellow leaf'], ['apple', 'rusty nail', undefined]]) assert.equal(filled([[{ is, label: 'It' }], [change({ what })]]).first.moves[0].label, says, `and it is said to be what it has turned into, where it is the same thing: ${what}`);
     for (const [is, what] of [['boy', 'red boy'], ['person', 'green person'], ['man', 'white doctor']]) assert.ok(!Object.values(fill(reel([[{ is }], [change({ what })]]), bank).raw.drawings ?? {}).some(({ colours }) => colours), `nobody is painted: ${what}`);
     const full = Object.fromEntries(Array.from({ length: DRAWN_MAX.count }, (_, i) => [`thing-${i}`, { rows: ['kk', 'kw'] }]));
     assert.equal(fill({ ...reel([[{ is: 'apple' }], [change({ what: 'brown apple' })]]), drawings: full }, bank).raw.scenes[0].picture.moves[0].what, 'brown apple');

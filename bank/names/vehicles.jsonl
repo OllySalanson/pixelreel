@@ -291,3 +291,6 @@
 {"name":"black-cab","says":"a black London taxi","words":["london taxi","hackney carriage","london cab","taxi cab"]}
 {"name":"overhead-wires","says":"the wires strung above a railway that power its trains","words":["overhead wire","catenary","railway wires"]}
 {"name":"ships-mast","says":"the tall wooden mast of a sailing ship, with its sails set","words":["ship mast","sailing mast"]}
+{"name":"engine-cylinder-cut-open","says":"an engine cylinder cut open, a piston under burning fuel","words":["inside an engine","engine cylinder","fuel burning in an engine"]}
+{"name":"bike-motor-and-chain","says":"an electric bike's pedal and motor turning one chain","words":["ebike motor and chain","worn bike chain"]}
+{"name":"hand-squeezing-brake-lever","says":"a hand squeezing a bike's brake lever right up to the handlebar","words":["squeezed brake lever","bike brake lever"]}
