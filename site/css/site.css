@@ -382,6 +382,7 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
    the ink's own colour readers took them for a heading. What it does is said over it, "a short cartoon" marked, or on a phone under its
    key. A browser with no nested styles, one with no scripts, and a page where no reel can be made, have the words over the box, as before */
 .mynotes-hint, .mynotes-get, .mynotes-voice.in-row { display: none; }
+.mynotes-start { display: none; }   /* only in the box on a phone's front page (first.css) */
 :root[data-account="in"] .mynotes-voice.in-row { display: flex; }
 :is(.hero-lead, .mynotes-get) > mark { padding: 0 0.2em; font-weight: 800; color: #141b2d; white-space: nowrap;
   background: linear-gradient(var(--gold) calc(100% - var(--u)), var(--gold-lip) 0) 50% calc(50% + var(--u) / 2) / 100% calc(1.25em + var(--u)) no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone; }   /* as tall as its words, not as its letters' box: OpenDyslexic's is so tall that it cut the lines over and under it */
