@@ -42,7 +42,7 @@ html:has(.straight) { scroll-behavior: auto; }   /* a jump and not a glide: in S
 .straight > p { max-width: none; margin: 0 0 0.25rem; font-size: 1.375rem; font-weight: 700; line-height: 1.2; }
 .straight > ul { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: clamp(1.5rem, 3vw, 2.5rem); margin: 0; padding: 0; list-style: none; }
 .straight a { display: block; width: fit-content; padding-block: 0.6rem; color: inherit; font-size: 1.125rem; line-height: 1.35; }
-@media (min-width: 48rem) { .straight > ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media screen and (min-width: 48rem) { .straight > ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media print { .straight { display: none; } }
 @media screen {
 .strip { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 2); margin: 0; padding: 0; list-style: none; }
