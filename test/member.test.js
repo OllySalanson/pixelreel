@@ -744,6 +744,9 @@ describe('the page of plans', () => {
       const facts = $('till-facts').textContent, more = $('till-more').textContent;
       for (const said of ['It goes on, at £4 a month, until you press Stop paying there.', '£4 is all you pay.', 'We email you a reminder every 6 months', `Changed your mind? Email ${SELLER.email} by`]) assert.ok(facts.includes(said), said);
       for (const said of ['Unused reels do not carry over.', 'Your own name and logo']) assert.ok(more.includes(said) && !facts.includes(said), `${said}: apart from the plain facts of paying`);
+      const mind = $('till-facts').nodes.at(-1).nodes, at = mind.findIndex((node) => String(node).endsWith('@'));
+      assert.ok(at >= 0 && mind[at + 1].classes.has('whole'), 'an address breaks after its @ where it must, and not in a word (addressBits)');
+      assert.match(readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8'), /\n\.till-more \{[^}]*grid-template-columns: minmax\(0, 1fr\)/, 'the card is no wider than the page, however long an address in it');
       assert.ok($('till-title').classList.contains('sr-only'), 'the ticket says it to whoever sees it');
       const step = $('till-pay').textContent, order = ['20 more', 'Unused reels', 'Stop any time in your account.', 'It goes on', 'Changed your mind', 'All of it, in the terms', 'Pay £4 a month', 'Sold by'].map((said) => step.indexOf(said));
       assert.deepEqual([...order].sort((a, b) => a - b), order, 'how to stop is said straight after what is taken, and all of it but who sells before Pay');
