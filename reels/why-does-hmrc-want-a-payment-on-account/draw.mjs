@@ -36,7 +36,7 @@ export function draw(scene, t, px) {
     // whole until the scissors have been: the cut goes only as far down as they have
     if (apart <= 0) { const v = 15 + R(34 * cut); if (v < 49) { px.rect(52, v, 2, 49 - v, PAPER[2]); for (let i = 0; i < 4; i++) if (25 + i * 3 >= v) px.rect(52, 25 + i * 3, 2, 1, GREY[1]); if (v < 38) { px.rect(52, 38, 2, 7, '#ffe08a'); px.rect(52, 37, 2, 1, GOLD[0]); px.rect(52, 45, 2, 1, GOLD[0]); } px.rect(52, 48, 2, 1, PAPER[0]); } }
     kit.table();
-    if (t > 0.26 && apart < 0.4) {
+    if (t > 0.26 && apart < 0.15) {
       // the scissors go down the middle
       const v = R(6 + 40 * cut), open = cut > 0 && cut < 1 ? R(2 + 2 * Math.sin(S * 14)) : 4;
       px.outlined(() => { px.line(53 - open, v + 7, 53 + open, v - 5, STEEL[2], 2); px.line(53 + open, v + 7, 53 - open, v - 5, STEEL[2], 2); }); px.outlined(() => { kit.disc(53 - open, v - 8, 3, RED[1]); kit.disc(53 + open, v - 8, 3, RED[1]); }); px.set(53 - open, v - 8, K); px.set(53 + open, v - 8, K);

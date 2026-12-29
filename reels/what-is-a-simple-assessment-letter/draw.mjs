@@ -58,25 +58,26 @@ export function draw(scene, t, px) {
 
   // ================= 2: a text with a link is crossed out; the way in is by the front door =================
   if (scene === 2) {
-    const own = E(0.6, 0.7);
+    const own = E(0.5, 0.58), ask = t > 0.86;
     kit.room(WALL, UNDER);
-    her(50, 33, { lx: t < 0.3 ? 0 : t < 0.6 ? -1 : 1, ly: 0, mood: t < 0.6 ? 'worry' : t > 0.9 ? 'smile' : 'flat' });
+    her(50, 33, { lx: t < 0.28 ? 0 : t < 0.5 ? -1 : 1, ly: 0, mood: t < 0.5 ? 'worry' : t > 0.76 && !ask ? 'smile' : 'flat' });
+    if (ask) kit.calling(50, 33, PURPLE, SKA, true);
     kit.table();
-    if (t < 0.34) { kit.letter(39, 45, 23, 22, { head: BLUE, rows: [16, 12, 15, 9] }); px.label('fake?', 80, 24); }
+    if (t < 0.28) { kit.letter(39, 45, 23, 22, { head: BLUE, rows: [16, 12, 15, 9] }); px.label('fake?', 80, 24); }
     // the text
-    const p = E(0.36, 0.44);
+    const p = E(0.29, 0.36);
     if (p > 0) {
       const y = R(6 + 62 * (1 - p)); kit.phone(4, y, 25, 46);
       px.outlined(() => kit.rr(6, y + 9, 21, 10, 2, PAPER[2])); px.rect(8, y + 12, 15, 1, GREY[0]); px.rect(8, y + 15, 10, 1, GREY[0]);
       px.outlined(() => kit.rr(7, y + 23, 19, 9, 2, BLUE[1])); if (p >= 1) px.label('link', 16.5, y + 27.6);
-      if (t > 0.48) kit.cross(16.5, 29, R(11 * E(0.48, 0.55)), 3);
+      if (t > 0.4) kit.cross(16.5, 29, R(11 * E(0.4, 0.46)), 3);
     }
     // the account, with its lock undone and the sum in it
     if (own > 0) {
       const x = R(69 + 50 * (1 - own));
       px.outlined(() => { kit.rr(x, 12, 33, 29, 2, '#30384c'); px.poly([[x - 2, 47], [x + 34, 47], [x + 32, 41], [x, 41]], STEEL[1]); }); px.rect(x + 2, 14, 29, 24, PAPER[2]); px.rect(x + 2, 14, 29, 5, K); px.rect(x + 4, 16, 8, 1, WHITE);
-      if (own >= 1) { px.label('GOV.UK', x + 16.5, 6); const seen = E(0.84, 0.9); if (seen > 0) { px.outlined(() => px.rect(x + 5, 23, 23, 11, '#ffe08a'), GOLD[0]); kit.big('£236', x + 6, 25, 1, K); } else { px.outlined(() => px.rect(x + 13, 28, 8, 7, GOLD[1])); px.outlined(() => { px.rect(x + 14, 23, 1, 5, STEEL[2]); px.rect(x + 19, 23, 1, 5, STEEL[2]); px.rect(x + 14, 23, 6, 1, STEEL[2]); }); px.rect(x + 16, 30, 2, 3, K); } }
-      if (t > 0.92) kit.tick(x + 28, 38, 6, E(0.92, 0.98));
+      if (own >= 1) { px.label(ask ? 'or ask HMRC' : 'GOV.UK', ask ? 82 : x + 16.5, 6); const seen = E(0.68, 0.74); if (ask) kit.big('?', x + 12, 21, 2, RED[1]); else if (seen > 0) { px.outlined(() => px.rect(x + 5, 23, 23, 11, '#ffe08a'), GOLD[0]); kit.big('£236', x + 6, 25, 1, K); } else { px.outlined(() => px.rect(x + 13, 28, 8, 7, GOLD[1])); px.outlined(() => { px.rect(x + 14, 23, 1, 5, STEEL[2]); px.rect(x + 19, 23, 1, 5, STEEL[2]); px.rect(x + 14, 23, 6, 1, STEEL[2]); }); px.rect(x + 16, 30, 2, 3, K); } }
+      if (t > 0.76 && !ask) kit.tick(x + 28, 38, 6, E(0.76, 0.82));
     }
     return;
   }

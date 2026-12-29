@@ -20,7 +20,7 @@ describe('a letter people search for', () => {
       assert.ok(said.includes(`<h1 id="watch-title" data-quiet>${letter.question}</h1>`) && said.includes(`<p class="answer-says" data-quiet>${letter.scenes[0].say}</p>`));
       letter.scenes.forEach(({ say, caption }, i) => assert.ok(said.includes(`<p>${say}</p>`) && said.includes(`src="/watch/${name}/${i + 1}.png"`) && said.includes(`alt="${caption}"`), say));
       for (const [over, words] of letter.more) assert.ok(said.includes(`<div><h3>${over}</h3><p>${words}</p></div>`), over);
-      for (const { url } of letter.from) assert.ok(said.includes(`href="${url}"`) && /^https:\/\/(?:www\.gov\.uk|nationaldebtline\.org|www\.carersuk\.org)\//.test(url), url);
+      for (const { url } of letter.from) assert.ok(said.includes(`href="${url}"`) && /^https:\/\/(?:www\.gov\.uk|data\.parliament\.uk|www\.nidirect\.gov\.uk|nationaldebtline\.org|www\.carersuk\.org|taxaid\.org\.uk|www\.turn2us\.org\.uk)\//.test(url), url);
       const day = new Date(`${letter.on}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
       assert.ok(said.includes(`<p class="strip-from">As it was on ${day}: `), day);
       assert.match(letter.on, /^20\d\d-\d\d-\d\d$/);
@@ -53,10 +53,11 @@ describe('a letter people search for', () => {
   it('leads to the others, and is led to from Examples', () => {
     for (const name of LETTERS) {
       const to = [...lettersHtml({ besides: name }).matchAll(/href="\/watch\/([^"]+)"/g)].map(([, one]) => one);
-      assert.deepEqual([to.length, to.includes(name)], [4, false]);
+      assert.deepEqual([to.length % 4, to.includes(name)], [0, false], 'whole rows of four');
       for (const one of LETTERS.filter((other) => other !== name)) assert.ok(to.includes(one));
       for (const one of to) assert.ok([...LETTERS, ...LASTING].includes(one));
       assert.ok([...lettersHtml({ besides: name, here: false }).matchAll(/href="\/watch\/([^"]+)"/g)].every(([, one]) => LETTERS.includes(one)), 'and to no page that is not there');
+      assert.equal(lettersHtml({ besides: name, here: false }).match(/<li/g).length, 4);
       assert.ok(lettersHtml().includes(`href="/watch/${name}" data-film="-1" data-still="${name}"`), 'pressed here, it plays as its page opens');
     }
     const examples = sitePage('examples', BASE, { values: { here: 'on' } });

@@ -2510,7 +2510,7 @@ sitemap, called by its question, described by its first line, and shown by its o
 ### Letters people search for
 
 Somebody with a letter they cannot face types what is written on it: "my tax code is 1257l what does this mean", "what is a p800 letter from hmrc",
-"why have i got a letter from dwp saying i owe them money" (what Google and Bing offered on 26 Dec 2026). Each such letter has a page at
+"why have i got a letter from dwp saying i owe them money" (what Google and Bing offered on 26 Dec 2026; three more were chosen so on 29 Dec). Each such letter has a page at
 `/watch/<name>`, in the sitemap (`service/letter-pages.mjs`): its question, answered in a sentence with who says so, its cartoon, every word of it as a
 comic, what else the letter may say, and the box to put their own in. It is laid out by `lastingPage`, as an answer's page is.
 
@@ -2518,9 +2518,12 @@ comic, what else the letter may say, and the box to put their own in. It is laid
   people, hands, paper, coins; `npm run drawn-reels`), and its voice is recorded and kept with them (`npm run voices`), so nobody waits for a line.
 - **Every line is held to the pages it names**, by somebody who did not write it, on the day it says (`on`), which the page says too. Money, dates and time
   limits change, each April above all: open every page in `from` again, mend the words, and only then move the day. A letter whose rules nobody
-  official explains has no page.
+  official explains has no page: a TV licence letter is the most asked about of all, and has none, as nothing official was found on "do I have to reply?", and
+  TV Licensing's own site does not let a program read it, so it could not be held to it again each year (29 Dec 2026).
   The DWP page says nobody need ask to have a Carer's Allowance debt looked at again, as https://www.gov.uk/carers-allowance did on 29 Dec 2026: once DWP has a form
   for the older ones there, whose records it no longer has, the page has to say so.
+- **Two of them name years, and go stale by themselves**: the Simple Assessment page (which letters are due by 31 January 2027), and the payment on account
+  one (31 January 2027 and 2028, and who the penalties of Making Tax Digital are for). Put the next years in as each January goes by.
 - **No number to ring stands on one** but "the number on your letter": those are only ever from `service/official.mjs` ("Who to ring").
 - **Few of them.** A page is for a letter many people ask about in the same words, and says what no list of links would. Google calls many thin pages made
   for a search spam, and so would whoever landed on one.

@@ -22,7 +22,7 @@
     {
       "title": "Is it real?",
       "caption": "Look in your tax account. Don't tap a link.",
-      "say": "Could it be a fake? HMRC does send these: it said about 1.8 million in 2026. To check yours, don't use a link in a text or an email. Go to GOV.UK yourself, sign in to your tax account, and see what it says you owe.",
+      "say": "Could it be a fake? HMRC does send these: it said about 1.8 million in 2026. To check yours, don't use a link in a text or an email. Go to GOV.UK yourself, sign in to your tax account, and see what it says you owe. Not there? It can still be real, so ask HMRC.",
       "picture": {
         "type": "drawn"
       }
