@@ -237,3 +237,7 @@
 {"name":"trigger-hair","says":"a tiny hair inside a Venus flytrap that snaps it shut","words":["trigger hairs","flytrap hair","sensitive hair"]}
 {"name":"phloem","says":"tubes in a plant that carry sugary food","words":["phloem tubes","sieve tubes","phloem vessel"]}
 {"name":"dead-plant","says":"a dead potted plant, brown and drooping","words":["dying plant","withered plant","wilting plant","dead houseplant","dead plant pot","dead potted plant"]}
+{"name":"yellow-leaf","says":"one leaf turned clear yellow, the same shape as the player's own green leaf","words":["leaf turned yellow","leaf gone yellow"]}
+{"name":"tree-redder-on-one-side","says":"one autumn tree, bright red on its sunny side and dull yellow-green on the other","words":["half red tree"]}
+{"name":"stem-cut-at-a-slant","says":"a flower stem snipped at a slant, its old end falling off","words":["cut stem","cut flower stem","trimmed stem"]}
+{"name":"vase-with-leaves-under-water","says":"a clear glass vase of flowers with leaves going slimy below the waterline","words":["leaves in vase water","dirty vase water"]}

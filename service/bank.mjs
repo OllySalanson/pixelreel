@@ -1079,9 +1079,11 @@ function inColours(raw, bank, drawings) {
     const same = pictureOf(move.what)?.name === (pictureOf(thing.is)?.name ?? by(thing.is)?.picture.name), labelled = same ? colourIn(move.label) : null;
     const into = drawn(move.what) ?? (labelled && drawn(`${labelled.word} ${move.what}`));
     thing.is = drawn(thing.is) ?? thing.is;   // and what it was: "green banana" into "yellow banana"
-    if (!into) continue;
+    // one drawn already ("leaf" into "yellow leaf") is as it is, and is still said to be what it has turned into
+    const so = into ? null : colourIn(move.what), own = so && pictureOf(move.what) && pictureOf(so.rest)?.name === pictureOf(thing.is)?.name;
+    if (!into && !own) continue;
     if (thing.label !== undefined && move.label === undefined && wordsIn(move.what).length <= STAGE_MAX.label) move.label = asLabel(move.what);
-    move.what = into;
+    if (into) move.what = into;
   }
   if (gave) for (const thing of stages.flatMap(({ things }) => things)) {
     const labelled = !changing.has(thing) && pictureOf(thing?.is) ? colourIn(thing.label) : null, so = by(thing?.is) ?? (labelled && by(`${labelled.word} ${thing.is}`));
