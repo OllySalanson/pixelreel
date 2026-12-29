@@ -21,7 +21,8 @@
 // 7. visits the live site in the Safari of older iPhones, on GitHub's machine (scripts/visit-older-iphones.sh,
 //    about 3 minutes): Play plays, and the keys that matter can be pressed. Where any of it needs a look, or a check could
 //    not be made at all, its last line names the revision that served before, for npm run rollback (scripts/rollback.mjs), which refuses one too old
-//    for the store.
+//    for the store;
+// 8. where all is well, tells search engines which pages changed (scripts/tell-search.mjs), if that is on.
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { closeSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -30,6 +31,7 @@ import { fileURLToPath } from 'node:url';
 import { backup, check, cloud, liveIds, missing, PROJECT, SERVICE } from './bottles-safe.mjs';
 import { builtImage, plan } from './image.mjs';
 import { liveCheck } from './live-check.mjs';
+import { tellSearch } from './tell-search.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const REGION = 'europe-west1';
@@ -253,6 +255,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const seen = mkdtempSync(join(tmpdir(), 'pixelreel-older-iphones-'));
     if (spawnSync('node', ['scripts/visit.mjs', 'scripts/visit-older-iphones.sh', seen, '--on=main', `--at=${commit}`], { cwd: ROOT, stdio: 'inherit' }).status === 0) out('It plays, and can be used, on older iPhones.');
     else { ok = false; out(`WRONG  older iPhones: the visit above failed, or could not be made. Its pictures are in ${seen}. To visit again: node scripts/visit.mjs scripts/visit-older-iphones.sh <an empty folder> --on=main --at=${commit}`); }
+    // 8. and search engines hear which pages changed, where that is on: no part of whether the release is well
+    if (ok) await tellSearch({ go: true, out }).catch((err) => out(`Search engines were not told: ${err.message}. The next release tells them.`));
     out(ok ? `DEPLOYED ${commit} (${revision})` : `DEPLOY OF ${commit} NEEDS A LOOK: see above.`);
     end(ok);
   } catch (err) {

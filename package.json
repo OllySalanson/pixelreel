@@ -40,6 +40,7 @@
     "deploy": "node scripts/deploy.mjs",
     "rollback": "node scripts/rollback.mjs",
     "live-check": "node scripts/live-check.mjs",
+    "tell-search": "node scripts/tell-search.mjs",
     "keys": "node scripts/keys.mjs",
     "bench": "node scripts/bench.mjs",
     "library": "node scripts/library.mjs",
