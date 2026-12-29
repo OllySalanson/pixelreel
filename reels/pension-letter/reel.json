@@ -407,9 +407,9 @@
           {"id": "files", "is": "filing-cabinet", "spot": "far-right", "label": "Keep it safe"}
         ],
         "moves": [
-          {"do": "put", "what": "you", "on": "chair", "cue": "Usually nothing", "at": 2.6},
-          {"do": "mark", "on": "long", "with": "tick", "cue": "your name and address", "at": 4.7},
-          {"do": "put", "what": "long", "on": "files", "cue": "somewhere safe", "at": 7.2}
+          {"do": "put", "what": "you", "on": "chair", "cue": "Usually nothing", "at": 2.4},
+          {"do": "mark", "on": "long", "with": "tick", "cue": "your name and address", "at": 6.6},
+          {"do": "put", "what": "long", "on": "files", "cue": "somewhere safe", "at": 9.6}
         ]
       }
     },
