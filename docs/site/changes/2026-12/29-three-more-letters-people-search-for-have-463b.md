@@ -8,6 +8,8 @@
 - **Left out**: TV licence letters, which nobody official answers plainly; and council tax, NHS and parking charges, which are answered well already.
 - **Fresh readers held every line to GOV.UK and the others it names, on 29 December 2026.** The worst they found: somebody whose money has stopped was told to send the missing papers and wait, while the month to
   ask DWP to look again ran out.
+- **What somebody with that very letter in their hand still had to ask is on each of the six**: test readers were given one each. They asked why M1 left them short, whether the letter is real, whether
+  a sister's loan counts, how to pay safely, and what happens if they cannot pay it all. Those have answers now, held to GOV.UK by fresh readers.
 - **Six letters stand together under Examples**, in whole rows, and each leads to the other five.
 - **The film on owing DWP money says to ring the number GOV.UK gives**, as its page does. It said the one on the letter, and a fake letter has a fake one.
 - **Peter's lines are guessed at 67 ms a letter, not 66**: over the 223 he has read for the site, the guess had fallen a quarter of a second short a line.
