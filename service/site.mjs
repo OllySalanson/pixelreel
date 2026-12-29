@@ -987,7 +987,8 @@ const payTerms = (till) => `
   you paid for. Stop before the next payment, and nothing more is taken. Reels you do not make are not carried over. **We remind you**
   by email every ${REMIND.months} months, ${REMIND.last} to ${REMIND.first} days before a payment. **If you change your mind,** email
   [${till.seller.email}](mailto:${till.seller.email}) within 14 days of pressing Pay, and you get
-  that money back, and your plan ends. It is the same each time you press Pay, for a bigger plan too. **You pay**
+  that money back, and your plan ends. It is the same each time you press Pay, for a bigger plan too. **If something is wrong,** write to
+  [hello@pixelreel.pro](mailto:hello@pixelreel.pro). Nothing in these terms takes away rights you have by law. **You pay**
   [[${till.seller.name}]], through [Stripe](https://stripe.com).${till.own ? `
   **If your reels end with your own name,** only give a name and a logo that are yours to use.` : ''}`;
 

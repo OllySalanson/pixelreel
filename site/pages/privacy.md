@@ -89,4 +89,4 @@ You can ask what Pixel Reel keeps about you, and have it put right or deleted. W
 [hello@pixelreel.pro](mailto:hello@pixelreel.pro). If you are not happy with the answer, you can
 complain to the [ICO](https://ico.org.uk/make-a-complaint/), which looks after privacy in the UK.
 
-This page last changed on 26 December 2026.
+This page last changed on 29 December 2026.
