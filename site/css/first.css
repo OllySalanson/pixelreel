@@ -1,5 +1,5 @@
 /* The film on the home page's first screen (service/first.mjs, first.js): a question, and the cartoon that answers it, with its words under it. It is one thing with
-   the box: over it on a phone, beside it on a computer, in the same frame, with Reelie on top. */
+   the box: over it on a phone, beside it on a computer, in the same frame, with Reelie on top there. */
 .ff { --edge: var(--line); position: relative; isolation: isolate; min-width: 0; color: #fffdf2; }
 html[data-paper="night"] .ff { --edge: var(--frame); }
 /* a browser with no nested styles (an iPhone that stops at iOS 15) lays none of this out: there the film stood over the box and put it off the screen, so it has the page without */

@@ -45,6 +45,12 @@ describe('the film on the first screen', () => {
     assert.doesNotMatch(home.match(/id="first-film"[\s\S]*?class="ff-perch"/)[0], /letter|penalty|\bfine\b|\bpay\b/i);
   });
 
+  it('has its pause in the corner of sky, over none of the words drawn in it (29 Dec 2026)', () => {
+    const css = read('site/css/first.css'), CORNER = 13;   // of the picture's own cells, at its largest: a small phone
+    assert.match(css, /\n\.ff-hold \{ position: absolute; right: 0; top: 0;/, 'at its foot on the left it stood on what the first scene is about');
+    for (const { picture, caption } of JSON.parse(reel).scenes) for (const { text, x, y } of picture.labels ?? []) assert.ok(y > CORNER + 3 || x + text.length * 1.2 < 107 - CORNER, `${caption}: ${text} at ${x}, ${y}`);
+  });
+
   it('can be followed in silence: its words are short enough to stand beside its key on a phone', () => {
     for (const { caption } of reelFromData(JSON.parse(reel)).scenes) assert.ok(caption && caption.length <= 36, `${caption?.length}: ${caption}`);
   });
