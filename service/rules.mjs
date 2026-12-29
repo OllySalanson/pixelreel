@@ -4,8 +4,7 @@
 // the council tax line 2 times in 7: what it remembered was the old rule too. So those a reel got wrong are written down here, for
 // both writers, Claude in a chat (formatGuide) and the fact check (facts.mjs).
 import { countryOf } from '../site/js/place.js';
-import { dayIn } from './today.mjs';
-import { FIGURES } from './uk-figures.mjs';
+import { FIGURES, londonDay } from './uk-figures.mjs';
 
 /** The rules reels have told as they once were: what is `so`, and the `page` it is from. Add one only from the page of whoever makes the rule or of its law, and take it out if it changes. */
 export const RULES_NOW = [
@@ -67,7 +66,7 @@ const plain = (words) => String(words ?? '').toLowerCase().replace(/['\u2018\u20
  */
 export function rulesFor(words, place = null, at = Date.now()) {
   if (place && countryOf(place) !== 'GB') return [];
-  const said = plain(words), day = dayIn(at);
+  const said = plain(words), day = londonDay(at);
   return [...RULES_WHEN, ...FIGURES.filter(({ until }) => day <= until)].filter(({ about }) => about.test(said));
 }
 

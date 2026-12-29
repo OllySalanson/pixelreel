@@ -95,6 +95,9 @@ export const FIGURES = [
     page: BUDGET, shows: 'cancelling the Digital ID scheme' }
 ];
 
+/** The day in London at `at`, as `until` writes one: 2027-03-31. Its own, as today.mjs reaches back to what imports this. */
+export const londonDay = (at = Date.now()) => new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Europe/London' }).format(at);
+
 /** What is to be read again, for `npm run figures`: the lines that have run out by `day` (2027-04-01), or do within `within` days of it, soonest first. */
 export function figuresDue(day, { within = 14, figures = FIGURES } = {}) {
   const left = (until) => Math.round((Date.parse(until) - Date.parse(day)) / 86_400_000);
