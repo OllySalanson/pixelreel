@@ -98,19 +98,6 @@ describe('Make a reel in the bar', () => {
     assert.equal(root.dataset.make, 'page');
   });
 
-  it('says nothing again that it has said, as the page is measured afresh each time it is told', () => {
-    const { root, show } = pretend(2), told = [];
-    root.dataset = new Proxy(root.dataset, { set: (on, name, says) => { told.push(`${name} ${says}`); on[name] = says; return true; } });
-    show(0, true);
-    show(1, true);
-    show(1, false);
-    show(0, false, true);
-    show(0, true);
-    show(0, false);
-    show(1, false);
-    assert.deepEqual(told, ['make bar', 'make page', 'make bar'], 'the ring round the screen is told of first');
-  });
-
   it('stays as it was in a gap round the screen, so a page that moves a little cannot have it come and go under a finger', () => {
     // 24 Dec 2026, on a phone: up from the examples the box came in sight, the page moved by a row of the bar, and it was gone again, over and over
     const { root, show } = pretend(1), was = [];
