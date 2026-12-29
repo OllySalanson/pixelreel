@@ -228,7 +228,10 @@ function last(px, sec, at) {
   snail(px, 17, 53, 0.85, { smoke: sec, look: [1, sec < LAST.ring ? -0.6 : sec < LAST.days ? 0.7 : 0], mood: 'smile' });
 }
 
+/** How many times as long each line lasts as it did when its drawing was timed to it, before Peter read at a calm pace (scripts/pace.mjs). */
+const SLOWER = [1.188, 1.189, 1.075, 1.192, 1.121, 1];
+
 export function draw(scene, t, px) {
-  const sec = px.seconds, at = (a, b) => { const k = clamp((sec - a) / (b - a)); return k * k * (3 - 2 * k); };
+  const sec = px.seconds / SLOWER[scene], at = (a, b) => { const k = clamp((sec - a) / (b - a)); return k * k * (3 - 2 * k); };
   [lands, race, fromHome, money, alone, last][scene](px, sec, at);
 }

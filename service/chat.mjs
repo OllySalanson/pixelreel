@@ -6,7 +6,7 @@
 import { posterName } from '../site/js/reels.js';
 
 /** What is asked, the reel that answers it, the scene its picture rests on, and how many seconds it lasts (test/chat.test.js holds it to that). */
-export const ASKED = { ask: 'What does this pension letter want?', reel: 'pension-letter', scene: 2, seconds: 41 };
+export const ASKED = { ask: 'What does this pension letter want?', reel: 'pension-letter', scene: 2, seconds: 51 };
 
 /** How the long answer opens. */
 export const OPENS = "Great question! Pension letters can feel a little overwhelming, so let's break this one down step by step. First, it helps to take a step back and look at what a pension actually is.";

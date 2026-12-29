@@ -4,23 +4,23 @@
   "clips": [
     {
       "text": "Hello. I'm Peter. I read pixel reels out loud, so you don't have to.",
-      "file": "03f5ebbb3a2fc4e5.mp3",
+      "file": "0509e917adfc0fda.mp3",
       "seconds": 5.52
     },
     {
       "text": "I should be honest with you. I'm a computer voice, built from old audiobook readings that belong to everyone.",
-      "file": "052aaae63e5a1999.mp3",
-      "seconds": 5.68
+      "file": "1ccb6781490326e9.mp3",
+      "seconds": 7.7
     },
     {
       "text": "It means I never get tired, and I'm never in a rush. Play me again as often as you like.",
-      "file": "75f6344eb74d7413.mp3",
-      "seconds": 5.2
+      "file": "5fe77844df6b6210.mp3",
+      "seconds": 7.14
     },
     {
       "text": "And it needn't be me. There are other narrators to choose from, if you'd rather. I shan't take it personally. Much.",
-      "file": "0bdeb2ed4364e565.mp3",
-      "seconds": 7.12
+      "file": "603e40f860034c6e.mp3",
+      "seconds": 8.76
     }
   ]
 }

@@ -77,8 +77,8 @@
           "icon": "computer",
           "label": "A pixel reel"
         },
-        "start": 0.3,
-        "every": 1.1
+        "start": 0.4,
+        "every": 1.4
       }
     },
     {
@@ -93,7 +93,7 @@
           "A few plain words",
           "A picture"
         ],
-        "times": [1.2, 2, 4.4]
+        "times": [1.3, 2.2, 4.9]
       }
     },
     {
@@ -131,7 +131,7 @@
       "picture": {
         "type": "chat",
         "title": "Claude",
-        "every": 1.9,
+        "every": 2.3,
         "messages": [
           {
             "from": "Claude",
@@ -146,7 +146,7 @@
             "text": "Ready. Press play."
           }
         ],
-        "start": 1
+        "start": 1.2
       }
     },
     {
@@ -173,7 +173,7 @@
             "label": "Homework"
           }
         ],
-        "times": [0.5, 1, 2, 3.7]
+        "times": [0.7, 1.3, 2.6, 4.8]
       }
     },
     {
@@ -188,7 +188,7 @@
           "Only your link opens it",
           "Kept till you delete it"
         ],
-        "times": [2.8, 3.5, 6.3]
+        "times": [3.6, 4.5, 8.1]
       }
     },
     {
