@@ -43,8 +43,8 @@ describe('the two answers on Add to Claude', () => {
   });
 
   it('comes to the same thing both ways', () => {
-    assert.match(ENDS.join(' '), /what does this letter want\? Usually, nothing at all\./);
-    assert.match(reel.scenes.map(({ say }) => say).join(' '), /what do you need to do\? Usually, nothing at all\./);
+    assert.match(ENDS.join(' '), /what does this letter want\? Usually nothing, unless your letter gives a date to reply by\./);
+    assert.match(reel.scenes.map(({ say }) => say).join(' '), /what do you need to do\? Usually nothing, unless your letter gives a date to reply by\./);
   });
 
   it('reads out only how the long one opens: nobody who listens has to sit through it', () => {
