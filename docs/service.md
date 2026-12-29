@@ -697,16 +697,17 @@ and its link in the words with it.
 - **It begins with its first scene as it ends**, for one frame, whichever its shape: a chat shows a film's first frame until
   somebody presses it, and every scene begins empty, as things come on, so what a friend saw was a night sky.
   A film about somebody's own trouble (`still`) has its end there instead, who made it, as its link and its file's name say no more.
-- **It ends by saying what made it**: two seconds after the reel, never over it, of "Made with
+- **It ends by saying what made it, and why to go there**: three and a half seconds after the reel, never over it, of "Made with
   Pixel Reel" (in the reel's language) and "pixelreel.pro", silent and still, as a video sent on
-  has lost its link (`drawName` in `scripts/video.mjs`; about 30 KB). Only the MP4 has it: the player,
+  has lost its link (`drawName` in `site/js/ending.js`; about 30 KB). Over the address is "What do you want explained?" and under
+  it "Free to try. No sign-up to start." (`ASK_YOURS`): with the address alone none of ten made-up friends knew it was free, and with
+  two lines like these nine did (23 Dec 2026). A film about somebody's own trouble has neither, only who made it. Only the MP4 has it: the player,
   the reel's length as it is said, and its picture are the reel's alone. `PIXELREEL_VIDEO_NAME=0`
   leaves it off, as `npm run video -- --no-name` does. A video made before this keeps its old end.
   A reel that may be played with (`isPlayful`) first has its story wound back on to its reel, over that name: two seconds more
   (`wound`, `site/js/windup.js`), as at the end of its page. Any other ends as it did, still. A kept copy's film has the end it was filmed with.
 
-  ![Two phones held upright at the end of a video: Reelie on a night sky, "Made with Pixel Reel" on the first and "Fait avec Pixel Reel" on the second, and pixelreel.pro in large letters under each.](site/log/video-name-upright.jpg)
-  ![The same English end on a phone held sideways.](site/log/video-name-sideways.jpg)
+  ![Three phones at the end of a video. Before: Made with Pixel Reel, and pixelreel.pro in large letters. Now: What do you want explained? over pixelreel.pro, and Free to try. No sign-up to start. under it. The third says the same in French.](site/log/2026-12-29-a-video-sent-on-says-what-to-830b.jpg)
 
 - **On a phone that can share files** (`navigator.canShare` with a file, and a finger for a
   pointer), Send it hands the MP4 to the phone's own way of sending things, named after the
@@ -2506,6 +2507,24 @@ sitemap, called by its question, described by its first line, and shown by its o
   translated with it. Only a service that makes reels itself has these pages, as the voices are in its store.
 - On the flow stand they play in borrowed recordings of about the right length (`borrowed` in `scripts/flow-stand.mjs`), so what is heard there is not
   what is written.
+
+### Letters people search for
+
+Somebody with a letter they cannot face types what is written on it: "my tax code is 1257l what does this mean", "what is a p800 letter from hmrc",
+"why have i got a letter from dwp saying i owe them money" (what Google and Bing offered on 26 Dec 2026). Each such letter has a page at
+`/watch/<name>`, in the sitemap (`service/letter-pages.mjs`): its question, answered in a sentence with who says so, its cartoon, every word of it as a
+comic, what else the letter may say, and the box to put their own in. It is laid out by `lastingPage`, as an answer's page is.
+
+- **All of one is here.** Its words are `reels/<name>/reel.json`, its pictures `reels/<name>/draw.mjs` (which draws with `answers/letter-kit.mjs`:
+  people, hands, paper, coins; `npm run drawn-reels`), and its voice is recorded and kept with them (`npm run voices`), so nobody waits for a line.
+- **Every line is held to the pages it names**, by somebody who did not write it, on the day it says (`on`), which the page says too. Money, dates and time
+  limits change, each April above all: open every page in `from` again, mend the words, and only then move the day. A letter whose rules nobody
+  official explains has no page.
+  The DWP page says nobody need ask to have a Carer's Allowance debt looked at again, as https://www.gov.uk/carers-allowance did on 29 Dec 2026: once DWP has a form
+  for the older ones there, whose records it no longer has, the page has to say so.
+- **No number to ring stands on one** but "the number on your letter": those are only ever from `service/official.mjs` ("Who to ring").
+- **Few of them.** A page is for a letter many people ask about in the same words, and says what no list of links would. Google calls many thin pages made
+  for a search spam, and so would whoever landed on one.
 
 ### A line put right
 

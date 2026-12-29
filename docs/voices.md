@@ -100,7 +100,7 @@ Kokoro. Choosing another voice or engine records every clip again.
 ## What it is given to read
 
 A free voice is given the words of the line, with the figures it would stumble over put in words
-(`scripts/as-read.mjs`): "Call 999" is "call nine nine nine", "£212.40" is "two hundred and twelve
+(`scripts/as-read.mjs`): "Call 999" is "call nine nine nine", tax code 1257L is "twelve fifty-seven L", "£212.40" is "two hundred and twelve
 pounds forty", and "at 8.45" is "at eight forty-five". What is on the screen stays as it was
 written. As they were written, Peter stopped dead at some sums of money, so that the rest of the
 line was lost, and a phone number came out as a jumble (24 December 2026). Speechify's voices say all of

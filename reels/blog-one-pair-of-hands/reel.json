@@ -1,0 +1,408 @@
+{
+ "format": "pixelreel/1",
+ "title": "One pair of hands",
+ "transition": "dissolve",
+ "scenes": [
+  {
+   "title": "One pair of hands",
+   "caption": "One thread does all of the work.",
+   "say": "A Node server answers everybody with one pair of hands. While it is busy with one visitor, the rest wait.",
+   "picture": {
+    "type": "stage",
+    "place": "shop",
+    "things": [
+     {
+      "id": "bot",
+      "is": "robot",
+      "spot": "left",
+      "label": "The server"
+     },
+     {
+      "id": "a",
+      "is": "woman",
+      "spot": "middle"
+     },
+     {
+      "id": "b",
+      "is": "man",
+      "spot": "right"
+     },
+     {
+      "id": "c",
+      "is": "girl",
+      "spot": "far-right"
+     }
+    ],
+    "moves": [
+     {
+      "do": "pulse",
+      "on": "bot",
+      "cue": "one pair of hands",
+      "at": 2.2
+     },
+     {
+      "do": "mark",
+      "on": "a",
+      "with": "tick",
+      "cue": "busy with one",
+      "at": 4.7
+     }
+    ]
+   }
+  },
+  {
+   "title": "Normally fine",
+   "caption": "A job takes about a thousandth of a second.",
+   "say": "That is fine when each job takes a thousandth of a second. Nobody notices the queue.",
+   "picture": {
+    "type": "stage",
+    "place": "shop",
+    "things": [
+     {
+      "id": "bot",
+      "is": "robot",
+      "spot": "left",
+      "label": "The server"
+     },
+     {
+      "id": "watch",
+      "is": "stopwatch",
+      "spot": "right",
+      "label": "Each job"
+     }
+    ],
+    "moves": [
+     {
+      "do": "mark",
+      "on": "watch",
+      "with": "tick",
+      "cue": "a thousandth",
+      "at": 1.9
+     }
+    ]
+   }
+  },
+  {
+   "title": "A small file",
+   "caption": "1 KB, and 300 KB once it is unpacked.",
+   "say": "Then somebody sends a small file. Unpacked, it is three hundred kilobytes of tags that open and never close.",
+   "picture": {
+    "type": "stage",
+    "place": "shop",
+    "things": [
+     {
+      "id": "bot",
+      "is": "robot",
+      "spot": "left",
+      "label": "The server"
+     },
+     {
+      "id": "file",
+      "is": "document",
+      "spot": "right",
+      "label": "1 KB"
+     },
+     {
+      "id": "big",
+      "is": "scroll",
+      "spot": "middle",
+      "label": "300 KB"
+     }
+    ],
+    "moves": [
+     {
+      "do": "send",
+      "what": "document",
+      "from": "file",
+      "to": "bot",
+      "cue": "sends a small file",
+      "at": 0.9
+     },
+     {
+      "do": "arrive",
+      "who": "big",
+      "cue": "Unpacked",
+      "at": 2.4
+     }
+    ]
+   }
+  },
+  {
+   "title": "To the very end",
+   "caption": "No end to this tag? Read on. And again.",
+   "say": "The pattern takes the first tag and looks for its end. It reads to the bottom of the file, and there is none. So it takes the second tag, and reads to the bottom again.",
+   "picture": {
+    "type": "stage",
+    "place": "library-room",
+    "things": [
+     {
+      "id": "bot",
+      "is": "robot",
+      "spot": "left",
+      "label": "The pattern"
+     },
+     {
+      "id": "big",
+      "is": "scroll",
+      "spot": "right",
+      "label": "The file"
+     }
+    ],
+    "moves": [
+     {
+      "do": "send",
+      "what": "search",
+      "from": "bot",
+      "to": "big",
+      "cue": "looks for its end",
+      "at": 2.4
+     },
+     {
+      "do": "mark",
+      "on": "big",
+      "with": "cross",
+      "cue": "there is none",
+      "at": 6.8
+     },
+     {
+      "do": "send",
+      "what": "search",
+      "from": "bot",
+      "to": "big",
+      "cue": "reads to the bottom again",
+      "at": 10.6
+     }
+    ]
+   }
+  },
+  {
+   "title": "Sixteen seconds",
+   "caption": "60,000 tags. 16 seconds. Nobody else served.",
+   "say": "There are sixty thousand tags. It took sixteen seconds, and in all that time nobody else got a page.",
+   "picture": {
+    "type": "stage",
+    "place": "shop",
+    "things": [
+     {
+      "id": "watch",
+      "is": "stopwatch",
+      "spot": "left",
+      "label": "Seconds"
+     },
+     {
+      "id": "a",
+      "is": "woman",
+      "spot": "middle"
+     },
+     {
+      "id": "b",
+      "is": "man",
+      "spot": "right"
+     },
+     {
+      "id": "c",
+      "is": "girl",
+      "spot": "far-right"
+     }
+    ],
+    "moves": [
+     {
+      "do": "count",
+      "on": "watch",
+      "to": 16,
+      "cue": "sixteen seconds",
+      "at": 2.7
+     },
+     {
+      "do": "say",
+      "who": "b",
+      "text": "Hello?",
+      "cue": "nobody else",
+      "at": 5.3
+     }
+    ]
+   }
+  },
+  {
+   "title": "One character",
+   "caption": "Stop at the next tag, not at the end.",
+   "say": "One more character mends it. Tell the pattern to stop at the next tag, not at the end of the file. The same three hundred kilobytes then takes about a thousandth of a second.",
+   "picture": {
+    "type": "stage",
+    "place": "shop",
+    "things": [
+     {
+      "id": "bot",
+      "is": "robot",
+      "spot": "left",
+      "label": "The server"
+     },
+     {
+      "id": "a",
+      "is": "woman",
+      "spot": "middle"
+     },
+     {
+      "id": "b",
+      "is": "man",
+      "spot": "right"
+     },
+     {
+      "id": "c",
+      "is": "girl",
+      "spot": "far-right"
+     }
+    ],
+    "moves": [
+     {
+      "do": "mark",
+      "on": "bot",
+      "with": "tick",
+      "cue": "mends it",
+      "at": 1.1
+     },
+     {
+      "do": "cheer",
+      "who": "b",
+      "cue": "a thousandth",
+      "at": 10.2
+     }
+    ]
+   }
+  }
+ ],
+ "drawings": {
+  "library-room": {
+   "rows": [
+    "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+    "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+    "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvmvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+    "ammmmmmmmmmmmmmmmmmmmammmmmmmmmmmmmmmmmmmmammmmmmmmmmmmmmmmmmmmammmmmmmmmmmmmmmkkkkkkkkkkmmmmmmmmmmmmmmmmam",
+    "ammmmGRGGSSGmmmmmmBBnamdmmmmmmmmBGRmmmmmmmammmmmmmmffmffmmmmmmmammmGGmBmRRmmmddmvmmmamRvmmmBGmNmmmmmmmmmmam",
+    "amGGGGRGGSSvnmmmmiBvnamdNNmmmmRkvvRmmmBkmmammmmmmmfffmfffmmmmmmammRvGRvBRRmmNvdSvnnBamRvSiivGmNBddmmmimmGam",
+    "amGGGGRGGSSGnmmmmiBBnamdNNmmmRkmBGRmmBkmmmammmmmmffffmffffmmmmmammRGGRBBRRmmNddSvnnBamRvSiiBGmNBddmmmimmGam",
+    "amGGGGRGGSSGnmmmmiBBnamdNNmmRkmmBGRmBkmmmmammmmffffffmffffffmmmammRGGRBBRRmmNddSvvvvvvvvSiiBGmNBddmmmimmGam",
+    "amGGGGRGGSSGnmmmmiBBnamdNNmRkmmmBGRBkmmmmmammmfffffffmfffffffmmammRGGRBBRRmmNddSvnnBamRvSiiBGmNBddmmmimmGam",
+    "amvvvvvvvvvvvvvvvvvvvamvvvvvvvvvvvvvvvvvvvammffffffffmffffffffmamvvvvvvvvvvvvvvvvvvvamvvvvvvvvvvvvvvvvvvvam",
+    "ammmmmmmmmmmmmmmmmmmmammmmmmmmmmmmmmmmmmmmammffffffffmffffffffmammmmmmmmmmmmmmmmvmmmammvmmmmmmmmmmmmmmmmmam",
+    "ammmmmmmmmBBmdBmmmmmmammmmmmmSRRmdmmmmmmmdammffffffffmffffffffmamSBRmmiimRRmmiimvvvvvvvvmmmmmmmmmBBimSRRmam",
+    "ammGkmmmGkBBRvvmRRmmmamkmmmRkSvRmvmNmmmRkdammffffffffmffffffffmamvBRRRiiGvRRRiimvRmvamSvmRiimmmikvBvBSRRRam",
+    "amGkmmmGkmBBRdBmRRmmmammmmRkmSRRmdmNmmRkmdammffffffffmffffffffmamSBRRRiiGRRRRiimvRmGamSvmRiimmikmBBiBSRRRam",
+    "amkmmmGkmmBBRdBmRRmmBammmRkmmSRRmdmNmRkmmdammmmmmmmmmmmmmmmmmmmamSBRRRiiGRRRRiimvRmGamSvmRiimikmmBBiBSRRRam",
+    "ammmmGkmmmBBRdBmRRmBkammRkmmmSRRmdmNRkmmmdammffffffffmffffffffmamSBRRRiiGRRRRiimvvvvvvvvmRiiikmmmBBiBSRRRam",
+    "amvvvvvvvvvvvvvvvvvvvamvvvvvvvvvvvvvvvvvvvammffffffffmffffffffmamvvvvvvvvvvvvvvvvvvvamvvvvvvvvvvvvvvvvvvvam",
+    "ammmmmmmmmmmmmmmmmmmmammmmmmmmmmmmmmmmmmmmammffffffffmffffffffmammmmmmmmmmmmmmmmvmmmammvmmmmmmmmmmmmmmmmmam",
+    "ammmmGmRmBmmRmmmmmGmmammNmdBGmmmmmmmNmdBGnammffffffffmffffffffmamRmmmmGGRRmmmGGmvmmmamGvSmimmmmmmmddmBmmmam",
+    "ammRRvSRBBmmvRRinnGGGammNGvBGNmmmRkmmmikvnammmmmmmmmmmmmmmmmmmmamRBmmmGkRRmmnvGNvvvvvvvvvmimmRRRBBddnvdmmam",
+    "ammRRGSRBBmmRRRinnGGGammNGdBGNmmRkmmmikmnnammffffffffmffffffffmamRBmmGkmRRmmnGGNvBmmamGvSmimmRRRBBddnBdmmam",
+    "ammRRGSRBBmmRRRinnGGGammNGdBGNmRkmmmikmmnnammffffffffmffffffffmamRBmGkmmRRmmnGGNvBmmamGvSmimmRRRBBddnBdmmam",
+    "ammRRGSRBBmmRRRinnGGGammNGdBGNRkmmmikmmmnnammffffffffmffffffffmamRBGkmmmRRmmnGGNvBmmamGvSmimmRRRBBddnBdmmam",
+    "amvvvvvvvvvvvvvvvvvvvamvvvvvvvvvvvvvvvvvvvammmmmmmmmmmmmmmmmmmmamvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvam",
+    "ammmmmmmmmmmmmmmmmmmmammmmmmmmmmmmmmmmmmmmavvvvvvvvvvvvvvvvvvvvvvmmmmmmmmmmmmmmmvmmmammvmmmmmmmmmmmmmmmmmam",
+    "ammmmGmmmmmBmBBmmmmmGamNNBmNNBBmmmmmGnmmBdavvvvvvvvvvvvvvvvvvvvvvmRnnGGBBGmmmmmmvGmBamBvmmmmmSGRmmmmRmBBmam",
+    "ammRkGmmmBkBmBBmRBmBGamNNBmvNBBmmmGkGnRRBdammNmivmmvimmGGvnBRGSammvnnvGvBGmGGGGRvGmBamBvmBmGGSGvimmmRnvBmam",
+    "amRkmGmmBkmBmBBmRBmBGamNNBmNNBBmmGkmGnRRBdammNmiGmmiimmGGnnBRGSammRnnGGBBGmGGGGRvvvvvvvvmBmGGSGRimmmRnBBmam",
+    "amkmmGmBkmmBmBBmRBmBGamNNBmNNBBmGkmmGnRRBdammNmiGmmiimmGGnnBRGSammRnnGGBBGmGGGGRvGmBamBvmBmGGSGRimmmRnBBmam",
+    "ammmmGBkmmmBmBBmRBmBGamNNBmNNBBGkmmmGnRRBdammNmiGmmiimmGGnnBRGSammRnnGGBBGmGGGGRvGmBamBvmBmGGSGRimmmRnBBmam",
+    "amvvvvvvvvvvvvvvvvvvvamvvvvvvvvvvvvvvvvvvvamvvvvvvvvvvvvvvvvvvvamvvvvvvvvvvvvvvvvvvvamvvvvvvvvvvvvvvvvvvvam",
+    "ammmmmmmmmmmmmmmmmmmmammmmmmmmmmmmmmmmmmmmammmmmmmmmmmmmmmmmmmmammmmmmmmmmmmmmmmvvvvvvvvmmmmmmmmmmmmmmmmmam",
+    "amBmBBmmdmmmmmmmmmmmmammmmmmmGmmmmmmBmmmmmamBBSSmmmmmmmniRBBmBmamBBmmmmmmmBGmGmmvmmmammvGmmmmmBdmnnBBiRGRam",
+    "amvRBBmBvmBBmmmSkBBmmamGknRSSGimBnSSvnnSSmamBBvSRBmmmGknvvBBGvmamBBNmmmmBkvvGvnnvmmBammvGmmmnkBdmvnvvivGvam",
+    "amBRBBmBdmBBmmSkmBBmmamkmnRSSGimBnSSBnnSSmamBBSSRBmmGkmniRBBGBmamBBNmmmBkmBGGGnnvmBkammvGmmnkmBdmnnBBiRGRam",
+    "amBRBBmBdmBBmSkmmBBmmammmnRSSGimBnSSBnnSSmamBBSSRBmGkmmniRBBGBmamBBNmmBkmmBGGGnnvvvvvvvvGmnkmmBdmnnBBiRGRam",
+    "amBRBBmBdmBBSkmmmBBmGammmnRSSGimBnSSBnnSSmamBBSSRBGkmmmniRBBGBmamBBNmBkmmmBGGGnnvkmmammvGnkmmmBdmnnBBiRGRam",
+    "amvvvvvvvvvvvvvvvvvvvamvvvvvvvvvvvvvvvvvvvamvvvvvvvvvvvvvvvvvvvamvvvvvvvvvvvvvvvvvvvamvvvvvvvvvvvvvvvvvvvam",
+    "ammmmmmmmmmmmmmmmmmmmammmmmmmmmmmmmmmmmmmmammmmmmmmmmmmmmmmmmmmammmmmmmmmmmmmmmmvmmmammvmmmmmmmmmmmmmmmmmam",
+    "amSdnmBmmmmmmmmmmmmmmammmmSGBRRmmmmmRRSmmmamBRmmmmmmmmmmRRmmmGmamGmGmmGmBmmBGmmmvvvvvvvvmmBmimmmBNmmRRRNdam",
+    "amSvnmvmmimmmBkinnmmmamiiRSvvRRmmmSkRRvmmmamvvGGmmmmnkBmvRmBmvmamvmGnmvBBmNvvGmBvmBmammvRSBmiRmGBNmmRvRvdam",
+    "amSdnmBmmimmBkminnmmmamiiRSGBRRmmSkmRRSmmGamBRGGmmmnkmBmRRmBmGmamGmGnmGBBmNBGGmBvmBmammvRSBmiRmGBNmmRRRNdam",
+    "amSdnmBmmimBkmminnmmmamiiRSGBRRmSkmmRRSmGkamBRGGmmnkmmBmRRmBmGmamGmGnmGBBmNBGGmBvmBmammvRSBmiRmGBNmmRRRNdam",
+    "amSdnmBmmiBkmmminnmmmamiiRSGBRRSkmmmRRSGkmamBRGGmnkmmmBmRRmBmGmamGmGnmGBBmNBGGmBvvvvvvvvRSBmiRmGBNmmRRRNdam",
+    "amvvvvvvvvvvvvvvvvvvvamvvvvvvvvvvvvvvvvvvvamvvvvvvvvvvvvvvvvvvvamvvvvvvvvvvvvvvvvvvvamvvvvvvvvvvvvvvvvvvvam",
+    "ammmmmmmmmmmmmmmmmmmmammmmmmmmmmmmmmmmmmmmammmmmmmmmmmmmmmmmmmmammmmmmmmmmmmmmmmvmmmammvmmmmmmmmmmmmmmmmmam",
+    "ammmnmmmBmBmmmmmmmRBBammmmmmmmmmmBBNNGGdmRamBRRSdmmnnmmmRmGGGiRamRRmddmBGNmmmmmmvmGGamdvBmBmmmmRRmGmmmNmmam",
+    "amBBvmnnvSvmimndmRRBBamBmRBBRRBnnBBvNvGdnvamBRRSdNNnnBmBvNGGvvvamRvmvdmvGvmmmmGkvvvvvvvvBGBRmmmRRmvNNBvGnam",
+    "ammmmmmmmmmmmmmmmmmmmammmmmmmmmmmmmmmmmmmmammmmmmmmmmmmmmmmmmmmammmmmmmmmmmmmmmmvmmmammvmmmmmmmmmmmmmmmmmam",
+    "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh"
+   ],
+   "colours": {
+    "a": "#6b4a2e",
+    "m": "#4f361f",
+    "i": "#d9c7a0",
+    "h": "#8a6a48",
+    "f": "#bcd3e0",
+    "v": "#a3803f",
+    "x": "#7a2e2e"
+   }
+  },
+  "robot": {
+   "rows": [
+    ".....krrk.....",
+    "......kk......",
+    "..kkkkkkkkkk..",
+    "..keeeeeeeek..",
+    "..kekkeekkek..",
+    "..keeeeeeeek..",
+    "..keekkkkeek..",
+    "..kkkkkkkkkk..",
+    "kkkkkkkkkkkkkk",
+    "kekbbbbbbbbkek",
+    "kekbbrrybbbkek",
+    "kekbbbbbbbbkek",
+    "kkkBBBBBBBBkkk",
+    "..kkkkkkkkkk..",
+    "...kek..kek...",
+    "..kkkk..kkkk.."
+   ]
+  },
+  "stopwatch": {
+   "rows": [
+    ".....kkkk......",
+    ".....keek......",
+    ".....kkkk......",
+    ".kk..kkkk..kk..",
+    ".kekkeeeekkek..",
+    "..keewwwweek...",
+    ".kewwwwkwwwwek.",
+    "kewwwwwkwwwwwek",
+    "kewwwwwkwwwwwek",
+    "kewkwwwkwwwkwek",
+    "kewwwwwkkkwwwek",
+    "kewwwwwwwwwwwek",
+    "kewwwwwwwwwwwek",
+    ".kewwwwkwwwwek.",
+    "..keewwwwweek..",
+    "...keeeeeeek...",
+    "....kkkkkkk...."
+   ]
+  },
+  "scroll": {
+   "rows": [
+    ".kkk..............kkk.",
+    "knnnkkkkkkkkkkkkkknnnk",
+    "kNnckcccccccccccccknNk",
+    "kNnckcnnnnnnnnnnccknNk",
+    "kNnckccccccccccccckNnk",
+    "kNnckcnnnnnnnnnccckNnk",
+    "kNnckccccccccccccckNnk",
+    "kNnckcnnnnnnnnnnccknNk",
+    "kNnckccccccccccccckNnk",
+    "kNnckcnnnnnnnnccccknNk",
+    "kNnckccccccccccccckNnk",
+    "knnnkkkkkkkkkkkkkknnnk",
+    ".kkk..............kkk."
+   ]
+  }
+ }
+}

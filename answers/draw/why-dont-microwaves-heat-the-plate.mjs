@@ -2,7 +2,7 @@
 export const question = 'Why don\'t microwaves heat the plate?', title = 'HOT FOOD';
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
-  'Microwaves pass straight through most plates. They heat the water in your food, and the plate only gets warm from the food.',
+  'Microwaves pass straight through most plates. They heat the water in your food, but hot food can still make the plate hot.',
   'Microwaves are invisible waves that water soaks up well. Your oven sends them flying through the food, and that is where they do their work.',
   'Each water molecule has two ends, positive and negative. The waves flip them back and forth, so billions twist and knock into each other until hot.',
   'A glass or ceramic plate holds hardly any water, so the waves have almost nothing to grab. With so little water to flip about, most of them pass through.',

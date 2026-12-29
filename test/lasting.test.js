@@ -13,7 +13,7 @@ import { LASTING, lastingAt, lastingOf, lastingReel, lastingStill, overStill } f
 import { mends } from '../service/mends.mjs';
 import { Reels, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { createService, keptReady } from '../service/server.mjs';
-import { lastingPage, sitemapXml } from '../service/site.mjs';
+import { lastingPage, sitemapXml, WATCH, watchPage } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { filmOf } from '../service/tries.mjs';
 import { reelFromData } from '../src/format.js';
@@ -74,6 +74,7 @@ describe('a lasting page', () => {
     assert.equal(html.match(/<section class="watch[\s\S]*?<\/section>/)[0].match(/btn-gold|class="reel-big"/g).length, 2, 'Play, and at its end Ask your own: nothing else is gold');
     assert.match(html, /<div class="reel-screen">\s*<img class="reel-still" src="\/watch\/why-does-popcorn-pop\/1\.png"[^>]*><canvas/);
     assert.ok(html.indexOf('reel-still') < html.indexOf('class="strip"'));
+    assert.match(readFileSync(new URL('../site/css/answer.css', import.meta.url), 'utf8'), /\.reel:is\(\.all-words, :not\(\.big-shown\)\) > \.reel-screen > \.reel-still \{ visibility: hidden; \}/, 'and gone once the player draws, or a strip of it stands under the rest');
     assert.match(html, /<span class="on" data-room="42 seconds"><svg class="ico"[^>]*>.*?<\/svg>Play<\/span>/, 'with room for how long it is, which the script puts there');
     assert.doesNotMatch(lastingPage(NAME, BASE), /data-room="[^"]*seconds/, 'and none for a length it does not know');
   });
@@ -160,6 +161,27 @@ describe('a lasting page', () => {
     assert.equal(lastingReel('why-does-popcorn-pop').intro, says);
     assert.match(html, /<html [^>]*data-beside/, "its words and keys beside its picture on a computer (boot.js)");
     assert.match(html, /<li class="on-paper"><div class="strip-shows"><img [^>]*height="488" decoding/, 'the square that is on paper only is fetched all the same: one nobody scrolls to was blank in what Safari printed');
+  });
+
+  it('has one way to a question of their own on its first screen, and what it gets them, as a reel of the site\'s own has', () => {
+    // ten readers in ten who came for one answer could not tell that they might ask for another: "Make a reel", in the bar, was all that said so (29 Dec 2026)
+    for (const page of [lastingPage('why-does-popcorn-pop', BASE, { here: true }), watchPage('blue-sky', BASE, { here: true })]) {
+      const top = page.slice(page.indexOf('<div class="answer-head">'), page.search(/<div data-asks/));
+      assert.match(top, /<p class="answer-own" data-quiet><a class="btn btn-paper" href="#mynotes-box">Ask your own<\/a> <span>Any question, in a cartoon like this\. <span class="promise-start">No <span class="whole">sign-up<\/span>\.<\/span><\/span><\/p>/);
+      assert.ok(page.includes(' id="mynotes-box"'), 'to the box, further down the same page');
+    }
+    assert.match(watchPage('blue-sky', BASE), /<a class="btn btn-paper" href="\/#make">Ask your own<\/a>/, 'and where it makes none itself, to the front page');
+    // the bar's own way to it goes while this one is in sight (menu.js)
+    assert.match(readFileSync(new URL('../site/js/menu.js', import.meta.url), 'utf8'), /main a\.btn\[href="#mynotes-box"\]/);
+  });
+
+  it('has a reel of the site\'s own say its answer over it too, and not that it is a cartoon, which its player says', () => {
+    // two readers in two found their question said again there, and no word of an answer (29 Dec 2026)
+    const over = (name) => unescaped(/<p class="answer-says" data-quiet>([^<]*)<\/p>/.exec(watchPage(name, BASE))[1]);
+    assert.equal(over('how-chatgpt-talks'), 'It guesses the next word, then the next, from practice on a huge amount of writing. So it can be wrong, and sound just as certain.');
+    for (const name of WATCH) assert.doesNotMatch(over(name), /A short cartoon, read aloud|\.\s*,|^$/, name);
+    assert.match(watchPage('blue-sky', BASE), /<html [^>]*data-beside/, 'its words beside its picture on a computer, as an answer\'s are');
+    assert.match(watchPage('blue-sky', BASE), /<p class="reel-title">Or watch it<\/p>/);
   });
 
   it('has a Play on a phone\'s first screen before any script, and on its side the words beside the picture', () => {
