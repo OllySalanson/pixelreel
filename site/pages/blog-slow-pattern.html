@@ -1,0 +1,140 @@
+<!--
+title: A 1 KB file can stop a Node server for 16 seconds - Pixel Reel
+description: One slow regular expression on Node's one thread, and every visitor waits. How to see it, the one character that mends it, and a test that keeps it mended.
+fetch: /reels/blog-one-pair-of-hands/reel.json /reels/blog-one-pair-of-hands/audio/manifest.json
+-->
+
+<!-- A post of the blog, at an address of its own (SITE_PAGES). Its code is run by test/blog.test.js, as it stands here. The code is before the cartoon: whoever comes looking for a frozen server read past a cartoon at the top (three of four, 29 Dec 2026). -->
+<article class="doc post">
+  <h1>A 1 KB file can stop a Node server for 16 seconds</h1>
+  <p class="post-first">One regular expression did it, and it's one that people copy to take the tags out of HTML or XML.</p>
+
+  <p>Save this as <code>slow.mjs</code> and run <code>node slow.mjs</code>:</p>
+  <div class="post-paste">
+    <pre class="post-code" id="code-slow" tabindex="0" role="group" aria-label="The slow pattern, timed"><code>for (const k of [5, 10, 20, 40]) {
+  const text = '&lt;'.repeat(k * 1000);
+  const start = performance.now();
+  text.replace(/&lt;[^&gt;]*?&gt;/g, '');
+  const ms = performance.now() - start;
+  console.log(`${k} KB: ${ms | 0} ms`);
+}</code></pre>
+    <button class="btn btn-paper btn-small" type="button" data-copy="#code-slow" data-says="#code-slow-said" data-copied="Copied.">Copy</button>
+    <span class="said" id="code-slow-said" role="status"></span>
+  </div>
+  <p>Double the text and it takes about four times as long. The best of six runs on one computer: 12, 46, 201 and 814 milliseconds.</p>
+  <p>At each <code>&lt;</code> the pattern looks for a <code>&gt;</code>. There isn't one, so it reads to the end of the text before it gives up. Then it moves to the next <code>&lt;</code> and reads to the end again.</p>
+  <p>Do all your pages freeze together? <a href="#yours">This may be why</a>. If only one page is slow, it's something else: look at its database query first, or whatever else it waits for.</p>
+  <p>Here is what the pattern does to everybody else, in a minute:</p>
+
+{{player:blog-one-pair-of-hands}}
+{{said:blog-one-pair-of-hands}}
+
+  <h2 id="yours">Is this what is wrong with yours?</h2>
+  <p>The sign is that every page goes slow at the same moment, the easy ones too, with one processor flat out. Node runs your JavaScript on one thread. While one piece of it is running, nobody else is answered.</p>
+  <p>It doesn't have to be a pattern. A huge <code>JSON.parse</code>, a <code>readFileSync</code> or a long loop does the same. This says when anything has held the thread for more than a fifth of a second, and it can stay in a live server:</p>
+  <div class="post-paste">
+    <pre class="post-code" id="code-lag" tabindex="0" role="group" aria-label="Saying when the thread is held"><code>import { monitorEventLoopDelay }
+  from 'node:perf_hooks';
+
+const lag = monitorEventLoopDelay();
+lag.enable();
+setInterval(() =&gt; {
+  const ms = Math.round(lag.max / 1e6);
+  const at = new Date().toISOString();
+  if (ms &gt; 200) {
+    console.warn(`${at} held ${ms} ms`);
+  }
+  lag.reset();
+}, 5000).unref();</code></pre>
+    <button class="btn btn-paper btn-small" type="button" data-copy="#code-lag" data-says="#code-lag-said" data-copied="Copied.">Copy</button>
+    <span class="said" id="code-lag-said" role="status"></span>
+  </div>
+  <p>If your server uses <code>require</code>, the first line is <code>const { monitorEventLoopDelay } = require('node:perf_hooks');</code></p>
+  <p>A computer that is busy with something else can set it off as well, so go by the long ones. It looks every five seconds, and it can only speak once the thread is free. So the freeze ended up to five seconds before the time it gives. Log each request as it starts, too: the last one before the gap in that log is the one to look at first.</p>
+  <p>This finds patterns like these in your code. Not every line it shows is slow, but look at each one that is given something a stranger typed or sent:</p>
+  <div class="post-paste">
+    <pre class="post-code" id="code-find" tabindex="0" role="group" aria-label="A search for patterns like these"><code>grep -rnE '\[\^[^]]*\][*+]|[*+]\?|(\\s|\]| )[*+](\$|\\n)' src</code></pre>
+    <button class="btn btn-paper btn-small" type="button" data-copy="#code-find" data-says="#code-find-said" data-copied="Copied.">Copy</button>
+    <span class="said" id="code-find-said" role="status"></span>
+  </div>
+  <p>If you can make it slow on your own computer, a profile names the line. Add this, or Node leaves no file when you press Ctrl+C:</p>
+  <div class="post-paste">
+    <pre class="post-code" id="code-end" tabindex="0" role="group" aria-label="Ending tidily on Ctrl+C"><code>process.once('SIGINT', () =&gt; {
+  process.exit();
+});</code></pre>
+    <button class="btn btn-paper btn-small" type="button" data-copy="#code-end" data-says="#code-end-said" data-copied="Copied.">Copy</button>
+    <span class="said" id="code-end-said" role="status"></span>
+  </div>
+  <p>Start it with <code>node --cpu-prof server.js</code>, make it slow, and press Ctrl+C. The <code>.cpuprofile</code> file it leaves opens in the Performance panel of Chrome's developer tools. A slow pattern is in there by name, as <code>RegExp: &lt;[^&gt;]*?&gt;</code>, with nearly all of the time.</p>
+
+  <h2>What happened here</h2>
+  <p>This site takes a Word letter and makes a cartoon of it. A Word file is a zip with XML inside, and the service took the words out of the XML with a pattern like that one.</p>
+  <p>On 18 December 2026, in testing, a copy of the site was given a file of about 1 KB. It unpacked to 300 KB of <code>&lt;w:x &lt;w:x &lt;w:x</code>, tags that open and never close. Reading it took 16.9 seconds. Somebody else opening the home page in that time waited 15.9 seconds for it.</p>
+  <p>The real pattern began <code>/&lt;(\/?)(?:[\w.-]+:)?([\w.-]+)[^&gt;]*?(\/?)&gt;/</code>. It does more at each tag than the short one, so it's slower. Over those 300 KB, timed again on one computer, it takes 13.6 seconds and the short one takes 9.6.</p>
+  <p>No error was logged, and nothing crashed. The file was read before the site had checked how many that visitor had sent, so they could have sent another straight after. More copies of the server would only have helped until each had a file of its own. It was mended that day.</p>
+
+  <h2>Mending the pattern</h2>
+  <p>One more character. A tag in XML can't have a <code>&lt;</code> inside it, so say so. The old one, then the new one:</p>
+  <pre class="post-code post-two"><code>/&lt;[^&gt;]*?&gt;/g
+/&lt;[^<mark>&lt;</mark>&gt;]*?&gt;/g</code></pre>
+  <div class="post-paste">
+    <pre class="post-code" id="code-mend" tabindex="0" role="group" aria-label="The pattern, mended"><code>text.replace(/&lt;[^&lt;&gt;]*?&gt;/g, '');</code></pre>
+    <button class="btn btn-paper btn-small" type="button" data-copy="#code-mend" data-says="#code-mend-said" data-copied="Copied.">Copy</button>
+    <span class="said" id="code-mend-said" role="status"></span>
+  </div>
+  <p>Now it gives up at the next <code>&lt;</code>, not at the end of the text. 300 KB of open tags takes about a millisecond.</p>
+  <p>It wouldn't have mended the longer one this site had. Two parts of that can both match a letter, and over one very long name they try every way of sharing it out. So the site stopped using a pattern there. It reads the file a piece at a time, once, from start to end.</p>
+  <p>It still isn't a parser. An attribute may have a <code>&gt;</code> in it, and either pattern would cut that tag short. In HTML it may have a <code>&lt;</code> too, and the new one would leave that tag in. If that matters to you, use a parser.</p>
+
+  <h2>The same trap in a paste of spaces</h2>
+  <p>People use <code>/[ \t]+\n/g</code> to take spaces off the ends of lines. Give it a long run of spaces with no new line after it, and at each space it reads to the end again. This site had that one as well: a paste of spaces held it for 18.3 seconds. This reads each line once. It takes any other white space off the ends, too:</p>
+  <div class="post-paste">
+    <pre class="post-code" id="code-trim" tabindex="0" role="group" aria-label="Spaces off the ends of lines"><code>const tidy = (text) =&gt; text
+  .split('\n')
+  .map((line) =&gt; line.trimEnd())
+  .join('\n');</code></pre>
+    <button class="btn btn-paper btn-small" type="button" data-copy="#code-trim" data-says="#code-trim-said" data-copied="Copied.">Copy</button>
+    <span class="said" id="code-trim-said" role="status"></span>
+  </div>
+
+
+  <h2>Don't stop at the pattern</h2>
+  <ul>
+    <li><strong>Check the size first.</strong> Turn away what is far too long before you tidy it, not after.</li>
+    <li><strong>Check the size once it is unpacked, too.</strong> 1 KB of zip was 300 KB of text. Node's <code>inflateRawSync</code> stops at a size you give it, <code>maxOutputLength</code>.</li>
+    <li><strong>Give up after a while.</strong> A pattern can't be stopped half way, but a loop that reads a piece at a time can look at the clock. This site gives a Word file a quarter of a second.</li>
+    <li><strong>Move big work off the thread.</strong> An honest file can be slow as well. That is what <code>node:worker_threads</code> is for.</li>
+  </ul>
+
+  <h2>A test that keeps it mended</h2>
+  <p>This gives a function 100 KB of whatever is hard for a pattern. Save it as <code>tags.test.mjs</code>, put your own function where <code>words</code> is, and run <code>node --test</code>.</p>
+  <div class="post-paste">
+    <pre class="post-code" id="code-test" tabindex="0" role="group" aria-label="The test"><code>import assert from 'node:assert/strict';
+import { it } from 'node:test';
+
+const words = (xml) =&gt;
+  xml.replace(/&lt;[^&lt;&gt;]*?&gt;/g, '');
+
+const n = 100_000;
+const hard = {
+  'open tags': '&lt;'.repeat(n),
+  'named tags': '&lt;w:x '.repeat(n / 5),
+  'one long name': '&lt;' + 'a'.repeat(n),
+  'spaces': ' '.repeat(n)
+};
+
+for (const [name, text] of
+  Object.entries(hard)) {
+  it(`is quick with ${name}`, () =&gt; {
+    const start = performance.now();
+    words(text);
+    const ms = performance.now() - start;
+    assert.ok(ms &lt; 200, `${ms} ms`);
+  });
+}</code></pre>
+    <button class="btn btn-paper btn-small" type="button" data-copy="#code-test" data-says="#code-test-said" data-copied="Copied.">Copy</button>
+    <span class="said" id="code-test-said" role="status"></span>
+  </div>
+  <p>With the old pattern in it, the first two fail, and take some seconds over it. The long name would have caught the one this site used, and the spaces are there for a function that trims. The whole of this site's fix, with its timings, is <a href="https://github.com/OllySalanson/pixelreel/pull/705">on GitHub</a>.</p>
+  <p class="post-by">Pixel Reel, 29 December 2026. The cartoon was made with <a href="/claude">Pixel Reel</a>.</p>
+</article>
