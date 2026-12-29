@@ -74,6 +74,7 @@ describe('a lasting page', () => {
     assert.equal(html.match(/<section class="watch[\s\S]*?<\/section>/)[0].match(/btn-gold|class="reel-big"/g).length, 2, 'Play, and at its end Ask your own: nothing else is gold');
     assert.match(html, /<div class="reel-screen">\s*<img class="reel-still" src="\/watch\/why-does-popcorn-pop\/1\.png"[^>]*><canvas/);
     assert.ok(html.indexOf('reel-still') < html.indexOf('class="strip"'));
+    assert.match(readFileSync(new URL('../site/css/answer.css', import.meta.url), 'utf8'), /\.reel:is\(\.all-words, :not\(\.big-shown\)\) > \.reel-screen > \.reel-still \{ visibility: hidden; \}/, 'and gone once the player draws, or a strip of it stands under the rest');
     assert.match(html, /<span class="on" data-room="42 seconds"><svg class="ico"[^>]*>.*?<\/svg>Play<\/span>/, 'with room for how long it is, which the script puts there');
     assert.doesNotMatch(lastingPage(NAME, BASE), /data-room="[^"]*seconds/, 'and none for a length it does not know');
   });

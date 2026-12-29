@@ -28,6 +28,9 @@ const THEIRS = `(?<![\\p{L}\\d$])(?:${Object.keys(WHOSE).join('|')})(?=\\$)`;
 const SIZES = { k: 'thousand', m: 'million', bn: 'billion', tn: 'trillion' };
 /** What is so many pounds: a £60 penalty is "a sixty pound penalty". */
 const COSTS = 'bill|cap|charge|coin|deposit|discount|fee|fine|gift|grant|limit|loan|note|payment|penalty|prize|refund|reward|ticket|voucher';
+/** A tax code, in a line that speaks of one (1500L is a tank anywhere else): two listeners in two heard "1227L" where Peter was given 1257L (29 Dec 2026). "Twelve fifty-seven L", as people say theirs. */
+const TAX_CODE = /(?<![\p{L}\d£$€.,])([SC]?)([1-9]\d)(\d\d)([LMNT])(?![\p{L}\d])/gu;
+const taxCode = (_, whose, first, last, letter) => `${whose && `${whose} `}${inWords(Number(first))} ${last === '00' ? 'hundred' : `${last < 10 ? 'oh ' : ''}${inWords(Number(last))}`} ${letter}`;
 /** A sum of money as it is said: "two hundred and twelve pounds forty", "two point three million pounds". */
 function money(whose, sign, whole, part, size, of) {
   const [coin, small] = COINS[sign], one = whose ? `${WHOSE[whose]} ${coin}` : coin, n = Number(whole.replace(/,/g, ''));
@@ -130,7 +133,7 @@ function counted(n, before, after) {
 /** `say` with what the voice stumbles over in words: every plain number too, unless not `plain`, as for Kokoro, which nobody has heard stumble over one. A line with no figures in it comes back as it is. */
 export function asRead(say, { plain = true } = {}) {
   if (!/[\p{N}]/u.test(say)) return say;
-  return say
+  return (plain && /\bcodes?\b/i.test(say) ? say.replace(TAX_CODE, taxCode) : say)
     .replace(/([£$€]\d[\d,]*(?:\.\d+)?)(?: ?(pw|p\/w|pcm|ph|p\/h|pa|p\/a|p\.a\.)|(pm|p\/m))(?![\p{L}\d])/gu, (_, sum, how, glued) => `${sum} ${EVERY[how ?? glued]}`)
     // a day of the month with a slash in it
     .replace(SLASHED_DAY, (_, day, month, year, short, its) => `${day ?? short} ${MONTH_NAMES[(month ?? its) - 1]}${year ? ` ${year.length === 2 ? '20' : ''}${year}` : ''}`)

@@ -2,6 +2,8 @@
 /* its first picture is there before any script is: the player draws over it */
 .answer .reel-screen { background: none; }
 .reel-still { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+/* and gone once the player has drawn: beside a long line said whole (all of Peter's words, in Easier reading) the screen is taller than its picture, and a strip of the first one stood under every other (29 Dec 2026) */
+.reel:is(.all-words, :not(.big-shown)) > .reel-screen > .reel-still { visibility: hidden; }
 .answer .reel-screen canvas { position: relative; }
 
 /* the question, its answer in a sentence and who says so, over the cartoon: eight strangers in eight wanted it there, and changed to it where they had met the other first (25 Dec 2026) */
