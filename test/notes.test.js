@@ -2753,6 +2753,15 @@ describe('the box beside a reel still being made', () => {
     for (const page of [{ last: 'yes', account: 'in' }, { account: 'out' }, { last: 'yes' }, {}]) assert.equal(signsInFirst(page), false, JSON.stringify(page));
   });
 
+  // 29 Dec 2026: "Yours is next. It starts by itself in a moment.", and then that all their new reels are made
+  it('tells whoever is signed in with none left so at once', async () => {
+    const { noneLeft } = await import('../site/js/notes.js');
+    assert.equal(noneLeft({ left: 'none', account: 'in' }), true);
+    for (const page of [{ left: 'none', account: 'out' }, { account: 'in' }, {}]) assert.equal(noneLeft(page), false, JSON.stringify(page));
+    const code = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8'), early = code.slice(code.indexOf('  function tooEarly('), code.indexOf("  form.addEventListener('submit'"));
+    assert.ok(early.indexOf('noneLeft(') > 0 && early.indexOf('noneLeft(') < early.indexOf('tell(WAIT_SAYS)'), 'before it says that theirs is next');
+  });
+
   // 23 Dec 2026: at the end of a reel they were sent, Make your own now left Make it under the foot of every iPhone tried, as
   // the browser brought only the line into sight
   it('given the keyboard, comes up whole, with Make it and the promises, where they are not all on the screen', async () => {

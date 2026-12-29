@@ -16,7 +16,7 @@ import { joinPictures, shrinkPicture } from './maker.js';
 import { asCopied } from './pagewords.js';
 import { pagesOf } from './pages.js';
 import { blackOut, penKey, penReady, spotsOn } from './pen.js';
-import { COMPANIES, ELSEWHERE_SAYS, FOUND, keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, STILL_SAYS, throughDoor, TICK_SAYS } from './door.js';
+import { ACCOUNT_FULL_SAYS, COMPANIES, ELSEWHERE_SAYS, FOUND, keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, STILL_SAYS, throughDoor, TICK_SAYS } from './door.js';
 import { canRecord, recordForService, wakeHearing } from './hearing.js';
 import { reach, submit } from './older.js';
 import { currentPlace, placeHeaders } from './place.js';
@@ -369,6 +369,8 @@ export const failedSays = (error, { paused = false, kept = false, givenBack = fa
 export const WAIT_SAYS = 'Yours is next. It starts by itself in a moment.';
 /** Whether the page knows already that whoever is on it is to sign in for their next reel: signed out, with their last without an account made (LAST, door.js; boot.js). */
 export const signsInFirst = ({ last, account }) => Boolean(last) && account === 'out';
+/** And whether it knows that they are signed in with none left (markLeft, door.js). */
+export const noneLeft = ({ left, account }) => left === 'none' && account === 'in';
 
 /** Where a page with no things to try sends the visitor for the reels that are ready: the home page's box, offering them (startMaking). */
 export const READY_HREF = '/#ready';
@@ -1948,6 +1950,13 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   function tooEarly(notes) {
     const kind = lookNow();   // the panel never opens over who to ring, not for words typed the moment before
     if (door && signsInFirst(document.documentElement.dataset) && (!kind || kind === 'unsure')) return askIn(SIGN_UP_SAYS.more, notes, clipped);
+    // with none left it is no: told that theirs was next, whoever had made their last waited for the reel to end to be told so (29 Dec 2026)
+    if (door && noneLeft(document.documentElement.dataset)) {
+      offerReady(ACCOUNT_FULL_SAYS.now);
+      if (!unkept()) sayPlans(says);   // nothing is sold under who to ring
+      keepShort(tab, id);
+      return;
+    }
     early = { notes: notes.join('\n'), clipped };
     tell(WAIT_SAYS);
   }

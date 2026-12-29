@@ -169,8 +169,8 @@ export function sayJoined(id, tab = tabStorage()) {
   try { tab.setItem(JOINED, id); } catch { /* not said */ }
 }
 
-/** What the box says when an account has made all its new reels. */
-export const ACCOUNT_FULL_SAYS = { day: 'That is all your new reels for today.', month: 'That is all your new reels for this month.', paid: 'That is all your new reels for this month.' };
+/** What the box says when an account has made all its new reels: `now` where the page knows that itself, before the service is asked. */
+export const ACCOUNT_FULL_SAYS = { day: 'That is all your new reels for today.', month: 'That is all your new reels for this month.', paid: 'That is all your new reels for this month.', now: 'That is all your new reels for now.' };
 
 /** The way to the plans, in words, where more may be paid for. */
 export const PLANS_SAYS = 'Get more now';
