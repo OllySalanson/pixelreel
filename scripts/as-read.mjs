@@ -135,15 +135,15 @@ const ENDINGS = 'com|org|net|info|io|co|gov|edu|uk|eu|ie|scot|wales|pro|app|dev|
 const SITE = new RegExp(`(?<![\\p{L}\\d./-])(?:https?:\\/\\/)?(?:www\\.)?([a-z\\d][a-z\\d-]*(?:\\.[a-z\\d-]+)*\\.(?:${ENDINGS}))(?![\\p{L}\\d@-]|\\.[\\p{L}\\d])((?:\\/@?[a-z\\d-]+)*)(?:\\/(?![?#_~]))?`, 'giu');
 /** An ending by itself, as advice about scams has it: "The real ones end in .gov.uk". */
 const ENDING = new RegExp(`(?<=^|[\\s("'\u2018\u201c])\\.((?:(?:co|org|gov|nhs|ac|police)\\.)?(?:${ENDINGS}))(?![\\p{L}\\d@/-]|\\.[\\p{L}\\d])`, 'gu');
-/** What stands before the @ of an e-mail's address, where it has dots in it. */
-const BOX = /(?<![\p{L}\d._-])[a-z\d_-]+(?:\.[a-z\d_-]+)+(?=@[a-z\d])/giu;
+/** What stands before the @ of an e-mail's address, and the @, which Peter ran together with what stood round it ("jane.smith@citizensadvice" was heard as "jane.smisessesandsadvice", 29 Dec 2026). */
+const BOX = /(?<![\p{L}\d._-])([a-z\d_-]+(?:\.[a-z\d_-]+)*)@(?=[a-z\d-]+\.[a-z\d])/giu;
 /** A full stop with no space after it, where the next sentence opens on a word that is an ending too ("on the bill.Info on your rights"): no address, but for GOV.UK. */
 const NO_SPACE = /[\p{Ll}\d]\.\p{Lu}[^.]*$/u;
 /** The names in an address that are said letter by letter, and the figures one opens with, which are rung: 111.nhs.uk. */
 const LETTERS = /\b(?:uk|eu|ie|io|nhs|bbc|rspca|rspb|nspcc)\b/gi, FIGURES = /^\d{3}(?= dot )/;
 const dotted = (name) => name.replace(/\bGOV\b/g, 'gov').replaceAll('.', ' dot ').replace(LETTERS, (part) => part.toUpperCase()).replace(FIGURES, rung);
-const site = (all, name, path) => (NO_SPACE.test(name) && !/^gov\.uk$/i.test(name) ? all : `${dotted(name)}${path.replaceAll('/', ' slash ')}`);
-const withDots = (say) => say.replace(BOX, dotted).replace(SITE, site).replace(ENDING, (_, name) => `dot ${dotted(name)}`);
+const site = (all, name, path) => (NO_SPACE.test(name) && !/^gov\.uk$/i.test(name) ? all : `${dotted(name)}${path.replaceAll('/', ' slash ').replaceAll('@', 'at ')}`);
+const withDots = (say) => say.replace(BOX, (_, box) => `${dotted(box)} at `).replace(SITE, site).replace(ENDING, (_, name) => `dot ${dotted(name)}`);
 
 /** `say` with what the voice stumbles over in words: every plain number too, unless not `plain`, as for Kokoro, which nobody has heard stumble over one, and a website's address (`sites`) for Peter alone too. A line with none of them in it comes back as it is. */
 export function asRead(say, { plain = true, sites = plain } = {}) {
