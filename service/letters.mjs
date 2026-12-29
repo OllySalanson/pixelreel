@@ -131,7 +131,7 @@ export function createLetters({ baseUrl, free = null, seller = null, who = false
       ],
       button: { words: 'Your account', to: account }, after: [`Or go to ${new URL(baseUrl).host}/you yourself. To go on, do nothing.`], why: pays, who, tag: 'money'
     }),
-    /** Stopped, by them: what they paid for is theirs `until` then, or, where it was over already (null), nothing is, from the day it ended (`on`). That day is in the big words, as the law asks (section 261): it was the fourth thing said. And until when they may have what they paid back (`refund`, and `back`, the sum), if they still may. */
+    /** Stopped, by them: what they paid for is theirs `until` then, or, where it was over already (null), nothing is, from the day it ended (`on`). That day is in the big words, as the law asks (section 261): it was in the small words under them. And until when they may have what they paid back (`refund`, and `back`, the sum), if they still may. */
     stopped: ({ until, on = null, refund = null, back = 'money', zone = null }) => letter(baseUrl, {
       subject: 'You have stopped paying', before: until ? `Your plan ends on ${lastDay(until, zone)}.` : 'Nothing more will be taken.', picture: 'stopped', title: 'You have stopped.', mark: until ? `Your plan ends on ${kept(lastDay(until, zone))}.` : on ? `Your plan ended on ${kept(dayOf(on, zone))}.` : '',
       lines: ['Nothing more will be taken.', until ? `You keep what you paid for until ${untilOf(until, zone)}. ${afterwards}` : afterwards.replace(/^Then you/, 'You').replace(/^Then your/, 'Your')], button: { words: 'Your account', to: account },
