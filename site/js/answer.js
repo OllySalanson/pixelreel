@@ -16,7 +16,7 @@ export const LINES = { every: 1000, held: 12_000, most: 90_000 };
  * say, and the reel goes on: the lines after it are heard as they come, and where none does, the next press asks again. Play once asked for the
  * question on the home page instead, and whoever had come from a search was on another page.
  */
-function readAsItPlays(player, name, { ask, wait, now }) {
+export function readAsItPlays(player, name, { ask = (...of) => fetch(...of), wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); }), now = () => performance.now() } = {}) {
   const { start } = player, at = `/reels/${name}/audio`, get = async (path, how) => { const res = await ask(path, how); if (!res.ok) throw new Error(`${path}: ${res.status}`); return res.json(); };
   const lines = async () => {
     let had = null, more = true, heard = now(), still = null;   // since when it has stood still for a line
@@ -52,12 +52,14 @@ function readAsItPlays(player, name, { ask, wait, now }) {
   if (going) first();
 }
 
+/** Whether every line the open reel of `player` says has been read aloud. */
+export const allRead = ({ show: { reel, clipFor } }) => reel.scenes.every((scene) => clipFor(scene));
+
 /** Wakes the page of the reel `root` plays, for `name`. */
-export function startAnswer(root, name, { storage = tabStorage(), page = document.documentElement, ask = (...of) => fetch(...of), wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); }), now = () => performance.now() } = {}) {
+export function startAnswer(root, name, { storage = tabStorage(), page = document.documentElement, ask, wait, now } = {}) {
   const player = root.pixelreel, pressed = askedToPlay(storage, name);
   const ready = async () => {
-    const { reel, clipFor } = player.show;
-    if (!reel.scenes.every((scene) => clipFor(scene))) readAsItPlays(player, name, { ask, wait, now });
+    if (!allRead(player)) readAsItPlays(player, name, { ask, wait, now });
     if (pressed && (await player.soundAllowed())) player.start();
     delete page.dataset.asked;
   };

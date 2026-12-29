@@ -6,7 +6,7 @@
 import { posterName } from '../site/js/reels.js';
 
 /** What is asked, the reel that answers it, the scene its picture rests on, and how many seconds it lasts (test/chat.test.js holds it to that). */
-export const ASKED = { ask: 'What does this pension letter want?', reel: 'pension-letter', scene: 2, seconds: 51 };
+export const ASKED = { ask: 'What does this pension letter want?', reel: 'pension-letter', scene: 2, seconds: 53 };
 
 /** How the long answer opens. */
 export const OPENS = "Great question! Pension letters can feel a little overwhelming, so let's break this one down step by step. First, it helps to take a step back and look at what a pension actually is.";
@@ -53,7 +53,7 @@ export const GOES_ON = [
   '- There are many ways to keep a letter.'
 ];
 /** What it comes to in the end, and what it says last, whatever it was asked. */
-export const ENDS = ['# In summary', 'So, what does this letter want? Usually, nothing at all.', 'I hope this helps! Would you like me to go into more detail?'];
+export const ENDS = ['# In summary', 'So, what does this letter want? Usually nothing, unless your letter gives a date to reply by.', 'I hope this helps! Would you like me to go into more detail?'];
 
 /** Words a grown-up reads in a minute, to themselves: the middle of 190 studies (Brysbaert, 2019). */
 const A_MINUTE = 238;

@@ -3,6 +3,7 @@
 // page shares, and a page each in site/pages/, written as HTML or, for the plain ones, as
 // Markdown. This puts a page together; service/static.mjs serves the files a page loads.
 import { cutHtml, moreAsked, onWall, wallHtml } from './examples.mjs';
+import { ANSWERS_SINCE, cartoonFacts, SEARCHED, siteFacts, toldHtml } from './found.mjs';
 import { LASTING, lastingOf, lastingReel, overStill } from './lasting.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -23,7 +24,7 @@ import { PALETTE } from '../src/palette.js';
 import { BANK_DIR } from './bank.mjs';
 import { ASKED, LONG_MINUTES, longHtml, shownHtml } from './chat.mjs';
 import { PLAINLY } from './openrouter.mjs';
-import { byAccent } from './reels.mjs';
+import { byAccent, lengthOf } from './reels.mjs';
 import { frontSideHtml, frontTitleHtml, justJoinedHtml, justPaidHtml } from './front.mjs';
 import { plansHtml, youHtml } from './member.mjs';
 import { numbersHtml, ownerHtml, rangeHtml } from './owner-page.mjs';
@@ -1244,7 +1245,9 @@ export function appManifest({ files = false } = {}) {
 export const addToClaudeLink = (baseUrl) =>
   `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=${encodeURIComponent('Pixel Reel')}&connectorUrl=${encodeURIComponent(`${baseUrl}/mcp`)}`;
 
-const reelTitle = (name) => JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8')).title;
+/** A file of the site's own reel `name`: of the copy that is played in its place where there is a till (tillFile). */
+const siteReel = (name, { file = 'reel.json', till = false } = {}) => { const path = `/reels/${name}/${file}`; return JSON.parse(readFileSync(new URL(`..${till ? tillFile(path) : path}`, import.meta.url), 'utf8')); };
+const reelTitle = (name) => siteReel(name).title;
 
 /** An everyday icon as the first screen for somebody signed in has it (front.mjs). */
 const picture = (name) => spriteSvg(ICONS[name], { scale: 2 });
@@ -1422,9 +1425,9 @@ export const namedLong = (title = '') => (String(title).replace(/&#?\w+;/g, "'")
  * can write one in, as HTML); `title`, `description`, `path`, `image` (a
  * whole address), `imagealt` and `fetch` (files to ask for early) replace the page's own,
  * for a page that stands for many, such as a reel's. `shared` is what a link to it is called in a message, where that is not its `title`. `video` ({ url, width, height }) names
- * a made reel's MP4 for a link's preview, where a message app plays one (ogVideo).
+ * a made reel's MP4 for a link's preview, where a message app plays one (ogVideo). `told` is what a search engine is told of it in its own form (found.mjs).
  */
-export function sitePage(name, baseUrl, { listed = false, values = {}, title = null, shared = null, description = null, path = null, image = null, imagealt = null, link = null, video = null, end = null, fetch = null, narrators = [], usual = 'peter', counting = null, other = null, looks = false, theirs = false, door = null } = {}) {
+export function sitePage(name, baseUrl, { listed = false, values = {}, title = null, shared = null, description = null, path = null, image = null, imagealt = null, link = null, video = null, end = null, fetch = null, narrators = [], usual = 'peter', counting = null, other = null, looks = false, theirs = false, door = null, told = name === 'home' ? siteFacts(baseUrl) : null } = {}) {
   // the front door (door.mjs) where it is on: its robot check's key on <html>, the account panel and the bar's way to it;
   // off, none of it is there, and every page is as it was to the letter
   const doorOn = door && values.here === 'on' ? door : null;
@@ -1504,6 +1507,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     imagealt: escapeHtml(imagealt ?? facts.imagealt ?? 'Pixel Reel. Ask anything. Watch the answer. A pixel-art film reel with a smiling face stands under a night sky.'),
     ogtype: video ? 'video.other' : 'website',
     ogvideo: ogVideo(video),
+    told: listed ? toldHtml(told) : '',
     page: escapeHtml(name),
     watchable: WATCH.join(' '),
     canonical: escapeHtml(`${baseUrl}${path}`),
@@ -1594,6 +1598,9 @@ export function robotsTxt(baseUrl, listed = false) {
   return `${previews}${listed ? `${search}User-agent: *\nDisallow: /r/\nDisallow: /mcp\n\nSitemap: ${baseUrl}/sitemap.xml\n` : 'User-agent: *\nDisallow: /\n'}`;
 }
 
+/** The key search engines know the site's own word by (IndexNow: scripts/tell-search.mjs), shown at /<key>.txt: anybody may read it. */
+export const INDEXNOW_KEY = /^[A-Za-z0-9-]{8,128}$/;
+
 /** The pages a search engine may list, once the site is listed. */
 export function sitemapXml(baseUrl, door = null, { lasting = false } = {}) {
   const pages = [...Object.keys(pagesAt(door)).filter((path) => !isUnlisted(path, door)), ...[...WATCH, ...(lasting ? LASTING : [])].map((name) => `/watch/${name}`)].map((path) => `  <url><loc>${escapeHtml(`${baseUrl}${path}`)}</loc></url>`);
@@ -1610,8 +1617,7 @@ export function sitemapXml(baseUrl, door = null, { lasting = false } = {}) {
  * said over it, and on paper its number, title and few words. A watch page has them from the start, so the part is there when the page
  * first shows, rather than pushing what is under it down when the reel has loaded.
  */
-function sheetStepsHtml(name) {
-  const reel = JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8'));
+function sheetStepsHtml(reel) {
   return reel.scenes.map((scene, i) => `<li class="step"><canvas class="shot" width="960" height="540" aria-hidden="true"></canvas><p class="step-n" aria-hidden="true">${i + 1}</p><h3>${escapeHtml(scene.title ?? '')}</h3><p class="on-screen">${escapeHtml(scene.say ?? scene.caption ?? '')}</p>${onlyShown(scene) ? `<p class="on-screen strip-shown">${escapeHtml(scene.caption)}</p>` : ''}<p class="on-paper">${escapeHtml(scene.caption ?? '')}</p></li>`).join('');
 }
 
@@ -1639,30 +1645,32 @@ export const reelPictureAlt = (title) => (endsItself(title) ? `${title} A pixel 
 const SERIOUS = ['pension-letter'];
 
 /**
- * Public reel `name`'s title, where a search and a shared link show it: with what it is, as people search for a cartoon and not for a reel (24 Dec 2026).
- * "How a volcano works: a short cartoon - Pixel Reel", or "What is Pixel Reel? A short cartoon - Pixel Reel". On its page it is only its name.
+ * Public reel `name`'s title, where a search and a shared link show it: with what it is, as people search for a cartoon and not for a reel (24 Dec 2026),
+ * and in the words they search with (SEARCHED). "How to read your gas meter: a short cartoon - Pixel Reel", or "How does a volcano work? A short
+ * cartoon - Pixel Reel". On its page it is only its name.
  */
 export function watchTitle(name) {
-  const title = reelTitle(name);
+  const title = SEARCHED[name].search ?? reelTitle(name);
   return `${title}${SERIOUS.includes(name) ? '' : endsItself(title) ? ' A short cartoon' : ': a short cartoon'} - Pixel Reel`;
 }
 
 export function watchPage(name, baseUrl, { listed = false, here = false, mic = false, counting = null, door = null } = {}) {
-  const title = reelTitle(name), next = WATCH[(WATCH.indexOf(name) + 1) % WATCH.length];
+  const till = Boolean(door?.till), reel = siteReel(name, { till }), { title } = reel, next = WATCH[(WATCH.indexOf(name) + 1) % WATCH.length], { says, since } = SEARCHED[name];
   return sitePage('watch', baseUrl, {
     listed,
     counting,
     door,
     path: `/watch/${name}`,
     title: watchTitle(name),
-    description: `${endsItself(title) ? title : `${title}.`} ${LINK_SAYS}`,
+    description: says,
+    told: cartoonFacts(baseUrl, { name, title, says, since, scenes: reel.scenes, seconds: lengthOf(reel, siteReel(name, { file: 'audio/manifest.json', till })) }),
     image: `${baseUrl}/watch/${name}/card.png`,
     imagealt: reelPictureAlt(title),
     fetch: `/reels/${name}/reel.json /reels/${name}/audio/manifest.json`,
     values: {
       here: here ? 'on' : 'off', mic: here && mic ? 'on' : 'off',   // whether the service makes reels itself, for the box in the comic's last square, or where "Want one of your own?" leads; and whether it hears
       ownshown: here ? ' hidden' : '',
-      reeltitle: escapeHtml(title), theplayer: playerHtml(name), others: postersHtml({ links: true, except: name }), sheetsteps: sheetStepsHtml(name),
+      reeltitle: escapeHtml(title), theplayer: playerHtml(name), others: postersHtml({ links: true, except: name }), sheetsteps: sheetStepsHtml(reel),
       // when it ends it offers the next one round: after the last example, the reel that explains Pixel Reel
       nextname: next, nexttitle: escapeHtml(reelTitle(next))
     }
@@ -1691,6 +1699,7 @@ export function lastingPage(name, baseUrl, { listed = false, here = false, mic =
     title: `${search} A short cartoon - Pixel Reel`,
     shared: question,
     description: says,
+    told: cartoonFacts(baseUrl, { name, title: question, says, since: ANSWERS_SINCE, scenes, seconds }),
     image: `${baseUrl}/watch/${name}/card.png`,
     imagealt: `${question} ${scenes[filmOf(question)?.scene ?? 0].caption}`,
     fetch: `/reels/${name}/reel.json /reels/${name}/audio/manifest.json`,
