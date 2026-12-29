@@ -21,6 +21,6 @@ reel: site-terms
 
 Write to [hello@pixelreel.pro](mailto:hello@pixelreel.pro).
 
-These terms last changed on 25 December 2026.
+These terms last changed on 29 December 2026.
 
 {{whosells}}
