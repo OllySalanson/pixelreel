@@ -16,7 +16,8 @@
 /* and a question of their own: a button and what it gets them beside it, as one row that leaves Play on a phone's first screen */
 .answer-own { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
 .answer-head > .answer-own { margin-top: 0.75rem; }
-.answer-own > .btn { flex: none; width: auto; margin: var(--u); }
+/* whole on a line where there is room, and on two in the biggest letters: "Put your letter in" ran off a phone's screen, its end at 448 of 360 (29 Dec 2026) */
+.answer-own > .btn { flex: 0 1 auto; width: auto; max-width: calc(100% - 2 * var(--u)); margin: var(--u); white-space: normal; }
 .answer-own > span { flex: 1 1 10rem; font-size: 1rem; line-height: 1.35; text-wrap: balance; }
 .watch.answer { padding-top: 0.75rem; }
 /* and held on its side the words stand beside the picture: over it, in a column as narrow as it is, they pushed the whole cartoon off the screen on 79 of 80 (25 Dec 2026) */

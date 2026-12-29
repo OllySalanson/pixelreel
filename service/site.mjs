@@ -1733,11 +1733,11 @@ export function lastingPage(name, baseUrl, { listed = false, here = false, mic =
     fetch: `/reels/${name}/reel.json /reels/${name}/audio/manifest.json`,
     values: {
       here: here ? 'on' : 'off', mic: here && mic ? 'on' : 'off',   // whether the service makes reels itself, for the box in the comic's last square, and whether it hears
-      ...ownWay(here, door), boxed: here ? ' strip-box' : '',
+      ...ownWay(here, door, letter ? { turn: 'Put your letter in', ownsays: 'What yours says, in a cartoon like this.' } : {}), boxed: here ? ' strip-box' : '',
       reeltitle: escapeHtml(question), theplayer: player, answersays: escapeHtml(says),
       answerfrom: saysSo ? `<p class="answer-from" data-quiet>From <a href="${escapeHtml(saysSo.url)}">${escapeHtml(saysSo.name)}</a>${endsItself(saysSo.name) ? '' : '.'}</p>` : '',
       strip: scenes.map(({ caption, say }, i) => `<li${i ? '' : ' class="on-paper"'}><div class="strip-shows"><img src="/watch/${name}/${i + 1}.png" width="856" height="488"${i ? ' loading="lazy"' : ''} decoding="async" alt="${escapeHtml(caption)}">${overStill(pictures[i])}</div><p>${escapeHtml(say)}</p></li>`).join('\n      '),
-      yoursasks: letter ? YOUR_LETTER : YOURS_ASKS, turn: letter ? 'Put your letter in' : 'Ask your own',
+      yoursasks: letter ? YOUR_LETTER : YOURS_ASKS,
       onpaper: letter ? ['What I need to do:', 'By when:'].map((words, i) => `<p>${words}</p><p class="strip-line"></p>${i ? '' : '<p class="strip-line"></p>'}`).join('') : `<p>In your own words: ${escapeHtml(question[0].toLowerCase() + question.slice(1))}</p><p class="strip-line"></p><p class="strip-line"></p><p>What would you ask next?</p><p class="strip-line"></p>`,
       also: letter ? `<section class="section besides" aria-labelledby="besides-title">
   <link rel="stylesheet" href="/site/css/besides.css">
