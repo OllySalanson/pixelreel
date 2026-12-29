@@ -27,8 +27,9 @@ function secondsOf(name, scenes) {
 export async function drawnReel(name) {
   const reel = JSON.parse(readFileSync(join(REELS, name, 'reel.json'), 'utf8')), seconds = secondsOf(name, reel.scenes);
   const { title = null, draw, after = 0, pace } = await import(pathToFileURL(join(REELS, name, 'draw.mjs')).href);
-  const lasts = (i) => Math.round((Math.max(seconds[i], MIN_SCENE_MS / 1000) + after) * 100) / 100;
-  return { ...reel, scenes: reel.scenes.map((scene, i) => ({ ...scene, picture: after ? { ...pictureOf(draw, i, lasts(i), null, pace), seconds: lasts(i) } : pictureOf(draw, i, seconds[i], i === 0 ? title : null, pace) })) };
+  const lasts = (i) => (after ? Math.round((Math.max(seconds[i], MIN_SCENE_MS / 1000) + after) * 100) / 100 : seconds[i]);
+  // and each told how long its line lasts: with nothing said the player goes through it in six seconds (src/drawn.js), and it stood still for the rest (26 Dec 2026)
+  return { ...reel, scenes: reel.scenes.map((scene, i) => ({ ...scene, picture: { ...pictureOf(draw, i, lasts(i), !after && i === 0 ? title : null, pace), seconds: lasts(i) } })) };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
