@@ -176,8 +176,8 @@ describe('the plan that gives it', () => {
     assert.equal(till().ownOf({ pay: { plan: 'big' } }), true, 'and one sold before it was given');
     assert.equal(till().ownOf({ pay: { plan: 'small' } }), false);
     assert.deepEqual([till().page.own, till('big: Big, 20, £2, $3').page.own], [true, undefined]);
-    assert.deepEqual(payingSays({ reels: 20, price: '£2', own: true }).lines.slice(2, 4), OWN_FACTS);
-    assert.ok(!payingSays({ reels: 20, price: '£2' }).lines.some((line) => OWN_FACTS.includes(line)));
+    assert.deepEqual(payingSays({ reels: 20, price: '£2', own: true }).more.slice(1), OWN_FACTS);
+    assert.ok(!payingSays({ reels: 20, price: '£2' }).more.some((line) => OWN_FACTS.includes(line)));
   });
 
   it('is on no page unless a plan has it', () => {
@@ -285,7 +285,7 @@ describe('a member\'s reels, on the website', () => {
       writeFileSync(out, `ends with ${end ? JSON.stringify(end) : 'Pixel Reel'}`);
     };
     reels = new Reels({ store: freshStore(), record: fakeRecord, video, videoAfterVoice: true });
-    const till = () => ({ settings: { alone, plans: [] }, page: { seller: { name: 'A Seller', email: 'help@example.org' }, from: ['£1'], own: true }, ownOf: (account) => members.has(account.id), fresh: async (account) => account, handle: async () => false, close: async () => {} });
+    const till = () => ({ settings: { alone, plans: [] }, page: { seller: { name: 'A Seller', email: 'help@example.org' }, from: ['£1'], own: true }, ownOf: (account) => members.has(account.id), fresh: async (account) => account, handle: async () => false, close: async () => {}, look: () => {} });
     door = new Door({ settings: doorSettings(DOOR), db, reels, baseUrl: BASE, mail: async () => ({ id: 'm' }), google: null, log, till, fit: async () => fits, robot: createRobotCheck({ secret: 's', hostname: 'reels.example', fetch: async () => Response.json({ success: true, action: 'make', hostname: 'reels.example' }) }) });
     server = createService({ reels, baseUrl: BASE, limits: { tries: new RateLimit({ perHour: 1000, perDay: 1000 }) }, writer: async () => ({ ...tea, general: true }), trustProxy: true, door, log, kept: { typed: true, examples: [] } });
     await new Promise((ok) => { server.listen(0, '127.0.0.1', ok); });

@@ -1581,7 +1581,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       // whether it is up: said before anything else, and it sets nothing going, as each thing below that is still going after an answer is a request held open, and paid for (keep-awake.mjs)
       if (path === '/health') { res.writeHead(200, { ...SAFE, 'content-type': 'text/plain' }).end('ok'); return; }
       if (!context.stopping) during('what Claude is told being read again', refresh?.look());
-      if (!context.stopping) { context.owner?.look(); context.door?.post.look(); }
+      if (!context.stopping) { context.owner?.look(); context.door?.post.look(); context.door?.till?.look(); }
       if (path === '/mcp') { await handleMcp(req, res, context); return; }
       if (await handleDaybook(req, res, { store: reels.store, reader: bottle.reader ?? '', mail: bottle.mail ?? null, to: bottle.notify ?? bottle.replyTo ?? '' })) return;
       if (await bottles.handle(req, res)) return;

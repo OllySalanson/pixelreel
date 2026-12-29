@@ -2523,6 +2523,9 @@ comic, what else the letter may say, and the box to put their own in. It is laid
   TV Licensing's own site does not let a program read it, so it could not be held to it again each year (29 Dec 2026).
   The DWP page says nobody need ask to have a Carer's Allowance debt looked at again, as https://www.gov.uk/carers-allowance did on 29 Dec 2026: once DWP has a form
   for the older ones there, whose records it no longer has, the page has to say so.
+- **Under its film is a list of what else it answers** (`straight`), each going to its own answer under the comic. Without it, readers with that very letter in hand
+  stopped at the box in the comic's last square and went back to the search, with their answer printed below. A page answers and lets them go: five other
+  offers over the cartoon, one of them saying who runs the site, got no more of them to put their letter in (29 Dec 2026).
 - **The DWP one names what a carer may earn** (£204 a week, from April 2026): put the new figure in each April, with the tax ones.
 - **The payment on account one names HMRC's interest** (8% a year, December 2026), which moves with the Bank of England's: look at it whenever that does.
 - **Two of them name years, and go stale by themselves**: the Simple Assessment page (which letters are due by 31 January 2027), and the payment on account
@@ -3047,6 +3050,7 @@ owner is told has none, so that two copies of the service, or a restart, never s
 | Welcome | They join | Everybody, once: not one closed and opened again, and where a company only said the address was theirs, as they prove it |
 | That a month's reels are all made | The last can be watched, and none of theirs is still being made, so one that failed or was stopped is not it (`Door.written`, `Door.over`) | Whoever has *When my reels run out* ticked and an address that is checked, once a calendar month, or once in each month paid for; never for an allowance by the day, nor of one they have no longer, as they paid for more while the last was made |
 | Paid; the card did not pay, with that card's last four numbers and that they can go to the site themselves; stopped; ended as the card never paid | `Till.apply` writes it, so once for each | Whoever pays |
+| A reminder that their plan goes on: what is taken next and when, what it was last time, and how to stop | In the two weeks before every sixth payment (`Till.look`) | Whoever pays, once for each such payment |
 | Deleted, with until when the money can be had back | They delete an account that pays (`Post.closed`), as its address goes, so this one is not kept to go later; the page says all of it too (`closedSays`, `site/js/till.js`) | Whoever paid |
 | Something new | A maintainer sends it: `npm run news` | Whoever has *New things* ticked and an address that is checked, once each |
 
@@ -3211,6 +3215,17 @@ whoever was sent to a page to pay on, and paid on another device or shut it befo
 as they look again (once in 20 seconds, until it is paid or out of time). Stripe moves a subscription on to its new
 month about an hour before it asks the card, so a new month's reels begin only once its invoice is paid; until then what was
 left still works, for a week at most (`LATE_MS`), and until which day is said (`Accounts.holds`). A plan whose settings now give more reels gives them to those who have it.
+
+**What the law asks of a plan** paid for again and again, from 1 January 2027 (Digital Markets, Competition and Consumers Act 2024, sections 253 to 281 and schedule 23; the Consumer Subscription
+Contracts (Cancellation and Information) Regulations 2026), and where each is. Read from legislation.gov.uk and the government's guidance, and not by a lawyer.
+
+| What | Where |
+| --- | --- |
+| Before Pay, the plain facts, all together and apart from the rest: that it goes on, how much and how often, the least they pay, how to stop, when reminders come, and their 14 days | A card of their own straight over Pay (`lines` of `payingSays`, `till-key`), with a way to the terms' own rule (`/terms#pay`). Said again by the last key there is, on Stripe's page (`custom_text`, `factsBy`), with no day in it: a page asked for twice must be asked for in the same words. How many reels, and what else a plan gives, stands outside the card (`more`) |
+| Every fact of the plan in writing, as soon as can be once they have bought: those before Pay, and what they bought, who sells it, what their 14 days give them, who to write to if something is wrong, and that the law has rights for them | The email *Thank you*, wherever they pressed Pay for it (`planFacts`, `service/letters.mjs`), under *Your plan, all together*. A month paid by itself has none of it. The seller's address is behind its link to the terms (`/terms#who`), the one place that says it |
+| A reminder before the last payment in each six months | Every sixth since they last pressed Pay or were last reminded (`remindDue`): never to somebody who has stopped, or whose card has not paid. `REMIND` is how often and how long before, and every page says it from there, so it is a promise: change it only for whoever pays from then on. It is looked up twice a day at most, by one copy of the service (`till/reminded` in the database), as somebody visits, or as Stripe's own `invoice.upcoming` comes. Which payment it was of is kept (`pay.reminded`) before it is sent, so nobody has it twice |
+| A notice as they stop, with the day it ends plainer than anything else | The email *You have stopped paying*, that day in its big words; and those of a plan ended early and of an account deleted. It goes at once, or as soon as one can |
+| Stopping as easily as starting, on the same website | *Stop paying*, on the account's own page |
 
 **A day about money has one name everywhere.** Stripe takes each month at one moment: the same day a month on in Greenwich, or that
 month's last, at the same time of day (`monthOn` in `site/js/till.js` says that moment before they pay). Which day that is depends on

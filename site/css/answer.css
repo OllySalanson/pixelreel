@@ -36,6 +36,14 @@
    paper an answer's page says them again below, and the cards under any other reel print as they always did (site.css) */
 .strip-part { padding-block: clamp(2.25rem, 4vw, 3.5rem); background: var(--paper); }
 .answer.watch { padding-bottom: clamp(1.75rem, 3vw, 2.5rem); }
+/* under a letter's film, straight to each thing answered under its comic: nobody went on past the box in the comic's last square to find that theirs was there (29 Dec 2026) */
+html:has(.straight) { scroll-behavior: auto; }   /* a jump and not a glide: in Safari on an iPhone a glide stopped halfway, and 17 links of 25 never came to their answer (29 Dec 2026) */
+.straight { margin-bottom: clamp(1.75rem, 3vw, 2.5rem); }
+.straight > p { max-width: none; margin: 0 0 0.25rem; font-size: 1.375rem; font-weight: 700; line-height: 1.2; }
+.straight > ul { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: clamp(1.5rem, 3vw, 2.5rem); margin: 0; padding: 0; list-style: none; }
+.straight a { display: block; width: fit-content; padding-block: 0.6rem; color: inherit; font-size: 1.125rem; line-height: 1.35; }
+@media screen and (min-width: 48rem) { .straight > ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media print { .straight { display: none; } }
 @media screen {
 .strip { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 2); margin: 0; padding: 0; list-style: none; }
 .strip > li { display: flex; flex-direction: column; margin: 0; border: var(--u) solid #0b1322; --focus: #141b2d; background: #fffcf2; color: #1a1a1a; }

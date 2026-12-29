@@ -19,7 +19,7 @@ describe('a letter people search for', () => {
       const said = main(page);
       assert.ok(said.includes(`<h1 id="watch-title" data-quiet>${letter.question}</h1>`) && said.includes(`<p class="answer-says" data-quiet>${letter.scenes[0].say}</p>`));
       letter.scenes.forEach(({ say, caption }, i) => assert.ok(said.includes(`<p>${say}</p>`) && said.includes(`src="/watch/${name}/${i + 1}.png"`) && said.includes(`alt="${caption}"`), say));
-      for (const [over, words] of letter.more) assert.ok(said.includes(`<div><h3>${over}</h3><p>${words}</p></div>`), over);
+      for (const [over, words] of letter.more) assert.ok(said.includes(`>${over}</h3><p>${words}</p></div>`), over);
       for (const { url } of letter.from) assert.ok(said.includes(`href="${url}"`) && /^https:\/\/(?:www\.gov\.uk|data\.parliament\.uk|www\.nidirect\.gov\.uk|nationaldebtline\.org|www\.carersuk\.org|taxaid\.org\.uk|www\.turn2us\.org\.uk)\//.test(url), url);
       const day = new Date(`${letter.on}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
       assert.ok(said.includes(`<p class="strip-from">As it was on ${day}: `), day);
@@ -64,6 +64,17 @@ describe('a letter people search for', () => {
     }
     const examples = sitePage('examples', BASE, { values: { here: 'on' } });
     for (const name of LETTERS) assert.ok(examples.includes(`href="/watch/${name}"`), name);
+  });
+
+  it('goes from under its film straight to each thing answered under its comic', () => {
+    for (const name of LETTERS) {
+      const said = main(lastingPage(name, BASE)), { more, over } = letterOf(name), [list] = said.match(/<nav class="straight"[\s\S]*?<\/nav>/);
+      assert.ok(said.indexOf(list) < said.indexOf('<ol class="strip"') && list.includes(`>${over}</p>`), name);
+      const goes = [...list.matchAll(/<a href="#([^"]+)">([^<]+)<\/a>/g)], answers = [...said.matchAll(/<h3 id="([^"]+)">([^<]+)<\/h3><p>/g)];
+      for (const found of [goes, answers]) assert.deepEqual(found.map(([, id, words]) => [id, words]), more.map(([words], i) => [`also-${i + 1}`, words]), name);
+    }
+    assert.match(readFileSync(new URL('../site/css/answer.css', import.meta.url), 'utf8'), /html:has\(\.straight\) \{ scroll-behavior: auto; \}/, 'by a jump, as a glide stops halfway on an iPhone');
+    assert.ok(!main(lastingPage(LASTING[0], BASE)).includes('class="straight"'), 'and a question\'s page has none');
   });
 
   it('has a name no other reel of the site has', () => assert.equal(new Set([...WATCH, ...LASTING, ...LETTERS]).size, WATCH.length + LASTING.length + LETTERS.length));

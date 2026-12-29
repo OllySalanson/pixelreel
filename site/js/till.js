@@ -57,10 +57,10 @@ export const daySays = (at, zone = undefined) => new Intl.DateTimeFormat('en-GB'
 /** The same with its month cut short, "23 Jan", for a seat on the sofa, which on a phone has no room for a September. */
 const shortDay = (at, zone = undefined) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: zoneHere(zone) }).format(at);
 
-/** The moment the next month is paid, as Stripe bills: the same day a month on from `at` in Greenwich, or that month's last, at the same time of day. */
-export function monthOn(at) {
-  const day = new Date(at), last = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth() + 2, 0)).getUTCDate();
-  return Date.UTC(day.getUTCFullYear(), day.getUTCMonth() + 1, Math.min(day.getUTCDate(), last)) + (at % 86_400_000);
+/** The moment the next month is paid, or the one `many` on, as Stripe bills: the same day a month on from `at` in Greenwich, or that month's last, at the same time of day. */
+export function monthOn(at, many = 1) {
+  const day = new Date(at), last = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth() + many + 1, 0)).getUTCDate();
+  return Date.UTC(day.getUTCFullYear(), day.getUTCMonth() + many, Math.min(day.getUTCDate(), last)) + (at % 86_400_000);
 }
 
 /** What the till says once nothing more will be taken. */
@@ -111,29 +111,39 @@ export const closedSays = (ended, now) => ({ said: 'Nothing more will be taken. 
 export const WHO_SAYS = 'Who you buy from';
 export const WHO_AT = '/terms#who';
 
+/** How often, and how long before a payment, whoever pays is reminded that it goes on (Till.look, service/till.mjs): said before Pay, in the first email and in the terms, and so to be kept to. */
+export const REMIND = { months: 6, first: 14, last: 5 };
+export const REMIND_SAYS = `We email you a reminder every ${REMIND.months} months, ${REMIND.last} to ${REMIND.first} days before a payment.`;
+
 /** What a plan with an ending of its payer's own gives besides its reels (Door.ownOf). */
 export const OWN_FACTS = ['Your own name and logo at the end of your reels.', 'When it is busy, yours are made first.'];
 
 /**
  * What a press of Pay for `plan` will do, before it is pressed: `pay` is what they pay already, if anything. What they get
- * (`title`), what is taken on each of the first two days (`days`, { on, price, gets }, and `was`, what would have been), the rest a line each (`lines`), read
- * straight after "Stop any time in your account." `seller` is the address to write to for the money back: 25 of 40 made-up customers asked
+ * (`title`), what is taken on each of the first two days (`days`, { on, price, gets }, and `was`, what would have been), what else there is to know of what they get (`more`), and
+ * the plain facts of paying again and again, a line each (`lines`), in a card of their own by Pay, read straight after "Stop any time in your account.": that it goes on, the least they pay,
+ * when we remind them, and their money back. The law asks for them all together, apart from the rest (Digital Markets, Competition and Consumers Act 2024, section 256 and schedule 23, from 1 January 2027). `seller` is the address to write to for the money back: 25 of 40 made-up customers asked
  * where they would stop, and 15 what address "Email us" was (24 Dec 2026).
  * `today` is the sum taken today from somebody moving up, once it is known (Till.sum).
  */
 export function payingSays(plan, pay = null, { now = Date.now(), zone = pay?.zone, today = null, seller = 'us' } = {}) {
+  const next = daySays(monthOn(now), zone);
   return {
     // moving up, from what and to what: with the new plan alone, one of eight could say that it is in the place of the old one, and not as well (24 Dec 2026)
     title: pay?.reels ? `From ${pay.reels} to ${plan.reels} reels a month` : `${reelsSay(plan.reels)} a month`,
     // somebody moving to another plan has a new month from today too (Till.start), and what is left of the old one taken off
     days: [
       { on: 'Today', price: today ?? plan.price, gets: pay ? `${today ? `${plan.price}, ` : ''}less what is left of your ${pay.price}` : reelsSay(plan.reels) },
-      { on: daySays(monthOn(now), zone), price: plan.price, gets: `${plan.reels} more`, ...(pay && pay.state !== 'ends' ? { was: pay.price } : {}) }
+      { on: next, price: plan.price, gets: `${plan.reels} more`, ...(pay && pay.state !== 'ends' ? { was: pay.price } : {}) }
+    ],
+    more: [
+      'You keep each month you pay for. Unused reels do not carry over.',   // two in three made-up customers asked, and only the terms said (24 Dec 2026)
+      ...(plan.own ? OWN_FACTS : [])
     ],
     lines: [
-      `It is ${plan.price} a month until you do, and you keep the month you paid for.`,
-      'Unused reels do not carry over.',   // two in three made-up customers asked, and only the terms said (24 Dec 2026)
-      ...(plan.own ? OWN_FACTS : []),
+      `It goes on, at ${plan.price} a month, until you press Stop paying there.`,
+      `Stop before ${next.replace(' ', '\u00a0')} and ${today ?? (pay ? 'what you pay today' : plan.price)} is all you pay${pay ? ' for it' : ''}.`,
+      REMIND_SAYS,
       `Changed your mind? Email ${seller} by ${daySays(now + MIND_MS, zone).replace(' ', '\u00a0')} and you get ${backTogether(today || !pay ? `your ${today ?? plan.price}` : 'what you pay today', daySays(now + MIND_MS, zone), pay?.refund > now ? { sum: pay.back, day: daySays(pay.refund, zone) } : null)}.${pay ? PLAN_ENDS : ''}`
     ]
   };
@@ -501,12 +511,12 @@ export function startPlans(door) {
   const seatOf = (plan) => cards.find((one) => one.dataset.plan === plan.id);
   let ticketed = '';
   const paintStep = (plan, today = null) => {
-    const { title, days, lines } = payingSays(plan, paysNow(), { today, seller: shown.seller?.email }), a = (tag, textContent) => Object.assign(document.createElement(tag), { textContent });
+    const { title, days, more, lines } = payingSays(plan, paysNow(), { today, seller: shown.seller?.email }), a = (tag, textContent) => Object.assign(document.createElement(tag), { textContent });
     $('till-title').textContent = title;
     $('till-title').classList.toggle('sr-only', !paysNow());   // the ticket says it, all but that it is in the place of what they have
     if (ticketed !== plan.id + plan.price) { ticketed = plan.id + plan.price; $('till-ticket').replaceChildren(ticketOf(seatOf(plan))); }
     $('till-days').replaceChildren(...leaves(days.map(({ on, price, gets, was }) => ({ on, big: price, small: gets, was }))));
-    $('till-facts').replaceChildren(...lines.map((line) => a('p', line)));
+    for (const [id, said] of [['till-more', [more.join(' ')]], ['till-facts', lines]]) $(id).replaceChildren(...said.map((line) => a('p', line)));
     go.textContent = today && today !== plan.price ? `Pay ${today} today` : `Pay ${plan.price} a month`;   // what the press takes: the month's price is in the words beside its tick
   };
 

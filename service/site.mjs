@@ -29,7 +29,7 @@ import { byAccent, lengthOf } from './reels.mjs';
 import { frontSideHtml, frontTitleHtml, justJoinedHtml, justPaidHtml } from './front.mjs';
 import { plansHtml, youHtml } from './member.mjs';
 import { numbersHtml, ownerHtml, rangeHtml } from './owner-page.mjs';
-import { WHO_AT, WHO_SAYS } from '../site/js/till.js';
+import { REMIND, WHO_AT, WHO_SAYS } from '../site/js/till.js';
 import { daftHtml } from './daft.mjs';
 import { askHtml, companiesHtml, joiningHtml } from './joining.mjs';
 import { lostHtml } from './lost.mjs';
@@ -861,7 +861,7 @@ export function privacyDoor(door) {
   }
   return {
     keyscookie: '- One more cookie keeps the keys to the reels you made without an account, so that you can still\n  delete them if your browser forgets your list. Pixel Reel only hands them back to you.\n',
-    nobody: `**An account, only if you make one:** your email address, how you sign in, the days you joined\n  and last signed in, how many reels you made in the day or month, which emails you want,${door.counts ? ' the last day\n  you made one, whether you made one a week and four weeks after you joined, one word\n  for where you first came from, such as Google, the name of the link of ours you pressed,' : ''} and\n  a list of your reels, so they are on every device you sign in on. [Delete it any\n  time](/account/delete): the address and the list go at once. A spare copy of every account\n  is made each day, in case something goes wrong, and goes after 14 days. What you\n  change or delete can be in one until then.\n${door.till ? '  If you press Pay: which plan, Stripe\'s number for that page, and your time zone, so our emails\n  name the right day. If you pay: until when, what you paid and when, and Stripe\'s numbers for you.\n' : ''}${door.till?.own ? "  If your reels have your own ending: its name, web address and logo, until you take them off or\n  delete your account. A logo is shown to Anthropic's AI as you add it, to see that it is fit to show. A reel you made keeps its own until you delete it.\n" : ''}  When you delete your account a little stays, under a code made from your address, so we know it if you come back: how many reels you made\n  that day or month, how often you signed out, and when we last sent you a sign-in email. That last stays too if you ask for one and never sign in.${door.till ? ' If you paid, Stripe keeps its own record of it.' : ''}`,
+    nobody: `**An account, only if you make one:** your email address, how you sign in, the days you joined\n  and last signed in, how many reels you made in the day or month, which emails you want,${door.counts ? ' the last day\n  you made one, whether you made one a week and four weeks after you joined, one word\n  for where you first came from, such as Google, the name of the link of ours you pressed,' : ''} and\n  a list of your reels, so they are on every device you sign in on. [Delete it any\n  time](/account/delete): the address and the list go at once. A spare copy of every account\n  is made each day, in case something goes wrong, and goes after 14 days. What you\n  change or delete can be in one until then.\n${door.till ? '  If you press Pay: which plan, Stripe\'s number for that page, and your time zone, so our emails\n  name the right day. If you pay: until when, what you paid and when, which payment we last reminded you of, and Stripe\'s numbers for you.\n' : ''}${door.till?.own ? "  If your reels have your own ending: its name, web address and logo, until you take them off or\n  delete your account. A logo is shown to Anthropic's AI as you add it, to see that it is fit to show. A reel you made keeps its own until you delete it.\n" : ''}  When you delete your account a little stays, under a code made from your address, so we know it if you come back: how many reels you made\n  that day or month, how often you signed out, and when we last sent you a sign-in email. That last stays too if you ask for one and never sign in.${door.till ? ' If you paid, Stripe keeps its own record of it.' : ''}`,
     marked: ' If you have an account, a mark of it\n  is kept there, with the day. It goes after you delete the reel, or with your account.',
     listtoo: ' (kept with your\n  account too, if you have one)',
     counted: '**A count, to stop misuse:** your internet address is counted for up to a day. It is never\n  written down. Reels made without an account are counted on your device too.',
@@ -975,7 +975,7 @@ const RULE_ART = {
 function termsComic(html) {
   const square = (_, name, words) => {
     const [art, is] = RULE_ART[name] ?? [];
-    return `<li>${art ? `<img class="rule-art" src="/site/art/terms-${art}.png" width="107" height="61" alt="${escapeHtml(is)}">` : ''}<h2>${name}</h2>${words.split(/ (?=<strong>)/).map((part) => `<p>${part}</p>`).join('')}</li>`;
+    return `<li${art === 'pay' ? ' id="pay"' : ''}>${art ? `<img class="rule-art" src="/site/art/terms-${art}.png" width="107" height="61" alt="${escapeHtml(is)}">` : ''}<h2>${name}</h2>${words.split(/ (?=<strong>)/).map((part) => `<p>${part}</p>`).join('')}</li>`;
   };
   return html.replace(/<ul>(.*?)<\/ul>\s*<h2>Questions<\/h2>\s*(<p>.*?<\/p>)/s, (_, rules, write) => `<ol class="strip rules-strip">${rules.replace(/<li><strong>(.*?)<\/strong> (.*?)<\/li>/gs, square)}<li class="strip-yours rules-ask"><h2>Questions?</h2>${write}</li></ol>`);
 }
@@ -984,9 +984,11 @@ function termsComic(html) {
 const payTerms = (till) => `
 - **If you pay.** **You pay by the month,** for a number of new reels each month, and it goes on until
   you stop it. **Stop any time,** in one press, on [your account](/you). You keep the month
-  you paid for. Reels you do not make are not carried over. **If you change your mind,** email
+  you paid for. Stop before the next payment, and nothing more is taken. Reels you do not make are not carried over. **We remind you**
+  by email every ${REMIND.months} months, ${REMIND.last} to ${REMIND.first} days before a payment. **If you change your mind,** email
   [${till.seller.email}](mailto:${till.seller.email}) within 14 days of pressing Pay, and you get
-  that money back, and your plan ends. It is the same each time you press Pay, for a bigger plan too. **You pay**
+  that money back, and your plan ends. It is the same each time you press Pay, for a bigger plan too. **If something is wrong,** write to
+  [hello@pixelreel.pro](mailto:hello@pixelreel.pro). Nothing in these terms takes away rights you have by law. **You pay**
   [[${till.seller.name}]], through [Stripe](https://stripe.com).${till.own ? `
   **If your reels end with your own name,** only give a name and a logo that are yours to use.` : ''}`;
 
@@ -1766,12 +1768,16 @@ export function lastingPage(name, baseUrl, { listed = false, here = false, mic =
       strip: scenes.map(({ caption, say }, i) => `<li${i ? '' : ' class="on-paper"'}><div class="strip-shows"><img src="/watch/${name}/${i + 1}.png" width="856" height="488"${i ? ' loading="lazy"' : ''} decoding="async" alt="${escapeHtml(caption)}">${overStill(pictures[i])}</div><p>${escapeHtml(say)}</p></li>`).join('\n      '),
       yoursasks: letter ? YOUR_LETTER : YOURS_ASKS,
       onpaper: letter ? ['What I need to do:', 'By when:'].map((words, i) => `<p>${words}</p><p class="strip-line"></p>${i ? '' : '<p class="strip-line"></p>'}`).join('') : `<p>In your own words: ${escapeHtml(question[0].toLowerCase() + question.slice(1))}</p><p class="strip-line"></p><p class="strip-line"></p><p>What would you ask next?</p><p class="strip-line"></p>`,
+      straight: letter ? `<nav class="straight" aria-labelledby="straight-title">
+      <p id="straight-title">${escapeHtml(letter.over)}</p>
+      <ul>${letter.more.map(([over], i) => `<li><a href="#also-${i + 1}">${escapeHtml(over)}</a></li>`).join('')}</ul>
+    </nav>` : '',
       also: letter ? `<section class="section besides" aria-labelledby="besides-title">
   <link rel="stylesheet" href="/site/css/besides.css">
   <div class="wrap">
     <h2 id="besides-title">${escapeHtml(letter.over)}</h2>
     <div class="besides-all">
-      ${letter.more.map(([over, words]) => `<div><h3>${escapeHtml(over)}</h3><p>${escapeHtml(words)}</p></div>`).join('\n      ')}
+      ${letter.more.map(([over, words], i) => `<div><h3 id="also-${i + 1}">${escapeHtml(over)}</h3><p>${escapeHtml(words)}</p></div>`).join('\n      ')}
     </div>
   </div>
 </section>` : alsoHtml(also),
