@@ -227,7 +227,8 @@ export const MENDS = [
     say: 'Each water molecule has two ends, positive and negative. The waves flip them back and forth, so billions twist and knock into each other until hot.',
     title: 'Twisting molecules', caption: 'Twisting molecules knock together and heat up.' },
   { was: 'And that tells you something useful. A hot mug may just have borrowed heat from its drink, which is why the food is ready before the plate.',
-    say: 'And that tells you something useful. A hot mug may just have borrowed heat from its drink. The drink heats first, and the mug follows.' },
+    say: 'So here\'s a useful test. A mug no hotter than its drink was warmed by the drink. One that\'s much hotter soaked up the microwaves itself, so use another.',
+    since: 'And that tells you something useful. A hot mug may just have borrowed heat from its drink. The drink heats first, and the mug follows.' },
 
   // why does chilli feel hot: it builds up as the fruit grows and is at its most about when it is full size, then stays or falls as it ripens
   { was: 'Most capsaicin sits in the pale ribs holding the seeds, not in the pepper\'s flesh. Ripe chillies make more of it.',
