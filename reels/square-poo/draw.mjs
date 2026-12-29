@@ -88,8 +88,6 @@ function first(px, s) {
   const later = s > 4.0;
   wombat(px, 57, 57, { eyes: going ? 'tight' : later ? 'us' : s < 1.0 ? 'us' : s < 2.0 || s > 3.7 ? 'back' : 'us', up: going ? 2 : just ? 4 : 0, shake: going ? (Math.sin(s * 60) > 0 ? 1 : 0) : 0, smile: !going, nod: going ? 1 : 0 });
   if (going) for (const [i, j] of [[88, 14], [94, 19], [97, 27]]) px.rect(i + (Math.sin(s * 40) > 0 ? 1 : 0), j, 2, 2, '#ffffff');
-  if (s < 1.5) px.label('a wombat', 52, 16);
-  else px.label('its poo', 17, s > 3.75 ? 12 : s > 2.75 ? 22 : 33);
   if (s > 4.2) for (const [i, j] of [[4, 20], [28, 26], [6, 40]]) { px.rect(i - 1, j, 3, 1, '#ffffff'); px.rect(i, j - 1, 1, 3, '#ffffff'); }
 }
 

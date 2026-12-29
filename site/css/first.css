@@ -63,14 +63,13 @@ html:not([data-scripts]) :is(.ff-press, .ff-hold, .ff-key) { display: none; }
   :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] { row-gap: 0; }
   :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] > .hero-lead { margin-bottom: 0.5rem; }
 }
-/* on the narrowest, or in big letters, its key is two lines, as the words beside it are: they were four, and put the box's key under the screen */
-@container hero not (min-width: 22rem) { .ff-key { width: 6.9rem; padding-block: 0.1rem; font-size: 0.875rem; white-space: normal; } .ff-note { font-size: 0.8125rem; } }
-@container hero not (min-width: 34rem) { :root:is([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"]) .ff-key { width: min-content; min-width: 6.9rem; padding-block: 0.1rem; font-size: 0.875rem; white-space: normal; } }
+@container hero not (min-width: 22rem) { .ff-note { font-size: 0.8125rem; } }
 /* on a phone nothing stands on the film but its question: Reelie, his Hello! and the pause were all over it, and 10 of 24 fresh readers said it was too much at once (29 Dec 2026). He is on
    the hill under the page there, and says it as you reach him (scenery.js), and the pause is in the film's corner of sky, off what the film is about */
 @container hero not (min-width: 34rem) {
   .hero-in > .hero-words { padding-right: 0; }
   .ff-perch { display: none; }
+  .ff-key { gap: 0; padding: 0.45rem 0.55rem 0.45rem 0.65rem; font-size: 0; }   /* the triangle alone: beside Watch the answer, Play with sound was a second key to choose from. Its words are read aloud (.ff-press) */
   .ff-hold { inset: 0 0 auto auto; }
   .ff-hold::before { inset: 0.4rem 0.4rem auto auto; }
 }
