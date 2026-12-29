@@ -1,6 +1,6 @@
 // The film on the home page's first screen (service/first.mjs): it plays by itself, silent, and a press plays it over the page with its voice.
 // It moves before this script has come, as a picture (scripts/first-film.mjs), and is drawn from the end of that picture on, round and round, with its words under it.
-// Reelie stands on top of it all, where his eyes follow whoever is there.
+// Reelie stands on top of it all, where his eyes follow whoever is there; on a phone he is on the hill under the page instead (first.css, scenery.js).
 import { calm, onComfortChange } from './calm.js';
 import { hopHeight, lookAt, SAYINGS } from './landscape.js';
 import { paintReelie, SIZE } from './letter.js';
