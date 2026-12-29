@@ -1853,8 +1853,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       const covered = err.signUp && (!kind || kind === 'unsure' || pressedOver === box.value);
       pressedOver = box.value;
       if (covered && door) {
-        const waits = !unkept() && notes.join('\n') === given().join('\n') && keepWanted(storage, id, { file: Boolean(clip), notes, more: follows?.id, own: tab });   // not a page shared from a phone, with something else in the box
-        door.signUp(err.message, { from: make, kept: waits && !clip });   // a file too big to wait in the tab is not kept (keepFileAway)
+        askIn(err.message, notes, clip, follows?.id);
       }
       settle();
       sayAside();
@@ -1933,17 +1932,19 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     if (document.readyState === 'complete') show();
     else addEventListener('load', show, { once: true });
   }
+  /** Opens the ways to sign in, which say `line`: `notes`, and the file (`clip`) with them, wait for whoever pressed Make it to come back in. Only where it may cover the box (who to ring, urgent.js). */
+  function askIn(line, notes, clip, more) {
+    const waits = !unkept() && notes.join('\n') === given().join('\n') && keepWanted(storage, id, { file: Boolean(clip), notes, more, own: tab });   // not a page shared from a phone, with something else in the box
+    door.signUp(line, { from: make, kept: waits && !clip });   // a file too big to wait in the tab is not kept (keepFileAway)
+  }
   /**
    * Make it was pressed for `notes` before the reel it would follow was made to its end (WAIT_SAYS): the press is kept, and the next one begins as
    * that is (ready). Told to press again in a moment, whoever did found the line gone a few seconds on, and nothing made (29 Dec 2026). Where the
    * page knows already that they are to sign in for it (signsInFirst), they are asked now, not after waiting for nothing.
    */
   function tooEarly(notes) {
-    if (door && signsInFirst(document.documentElement.dataset) && (!urgent || urgent.hidden)) {
-      const waits = !unkept() && keepWanted(storage, id, { file: Boolean(clipped), notes, own: tab });
-      door.signUp(SIGN_UP_SAYS.more, { from: make, kept: waits && !clipped });
-      return;
-    }
+    const kind = lookNow();   // the panel never opens over who to ring, not for words typed the moment before
+    if (door && signsInFirst(document.documentElement.dataset) && (!kind || kind === 'unsure')) return askIn(SIGN_UP_SAYS.more, notes, clipped);
     early = { notes: notes.join('\n'), clipped };
     tell(WAIT_SAYS);
   }
