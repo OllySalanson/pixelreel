@@ -1,4 +1,4 @@
-// Somebody's own letter, fed to Reelie on the home page (24 Dec 2026). They press "Feed me yours" and choose a photo or a PDF (letter.js);
+// Somebody's own letter, fed to Reelie on the home page (24 Dec 2026). They drop a photo or a PDF on the film (letter.js);
 // he holds it up, big enough to see whether a thumb is over the name, and nothing is sent until they press again. Then he eats it as fast
 // as it is sent, and chews while its reel is made. Half a minute of chewing was a long time to be shown nothing, so the scenes come out of the
 // top of his head on the film before there is any voice to play: a picture out of their own reel, and what the letter says there. The moment it can be
@@ -133,10 +133,10 @@ function pictureOf(draw) {
 }
 
 /**
- * Reelie, for somebody's own letter: { hold(clip) }, given what is in the box (notes.js). `holder` is where he stands, `canvas` and `x` what he is drawn on and
- * `small` he himself (letter.js), and `leave` has him as he was before it.
+ * Reelie, for somebody's own letter: { hold(clip) }, given what is in the box (notes.js). `holder` is where he stands, `canvas` and `x` what he is drawn on,
+ * and `small` he himself (letter.js).
  */
-export function startFeed({ holder, canvas, x, small, leave }) {
+export function startFeed({ holder, canvas, x, small }) {
   const hero = document.getElementById('make'), make = document.getElementById('mynotes-make'), filer = document.getElementById('mynotes-file');
   const own = el('div', 'munch-own'), says = el('p', 'munch-bubble', '', { id: 'munch-bubble', role: 'status' }), asks = el('span'), reads = el('small', '', FILE_SAYS.join(' '));
   const go = el('button', 'btn btn-gold munch-go', 'Feed me this', { type: 'button' }), more = el('button', 'btn btn-paper munch-more', 'Add another page', { type: 'button' });
@@ -190,7 +190,6 @@ export function startFeed({ holder, canvas, x, small, leave }) {
     holder.style.removeProperty('--needs');
     canvas.width = 0;   // and nothing of it is left on the film (sized, letter.js)
     now(null);
-    leave();
   };
   /** To the reel's own page, which plays it, or says what must be said. */
   const open = () => { keeper.keep(false); location.assign(reel.watch); };
@@ -305,7 +304,7 @@ export function startFeed({ holder, canvas, x, small, leave }) {
   black.addEventListener('click', () => { black.focus(); penOf()?.click(); });   // focused first, as Safari does not by itself: it is where the pen gives the keyboard back to
   not.addEventListener('click', () => {
     document.querySelector('#mynotes-list .is-file .mynotes-x')?.click();   // the box's own X for it, which says that it is gone
-    [...document.querySelectorAll('.munch-yours')].find((key) => key.getClientRects().length)?.focus({ preventScroll: true });
+    document.getElementById('mynotes-box')?.focus({ preventScroll: true });
   });
   see.addEventListener('click', () => {
     try { askToPlay(sessionStorage, reel.id); } catch { /* it keeps nothing: it waits for Play */ }
@@ -365,6 +364,7 @@ export function startFeed({ holder, canvas, x, small, leave }) {
     async hold(clip) {
       if (at && at !== 'out' && at !== 'held') return;   // his mouth is full
       if (!await holds(clip)) return;
+      reel = null;   // of the letter before this one, or its answer came out of him for this one too
       holder.append(answer, own, not);
       now('held');
       fits(clip);

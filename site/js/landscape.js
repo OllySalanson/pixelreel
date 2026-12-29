@@ -137,6 +137,16 @@ function clouds(px, w, top, bottom, seed, quiet = []) {
   }
 }
 
+const SHEEP = ['...www.ww..', '..wwwwwwww.', 'kk.wwwwwwww', 'kkkwwwwwwww', '.kkwwwwwwww', '..wwwwwwww.', '...k.k.k.k.', '...k.k.k.k.'];
+const EATS = ['...www.ww..', '..wwwwwwww.', '..wwwwwwwww', '..wwwwwwwww', '.kwwwwwwwww', 'kkkwwwwwww.', 'kk.k.k.k.k.', '...k.k.k.k.'];
+/** Three sheep on the near hill, two of them eating it. */
+function flock(px, near, front, w) {
+  for (const [part, dy, rows, flip] of w < 240 ? [[0.1, 4, EATS, false], [0.24, 8, SHEEP, true]] : [[0.075, 5, EATS, false], [0.125, 9, SHEEP, true], [0.16, 3, EATS, true]]) {
+    const x = Math.round(w * part);
+    px.sprite(rows, x, Math.min(near[x + 5] + dy, front[x + 5] - 1) - 7, 1, flip, { w: '#ffffff', k: '#2b2f3a' });
+  }
+}
+
 /** The morning sun, near the top right of a sky w wide, where it stands clear of the words (`quiet`); else none. */
 function sun(px, w, quiet = []) {
   const r = 6, cx = w - Math.max(r + 8, Math.round(w * 0.12)), cy = r + 6;
@@ -246,7 +256,8 @@ const underWords = (quiet, x, y) => amongWords(quiet, x, y + ROOM, 60) || amongW
  * came into view (null: not yet). `pointer` is where the pointer is, in the scene's pixels;
  * `poked` how many seconds ago Reelie was last pressed, and `pokes` how many times so far.
  * `nobody` that the page says who to ring, and nobody is to be on it; `fold` how far down it the window ends, with the page at its top, and
- * `letter` where the letter is (letter.js), under the questions on a tablet: nobody stands behind it. A scene with Reelie in it gives back where: { reelie: [x, y, w, h] }.
+ * `letter` where the letter is (letter.js), under the questions on a tablet: nobody stands behind it; `flocks` that Reelie is on the film over the hills (first.js), and
+ * three sheep are where he stood. A scene with Reelie in it gives back where: { reelie: [x, y, w, h] }.
  */
 /**
  * How far round the words a scene is kept plain, in its own pixels: scenery.js makes each
@@ -272,7 +283,7 @@ export const SCENES = {
 
   // the top of the home page: a morning, the page itself the nearest hill; on Dark paper (`day` false) night, with dawn
   // on its way
-  hero(px, w, h, t, { quiet = [], words: said = quiet, paper = PAPER, still = false, met = null, pointer = null, poked = null, pokes = 0, day = false, stands = null, nobody = false, fold = null, letter = [] } = {}) {
+  hero(px, w, h, t, { quiet = [], words: said = quiet, paper = PAPER, still = false, met = null, pointer = null, poked = null, pokes = 0, day = false, stands = null, nobody = false, fold = null, letter = [], flocks = false } = {}) {
     // the sky is plain behind the words (and round the player), and glows (or, on a morning, pales) only below the
     // words, low down behind the hills
     const horizon = h - 32, words = Math.max(0, ...said.map(([, y, , qh]) => y + qh));
@@ -309,6 +320,7 @@ export const SCENES = {
     pines(px, near, hills.near, 8, 37);
     ground(px, front, paper, h);
     if (nobody) return {};
+    if (flocks) { flock(px, near, front, w); return {}; }
     // Reelie watches the pointer, and hops when it is pressed; held still, it does neither
     const hop = still ? 0 : hopHeight(poked ?? -1);
     reelie(px, at, top, t, { still, hop, look: still || !pointer ? null : lookAt(at + 13, top + 12, ...pointer) });
