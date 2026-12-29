@@ -4,6 +4,7 @@
 // player cannot read, says so.
 // Nothing else of the site's wakes here: no counting, no app, no box. Easier reading is as chosen on Pixel Reel's own pages,
 // where the browser lets a frame know (boot.js).
+import { allRead, readAsItPlays } from './answer.js';
 import { reelie } from './landscape.js';
 import { asker } from './older.js';
 import { addTalker, fitCanvas, ReelPlayer } from './player.js';
@@ -21,7 +22,8 @@ const TRIES = 360;       // and for how long, at most: half an hour, as a page l
  * Reelie and the words under the picture for each that does not play. `last` once it will not be asked again: it said that it would
  * try again, and never did.
  */
-export function embedState(play, last = false) {
+export function embedState(given, last = false, answer = null) {
+  const play = answer && given?.playable ? { ...given, state: 'ready' } : given;   // its other lines come as it plays (readAsItPlays)
   const now = stateOf(play);
   return last && now.state === 'making' ? { ...now, words: 'Load this page again to see if it is ready.' } : now;
 }
@@ -33,6 +35,9 @@ function stateOf(play) {
   if (play?.state === 'unreachable') return { state: 'making', sign: 'ONE MOMENT', words: 'Pixel Reel cannot be reached just now. It will try again.' };
   return { state: 'making', sign: 'BEING MADE', words: 'This reel is still being made. It plays here once it is.' };
 }
+
+/** The name of the site's own page a frame at `at` is of (/watch/<name>), or null for a made reel's: an answer may have lines nobody has read aloud yet, which are read as it plays (answer.js). */
+export const answerAt = (at) => /^\/watch\/([a-z0-9-]+)$/.exec(at)?.[1] ?? null;
 
 /** What is said before Play of a reel about somebody's health, money or rights that nobody has checked yet, as its own page says over it (helpOf, official.mjs): here it played with no word of it (25 Dec 2026). Nothing for any other. */
 export const saysFirst = (play) => (play.help?.unchecked === true ? UNCHECKED_SAYS : '');
@@ -55,7 +60,7 @@ export function takeTurns(player, Channel = globalThis.BroadcastChannel) {
 export function startEmbed() {
   const holder = document.getElementById('embed');
   if (!holder) return;
-  const { embed: id, at = `/r/${encodeURIComponent(id)}` } = holder.dataset, root = holder.querySelector('.reel');
+  const { embed: id, at = `/r/${encodeURIComponent(id)}` } = holder.dataset, root = holder.querySelector('.reel'), answer = answerAt(at);
   if (!document.fullscreenEnabled) root.querySelector('.reel-full')?.remove();   // an iPhone, or a website that does not allow it: it filled the frame it was in already, and said "Leave full screen"
   const player = new ReelPlayer(root);
   if (!('ours' in holder.dataset)) player.hush();   // the phone's lock screen is told nothing of a reel somebody asked for
@@ -111,6 +116,7 @@ export function startEmbed() {
     if (first) show.reel = { ...show.reel, intro: first };
     if (live) live.textContent = [waited ? 'This reel is ready.' : '', first].filter(Boolean).join(' ');   // they were told "It plays here once it is.", and then nothing
     player.open(show);
+    if (answer && !allRead(player)) readAsItPlays(player, answer);
   };
 
   const inquire = asker();
@@ -122,7 +128,7 @@ export function startEmbed() {
     } catch {
       said = { state: 'unreachable' };
     }
-    const now = embedState(said, tries >= TRIES);
+    const now = embedState(said, tries >= TRIES, answer);
     if (now.state === 'ready') { play(said); return; }
     hold(now);
     if (now.state === 'making' && tries < TRIES) setTimeout(look, AGAIN_MS);

@@ -10,7 +10,7 @@ import { Reels } from '../service/reels.mjs';
 import { createService } from '../service/server.mjs';
 import { EMBED_POLICY, embedPage, SITE_POLICY, sitePolicy } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { embedState, saysFirst, takeTurns } from '../site/js/embed.js';
+import { answerAt, embedState, saysFirst, takeTurns } from '../site/js/embed.js';
 import { hush } from '../site/js/player.js';
 import { EMBED_HEIGHT, EMBED_WIDTH, embedCode, websiteWords } from '../site/js/website.js';
 
@@ -81,6 +81,9 @@ describe('a reel in another website\'s frame', () => {
     assert.equal(embedState({ state: 'failed' }).state, 'failed');
     for (const state of ['writing', 'queued', 'recording']) assert.equal(embedState({ state }).state, 'making', `${state}: asked again`);
     assert.equal(embedState({ state: 'unreachable' }).state, 'making', 'no internet for now: asked again');
+    // an answer's page has lines still being read: the frame plays what there is, as the page does, and asks for the rest
+    const reading = { state: 'recording', playable: true, reel: TEA };
+    assert.deepEqual([embedState(reading, false, answerAt('/watch/why-does-popcorn-pop')).state, embedState(reading, false, answerAt('/r/abc123')).state], ['ready', 'making']);
     assert.equal(embedState({ state: 'ready' }).state, 'making', 'ready, but with no reel handed over: asked again');
     // after half an hour it is asked no more, and still said "It will try again"
     assert.equal(embedState({ state: 'unreachable' }, true).words, 'Load this page again to see if it is ready.');

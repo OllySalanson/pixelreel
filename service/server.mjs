@@ -1357,10 +1357,10 @@ function sendPressPack(req, res, context) {
 /** What stands on the picture of a link to one of the site's own reels (`things`, drawCard), where nothing in it says what it is about: somebody in a red shirt was the offside rule. */
 const WATCH_THINGS = { 'offside-rule': ['football'], 'time-slows-down': ['stopwatch', 'twin-ship'] };
 
-async function sendWatchCard(req, res, name, { reels, cards, fresh, log }, { given = null, ...how } = {}) {
+async function sendWatchCard(req, res, name, { reels, cards, fresh, log, door }, { given = null, ...how } = {}) {
   if (fresh || !cards.has(name)) {
     try {
-      const [raw, manifest] = given ?? ['reel.json', 'audio/manifest.json'].map((file) => JSON.parse(readFileSync(new URL(`../reels/${name}/${file}`, import.meta.url), 'utf8')));
+      const [raw, manifest] = given ?? ['reel.json', 'audio/manifest.json'].map((file) => JSON.parse(readFileSync(new URL(`..${door?.till ? tillFile(`/reels/${name}/${file}`) : `/reels/${name}/${file}`}`, import.meta.url), 'utf8')));   // the copy its page plays, or its picture says how long another one is
       cards.set(name, Buffer.from(await reels.picture(raw, { seconds: manifest ? lengthOf(raw, manifest) : null, bank: reels.bank?.committed, ...how })));
     } catch (err) {
       log(`${name}: its picture could not be drawn: ${err.stack ?? err}`);
