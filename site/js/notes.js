@@ -355,15 +355,19 @@ export const KEPT_SAYS = 'Your words are kept for later.';
 /** Said after it where a reel that could not be made was given back: told only to try again, nobody could know (24 Dec 2026). */
 export const GIVEN_BACK_SAYS = 'It did not use up one of your reels.';
 
+/** And of one Claude would not write, which goes back once a day (Door.refused, service/door.mjs): `back`, as that one does, with what the next will do, and `kept`, any more that day. */
+export const WONT = { back: 'It did not use up one of your reels, but another like it today would.', kept: 'It used up one of your reels, as we only give back one like it a day.' };
+
 /**
  * What the page of a reel that could not be made says: `error` is why, from the service. Where no reel could be made for
  * anyone (`paused`), that says sorry itself (PAUSED_SAYS), and `kept` says the words asked with went back in the box.
- * `givenBack`: it was not counted as one of theirs.
+ * `givenBack`: it was not counted as one of theirs. `wont`: Claude would not write it, and it went back ('back') or did not ('kept').
  */
-export const failedSays = (error, { paused = false, kept = false, givenBack = false } = {}) => {
+export const failedSays = (error, { paused = false, kept = false, givenBack = false, wont = null } = {}) => {
   const why = String(error ?? '').trim();
   if (paused && /^Sorry\b/.test(why)) return kept ? `${why} ${KEPT_SAYS}` : why;
-  return `Sorry, this reel could not be made. ${why}${givenBack ? ` ${GIVEN_BACK_SAYS}` : ''}`.trim();
+  const counts = wont === 'kept' ? WONT.kept : givenBack ? (wont ? WONT.back : GIVEN_BACK_SAYS) : '';
+  return `Sorry, this reel could not be made. ${why} ${counts}`.trim();
 };
 /** What the box beside a reel says where Make it is pressed before the reel's last line is there: it can be played by then, so only its end is still being made. Its words stay, and the press is kept (early). */
 export const WAIT_SAYS = 'Yours is next. It starts by itself in a moment.';
