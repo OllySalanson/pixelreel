@@ -3,6 +3,7 @@ node_modules
 .venv
 models
 .service-data
+.squeezed
 **/__pycache__
 *.mp4
 !site/art/*.mp4

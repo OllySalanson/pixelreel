@@ -101,6 +101,8 @@ const GUESSED = Object.assign(Object.create(null), {
   '/press-kit': '/press', '/presskit': '/press', '/media': '/press', '/download': '/app', '/phone': '/app', '/ios': '/app', '/android': '/app', '/pictures': '/bank', '/delete': '/account/delete', '/delete-account': '/account/delete'
 });
 
+/** How many letters an address may have and still be nearly right: the longest of the site's own, and what is picked up at its ends, where a letter of another alphabet can be nine. */
+const NEAR_MOST = 600;
 /**
  * The address someone meant, for one that is nearly right: a link copied with the full stop
  * or the bracket that came after it, or with a star at each end, typed with a capital letter,
@@ -109,6 +111,7 @@ const GUESSED = Object.assign(Object.create(null), {
  * `isId` says what a reel's id looks like (service/reels.mjs).
  */
 export function addressMeant(path, isId, door = null) {
+  if (path.length > NEAR_MOST) return null;
   let text;
   try { text = decodeURIComponent(path); } catch { return null; }   // not an address at all
   // A reel. Capitals count in its id, so the id is left as it is: only what was picked up
@@ -825,7 +828,7 @@ export function privacyDoor(door) {
   }
   return {
     keyscookie: '- One more cookie keeps the keys to the reels you made without an account, so that you can still\n  delete them if your browser forgets your list. Pixel Reel only hands them back to you.\n',
-    nobody: `**An account, only if you make one:** your email address, how you sign in, the days you joined\n  and last signed in, how many reels you made in the day or month, which emails you want,${door.counts ? ' the last day\n  you made one, whether you made one a week and four weeks after you joined, one word\n  for where you first came from, such as Google, the name of the link of ours you pressed,' : ''} and\n  a list of your reels, so they are on every device you sign in on. [Delete it any\n  time](/account/delete): the address and the list go at once. A spare copy of every account\n  is made each day, in case something goes wrong, and goes after 14 days. What you\n  change or delete can be in one until then.\n${door.till ? '  If you pay: which plan, until when, what you\n  paid and when, Stripe\'s numbers for you, and your time zone, so our emails name the right day.\n' : ''}${door.till?.own ? "  If your reels have your own ending: its name, web address and logo, until you take them off or\n  delete your account. A logo is shown to Anthropic's AI as you add it, to see that it is fit to show. A reel you made keeps its own until you delete it.\n" : ''}  When you delete your account a little stays, under a code made from your address, so we know it if you come back: how many reels you made\n  that day or month, how often you signed out, and when we last sent you a sign-in email.${door.till ? ' If you paid, Stripe keeps its own record of it.' : ''}`,
+    nobody: `**An account, only if you make one:** your email address, how you sign in, the days you joined\n  and last signed in, how many reels you made in the day or month, which emails you want,${door.counts ? ' the last day\n  you made one, whether you made one a week and four weeks after you joined, one word\n  for where you first came from, such as Google, the name of the link of ours you pressed,' : ''} and\n  a list of your reels, so they are on every device you sign in on. [Delete it any\n  time](/account/delete): the address and the list go at once. A spare copy of every account\n  is made each day, in case something goes wrong, and goes after 14 days. What you\n  change or delete can be in one until then.\n${door.till ? '  If you press Pay: which plan, Stripe\'s number for that page, and your time zone, so our emails\n  name the right day. If you pay: until when, what you paid and when, and Stripe\'s numbers for you.\n' : ''}${door.till?.own ? "  If your reels have your own ending: its name, web address and logo, until you take them off or\n  delete your account. A logo is shown to Anthropic's AI as you add it, to see that it is fit to show. A reel you made keeps its own until you delete it.\n" : ''}  When you delete your account a little stays, under a code made from your address, so we know it if you come back: how many reels you made\n  that day or month, how often you signed out, and when we last sent you a sign-in email. That last stays too if you ask for one and never sign in.${door.till ? ' If you paid, Stripe keeps its own record of it.' : ''}`,
     marked: ' If you have an account, a mark of it\n  is kept there, with the day. It goes after you delete the reel, or with your account.',
     listtoo: ' (kept with your\n  account too, if you have one)',
     counted: '**A count, to stop misuse:** your internet address is counted for up to a day. It is never\n  written down. Reels made without an account are counted on your device too.',
@@ -1367,8 +1370,8 @@ const banked = (name) => {
  * as writersSaid has it), and the email address an account is kept with (`door`, Door.page or null).
  */
 export const shredSays = ({ door = null, other = null } = {}) => ({
-  airuns: `An AI reads it, and makes your cartoon. Anthropic${other ? ` or ${PLAINLY[other]?.whose ?? 'another company'}` : ''} runs that AI. Its copy goes within 30 days, unless its safety checks flag it or the law says to keep it.`,
-  keepsemail: door ? `\n      <li><span class="keeps-pic">${spriteSvg(banked('letterbox').rows, { colours: banked('letterbox').colours, scale: 4 })}</span><h3>Your email address</h3><p>Only if you make an account, with your list of reels. <strong>Close it, and they go at once. Our spare copies go within 14 days.</strong></p></li>` : ''
+  airuns: `Anthropic${other ? ` or ${PLAINLY[other]?.whose ?? 'another company'}` : ''} runs the AI that reads it. <strong>Its copy goes within 30 days</strong>, unless its safety checks flag it or the law says to keep it.`,
+  keepsemail: door ? `\n      <li><span class="keeps-pic">${spriteSvg(banked('letterbox').rows, { colours: banked('letterbox').colours, scale: 4 })}</span><h3>Your email address</h3><p>Only if you make an account, with your list of reels. <strong>Close it, and they go at once. Our spare copies go within 14 days.</strong> A few numbers stay.</p></li>` : ''
 });
 
 /**

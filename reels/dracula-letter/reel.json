@@ -54,8 +54,8 @@
   },
   {
    "title": "What he did",
-   "caption": "He drove over the Dartford Crossing at night, and forgot to pay.",
-   "say": "One night he drove over the Dartford Crossing, and forgot to pay.",
+   "caption": "One evening in 2022, he drove over the Dartford Crossing, and forgot to pay.",
+   "say": "One evening in twenty twenty two, he drove over the Dartford Crossing, and forgot to pay.",
    "picture": {
     "type": "stage",
     "place": "dartford-bridge",
@@ -71,13 +71,13 @@
       "do": "walk",
       "who": "car",
       "to": "far-right",
-      "at": 1.1
+      "at": 2.5
      },
      {
       "do": "say",
       "who": "car",
       "text": "Oops",
-      "at": 4.6
+      "at": 6
      }
     ]
    }
