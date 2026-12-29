@@ -6,7 +6,7 @@ import { LIMITS } from '../service/limits.mjs';
 import { givesOut, mendsWithLookUp, withLookUp, withoutLookUp } from '../service/look-up.mjs';
 
 const film = (...captions) => ({ title: 'Your gas bill', scenes: captions.map((caption, i) => ({ title: `Scene ${i + 1}`, caption, say: `Line ${i + 1}.` })) });
-const LINE = /as with any letter/gi, times = (raw) => raw.scenes.map(({ say }) => (say.match(LINE) ?? []).length), shown = (raw) => raw.scenes.map(({ caption }) => (caption.match(/should match/g) ?? []).length);
+const LINE = /a tip from pixel reel/gi, times = (raw) => raw.scenes.map(({ say }) => (say.match(LINE) ?? []).length), shown = (raw) => raw.scenes.map(({ caption }) => (caption.match(/our tip for any letter/gi) ?? []).length);
 
 describe('what a caption gives out', () => {
   for (const [caption, is] of [
@@ -21,8 +21,8 @@ describe('the line', () => {
   it('stands once, in the first scene that shows a number or an address of the letter\'s, both said and shown', () => {
     const so = withLookUp(film('Your bill is £84.10.', 'Pay on 01632 960123', 'Help: 01632 960456'));
     assert.deepEqual([times(so), shown(so)], [[0, 1, 0], [0, 1, 0]]);
-    assert.equal(so.scenes[1].say, 'Line 2. As with any letter, look their number up yourself first, on their own website or GOV.UK, and see that it matches.');
-    assert.equal(so.scenes[1].caption, 'Pay on 01632 960123. Look it up yourself first, on their own website or GOV.UK: it should match.');
+    assert.equal(so.scenes[1].say, 'Line 2. A tip from Pixel Reel, for any letter: look their number up yourself first, on their own website. If it doesn\'t match, use the one you found.');
+    assert.equal(so.scenes[1].caption, 'Pay on 01632 960123. Our tip for any letter: look it up on their own website first. No match? Use the one you found.');
     assert.deepEqual(withLookUp(so), so, 'and never twice');
     assert.deepEqual(withoutLookUp(so).scenes[0], so.scenes[0]);
   });
@@ -43,15 +43,16 @@ describe('the line', () => {
     const long = `${'The council says so and so. '.repeat(3)}Ring 01632 960123`;
     const so = withLookUp(film(long));
     assert.deepEqual([shown(so), times(so)], [[1], [1]]);
-    assert.match(so.scenes[0].caption, /123\. Look it up yourself first: it should match\.$/);
+    assert.match(so.scenes[0].caption, /123\. Our tip for any letter: look it up yourself first\.$/);
     const next = withLookUp(film(`${'The council says so and so. '.repeat(5)}01632 960123`, 'Ring 01632 960456'));
     assert.deepEqual(shown(next), [0, 1]);
     for (const { caption } of [...so.scenes, ...next.scenes]) assert.ok(caption.length <= LIMITS.captionChars);
   });
-  it('names GOV.UK in the UK alone, and is in English alone', () => {
+  it('names GOV.UK for whoever is found there, in the UK alone, and is in English alone', () => {
+    const of = (first, place) => JSON.stringify(withLookUp(film(first, 'Pay on 01632 960123'), { place }));
+    for (const first of ['A council tax reminder.', 'HMRC says you owe £80.', 'Your yearly pension statement.', 'A county court claim.']) { assert.match(of(first, 'GB-ENG'), /on GOV\.UK/, first); assert.match(of(first, null), /on GOV\.UK/); assert.doesNotMatch(of(first, 'IE'), /GOV\.UK/); }
+    for (const first of ['Your gas bill.', 'A parking charge from Parkwell, a private firm.', 'St Aidan\'s Hospital has booked you in.', 'A debt collector has written.']) assert.match(of(first, 'GB'), /on their own website/, first);
     const raw = film('Pay on 01632 960123');
-    assert.match(withLookUp(raw, { place: 'GB-ENG' }).scenes[0].say, /or GOV\.UK/);
-    assert.doesNotMatch(JSON.stringify(withLookUp(raw, { place: 'IE' })), /GOV\.UK/);
     assert.deepEqual(withLookUp(raw, { language: 'french' }), raw);
   });
 });
@@ -62,7 +63,7 @@ describe('what the fact check mends', () => {
     assert.deepEqual(mendsWithLookUp(whole, [], withWords), []);
     const [one, ...rest] = mendsWithLookUp(whole, [{ scene: 1, say: 'Line one.', caption: 'Pay £84 on 01632 960123' }], withWords);
     assert.deepEqual(rest, []);
-    assert.match(one.say, /^Line one\. As with any letter/); assert.match(one.caption, /^Pay £84 on 01632 960123\. Look it up/);
+    assert.match(one.say, /^Line one\. A tip from Pixel Reel/); assert.match(one.caption, /^Pay £84 on 01632 960123\. Our tip/);
   });
   it('has it follow the number to where the check put it', () => {
     const so = withWords(whole, mendsWithLookUp(whole, [{ scene: 1, caption: 'Pay £80.' }, { scene: 2, caption: 'Help: 01632 960456' }], withWords));
