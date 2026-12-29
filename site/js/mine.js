@@ -457,6 +457,18 @@ const MAKING = ['writing', 'queued', 'recording'];
 /** How often Your reels asks again after one still being made, while it is looked at, and how many times: for about six minutes, and a reel takes one or two. */
 export const MADE_MS = 10_000, MADE_ASKS = 36;
 
+/** How long after it was begun the home page says how a reel stands that nobody has watched (dueOf). */
+export const DUE_MS = 60 * 60 * 1000;
+
+/** What the home page says of it, and the words of the way to it. Never what it is called, or was asked (startMineHere). */
+export const DUE_SAYS = { making: ['Your reel is being made.', 'Back to it'], ready: ['Your reel is ready.', 'Watch it'] };
+
+/** The newest of `reels`, where it was made by whoever has this list in the last hour and has not been watched since (`seen`, openedMine); or null. */
+export function dueOf(reels, now = Date.now()) {
+  const newest = reels.filter((reel) => reel.key && reel.made).sort((a, b) => b.made - a.made)[0];
+  return newest && !newest.seen && newest.made <= now && newest.made > now - DUE_MS ? newest : null;
+}
+
 /** What each poster is called with nothing drawn on it. */
 const unsigned = new WeakMap();
 
@@ -553,10 +565,27 @@ export function startMineHere() {
   };
   // those the service says have gone come off the list
   const tidy = () => dropGone(storage, (id) => askPlay(plays, id)).then((dropped) => { if (dropped) look(); });
+  // Whoever left as their reel was being made, and came back here, found nothing that said it was coming, or had come (29 Dec 2026). Said under the box, with no
+  // name and no picture, and asked after until it is ready, while the page is looked at.
+  const says = document.getElementById('mynotes-due');
+  let asks = 0, asking = null;
+  const due = async () => {
+    clearTimeout(asking);
+    const reel = says && dueOf(readMine(storage)), state = reel && (await askPlay(plays, reel.id))?.state;
+    const making = MAKING.includes(state), [words, link] = DUE_SAYS[making ? 'making' : state] ?? [], said = words ? `${making} ${reel.id}` : '';
+    if (says && (says.dataset.said ?? '') !== said) {   // said once: a screen reader would hear it again at every asking
+      says.dataset.said = said;
+      says.replaceChildren(...(words ? [`${words} `, Object.assign(document.createElement('a'), { className: 'mynotes-ready', textContent: link, href: `/r/${reel.id}` })] : []));
+    }
+    clearTimeout(asking);
+    if (making && asks < MADE_ASKS) asking = setTimeout(() => { if (document.visibilityState === 'visible') { asks++; due(); } }, MADE_MS);
+  };
   look();
   tidy();
-  addEventListener('pageshow', (e) => { if (e.persisted) { plays.clear(); look(); tidy(); } });
-  addEventListener('storage', (e) => { if (elsewhere(e)) look(); });   // a reel made or taken off in another tab
+  due();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') due(); });
+  addEventListener('pageshow', (e) => { if (e.persisted) { plays.clear(); look(); tidy(); due(); } });
+  addEventListener('storage', (e) => { if (elsewhere(e)) { look(); due(); } });   // a reel made, watched or taken off in another tab
   addEventListener(MINE_TOGETHER, () => { look(); tidy(); });
 }
 
