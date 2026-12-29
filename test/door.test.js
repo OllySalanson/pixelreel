@@ -1257,6 +1257,10 @@ describe('the website with the front door on', () => {
     assert.match(home, /<div class="mynotes-check" id="mynotes-check" hidden><\/div>/);
     // fresh eyes 11, 23 Dec 2026: it was still under the box when that had asked them to sign in
     assert.match(home, /<li class="promise-start"><svg[\s\S]{0,4000}?<span>No sign-up to start<\/span>/);
+    // on a phone it stands in the box, beside the camera, on the first screen, and is not said again under it (29 Dec 2026)
+    assert.match(home, /<span class="mynotes-start promise-start">No <span class="whole">sign-up<\/span> to start<\/span>/);
+    const first = readFileSync(new URL('../site/css/first.css', import.meta.url), 'utf8');
+    assert.match(first, /\n@container hero \(min-width: 22rem\) and \(max-width: 33\.99rem\) \{\n {2}:root\[data-scripts\]:not\(\[data-account="in"\], \[data-size\], \[data-font\], \[data-space\], \[data-last\], \[data-begun\]\) #make\[data-here="on"\] \{\n {4}& \.mynotes-start:not\(\[hidden\]\) \{ display: block;[^\n]*\n {4}& \.promises > \.promise-start \{ display: none; \}/);
     assert.match(readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8'), /\n:root\[data-last\]:not\(\[data-account="in"\]\) \.promise-start, \.promises li\[hidden\] \{ display: none; \}/);
     // nor any of them to whoever is signed in, beside a reel too: somebody who pays read "Free to try" there (25 Dec 2026)
     assert.match(readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8'), /\n:root\[data-account="in"\] \.promises \{ display: none; \}/);
