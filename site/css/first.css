@@ -74,6 +74,7 @@ html:not([data-scripts]) :is(.ff-press, .ff-hold, .ff-key) { display: none; }
   .ff-hold { inset: 0 0 auto auto; }
   .ff-hold::before { inset: 0.4rem 0.4rem auto auto; }
 }
+@container hero not (min-width: 24rem) { .ff-hold { top: 0.6rem; } }   /* on a narrow one the note ends over that corner */
 @container hero not (min-width: 22rem) { .ff { --least: 5.5rem; } }
 /* what this is, in the sky over the film, where a phone's first screen with its browser's bars on it ended before the line came under the box. With bigger or wider letters, or on a short phone, there is no room for it there, and it is under the box as before */
 @media (min-height: 38rem) {
