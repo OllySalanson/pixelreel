@@ -571,15 +571,13 @@ export class Saved {
       const lines = who === own && !anew ? evenly(copy.manifest) : [];
       if (lines.length && !lines.some(({ was }) => was)) return asIs();
       const whole = readAt(copied, mended.mark(copy.reel), who), calm = await this.json(`${whole}/${READING}`);
-      // one that is only quicker than today's is given as it was read, and is calm for whoever presses it next: nobody waits as its lines are slowed (29 Dec 2026)
-      const quicker = `${copied}${mended.mark(copy.reel)}.${who}`, quick = calm ? null : lines.length && !lines.some(({ quiet }) => quiet) ? [copied, entry] : [quicker, await this.json(`${quicker}/${READING}`)];
-      if (quick?.[1]) {
-        const now = await this.handOut(entry, ...quick, options);
-        this.afterwards(() => this.pieced(entry, of, words, who, whole), 'a kept reel could not be brought to a calm pace');
-        if (now) return now;
-      }
-      const read = calm ?? (await this.pieced(entry, of, words, who, whole)), given = read ? await this.handOut(entry, whole, read, options) : null;
+      const given = calm ? await this.handOut(entry, whole, calm, options) : null;
       if (given) return given;
+      // until it is calm it is given as it was read, and is calm for whoever presses it next: nobody waits as its lines are slowed, and one that cannot be is never read aloud afresh, which is paid for (29 Dec 2026)
+      const [from, quick] = lines.length && !lines.some(({ quiet }) => quiet) ? [copied, entry] : await this.asRead(entry, of, words, who, whole, `${copied}${mended.mark(copy.reel)}.${who}`);
+      const now = quick ? await this.handOut(entry, from, quick, options) : null;
+      if (now && from !== whole) this.afterwards(() => this.pieced(entry, of, words, who, whole), 'a kept reel could not be brought to a calm pace');
+      if (now) return now;
       if (who === own && !anew) return asIs();   // as quiet or as quick as it was read, as it cannot be put right just now, but nobody waits for it, and nothing is paid
     }
     const name = new RegExp(`\\b${languageName(own)}\\b`);
@@ -600,10 +598,10 @@ export class Saved {
   /**
    * Kept `entry`'s reel `raw`, `of` being what is known of it, in the voice of `who`, put together `under` from what they have read of it before and what is kept with the answers' drawings
    * (readings()): nothing is read aloud for it, and nobody waits. What is known of it, as of a reading that was kept (READING), or null where a line of it has yet to be read,
-   * or cannot be made as loud and as calm as the rest just now: it is kept for good, so never with a quiet line in it, or a gabbled one. It is marked as handed out here (HANDED), once for everybody pressing it.
+   * or cannot be made as loud and as calm as the rest just now: it is kept for good, so never with a quiet line in it, or, where it is to be `calm`, a gabbled one. It is marked as handed out here (HANDED), once for everybody pressing it.
    */
-  async piece(entry, of, raw, who, under) {
-    const readings = await this.readings(entry), [had = null] = rested(readings, raw.scenes.map(({ say }) => say), [who]);
+  async piece(entry, of, raw, who, under, calm = true) {
+    const readings = await this.readings(entry, calm), [had = null] = rested(readings, raw.scenes.map(({ say }) => say), [who]);
     if (!had?.clips.every(Boolean)) return null;
     const clips = [...new Set(had.clips)], sounds = await readEach(clips, ({ file }) => this.soundOf(had, file, { quietly: false }));
     if (!sounds.every(Boolean)) return null;
@@ -668,9 +666,21 @@ export class Saved {
     return given;
   }
 
+  /**
+   * [the folder of it, what is known of it] of kept `entry` put together (piece()) in the voice of `who` with no line slowed, kept in the folder a reading had before they were (`before`), or in `whole` where none of its
+   * lines needs it; the second null where a line of it has yet to be read.
+   */
+  async asRead(entry, of, raw, who, whole, before) {
+    const had = await this.json(`${before}/${READING}`);
+    if (had) return [before, had];
+    const readings = await this.readings(entry).catch((err) => { this.log(`saved: what is read of ${entry.key} could not be looked up: ${err.message}`); return []; });
+    const [one] = rested(readings, raw.scenes.map(({ say }) => say), [who]), quicker = Boolean(one?.clips.some((clip) => clip?.by > 1)), at = quicker ? before : whole;
+    return [at, await this.pieced(entry, of, raw, who, at, !quicker)];
+  }
+
   /** piece(), done once for everybody who asks for it together, and null where it could not be kept: with that thrown on, somebody who pressed one of our own films had a new reel written for them, which is paid for. */
-  async pieced(entry, of, raw, who, under) {
-    return this.once(under, () => this.piece(entry, of, raw, who, under)).catch((err) => { this.log(`saved: ${under} could not be put together: ${err.message}`); return null; });
+  async pieced(entry, of, raw, who, under, calm = true) {
+    return this.once(under, () => this.piece(entry, of, raw, who, under, calm)).catch((err) => { this.log(`saved: ${under} could not be put together: ${err.message}`); return null; });
   }
 
   /** beginReading()'s reading afresh of what is kept of `entry` at `at`, `of` being what is known of it and `raw` the reel to be read, by `how.reader` (`how` goes to Reels.adopt): the reel being read, or null where it cannot be read now. */
@@ -1010,10 +1020,10 @@ export class Saved {
 
   /** Every reading kept of `entry`'s reel, the one it was made with too, whether or not its lines have been put right since: [{ who, manifest, at, clips }], `who` read it, its manifest and the folder of it in the store, and its recordings (played()).
    * Peter's have what he has read that is kept with the answers' drawings too, and where he has read none of it that is his reading, in no folder of the store. */
-  async readings(entry) {
+  async readings(entry, calm = true) {
     const copied = `${SAVED}/${entry.key}/${entry.at}`, keys = await this.store.list(`${SAVED}/${entry.key}`), lists = '/audio/manifest.json';
     const at = keys.filter((key) => key.startsWith(copied) && key.endsWith(lists)).map((key) => key.slice(0, -lists.length)).filter((folder) => folder === copied || keys.includes(`${folder}/${READING}`));
-    const read = await Promise.all(at.map(async (folder) => { const manifest = await this.json(`${folder}${lists}`); return manifest && { who: readerOf(manifest), manifest, at: folder, clips: this.played(manifest) }; }));
+    const read = await Promise.all(at.map(async (folder) => { const manifest = await this.json(`${folder}${lists}`); return manifest && { who: readerOf(manifest), manifest, at: folder, clips: this.played(manifest, calm) }; }));
     const all = read.filter(Boolean), { manifest } = this.ours, who = readerOf(manifest);
     if (!manifest.clips.length) return all;
     if (!all.some((one) => one.who === who)) all.push({ who, manifest, at: null, clips: [] });
@@ -1043,9 +1053,9 @@ export class Saved {
    * The clips of `manifest` as soundOf() plays them: by their names of today (evenly()), and one that is kept with the answers' drawings is that recording, and lasts as
    * long as it. Peter reads a line a little differently each time: a line listed as 9.0 seconds lasted 8.1, and its pictures were timed to the other (25 Dec 2026).
    */
-  played(manifest) {
+  played(manifest, calm = true) {
     const same = readerOf(manifest) === readerOf(this.ours.manifest);
-    return evenly(manifest).map((clip) => (same && this.ours.manifest.clips.find(({ text }) => text === clip?.text)) || clip);
+    return evenly(manifest, calm).map((clip) => (same && this.ours.manifest.clips.find(({ text }) => text === clip?.text)) || clip);
   }
 
   /**
@@ -1069,12 +1079,12 @@ export class Saved {
 
   /** The recording `file` of `voice` (voiceOf(), voiceSoFar() or one of readings()), or null. One made when Peter was quieter, or gabbled, is brought to the loudness and the pace of the rest, once, and kept beside itself so; where it cannot be, it is given as it was, or not at all where not `quietly`. */
   async soundOf(voice, file, { quietly = true } = {}) {
-    const { was: before, by = 1 } = voice.clips.find((clip) => clip?.file === file) ?? {}, at = `${voice.at}/audio`;
+    const { was: before, by = 1, quiet } = voice.clips.find((clip) => clip?.file === file) ?? {}, at = `${voice.at}/audio`;
     const has = (await this.ours.sound(file)) ?? (voice.at ? await this.store.get(`${at}/${file}`) : null) ?? (voice.id ? await this.reels.file(voice.id, `audio/${file}`) : null);
     const was = has || !before ? null : await this.store.get(`${at}/${before}`);
     if (!was) return has;
     const now = await this.once(`${at}/${file}`, async () => {
-      const even = await this.even(was, by);
+      const even = quiet || by !== 1 ? await this.even(was, by) : was;
       this.afterwards(() => this.store.put(`${at}/${file}`, even), 'a recording could not be kept as loud and as calm as the rest');
       return even;
     }).catch((err) => { this.log(`saved: ${at}/${before} is as it was read: ${err.message}`); return null; });
