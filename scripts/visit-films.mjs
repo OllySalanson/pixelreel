@@ -12,12 +12,12 @@ async function watch(name, old = false) {
   if (old) await page.route(new RegExp(`/reels/${name}/reel\\.json`), (route) => { given++; return route.fulfill({ contentType: 'application/json', body: was }); });
   try {
     await page.goto(new URL(`/watch/${name}`, site).href); await page.waitForFunction(() => document.querySelector('.reel[data-reel]')?.pixelreel?.show); await page.waitForTimeout(800);
-    await page.locator('.reel[data-reel] .reel-big').click({ timeout: 8000 }).catch(() => page.locator('.reel[data-reel] .reel-play').click());
+    await page.locator('main .reel .reel-play').first().click();
     const got = await page.evaluate(() => new Promise((done) => {
       const { pixelreel } = document.querySelector('.reel[data-reel]'), from = document.querySelector('.reel[data-reel] canvas[role=img]'), small = Object.assign(document.createElement('canvas'), { width: 96, height: 54 }), pen = small.getContext('2d', { willReadFrequently: true });
-      const scenes = pixelreel.show.reel.scenes.map((scene) => ({ lasts: scene.picture.seconds ?? null, seen: 0, still: 0 })), began = performance.now(); let last = null, since = 0, at = -1, plays = false;
+      const scenes = pixelreel.show.reel.scenes.map(() => ({ seen: 0, still: 0 })), began = performance.now(); let last = null, since = 0, at = -1, plays = false;
       const look = setInterval(() => {
-        const { player } = pixelreel, now = performance.now(), index = player.index ?? player.scene ?? player.current; plays ||= player.playing;
+        const { player } = pixelreel, now = performance.now(), index = player.index; plays ||= player.playing;
         if (index !== at) { at = index; since = player.positionMs; last = null; }
         pen.drawImage(from, 0, 0, 96, 54); const bits = pen.getImageData(0, 0, 96, 54).data; let sum = 0; for (let i = 0; i < bits.length; i++) sum = (sum * 31 + bits[i]) | 0;
         if (sum !== last) { last = sum; since = player.positionMs; }
