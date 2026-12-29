@@ -11,7 +11,7 @@ import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime, forgetCounted, mention } from './count.js';
 import { leftMeanwhile } from './leave.js';
 import { awayMine, deleteMine, forgetMine, keepAway, keyHeaders, madeHere, MINE_TOGETHER, mineStorage, openedMine, putAway, readAway, rememberMine, startAway, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
-import { askedBeside, askedFor, askedHere, failedSays, forgetAsked, helpHere, keepHelp, keepWanted, ownHere, PAUSED_HREF, pausedLink, readyHref, readyRequest, rememberTried, saidFor, sayWithReady, settleAsked, startNotes, startOwn, stopAsked, takeWanted, triedHere, waitSide } from './notes.js';
+import { askedBeside, askedFor, askedHere, failedSays, forgetAsked, helpHere, keepHelp, keepWanted, ownHere, PAUSED_HREF, pausedLink, TRY_AGAIN, readyHref, readyRequest, rememberTried, saidFor, sayWithReady, settleAsked, startNotes, startOwn, stopAsked, takeWanted, triedHere, waitSide } from './notes.js';
 import { keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, STILL_SAYS, throughDoor, TICK_SAYS } from './door.js';
 import { startSendIt } from './sendit.js';
 import { currentPlace, placeHeaders } from './place.js';
@@ -1260,6 +1260,8 @@ export function startWatching() {
         if (beside && back.length) Object.assign(retry, { textContent: pausedLink(true), href: besideBox });   // asked beside a reel: they wait in its box
         if (play.paused && typeof play.instead === 'string' && play.instead.trim()) playInstead(retry, play.instead.trim());
         retry.hidden = false;
+        // told to try again, with "Try something else" the one way on, whoever did not press it never knew that their words were kept (29 Dec 2026)
+        if (!play.paused && back.length && TRY_AGAIN.test(play.error)) retry.textContent = pausedLink(true);
       }
       return;
     }
