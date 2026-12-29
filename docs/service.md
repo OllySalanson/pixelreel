@@ -2910,6 +2910,9 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    A reel stopped before it was written ("Stop and change my question", or deleted from Your reels) is given back and the box says how
    many are left (`Door.stopped`). Claude has been paid for it all the same, so an account has three a day back (`STOPS_A_DAY`), and
    without one each still counts against the connection; the hour's limit counts every one.
+   One that Claude would not write is given back once a day to a visitor (`REFUSED_A_DAY`, `Door.refused`), an account or, without one, a device, and
+   the page says so, and that another like it today would count; any more that day count, and the page says that. Claude has been paid for each, so the connection keeps
+   every one: a device that has forgotten what it made is a new visitor, and what its connection may have in a day is no more than it was.
    A reel that showed who to ring and so is on no list (`putsAway`, `service/moment.mjs`) is not counted, as a number one lower told a whole
    family that somebody had made one (`Door.unlisted`, `Accounts.quietly`): not even as it is begun where the plain rules know it, with none
    left too; and where only Claude or the reel itself says so, it is given back then, once. Three a day (`QUIET_A_DAY`), for an account or, without one, a

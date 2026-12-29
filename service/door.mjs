@@ -154,6 +154,9 @@ class ByConnection {
  */
 export const UNREAD_A_DAY = 10, UNREAD_PER_CONNECTION = PER_CONNECTION;
 
+/** And how many Claude would not write, to one visitor: an account, or a device without one (Door.refused). */
+export const REFUSED_A_DAY = 1;
+
 const json = (res, status, value, headers = {}) => res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-robots-tag': 'noindex, nofollow', ...headers }).end(JSON.stringify(value));
 
 /** Whether `req` is somebody opening an address, and not a page's script asking for it: a browser says so, and an older one asks for a page. */
@@ -203,6 +206,7 @@ export class Door {
     this.connections = new ByConnection(counterOf(tally, 'door-reels', DAY, now), now);    // new reels without an account, for the day
     this.quietBy = new ByConnection(counterOf(tally, 'door-quiet', DAY, now), now);        // those that showed who to ring, and so are not counted (unlisted)
     this.unreadBy = new ByConnection(counterOf(tally, 'door-unread', DAY, now), now);      // those given back as nobody could read what was given, or no whole reel was written of it (mayGoBack)
+    this.refusedBy = new ByConnection(counterOf(tally, 'door-refused', DAY, now), now);    // those given back as Claude would not write them (refused)
     this.emailsBy = new ByConnection(counterOf(tally, 'door-emails', DAY, now), now);      // sign-in emails asked for
     this.joinedBy = new ByConnection(counterOf(tally, 'door-accounts', DAY, now), now);    // accounts made
   }
@@ -434,6 +438,21 @@ export class Door {
     if (this.unreadBy.count(who) >= (admitted.account ? UNREAD_A_DAY : UNREAD_PER_CONNECTION)) return false;
     this.unreadBy.add(who);
     return true;
+  }
+
+  /**
+   * Claude would not write reel `id`, which `admitted` was counted for: whether that one goes back, REFUSED_A_DAY to a visitor. 'back' if so, 'kept' if it counts as every reel
+   * does, or null where nothing was counted, or by the connection alone. Each was paid for, so without an account it goes back to the device and never to the connection: a
+   * device that forgets what it made is a new visitor, and the connection's own number then holds them all, as it did. A device is known by the first reel it still lists.
+   */
+  refused(admitted, id) {
+    const { account, taken, device } = admitted ?? {};
+    if (account ? !taken : !device) return null;
+    const who = account ? `account ${account}` : `device ${device.ids[0] ?? id}`;
+    if (this.refusedBy.count(who) >= REFUSED_A_DAY) return 'kept';
+    this.refusedBy.add(who);
+    if (!account) admitted.connection = null;   // nothing for giveBack to take off it
+    return 'back';
   }
 
   /** Lets go of everything `admitted` counted: its reel was never begun. */
