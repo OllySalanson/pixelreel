@@ -131,7 +131,7 @@ function days(px, all) {
 /** An old telephone's handset, its middle at x, y. */
 function handset(px, x, y, z = 1) { px.outlined(() => { px.rect(x - 9 * z, y - 2 * z, 18 * z, 4 * z, RED); px.rect(x - 11 * z, y - 1 * z, 6 * z, 7 * z, RED); px.rect(x + 5 * z, y - 1 * z, 6 * z, 7 * z, RED); }); px.rect(x - 8 * z, y - 2 * z, 16 * z, 1, RED1); px.rect(x - 10 * z, y + 5 * z, 4 * z, 1, RED2); px.rect(x + 6 * z, y + 5 * z, 4 * z, 1, RED2); }
 /** When the number, the ringing, home, being on hold, the hour and how quick that is are said, in seconds. */
-const RING = { number: 0.5, letter: 1, ring: 1.55, home: 1.95, hold: 3.2, hour: 3.56, quick: 5.9 };
+const RING = { number: 0.7, letter: 2.2, ring: 3.06, home: 3.6, hold: 5.2, hour: 5.69, quick: 7.89 };
 function fromHome(px, sec, at) {
   // he reads the number, and then it dawns on him: he has a telephone, in his own house, which is on his back
   const { number, letter, ring: call, home, hold, hour, quick } = RING, x = 40, y = 57, dawns = letter + 0.45, open = at(call - 0.05, call + 0.15), out = at(call + 0.15, call + 0.55), up = at(number - 0.45, number - 0.1) * (1 - at(call + 0.15, call + 0.4));
@@ -229,7 +229,7 @@ function last(px, sec, at) {
 }
 
 /** How many times as long each line lasts as it did when its drawing was timed to it, before Peter read at a calm pace (scripts/pace.mjs). */
-const SLOWER = [1.188, 1.189, 1.075, 1.192, 1.121, 1];
+const SLOWER = [1.188, 1.189, 1, 1.192, 1.121, 1];
 
 export function draw(scene, t, px) {
   const sec = px.seconds / SLOWER[scene], at = (a, b) => { const k = clamp((sec - a) / (b - a)); return k * k * (3 - 2 * k); };

@@ -427,10 +427,10 @@
           {"id": "help", "is": "man", "wears": "suit", "skin": "deep", "hair": "black", "spot": "far-right", "label": "Your pension"}
         ],
         "moves": [
-          {"do": "mark", "on": "long", "with": "question", "cue": "looks wrong", "at": 0.9},
-          {"do": "mark", "on": "found", "with": "tick", "cue": "number on GOV.UK"},
-          {"do": "say", "who": "help", "text": "Happy to help", "cue": "ring them"},
-          {"do": "mark", "on": "long", "with": "cross", "cue": "the one on the letter"}
+          {"do": "mark", "on": "long", "with": "question", "cue": "looks wrong", "at": 1},
+          {"do": "mark", "on": "found", "with": "tick", "cue": "number on GOV.UK", "at": 2.5},
+          {"do": "say", "who": "help", "text": "Happy to help", "cue": "ring them", "at": 4.4},
+          {"do": "mark", "on": "long", "with": "cross", "cue": "the one on the letter", "at": 6.4}
         ]
       }
     }
