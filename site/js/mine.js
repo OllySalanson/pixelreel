@@ -572,9 +572,11 @@ export function startMineHere() {
   const due = async () => {
     clearTimeout(asking);
     const reel = says && dueOf(readMine(storage)), state = reel && (await askPlay(plays, reel.id))?.state;
-    const making = MAKING.includes(state), words = state === 'ready' ? DUE_SAYS.ready : making ? DUE_SAYS.making : null;
-    if (!words) says?.replaceChildren();
-    else if (says.textContent !== words.join(' ')) says.replaceChildren(`${words[0]} `, Object.assign(document.createElement('a'), { className: 'mynotes-ready', textContent: words[1], href: `/r/${reel.id}` }));
+    const making = MAKING.includes(state), [words, link] = DUE_SAYS[making ? 'making' : state] ?? [], said = words ? `${making} ${reel.id}` : '';
+    if (says && (says.dataset.said ?? '') !== said) {   // said once: a screen reader would hear it again at every asking
+      says.dataset.said = said;
+      says.replaceChildren(...(words ? [`${words} `, Object.assign(document.createElement('a'), { className: 'mynotes-ready', textContent: link, href: `/r/${reel.id}` })] : []));
+    }
     clearTimeout(asking);
     if (making && asks < MADE_ASKS) asking = setTimeout(() => { if (document.visibilityState === 'visible') { asks++; due(); } }, MADE_MS);
   };

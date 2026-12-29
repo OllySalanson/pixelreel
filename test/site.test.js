@@ -5320,7 +5320,7 @@ describe('the box', () => {
       // labels, each with its picture, two to one as the box's pictures are; no sentence of instruction
       assert.deepEqual([...items.matchAll(/<li(?: class="promise-new")?><svg class="px"[^>]*>[\s\S]*?<\/svg><span>([^<]+)<\/span><\/li>/g)].map(([, words]) => words), ['Free', 'No sign-up', 'Delete any time'], name);
       // straight under the box: after what it says, inside the panel, before the things to try or the remakes
-      assert.match(page, /<p class="mynotes-says" id="mynotes-says" role="status"><\/p>\s*(?:<p class="mynotes-get"[^>]*>[^\n]*<\/p>\s*)?<ul class="promises/, name);
+      assert.match(page, /<p class="mynotes-says" id="mynotes-says" role="status"><\/p>\s*(?:<p class="mynotes-says" id="mynotes-due" role="status"><\/p>\s*)?(?:<p class="mynotes-get"[^>]*>[^\n]*<\/p>\s*)?<ul class="promises/, name);
     }
     assert.equal((html.home.match(/class="promises/g) ?? []).length, 1, 'said once on the home page, not again under the examples');
   });
