@@ -2,7 +2,7 @@
 // A bar of coins is £500 all through it: gold for the bill of the year that is over, green for money towards the next one. After a change here: npm run drawn-reels -- why-does-hmrc-want-a-payment-on-account.
 import { BLUE, BROWN, GOLD, GREEN, GREY, HAIR, K, letterKit, PAPER, RED, SKIN, STEEL, TEAL, WHITE } from '../../answers/letter-kit.mjs';
 
-export const title = 'HMRC';
+export const title = null; // the picture has words of its own there
 
 const WALL = '#5a5078', UNDER = '#4e456a', WARM = '#5f6b52', WARM2 = '#535e48', SKA = SKIN.tan;
 

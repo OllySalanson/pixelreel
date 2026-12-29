@@ -2,7 +2,7 @@
 // Nobody in it is laughed at, and nobody is hunted: whoever does the review is a person who can help. After a change here: npm run drawn-reels -- why-is-my-universal-credit-being-reviewed.
 import { BLUE, BROWN, GOLD, GREEN, GREY, HAIR, K, letterKit, ORANGE, PAPER, PURPLE, RED, SKIN, STEEL, TEAL, WHITE } from '../../answers/letter-kit.mjs';
 
-export const title = 'A REVIEW';
+export const title = null; // the picture has words of its own there
 
 const WALL = '#54618c', UNDER = '#49557d', WARM = '#6a5670', WARM2 = '#5d4b63', SKA = SKIN.brown, SKB = SKIN.light;
 

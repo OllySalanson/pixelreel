@@ -2,7 +2,7 @@
 // Nobody in it is laughed at. After a change here: npm run drawn-reels -- what-is-a-simple-assessment-letter.
 import { BLUE, BROWN, GOLD, GREY, HAIR, K, letterKit, ORANGE, PAPER, PURPLE, RED, SKIN, STEEL, TEAL, WHITE } from '../../answers/letter-kit.mjs';
 
-export const title = 'TAX BILL';
+export const title = null; // the picture has words of its own there
 
 const WALL = '#3f6b6e', UNDER = '#365e61', WARM = '#7a5a4e', WARM2 = '#6b4e43', SKA = SKIN.light, PINK = ['#b5596c', '#e8889a', '#f9b9c3'];
 
