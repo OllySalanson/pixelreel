@@ -119,3 +119,5 @@
 {"name":"aircraft-waste-tank","says":"a sealed metal tank with pipes that holds toilet waste on a plane","words":["waste tank","holding tank","toilet waste tank","sewage holding tank","plane toilet tank","aircraft sewage tank","aircraft toilet tank","airplane waste tank"]}
 {"name":"electricity-pole","says":"a tall pole that carries power wires along a street","words":["electric pole","power pole","electric post"]}
 {"name":"flat-battery","says":"a battery with its charge all gone","words":["dead battery","empty battery","drained battery"]}
+{"name":"boiler-with-flame-inside","says":"a wall boiler with its front off, flames under a pipe","words":["inside a boiler","boiler cut open"]}
+{"name":"heat-pump-cut-open","says":"a heat pump with its front off, a fan and a looping pipe","words":["inside a heat pump"]}

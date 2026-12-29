@@ -193,3 +193,7 @@
 {"name":"bowl-of-milk","says":"a bowl of milk for a cat","words":["milk bowl","saucer of milk","cat milk bowl"]}
 {"name":"empty-plate","says":"a clean, empty dinner plate with nothing on it","words":["clean plate","empty dish","bare plate"]}
 {"name":"empty-mug","says":"an empty mug with nothing in it","words":["empty cup","empty coffee cup","empty teacup"]}
+{"name":"microwave-with-food-inside","says":"a microwave oven cut open, waves going into a plate of food","words":["inside a microwave oven","food in a microwave oven","microwave oven cut open"]}
+{"name":"air-fryer-cut-open","says":"an air fryer cut open, a fan and hot coil above some chips","words":["inside an air fryer"]}
+{"name":"fridge-seen-from-behind","says":"the back of a fridge, with a zigzag black pipe","words":["back of a fridge","fridge pipes"]}
+{"name":"induction-hob-coil-inside","says":"a hob cut through, a copper coil under the glass and a pan","words":["inside an induction hob"]}
