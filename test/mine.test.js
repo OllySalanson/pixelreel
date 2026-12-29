@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { fakeContext } from './fake-canvas.js';
 import { watching } from './watched.js';
 import { together } from '../site/js/together.js';
-import { askPlay, AWAY, awayMine, calledMine, keepAway, madeHere, newName, DELETED_SAYS, deleteMine, dropGone, HOME_MOST, forgetMine, freshTitles, keyHeaders, learnNames, MINE, MOST, nameWithSign, openedMine, putAway, readAway, readMine, rememberMine, startAway, startMine, startMineHere, takeKey, unreached, updateMine, WRITING_TITLE, FIND_FROM, findsReel, foundWords, findRank, SHELF, SHELF_ALL, SHELF_WIDE, tinsOf, whenWords, MADE_ASKS, MADE_MS } from '../site/js/mine.js';
+import { askPlay, AWAY, awayMine, DUE_MS, DUE_SAYS, dueOf, calledMine, keepAway, madeHere, newName, DELETED_SAYS, deleteMine, dropGone, HOME_MOST, forgetMine, freshTitles, keyHeaders, learnNames, MINE, MOST, nameWithSign, openedMine, putAway, readAway, readMine, rememberMine, startAway, startMine, startMineHere, takeKey, unreached, updateMine, WRITING_TITLE, FIND_FROM, findsReel, foundWords, findRank, SHELF, SHELF_ALL, SHELF_WIDE, tinsOf, whenWords, MADE_ASKS, MADE_MS } from '../site/js/mine.js';
 
 /** Stands in for the browser's localStorage. */
 const fakeStorage = (kept = {}) => ({
@@ -480,7 +480,7 @@ function minePage(ids, { answer = null } = {}) {
   const set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
   const wide = { matches: false, heard: null, addEventListener: (_, run) => { wide.heard = run; } };
   set('matchMedia', () => wide);
-  set('document', { documentElement: { dataset: {} }, getElementById: (id) => elements.get(id) ?? null, createElement: element, body, activeElement: body, dispatchEvent: () => true });
+  set('document', { documentElement: { dataset: {} }, getElementById: (id) => elements.get(id) ?? null, createElement: element, body, activeElement: body, addEventListener() {}, dispatchEvent: () => true });
   set('localStorage', { getItem: (key) => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, String(value)), removeItem: (key) => stored.delete(key) });
   set('addEventListener', (type, handler) => { handlers.set(type, [...(handlers.get(type) ?? []), handler]); });
   set('fetch', answer ? async (path) => answer(path) : () => new Promise(() => {}));
@@ -927,6 +927,44 @@ describe('Your reels, open in two tabs', () => {
       forgetMine(page.stored, id(1));
       page.elsewhere(MINE);
       assert.equal(dataset.mine, undefined);
+    } finally {
+      page.put();
+    }
+  });
+});
+
+describe('a reel left as it was being made', () => {
+  const settled = async () => { for (let i = 0; i < 20; i++) await new Promise((done) => { setImmediate(done); }); };
+
+  it('is the newest made here in the last hour, until it has been watched', () => {
+    const reel = { id: id(1), key: 'k1', made: NOW, seen: 0 };
+    assert.equal(dueOf([reel], NOW + 1000), reel);
+    for (const [what, reels, at] of [['none', [], 0], ['watched', [{ ...reel, seen: NOW + 500 }], 1000], ['one they were sent', [{ ...reel, key: '', made: 0 }], 1000], ['an hour ago', [reel], DUE_MS],
+      ['with a newer one watched', [reel, { ...reel, id: id(2), made: NOW + 200, seen: NOW + 500 }], 1000], ['by a clock put back', [reel], -1000]]) assert.equal(dueOf(reels, NOW + at), null, what);
+  });
+
+  // 29 Dec 2026: whoever pressed Make it, looked at something else and came back to the home page saw nothing of their reel, coming or ready
+  it('is said on the home page as it is made and once it is ready, with the way to it and never its name, and no more once it is watched', async () => {
+    let state = 'recording';
+    const title = 'When someone keeps coming into your room', page = minePage(['make', 'mynotes-due'], { answer: () => ({ ok: true, status: 200, json: async () => ({ state, title }) }) });
+    try {
+      const says = page.elements.get('mynotes-due');
+      startMineHere();
+      await settled();
+      assert.equal(says.textContent, '', 'none is being made');
+      rememberMine(page.stored, { id: id(1), title, key: 'k1' });
+      page.elsewhere(MINE);
+      await settled();
+      assert.equal(says.textContent, DUE_SAYS.making.join(' '));
+      assert.equal(says.querySelector('a').href, `/r/${id(1)}`);
+      state = 'ready';
+      page.elsewhere(MINE);
+      await settled();
+      assert.equal(says.textContent, DUE_SAYS.ready.join(' '));
+      openedMine(page.stored, { id: id(1), title });
+      page.elsewhere(MINE);
+      await settled();
+      assert.equal(says.textContent, '');
     } finally {
       page.put();
     }
