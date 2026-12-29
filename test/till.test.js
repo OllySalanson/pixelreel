@@ -19,7 +19,7 @@ import { createLetters } from '../service/letters.mjs';
 import { pagesAt, privacyDoor, robotsTxt, SITE_PAGES, sitemapXml, sitePage, sitePolicy, tillFile, tillWords } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { createStripe, formOf, HOOK_SECONDS, isPractice, signedByStripe, StripeError } from '../service/stripe.mjs';
-import { payOf, plansOf, priceSays, remindDue, Till, tillSettings } from '../service/till.mjs';
+import { paymentAfter, payOf, plansOf, priceSays, remindDue, Till, tillSettings } from '../service/till.mjs';
 import { pretendStripe } from '../scripts/stripe-stand-in.mjs';
 import { ACCOUNT_FULL_SAYS, offerSays } from '../site/js/door.js';
 import { FULL_SAYS, hourSays } from '../site/js/given.js';
@@ -693,6 +693,7 @@ describe('the till, as a visitor pays at it', () => {
     const reminded = Date.parse('2027-07-31T10:00:00Z');
     assert.deepEqual(['2027-07-31T10:00:00Z', '2027-12-31T10:00:00Z', '2028-01-31T10:00:00Z'].map((until) => due(pay(until, { reminded }), 7)), [false, false, true]);
     assert.equal(remindDue(null, now), false);
+    assert.deepEqual(['2027-02-28T10:00:00Z', '2027-07-31T10:00:00Z', '2027-12-31T10:00:00Z'].map((until) => new Date(paymentAfter(pay(until))).toISOString().slice(0, 10)), ['2027-03-31', '2027-08-31', '2028-01-31'], 'on the day Stripe keeps to, though the month between was a short one');
   });
 
   // where, when they press Pay, the day the next month is paid, and the last to ask for it all back

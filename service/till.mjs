@@ -148,6 +148,9 @@ export function remindDue(pay, now) {
   return monthsTo(Math.max(pressedOf(pay).at(-1)?.at ?? pay.from, pay.reminded ?? 0), pay.until) >= REMIND.months;
 }
 
+/** When the payment after the next one is: counted from their last press of Pay, whose day Stripe keeps to, as one paid for on the 31st is paid on 28 February and then on 31 March. */
+export const paymentAfter = (pay) => { const { at } = pressedOf(pay).at(-1) ?? { at: pay.until }; return monthOn(at, monthsTo(at, pay.until) + 1); };
+
 /** Whether a subscription of Stripe's may still take money. */
 const isLive = (sub) => !['canceled', 'incomplete_expired'].includes(sub.status);
 /** Whether the month `sub` is in is not paid for: its card did not pay, its bill is a draft yet, or was let go of. A dearer plan's bill, which waits on their bank while the month is theirs, is none of these. */
@@ -486,7 +489,7 @@ export class Till {
       if (!changed) continue;
       const { pay } = account, says = (amount) => priceSays(amount, pay.currency);
       if (pay.until - at < REMIND.last * 86_400_000) this.log(`till: a reminder went later than ${REMIND.last} days before its payment`);
-      await this.post?.remind({ id, ...account }, { plan: pay.name, price: says(pay.amount), next: pay.until, then: monthOn(pay.until), last: pay.taken ? says(pay.taken) : null, ...(pay.taken && pay.amount > pay.taken ? { dearer: says(pay.amount - pay.taken) } : {}) });
+      await this.post?.remind({ id, ...account }, { plan: pay.name, price: says(pay.amount), next: pay.until, then: paymentAfter(pay), last: pay.taken ? says(pay.taken) : null, ...(pay.taken && pay.amount > pay.taken ? { dearer: says(pay.amount - pay.taken) } : {}) });
     }
   }
 

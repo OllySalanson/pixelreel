@@ -57,10 +57,10 @@ export const daySays = (at, zone = undefined) => new Intl.DateTimeFormat('en-GB'
 /** The same with its month cut short, "23 Jan", for a seat on the sofa, which on a phone has no room for a September. */
 const shortDay = (at, zone = undefined) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: zoneHere(zone) }).format(at);
 
-/** The moment the next month is paid, as Stripe bills: the same day a month on from `at` in Greenwich, or that month's last, at the same time of day. */
-export function monthOn(at) {
-  const day = new Date(at), last = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth() + 2, 0)).getUTCDate();
-  return Date.UTC(day.getUTCFullYear(), day.getUTCMonth() + 1, Math.min(day.getUTCDate(), last)) + (at % 86_400_000);
+/** The moment the next month is paid, or the one `many` on, as Stripe bills: the same day a month on from `at` in Greenwich, or that month's last, at the same time of day. */
+export function monthOn(at, many = 1) {
+  const day = new Date(at), last = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth() + many + 1, 0)).getUTCDate();
+  return Date.UTC(day.getUTCFullYear(), day.getUTCMonth() + many, Math.min(day.getUTCDate(), last)) + (at % 86_400_000);
 }
 
 /** What the till says once nothing more will be taken. */
