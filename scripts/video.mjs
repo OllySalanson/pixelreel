@@ -31,8 +31,8 @@ const captionFont = (size) => `bold ${size}px ${CAPTION_FONT}`;
 /** Loudness the voice is brought to: about what phones and video sites expect. */
 const LOUDNESS = 'I=-16:TP=-1.5:LRA=11';
 
-/** How long a video's end, saying what made it, is held after the reel: long enough to read six words. */
-export const NAME_MS = 2000;
+/** How long a video's end, saying what made it, is held after the reel: long enough to read a dozen words without hurry. */
+export const NAME_MS = 3500;
 export { frameLayout, MADE_WITH } from '../site/js/ending.js';
 
 /** The lines of `text` that fit `maxW` with the context's current font. A word longer than a line, as an address to write to, is broken where it must be: its end was off the side of the video (24 Dec 2026). */

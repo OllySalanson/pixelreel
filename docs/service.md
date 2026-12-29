@@ -697,16 +697,17 @@ and its link in the words with it.
 - **It begins with its first scene as it ends**, for one frame, whichever its shape: a chat shows a film's first frame until
   somebody presses it, and every scene begins empty, as things come on, so what a friend saw was a night sky.
   A film about somebody's own trouble (`still`) has its end there instead, who made it, as its link and its file's name say no more.
-- **It ends by saying what made it**: two seconds after the reel, never over it, of "Made with
+- **It ends by saying what made it, and why to go there**: three and a half seconds after the reel, never over it, of "Made with
   Pixel Reel" (in the reel's language) and "pixelreel.pro", silent and still, as a video sent on
-  has lost its link (`drawName` in `scripts/video.mjs`; about 30 KB). Only the MP4 has it: the player,
+  has lost its link (`drawName` in `site/js/ending.js`; about 30 KB). Over the address is "What do you want explained?" and under
+  it "Free to try. No sign-up to start." (`ASK_YOURS`): with the address alone none of ten made-up friends knew it was free, and with
+  two lines like these nine did (23 Dec 2026). A film about somebody's own trouble has neither, only who made it. Only the MP4 has it: the player,
   the reel's length as it is said, and its picture are the reel's alone. `PIXELREEL_VIDEO_NAME=0`
   leaves it off, as `npm run video -- --no-name` does. A video made before this keeps its old end.
   A reel that may be played with (`isPlayful`) first has its story wound back on to its reel, over that name: two seconds more
   (`wound`, `site/js/windup.js`), as at the end of its page. Any other ends as it did, still. A kept copy's film has the end it was filmed with.
 
-  ![Two phones held upright at the end of a video: Reelie on a night sky, "Made with Pixel Reel" on the first and "Fait avec Pixel Reel" on the second, and pixelreel.pro in large letters under each.](site/log/video-name-upright.jpg)
-  ![The same English end on a phone held sideways.](site/log/video-name-sideways.jpg)
+  ![Three phones at the end of a video. Before: Made with Pixel Reel, and pixelreel.pro in large letters. Now: What do you want explained? over pixelreel.pro, and Free to try. No sign-up to start. under it. The third says the same in French.](site/log/2026-12-29-a-video-sent-on-says-what-to-830b.jpg)
 
 - **On a phone that can share files** (`navigator.canShare` with a file, and a finger for a
   pointer), Send it hands the MP4 to the phone's own way of sending things, named after the
