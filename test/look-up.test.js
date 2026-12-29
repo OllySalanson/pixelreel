@@ -2,11 +2,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { withWords } from '../service/facts.mjs';
-import { LIMITS } from '../service/limits.mjs';
+import { LIMITS, limitProblems } from '../service/limits.mjs';
 import { givesOut, mendsWithLookUp, withLookUp, withoutLookUp } from '../service/look-up.mjs';
 
 const film = (...captions) => ({ title: 'Your gas bill', scenes: captions.map((caption, i) => ({ title: `Scene ${i + 1}`, caption, say: `Line ${i + 1}.` })) });
-const LINE = /a tip from pixel reel/gi, times = (raw) => raw.scenes.map(({ say }) => (say.match(LINE) ?? []).length), shown = (raw) => raw.scenes.map(({ caption }) => (caption.match(/our tip for any letter/gi) ?? []).length);
+const LINE = /a tip from pixel reel|pixel reel's tip/gi, times = (raw) => raw.scenes.map(({ say }) => (say.match(LINE) ?? []).length), shown = (raw) => raw.scenes.map(({ caption }) => (caption.match(/our tip for any letter/gi) ?? []).length);
 
 describe('what a caption gives out', () => {
   for (const [caption, is] of [
@@ -49,6 +49,29 @@ describe('the line', () => {
     const next = withLookUp(film(`${'The council says so and so. '.repeat(5)}01632 960123`, 'Ring 01632 960456'));
     assert.deepEqual(shown(next), [0, 1]);
     for (const { caption } of [...so.scenes, ...next.scenes]) assert.ok(caption.length <= LIMITS.captionChars);
+  });
+  it('never takes a scene past the words one may have, or sends a writer its reel back for them: fewer words, the next scene with room, or none', () => {
+    const words = (count) => `${Array(count).fill('word').join(' ')}.`, of = (...counts) => { const raw = film(...counts.map(() => 'Ring 01632 960123')); raw.scenes.forEach((scene, i) => { scene.say = words(counts[i]); }); return raw; };
+    assert.match(withLookUp(of(44)).scenes[0].say, /matches the one on your letter\.$/);
+    assert.match(withLookUp(of(46)).scenes[0].say, /word\. A tip from Pixel Reel, for any letter: look it up yourself first, and see that it matches\.$/);
+    assert.match(withLookUp(of(59)).scenes[0].say, /word\. Pixel Reel's tip for any letter: look it up yourself first\.$/);
+    assert.deepEqual([times(withLookUp(of(70, 20))), shown(withLookUp(of(70, 20)))], [[0, 1], [0, 1]], 'the next with room');
+    assert.deepEqual(withLookUp(of(70)), of(70), 'and none where there is none');
+    for (let count = 1; count <= LIMITS.sayWords; count += 1) {
+      const so = withLookUp(of(count));
+      assert.deepEqual(limitProblems(so, so), [], `${count} words`);
+      assert.equal(withoutLookUp(so).scenes[0].say, words(count), 'and it comes out again whole');
+    }
+  });
+  it('nor the whole reel past the time one may run', () => {
+    const near = film('Your bill.', 'Ring 01632 960123', ...Array(10).fill('So.')), others = near.scenes.filter((_, i) => i !== 1);
+    for (let i = 0, last; ; i += 1) {   // the other eleven grow by a word in turn, for as long as the reel may
+      const scene = others[i % others.length];
+      last = scene.say; scene.say += ' words';
+      if (limitProblems(near, near).length) { scene.say = last; break; }
+    }
+    assert.deepEqual(limitProblems(near, near), []);
+    assert.deepEqual(withLookUp(near), near, 'there is no room for it');
   });
   it('names GOV.UK for whoever is found there, in the UK alone, and is in English alone', () => {
     const of = (first, place) => JSON.stringify(withLookUp(film(first, 'Pay on 01632 960123'), { place }));

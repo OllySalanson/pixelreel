@@ -31,6 +31,9 @@ export const reelMs = (reel) => reel.scenes.reduce((ms, scene) => ms + Math.max(
 /** How far past LIMITS.minutes a reel is turned away: as many words as before each line was read at a calm pace (26 Dec 2026), so that none is turned away for being read slowly. */
 const ROOM = 1.25;
 
+/** Whether `scenes` would run past what a reel may, pauses included. */
+export const runsTooLong = (scenes) => reelMs({ scenes }) > LIMITS.minutes * 60000 * ROOM;
+
 /** Everything about a checked reel (from reelFromData) and its raw JSON that is past the service's limits. */
 export function limitProblems(reel, raw) {
   const problems = [];
@@ -46,8 +49,7 @@ export function limitProblems(reel, raw) {
       if (Array.isArray(picture?.[key]) && picture[key].length > LIMITS.listItems) problems.push(`${where}: picture.${key} has ${picture[key].length}; keep it to ${LIMITS.listItems}`);
     }
   });
-  const ms = reelMs(reel);
-  if (ms > LIMITS.minutes * 60000 * ROOM) problems.push(`the reel would run about ${clockTime(ms)}; keep it under ${clockTime(LIMITS.minutes * 60000)}, with fewer or shorter scenes`);
+  if (runsTooLong(reel.scenes)) problems.push(`the reel would run about ${clockTime(reelMs(reel))}; keep it under ${clockTime(LIMITS.minutes * 60000)}, with fewer or shorter scenes`);
   return problems;
 }
 
