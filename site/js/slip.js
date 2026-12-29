@@ -95,6 +95,11 @@ export function startSlips({ player, id, tab = tabStorage(), box = document.getE
     if (player.words.firstElementChild !== lines) level();   // its words were written again
   };
   const cap = root.querySelector('.reel-cap'), sized = globalThis.ResizeObserver ? new ResizeObserver(() => level()) : null;
+  /**
+   * Each straight under its own scene's words. Asked for by the player too, at every size of picture it tries (fitScreen): the words beside a smaller one have more room, and take fewer
+   * lines, and measured with the last size's under them it fitted at one, then did not, and the page went up and down without end in bigger letters at 1280 x 720 (29 Dec 2026).
+   */
+  const under = () => [...holder.children].forEach((one, i) => one.style.setProperty('--said', `${player.lines[i + 1]?.offsetHeight ?? 0}px`));   // the first line of the box is what it says before Play
   /** Beside the player the slips begin where its words do; under the words, each straight under its own scene's, so that the room kept is for the tallest of them together. */
   const level = () => {
     if (!holder.isConnected) return;
@@ -105,7 +110,7 @@ export function startSlips({ player, id, tab = tabStorage(), box = document.getE
       for (const part of [root.querySelector('.reel-screen'), ...player.words.children, holder, root.closest('.watch-in')]) if (part) sized?.observe(part);
     }
     holder.style.setProperty('--level', `${root.offsetHeight - cap.offsetTop}px`);
-    [...holder.children].forEach((one, i) => one.style.setProperty('--said', `${player.lines[i + 1]?.offsetHeight ?? 0}px`));   // the first line of the box is what it says before Play
+    under();
     // measured as they stand there, but for while somebody writes in the box, which makes it longer; and settled for a window of this size, as under the words they make the player and so the box taller
     if (holder.dataset.at === 'box' && !box.contains(document.activeElement) && holder.offsetTop + Math.max(0, ...[...holder.children].map((one) => one.offsetHeight)) > box.clientHeight - ROOM_OFF) {
       cramped = sizeNow();
@@ -155,6 +160,7 @@ export function startSlips({ player, id, tab = tabStorage(), box = document.getE
     draw();
   };
   player.onScene = show;
+  player.onFit = () => { if (holder.isConnected) under(); };
   root.addEventListener('reelline', ({ detail }) => {
     if (!slips?.[detail?.at]) return;
     slips = slips.map((one, i) => (i === detail.at ? null : one));

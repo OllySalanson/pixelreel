@@ -1466,6 +1466,7 @@ export class ReelPlayer {
     const settle = (fit) => {
       if (fit) holder.style.setProperty('--fit', `${fit}px`);
       else holder.style.removeProperty('--fit');
+      this.onFit?.();   // the letter's own lines, under the words (slip.js)
       this.fitKeys();
       this.holdCaption();
     };

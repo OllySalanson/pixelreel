@@ -697,6 +697,21 @@ describe('the slip on the page', () => {
     });
   });
 
+  it('goes with its line at every size of picture the player tries, and not a moment after, or the page goes up and down without end', () => {
+    // 29 Dec 2026, a long sentence of a letter, in bigger letters at 1280 x 720: it fitted with the last size's lines under it, then did not with its own, over and over
+    return watching({ id, answer: () => play('ready', { slips: [slip, { ...slip }] }), ...mine }, async ({ page, pass }) => {
+      page.start();
+      await pass(500);
+      const [, first, second] = page.lines, holder = page.root.querySelector('.slips');
+      for (const [one, two] of [[60, 90], [30, 60]]) {
+        Object.assign(first, { offsetHeight: one });
+        Object.assign(second, { offsetHeight: two });
+        page.onFit();
+        assert.deepEqual([...holder.children].slice(0, 2).map((slip) => slip.style['--said']), [`${one}px`, `${two}px`]);
+      }
+    });
+  });
+
   it('is whole on a laptop too: where the longest has no room in the box, whose foot it was under, it stands under the words', () => {
     const all = [];
     class Sized { constructor(work) { Object.assign(this, { work, on: new Set() }); all.push(this); } observe(part) { this.on.add(part); } disconnect() { this.on.clear(); } }

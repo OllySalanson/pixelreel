@@ -4302,7 +4302,7 @@ describe('before the page is drawn', () => {
     assert.match(fit, /const holder = this\.root\.closest\?\.\('\.watch-in, \.embed-in'\)/, 'a reel\'s own page, or another website\'s frame of it, never one over another');
     assert.match(fit, /if \(this\.root\.classList\.contains\('is-full'\) \|\| \(!framed && \(innerWidth < 62 \* 16 \|\| innerWidth <= innerHeight\)\)\) return;/, 'never on a phone, a narrow window or a full screen, but in a frame at every size, as a frame cannot scroll');
     assert.match(fit, /const frameOver = \(\) => \(framed \? holder\.lastElementChild : this\.root\)/, 'in a frame, to the foot of the line under the reel');
-    assert.match(fit, /this\.fitKeys\(\);\n {6}this\.holdCaption\(\);/, 'each try with its buttons and its names as they would fall');
+    assert.match(fit, /this\.onFit\?\.\(\);[^\n]*\n {6}this\.fitKeys\(\);\n {6}this\.holdCaption\(\);/, 'each try with a letter\'s own lines, its buttons and its names as they would fall');
     assert.match(fit, /if \(fit === null && !framed && html\.dataset\.short === undefined\) \{\n {6}html\.dataset\.short = '';/, 'its words and buttons beside it where one under another cannot fit');
     assert.match(fit, /settle\(fit \?\? least\(keysOver\) \?\? 0\);/, 'and where nothing fits the frame, its buttons in sight');
     // again after any change of its size, in the next frame (told of a change it made itself in the same frame, it would be
