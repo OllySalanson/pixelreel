@@ -51,7 +51,7 @@ const plays = () => Promise.all([[chromium, 'chromium'], [firefox, 'firefox'], [
     const from = Date.now(), seen = [];
     for (let n = 0; Date.now() - from < 120_000; n++) {
       await page.waitForTimeout(name === 'chromium' ? 4000 : 6000);
-      const words = await page.evaluate(() => document.querySelector('.reel-words p')?.textContent.trim() ?? ''), over = await page.evaluate(() => { const end = document.querySelector('.reel-end'); return Boolean(end && !end.hidden && getComputedStyle(end).display !== 'none' && end.getClientRects().length); });
+      const words = await page.evaluate(() => document.querySelector('#main .reel-words p.on')?.textContent.trim() ?? ''), over = await page.evaluate(() => { const end = document.querySelector('.reel-end'); return Boolean(end && !end.hidden && getComputedStyle(end).display !== 'none' && end.getClientRects().length); });
       if (words && words !== seen.at(-1)) seen.push(words);
       if (name === 'chromium' && n < 26) await page.locator('.reel-screen, .reel').first().screenshot({ path: `${out}/play-${i}-${String(n).padStart(2, '0')}.jpg`, type: 'jpeg', quality: 50 });
       if (over) { await still(page, `${name}-${i}-end`); break; }
@@ -66,8 +66,16 @@ const pressed = async () => {
   const page = await opened(browser, LOOKS[390], paths[0]);
   for (const [i, path] of paths.slice(0, 3).entries()) { await page.goto(`${site}${path}/card.png`); await page.locator('img').screenshot({ path: `${out}/card-${i}.jpg`, type: 'jpeg', quality: 60 }); }
   await page.goto(`${site}/examples`); await page.locator('.asked-letters a.asked-one').nth(1).click(); await page.waitForURL('**/watch/**'); await page.waitForTimeout(6000);
-  console.log(`pressed under Examples, after 6 s: ${page.url().split('/').pop()}, ${await page.evaluate(() => `Play ${document.querySelector('#main .reel-big')?.getClientRects().length ? 'still waits' : 'is gone'}, "${document.querySelector('#main .reel-words p')?.textContent.trim()}"`)}`);
+  console.log(`pressed under Examples, after 6 s: ${page.url().split('/').pop()}, ${await page.evaluate(() => `Play ${document.querySelector('#main .reel-big')?.getClientRects().length ? 'still waits' : 'is gone'}, "${document.querySelector('#main .reel-words p.on')?.textContent.trim()}"`)}`);
   await still(page, 'pressed'); await page.context().close();
+  // every word said, beside the picture: is a strip of the first picture left under the rest?
+  for (const [i, path] of ['/watch/why-does-popcorn-pop', paths[2]].entries()) {
+    const whole = await opened(browser, { viewport: { width: 1000, height: 700 } }, path);
+    await whole.evaluate(() => { document.documentElement.dataset.words = 'all'; });
+    await whole.locator('#main :is(.reel-big, .reel-play):visible').first().click(); await whole.waitForTimeout(9000);
+    console.log(`all words, ${path}: ${await whole.evaluate(() => { const [screen, canvas] = ['', ' canvas'].map((at) => document.querySelector(`#main .reel-screen${at}`).getBoundingClientRect()), left = document.querySelector('#main .reel-still'); return `screen ${Math.round(screen.height)} high, picture ${Math.round(canvas.height)}, the first picture ${getComputedStyle(left).visibility}`; })}`);
+    await whole.locator('#main .reel').first().screenshot({ path: `${out}/all-words-${i}.jpg`, type: 'jpeg', quality: 60 }); await whole.context().close();
+  }
 };
 await Promise.all([looks(), easier(), pressed()]);   // the plays by themselves after, as a busy machine makes a reel stutter
 await plays();

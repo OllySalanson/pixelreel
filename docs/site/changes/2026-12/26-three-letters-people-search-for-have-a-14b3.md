@@ -9,3 +9,5 @@
   month to ask DWP to look again runs from the first letter that said they were paid too much, not from the one asking for the money. And asking can lower a benefit as well as
   raise it, which the cartoon now says.
 - **They stand together under Examples, and lead to each other**, with "How do you spot a fake email?" and "How does a small debt grow so big?" beside them.
+- **With all of Peter's words on (Easier reading), no strip of the first picture stands under the rest any more**, on these pages and on every answer's: beside a long line the screen is taller than its
+  picture, and the still the page opens with showed below it.
