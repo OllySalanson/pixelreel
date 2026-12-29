@@ -74,8 +74,8 @@ describe('keeping when each word is said', { skip: !ffmpeg && 'needs ffmpeg' }, 
     const speaker = (given, settings, _threads, onDone) => speakSpeechify(given, settings, onDone, { key: 'k3y', fetch });
     const run = () => record([reel, '--engine', 'speechify'], { log: () => {}, onClip: (clip) => told.push(clip.said), speaker });
     await run();
-    assert.deepEqual(clips().map((c) => [c.text, c.said]), [['Hello there.', [0, 0.3]], ['Pay £9 now.', [0, 0.3, 0.6]]]);
-    assert.deepEqual(told, [[0, 0.3], [0, 0.3, 0.6]], 'and whoever is waiting for each line is told');
+    assert.deepEqual(clips().map((c) => [c.text, c.said]), [['Hello there.', [0, 0.3]], ['Pay £9 now.', [0, 0.51, 1.03]]]);
+    assert.deepEqual(told, [[0, 0.3], [0, 0.51, 1.03]], 'and whoever is waiting for each line is told');
     const before = clips();
     await run();
     assert.deepEqual([clips(), asked.length], [before, 2]);

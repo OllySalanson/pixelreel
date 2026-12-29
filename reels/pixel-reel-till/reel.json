@@ -113,14 +113,14 @@
             "what": "letter",
             "on": "mat",
             "cue": "lands on the mat",
-            "at": 1.6
+            "at": 1.9
           },
           {
             "do": "say",
             "who": "you",
             "text": "Oh no.",
             "cue": "heart sinks",
-            "at": 4.6
+            "at": 5.6
           }
         ]
       }
@@ -154,13 +154,13 @@
             "what": "cartoon",
             "label": "A pixel reel",
             "cue": "out comes",
-            "at": 2.9
+            "at": 3.2
           },
           {
             "do": "cheer",
             "who": "you",
             "cue": "cartoon",
-            "at": 3.7
+            "at": 4.1
           }
         ]
       }
@@ -196,19 +196,19 @@
             "on": "cat",
             "with": "heart",
             "cue": "cats purr",
-            "at": 2.9
+            "at": 3
           },
           {
             "do": "burst",
             "on": "volcano",
             "cue": "volcano",
-            "at": 4.8
+            "at": 5
           },
           {
             "do": "arrive",
             "who": "sandwich",
             "cue": "sandwich",
-            "at": 6.7
+            "at": 6.9
           }
         ]
       }
@@ -247,20 +247,20 @@
             "from": "ai",
             "to": "voice",
             "cue": "writes the scenes",
-            "at": 0.3
+            "at": 0.4
           },
           {
             "do": "wave",
             "from": "voice",
             "to": "play",
             "cue": "reads them out",
-            "at": 2.3
+            "at": 2.8
           },
           {
             "do": "glow",
             "on": "play",
             "cue": "press play",
-            "at": 5.1
+            "at": 6.3
           }
         ]
       }
@@ -305,8 +305,8 @@
           "Only your link opens it",
           "Kept till you delete it"
         ],
-        "every": 1.8,
-        "start": 2.8
+        "every": 2.3,
+        "start": 3.6
       }
     },
     {
@@ -329,8 +329,8 @@
             "label": "The law"
           }
         ],
-        "every": 0.5,
-        "start": 1.7
+        "every": 0.7,
+        "start": 2.5
       }
     },
     {
