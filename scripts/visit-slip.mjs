@@ -3,8 +3,8 @@ import { chromium } from 'playwright';
 import { keeps } from './once.mjs';
 const [site, out] = process.argv.slice(2), browser = keeps(await chromium.launch()); let wrong = 0;
 const LONG = 'Our records show that your instalment of £84.10 for Council Tax at the address above, which should have been paid by Friday 5 June, has still not reached us, and unless we have the whole of it within seven days of the date of this letter you will lose the right to pay by instalments.';
-for (const [name, width, height] of [['1024', 1024, 768], ['1280', 1280, 720], ['1440', 1440, 900], ['phone', 390, 664]]) {
-  const context = await browser.newContext({ viewport: { width, height }, locale: 'en-GB', timezoneId: 'Europe/London', ...(name === 'phone' ? { isMobile: true, hasTouch: true } : {}) }); await context.addInitScript(() => localStorage.setItem('pixelreel-count', 'off'));
+for (const [name, width, height] of [['first', 1024, 768], ['1024', 1024, 768], ['1100', 1100, 720], ['1280', 1280, 720], ['1440', 1440, 900], ['phone', 390, 664]]) {
+  const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width, height }, locale: 'en-GB', timezoneId: 'Europe/London', ...(name === 'phone' ? { isMobile: true, hasTouch: true } : {}) }); await context.addInitScript(() => localStorage.setItem('pixelreel-count', 'off'));
   const page = await context.newPage(), faults = []; page.on('pageerror', (fault) => faults.push(fault.message.slice(0, 160)));
   let shapes = null; await page.route(/\/r\/[^/]+\/play\.json/, async (route) => { const answer = await route.fetch(), play = await answer.json(); shapes = play.slips ?? 'none'; if (play.reel?.scenes) play.slips = play.reel.scenes.map((_, i) => (i === 1 ? { said: LONG } : i === 2 ? { said: 'Pay £84.10 by 5 June.' } : null)); await route.fulfill({ response: answer, json: play }); });
   try {
