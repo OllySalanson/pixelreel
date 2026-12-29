@@ -8,7 +8,7 @@ import { reelFromData } from '../src/format.js';
 import { FIGURE, QUIET, calmPicture, graveScenes, moods, mourned, namesOf, nobodyIn, offBack, quietPicture, stillKept, tidySaid, yearsIn } from '../src/grave.js';
 import { ICONS } from '../src/icons.js';
 import { createKit } from '../src/kit.js';
-import { outfitOn, THINGS } from '../src/library.js';
+import { EYED, FACED, outfitOn, personRows, THINGS } from '../src/library.js';
 import { PALETTE } from '../src/palette.js';
 import { SKINS } from '../src/pictures.js';
 import { createBank, STAND_IN } from '../service/bank.mjs';
@@ -451,11 +451,16 @@ describe('a real person', () => {
     // what is told calmly, of a war or of somebody who has died, is as it was: everybody in it is a plain grey figure
     assert.ok(clothes.every((c) => !drawn(told({ tone: 'calm' }), 0).colours.has(c)));
     // whoever comes to attack has that plain head whoever else is there, as a skin by chance made all the invaders of one film black; and nobody beside them has
-    for (const label of ['Invaders', 'Raiders', 'The enemy']) {
+    for (const label of ['Invaders', 'Raiders', 'The enemy', 'Goth warrior', 'Vandal soldier', 'A Hun']) {
       const came = (more) => drawn(about('They came by sea.', [{ id: 'a', is: 'man', spot: 'left', label, wears: 'roman-soldier' }, ...more]), 0);
       assert.equal(hasSkin(came([])), false, label);
       assert.ok(clothes.every((c) => came([]).colours.has(c)), label);
       assert.ok(hasSkin(came([{ id: 'b', is: 'woman', spot: 'right', label: 'Farmer' }])), 'and the farmer is somebody');
+    }
+    // and a helmet or a hood shows that plain head, never a hole (29 Dec 2026)
+    for (const wears of ['roman-soldier', 'hijab', 'spacesuit', 'firefighter']) for (const bare of [EYED, FACED]) {
+      const rows = personRows('person', wears, bare), eyes = rows.findIndex((row) => /Fk+Fk+F/.test(row));
+      assert.ok(eyes >= 0 && rows.slice(eyes, 9).some((row) => row.includes('R')) === (bare === FACED), `${wears}: ${rows.slice(0, 9).join(' ')}`);
     }
     // but one line of many dead makes its own scene quiet, and undresses nobody
     const once = { ...reel('The emu war', scene('One', 'In 1932, the major took on the birds.', stage(things)), scene('Two', 'He said 2,500 more died, which is likely too high.', stage(things)), scene('Three', 'Long fences kept them out.', stage(things))), real: ['Constantine'] };

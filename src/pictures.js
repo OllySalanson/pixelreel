@@ -645,8 +645,8 @@ const UNKNOWN = '#aab0bb';
 /** A label without whose they are, or a "the", at its front ("your daughter" is `daughter`), or as it is with none. */
 const bare = (label) => label?.replace(/^(your|my|our|his|her|their|the)\s+(?=\S)/, '');
 
-/** Whoever is told as coming to do harm. */
-const FOES = /\b(?:invaders?|raiders?|attackers?|enem(?:y|ies)|barbarians?|goths|vandals|huns)\b/i;
+/** Whoever is told as coming to do harm: a Goth too, but no girl of today who likes black. */
+const FOES = /\b(?:invaders?|raiders?|attackers?|enem(?:y|ies)|barbarians?|goths?(?! (?:girls?|boys?|teens?|teenagers?|kids?|friends?|sisters?|brothers?|daughters?|sons?|fans?|style|look)\b)|vandals?|huns?)\b/i;
 
 /**
  * A reel's pictures (one a scene, or undefined) with each person on its stages known for who
