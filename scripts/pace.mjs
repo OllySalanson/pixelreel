@@ -18,8 +18,8 @@ const NEAR = 1.03;
 /** As far as a recording can be slowed at once: one that needs more broke off part way through its line, and ffmpeg refuses it, which lost the whole reel (29 Dec 2026). */
 const MOST = 2;
 
-/** How many words `text` is read aloud in: "1866" is three, and "£212.40" six. */
-export const wordsSaid = (text) => (asRead(text).replace(/\d[\d,.:]*\d|\d/g, (figures) => ` ${figuresSaid(figures)} `).match(/[\p{L}\p{N}'’]+/gu) ?? []).length;
+/** How many words `text` is read aloud in: "1866" is three, and "£212.40" six. The dots of an address are no words of it, or a line read before Peter said them would count as quicker than it is. */
+export const wordsSaid = (text) => (asRead(text, { sites: false }).replace(/\d[\d,.:]*\d|\d/g, (figures) => ` ${figuresSaid(figures)} `).match(/[\p{L}\p{N}'’]+/gu) ?? []).length;
 
 /** How many words a minute `text` is read at in `seconds`. */
 export const paceOf = (text, seconds) => (wordsSaid(text) / seconds) * 60;

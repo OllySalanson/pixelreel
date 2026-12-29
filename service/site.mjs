@@ -33,7 +33,7 @@ import { WHO_AT, WHO_SAYS } from '../site/js/till.js';
 import { daftHtml } from './daft.mjs';
 import { askHtml, companiesHtml, joiningHtml } from './joining.mjs';
 import { lostHtml } from './lost.mjs';
-import { FIRST_FILM, firstFilmHtml, ownLetterHtml } from './first.mjs';
+import { FIRST_FILM, firstFilmHtml, firstThenHtml, ownLetterHtml } from './first.mjs';
 import { inTwoLines } from './namewidth.mjs';
 import { filmOf, tryPlace } from './tries.mjs';
 import { crowdHtml } from './crowd.mjs';
@@ -42,7 +42,7 @@ import { APPS, FIRST, homeScreen } from './pocket.mjs';
 import { codeVersion, ofVersion } from './static.mjs';
 
 /** Each address the site answers, and the page in site/pages/ it shows. */
-export const SITE_PAGES = { '/': 'home', '/examples': 'examples', '/how': 'how', '/yours': 'yours', '/claude': 'claude', '/app': 'app', '/press': 'press', '/privacy': 'privacy', '/terms': 'terms', '/credits': 'credits', '/bank': 'bank', '/blog/a-file-that-stops-a-server': 'blog-slow-pattern', '/offline': 'offline' };
+export const SITE_PAGES = { '/': 'home', '/examples': 'examples', '/how': 'how', '/yours': 'yours', '/claude': 'claude', '/app': 'app', '/press': 'press', '/privacy': 'privacy', '/terms': 'terms', '/credits': 'credits', '/bank': 'bank', '/blog/a-file-that-stops-a-server': 'blog-slow-pattern', '/blog/two-tabs-one-list': 'blog-two-tabs', '/offline': 'offline' };
 
 /** Pages that are no use to a search engine: the one shown when there is no internet (see site/js/sw.js), and those about somebody's own account. */
 const UNLISTED_PAGES = new Set(['/offline', '/you', '/yours', '/stop', '/account/delete', '/owner']);
@@ -87,8 +87,24 @@ const EXPLAINER = { name: 'pixel-reel', scene: 3, kind: 'Start here' };
 /** A penalty notice that is Count Dracula's, as a reel, whose letter is the one How private it is shreds (credits.md); and the film on the home page's first screen (first.mjs). Each has a page of its own to be sent, and no poster. */
 const LETTER = 'dracula-letter';
 
-/** Every reel with a page of its own to send to someone (/watch/<name>): the one that explains Pixel Reel, the examples, the hard questions, the letter and the first screen's film. */
-export const WATCH = [...[EXPLAINER, ...EXAMPLES, ...HARD].map((reel) => reel.name), LETTER, ...[FIRST_FILM].filter((name) => ![...EXAMPLES, ...HARD].some((reel) => reel.name === name))];
+/**
+ * What Pixel Reel makes of a public GitHub repository's link (github.mjs), shown by the reel it made of Excalidraw's on 29 December 2026: as it came, its facts held to the README, and read by Peter. Its page
+ * is for whoever searches for a way to have a repository explained: `row` is the way to their own (ownWay), and `also` what they ask before they trust it.
+ */
+const REPO = {
+  name: 'explain-a-github-repo',
+  row: { turn: 'Paste a GitHub link', ownsays: 'Any public one with a README.' },
+  asks: 'Which GitHub repo?', hint: 'Its link, or its README',
+  over: 'What it does with your link.',
+  also: [
+    { question: 'Does it read the code?', answer: 'No. It reads the name, the description and the README, so it can tell you what a project is for. It can\'t show you round the code, or find a bug in it.' },
+    { question: 'What about a private one?', answer: 'It can\'t open those. If you\'re allowed to share the README, paste its words in the box instead.' },
+    { question: 'Do I get a video file?', answer: 'Yes. When your cartoon is made, you can send its link, or download it as a video.' }
+  ]
+};
+
+/** Every reel with a page of its own to send to someone (/watch/<name>): the one that explains Pixel Reel, the examples, the hard questions, the letter, a GitHub repository's and the first screen's film. */
+export const WATCH = [...[EXPLAINER, ...EXAMPLES, ...HARD].map((reel) => reel.name), LETTER, REPO.name, ...[FIRST_FILM].filter((name) => ![...EXAMPLES, ...HARD].some((reel) => reel.name === name))];
 
 /**
  * The addresses people guess, and the page that has what they are after: a stranger with a question types /faq or /help before they
@@ -1010,7 +1026,7 @@ const BOX_HINT = 'Type it, paste a link, or attach a photo or file.';
  * was sent it sees them (`mynotes-own`, as boot.js says). To whoever has reels here, that no sign-up is wanted to start is no news: the way to the day's
  * question (today.mjs) stands there for them, as seven of eight readers said they would never have scrolled as far as it (25 Dec 2026).
  */
-export function notesHtml(first = false, { shown = false, again = ' hidden', voice = '', door = false, signUp = false, free = 'Free', cost = '', waiting = false, ask = '', asks = null, guess = '' } = {}) {
+export function notesHtml(first = false, { shown = false, again = ' hidden', voice = '', door = false, signUp = false, free = 'Free', cost = '', waiting = false, ask = '', asks = null, hint = null, guess = '' } = {}) {
   // named by its title alone, which a mouse held over it shows too: with an aria-label of the same words as well, Chrome
   // gave the title as its description, and a screen reader could say it twice, "Speak, button, Speak" (round 139, Lee)
   const key = (name, id, label, more = '') => `<button class="mynotes-key mynotes-${name}" id="mynotes-${id}" title="${label}"${more}>${name === 'file' ? `${keyIcon(NOTE_KEYS.clip, 'by-mouse')}${keyIcon(NOTE_KEYS.camera, 'by-finger')}` : keyIcon(NOTE_KEYS[name])}</button>`;
@@ -1022,7 +1038,7 @@ export function notesHtml(first = false, { shown = false, again = ' hidden', voi
   ${title}
   <form class="mynotes-add" id="mynotes-add" autocomplete="off">
     <ul class="mynotes-list" id="mynotes-list" aria-label="With it"></ul>
-    <textarea class="mynotes-box" id="mynotes-box" rows="1" autocomplete="off" maxlength="${first || asks ? TEXT_MAX : NOTE_MAX}" enterkeyhint="send" aria-labelledby="${first ? 'mynotes-say' : 'mynotes-title'}" placeholder="${first || asks ? BOX_ASKS.first : BOX_ASKS.next}"${first ? ' aria-describedby="mynotes-hint"' : ''}></textarea>${first ? `
+    <textarea class="mynotes-box" id="mynotes-box" rows="1" autocomplete="off" maxlength="${first || asks ? TEXT_MAX : NOTE_MAX}" enterkeyhint="send" aria-labelledby="${first ? 'mynotes-say' : 'mynotes-title'}" placeholder="${hint ?? (first || asks ? BOX_ASKS.first : BOX_ASKS.next)}"${first ? ' aria-describedby="mynotes-hint"' : ''}></textarea>${first ? `
     <p class="mynotes-hint" id="mynotes-big"><span class="mynotes-big" id="mynotes-say" aria-hidden="true">${BIG_WORDS.ask}</span><span id="mynotes-hint">${BOX_HINT}</span></p>` : ''}
     <div class="mynotes-keys">
       ${key('file', 'file', 'Add a photo or a document', ' type="button"')}
@@ -1037,7 +1053,7 @@ export function notesHtml(first = false, { shown = false, again = ' hidden', voi
   <div class="urgent" id="mynotes-urgent" role="alert" hidden></div>${door ? `
   <div class="mynotes-check" id="mynotes-check" hidden></div>` : ''}${first ? `
   <label class="mynotes-more" id="mynotes-more" hidden><input type="checkbox" id="mynotes-more-on"><span class="mynotes-more-box" aria-hidden="true"></span><span>${MORE_SAYS}</span></label>` : ''}
-  <p class="mynotes-says" id="mynotes-says" role="status"></p>${first ? '' : ask}${first ? `
+  <p class="mynotes-says" id="mynotes-says" role="status"></p>${first ? '\n  <p class="mynotes-says" id="mynotes-due" role="status"></p>' : ask}${first ? `
   <p class="mynotes-get" data-quiet>Pixel Reel turns anything wordy into <mark>a short cartoon</mark>, read to you in a warm voice.</p>` : ''}
   <ul class="promises${first ? '' : ' mynotes-own'}" aria-label="Good to know"${first ? ' data-quiet' : ''}>
     ${PROMISES.filter(([icon]) => !cost || icon !== 'bin').map(([icon, words]) => `<li${icon === 'person' && signUp ? ' class="promise-start"' : icon === 'person' && first ? ' class="promise-new"' : ''}>${spriteSvg(ICONS[icon === 'money' && cost ? 'gift' : icon], { scale: 2 })}<span>${icon === 'person' && signUp ? (cost ? NO_CARD_YET : NO_SIGN_UP_YET) : icon === 'money' ? cost || free : words}</span></li>`).join('\n    ')}${first && shown ? `
@@ -1100,7 +1116,7 @@ function art(kind, name, scale, values = {}, named = '') {
   // in the last square of a comic: under one of the site's reels the whole square, and on an answer's page what stands in it, which its paper shares. With no scripts the box cannot ask, so what this is stands there instead (answer.css)
   if (kind === 'mynotes' && name === 'yours') return values.here === 'on' ? `<li class="strip-yours strip-box" lang="en">${art(kind, 'square', scale, values)}</li>` : '';
   if (kind === 'mynotes' && name === 'square') return values.here === 'on' ? `${art(kind, 'next', scale, { ...values, asks: values.yoursasks ?? YOURS_ASKS })}<a class="strip-still" href="/how"><span>${values.yoursasks ?? YOURS_ASKS}</span><strong class="btn btn-gold">See what it is</strong></a>` : yoursLink('/#make', values.yoursasks);
-  if (kind === 'mynotes') return notesHtml(name === 'first', { guess: values.guess, asks: values.asks, shown: values.here === 'on', again: values.againshown, voice: values.voicekey, door: Boolean(values.door), signUp: values.doorsignup === 'on', free: values.freepromise, cost: name === 'first' ? values.doorcost : '', ask: values.doorask, waiting: ['queued', 'writing', 'recording'].includes(values.reelstate) });
+  if (kind === 'mynotes') return notesHtml(name === 'first', { guess: values.guess, asks: values.asks, hint: values.boxhint, shown: values.here === 'on', again: values.againshown, voice: values.voicekey, door: Boolean(values.door), signUp: values.doorsignup === 'on', free: values.freepromise, cost: name === 'first' ? values.doorcost : '', ask: values.doorask, waiting: ['queued', 'writing', 'recording'].includes(values.reelstate) });
   if (kind === 'banked') return spriteSvg(banked(name).rows, { colours: banked(name).colours, scale: Number(scale) || 4 });
   const sprite = kind === 'icon' ? ICONS[name] && { rows: ICONS[name] } : SPRITES[name];
   if (!sprite) throw new Error(`the site has no ${kind} called "${name}"`);
@@ -1522,6 +1538,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     told: listed ? toldHtml(told) : '',
     page: escapeHtml(name),
     watchable: WATCH.join(' '),
+    thennext: name === 'home' && links.here === 'on' ? firstThenHtml() : '',
     canonical: escapeHtml(`${baseUrl}${path}`),
     link: escapeHtml(link ?? `${baseUrl}${path}`),   // its address as one sent: Facebook takes all with the same for one thing, and shows them all as the first
     robots: listed && !NOTHING_THERE.has(name) && !isUnlisted(path, doorOn) ? 'index, follow' : 'noindex, nofollow',
@@ -1667,7 +1684,7 @@ export function watchTitle(name) {
 }
 
 export function watchPage(name, baseUrl, { listed = false, here = false, mic = false, counting = null, door = null } = {}) {
-  const till = Boolean(door?.till), reel = siteReel(name, { till }), { title } = reel, next = WATCH[(WATCH.indexOf(name) + 1) % WATCH.length], { says, since } = SEARCHED[name];
+  const till = Boolean(door?.till), reel = siteReel(name, { till }), { title } = reel, next = WATCH[(WATCH.indexOf(name) + 1) % WATCH.length], { says, since } = SEARCHED[name], repo = name === REPO.name ? REPO : null;
   return sitePage('watch', baseUrl, {
     listed,
     counting,
@@ -1682,8 +1699,8 @@ export function watchPage(name, baseUrl, { listed = false, here = false, mic = f
     values: {
       here: here ? 'on' : 'off', mic: here && mic ? 'on' : 'off',   // whether the service makes reels itself, for the box in the comic's last square, or where "Want one of your own?" leads; and whether it hears
       ownshown: here ? ' hidden' : '',
-      ...ownWay(here, door), reelasks: escapeHtml(SEARCHED[name].search ?? title), answersays: escapeHtml(saysOnly(says)),
-      reeltitle: escapeHtml(title), theplayer: playerHtml(name).replace('<div class="reel ', `<div data-asks="${OR_WATCH}" class="reel `).replace(`<p class="reel-title">${escapeHtml(title)}</p>`, `<p class="reel-title">${OR_WATCH}</p>`), others: postersHtml({ links: true, except: name }), sheetsteps: sheetStepsHtml(reel),
+      ...ownWay(here, door, repo?.row), yoursasks: repo?.asks ?? YOURS_ASKS, boxhint: repo?.hint, reelasks: escapeHtml(SEARCHED[name].search ?? title), answersays: escapeHtml(saysOnly(says)),
+      reeltitle: escapeHtml(title), theplayer: playerHtml(name).replace('<div class="reel ', `<div data-asks="${OR_WATCH}" class="reel `).replace(`<p class="reel-title">${escapeHtml(title)}</p>`, `<p class="reel-title">${OR_WATCH}</p>`), also: repo ? alsoHtml(repo.also, repo.over) : '', others: postersHtml({ links: true, except: name }), sheetsteps: sheetStepsHtml(reel),
       // when it ends it offers the next one round: after the last example, the reel that explains Pixel Reel
       nextname: next, nexttitle: escapeHtml(reelTitle(next))
     }
@@ -1691,11 +1708,11 @@ export function watchPage(name, baseUrl, { listed = false, here = false, mic = f
 }
 
 /** What people type next (`also`, lastingOf), each answered where it is asked, or nothing: whoever searched for one of them finds it here in its own words. */
-const alsoHtml = (also) => (also.length ? `<section class="section also-part" aria-labelledby="also-title">
+const alsoHtml = (also, over = 'And the next thing you\'d ask.') => (also.length ? `<section class="section also-part" aria-labelledby="also-title">
   <div class="wrap">
-    <h2 id="also-title">And the next thing you'd ask.</h2>
+    <h2 id="also-title">${escapeHtml(over)}</h2>
     <div class="also">
-${also.map(({ question, answer, name, url }) => `      <div><h3>${escapeHtml(question)}</h3><p>${escapeHtml(answer)}</p><p class="also-from">From <a href="${escapeHtml(url)}">${escapeHtml(name)}</a>${endsItself(name) ? '' : '.'}</p></div>`).join('\n')}
+${also.map(({ question, answer, name, url }) => `      <div><h3>${escapeHtml(question)}</h3><p>${escapeHtml(answer)}</p>${url ? `<p class="also-from">From <a href="${escapeHtml(url)}">${escapeHtml(name)}</a>${endsItself(name) ? '' : '.'}</p>` : ''}</div>`).join('\n')}
     </div>
   </div>
 </section>` : '');

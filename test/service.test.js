@@ -2348,7 +2348,7 @@ describe('the site pages', () => {
   });
 
   it('has a page for each address', () => {
-    assert.deepEqual(Object.keys(SITE_PAGES), ['/', '/examples', '/how', '/yours', '/claude', '/app', '/press', '/privacy', '/terms', '/credits', '/bank', '/blog/a-file-that-stops-a-server', '/offline']);
+    assert.deepEqual(Object.keys(SITE_PAGES), ['/', '/examples', '/how', '/yours', '/claude', '/app', '/press', '/privacy', '/terms', '/credits', '/bank', '/blog/a-file-that-stops-a-server', '/blog/two-tabs-one-list', '/offline']);
   });
 });
 

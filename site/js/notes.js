@@ -418,6 +418,9 @@ function* hearing(words) {
 /** The text of the way to the reels that are ready, on a page that has none of its own (sayWithReady). */
 export const READY_LINK = 'Watch one that is ready';
 
+/** An ask that could not be made and may be, asked again: Claude was busy, or did not finish (the reasons in service/writer.mjs). */
+export const TRY_AGAIN = /\btry again\b/i;
+
 /**
  * The text of the way back from the page of a reel that could not be made because none can be just now (no credit left)
  * and that has no reel kept ready about what was asked: to the home page's box, where the words wait (`kept`, settleAsked),
@@ -2496,7 +2499,7 @@ function bringsBack(notes, place) {
 export function startOwn() {
   const box = document.getElementById('mynotes-box');
   if (!box) return null;
-  box.placeholder = BOX_ASKS.first;
+  if (box.placeholder === BOX_ASKS.next) box.placeholder = BOX_ASKS.first;   // a page about one thing says what goes in it itself (the one for a GitHub link)
   box.maxLength = TEXT_MAX;
   const notes = startNotes('make', { first: true, from: 'own' });
   notes.ready();

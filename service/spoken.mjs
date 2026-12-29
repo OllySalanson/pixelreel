@@ -39,7 +39,7 @@ export function spoken(folder = HERE) {
  */
 export const evenly = (manifest, calm = true) => (manifest?.clips ?? []).map((clip) => {
   // and named so whether or not its plain numbers were given in words, as one that was not is no recording of today's
-  const plain = clip?.file ? [true, false].find((how) => asItWas(clip.text, manifest, how).includes(clip.file)) : undefined;
+  const plain = clip?.file ? [true, 'numbers', false].find((how) => asItWas(clip.text, manifest, how).includes(clip.file)) : undefined;
   if (plain === undefined) return clip;
   const quiet = clip.file === clipFile(clip.text, manifest, null, plain), by = calm && calmed(manifest) ? slowedBy(clip.text, clip.seconds) : 1;
   return !calm && !quiet ? clip : { ...slowed(clip, by), file: clipFile(clip.text, manifest, undefined, plain, calm), was: clip.file, by, quiet };

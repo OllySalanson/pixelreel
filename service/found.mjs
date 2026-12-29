@@ -25,6 +25,7 @@ export const SEARCHED = {
   'bigger-infinities': { since: '2026-12-24', search: 'Are some infinities bigger than others?', says: 'Yes, and a hotel that never ends can show you: a coach with no back to it fits in, and one crowd in scarves never can. A short cartoon, read aloud.' },
   'what-bitcoin-is': { since: '2026-12-24', search: 'What is Bitcoin and how does it work?', says: 'There is no coin. There is a notebook of who has paid who, kept by thousands of computers, and bitcoins are lines in it. A short cartoon, read aloud.' },
   'dracula-letter': { since: '2026-12-24', says: 'He drove over the Dartford Crossing and forgot to pay. What his long, cross letter says, and what he can do about it. A short cartoon, read aloud.' },
+  'explain-a-github-repo': { since: '2026-12-29', search: 'Explain a GitHub repo as a video', says: 'Paste its link, and get a cartoon of what the project is and what it\'s for, from its README. This one is Excalidraw\'s. A short cartoon, read aloud.' },
   'square-poo': { since: '2026-12-29', says: 'A wombat\'s gut is stiff in some parts and stretchy in others, so its squeezes give it corners. A short cartoon, read aloud.' }
 };
 

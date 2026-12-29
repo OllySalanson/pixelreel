@@ -94,6 +94,7 @@ html:not([data-scripts]) #strip-print { display: none; }
 
 /* what people type next, under the strip (alsoHtml): a question and its answer each, side by side where there is room */
 .also-part { padding-top: 0; background: var(--paper); }
+.page-watch .also-part { padding-top: clamp(2.25rem, 4vw, 3.5rem); }   /* here it follows the sky, not the strip */
 .also { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1.5rem 2.5rem; margin-top: 1.25rem; }
 .also h3 { margin: 0; }
 .also p { max-width: 34rem; margin: 0.4rem 0 0; font-size: 1.125rem; line-height: calc(var(--leading) - 0.15); }

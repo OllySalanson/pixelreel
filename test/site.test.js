@@ -804,7 +804,7 @@ describe('a page for each example reel', () => {
 
   it('gives the reel that explains Pixel Reel, and every example, a page of its own', () => {
     const hard = ['electric-wire', 'time-slows-down', 'the-big-bang', 'how-chatgpt-talks', 'dark-matter', 'butterfly-tornado', 'bigger-infinities', 'what-bitcoin-is'];
-    assert.deepEqual(WATCH, ['pixel-reel', ...EXAMPLES.map((example) => example.name), ...hard, 'dracula-letter', FIRST_FILM], 'and the letter and the first screen\'s film, which are no posters');
+    assert.deepEqual(WATCH, ['pixel-reel', ...EXAMPLES.map((example) => example.name), ...hard, 'dracula-letter', 'explain-a-github-repo', FIRST_FILM], 'and the letter, what a GitHub link makes and the first screen\'s film, which are no posters');
     for (const name of hard.filter((one) => one !== SPARE_EXAMPLE)) assert.ok(!html.home.includes(`data-reel="${name}"`), `${name} is on the other reels' pages, not the home page`);
     assert.equal(reelPictureAlt('Tea'), 'Tea: a pixel reel. Press Play.');
     assert.deepEqual([null, 40, 62, 118].map((seconds) => /^Press to watch(.*)\. Free, and no need to sign in\.$/.exec(linkSaysOf(seconds))[1]), ['', ': under a minute', ': about a minute', ': about 2 minutes']);
@@ -830,7 +830,18 @@ describe('a page for each example reel', () => {
       assert.equal(links[0], name === 'pixel-reel' ? EXAMPLES[0].name : 'pixel-reel', `${name}: the reel that explains Pixel Reel comes first`);
       for (const other of links) shown.add(other);
     }
-    assert.deepEqual([...shown].sort(), WATCH.filter((name) => !['dracula-letter', FIRST_FILM].includes(name)).sort(), 'every one of them is on the pages of some others, however many there are');
+    assert.deepEqual([...shown].sort(), WATCH.filter((name) => !['dracula-letter', 'explain-a-github-repo', FIRST_FILM].includes(name)).sort(), 'every one of them is on the pages of some others, however many there are');
+  });
+
+  it('says on the page of a GitHub link what is read of a repository and what is not, and asks for a link', () => {
+    const page = watchPage('explain-a-github-repo', 'https://reels.example', { here: true });
+    assert.match(page, /<h1 id="watch-title"[^>]*>Explain a GitHub repo as a video<\/h1>/);
+    assert.match(page, /<a class="btn btn-paper" href="#mynotes-box">Paste a GitHub link<\/a>/);
+    assert.match(page, /Which GitHub repo\?/, 'and the box asks for what the button said');
+    assert.match(page, /<textarea class="mynotes-box"[^>]*placeholder="Its link, or its README"/);
+    assert.match(page, /Does it read the code\?<\/h3><p>No\./);
+    assert.doesNotMatch(page, /also-from/, 'what the site says of itself has no page to be from');
+    assert.doesNotMatch(watchPage('volcano', 'https://reels.example', { here: true }), /also-part/, 'and no other reel\'s page has the part');
   });
 
   it('tells the player over the page which reels have a page to send, and search engines where they are', () => {
@@ -1067,7 +1078,7 @@ describe('making a reel starts on the home page', () => {
     assert.match(watch, /const notes = holder\.dataset\.here !== 'on' \? null : maker \? startNotes\(id\) : startOwn\(\);/);
     assert.match(watch, /holder\.querySelector\('\.reel-end \[data-own\]'\)\?\.addEventListener\('click', \(e\) => \{\n {6}e\.preventDefault\(\);\n {6}player\.leaveFull\(\)\.then\(\(\) => notes\.focus\(\)\);/, 'out of a full screen first, which the browser leaves in its own time');
     const own = /\nexport function startOwn\(\) \{([\s\S]*?)\n\}/.exec(notes)[1];
-    assert.match(own, /box\.placeholder = BOX_ASKS\.first;\n {2}box\.maxLength = TEXT_MAX;\n {2}const notes = startNotes\('make', \{ first: true, from: 'own' \}\);/, 'the home page\'s box, counted apart');
+    assert.match(own, /if \(box\.placeholder === BOX_ASKS\.next\) box\.placeholder = BOX_ASKS\.first;[^\n]*\n {2}box\.maxLength = TEXT_MAX;\n {2}const notes = startNotes\('make', \{ first: true, from: 'own' \}\);/, 'the home page\'s box, counted apart');
     assert.match(notes, /if \(panel\.hasAttribute\('data-first'\)\) \{\n {4}document\.addEventListener\('keydown'/, 'beside a reel the keys stay the player\'s, for whoever is looking');
     // and where it can, Want one of your own? is not under it: the box beside it is
     const page = (here) => sitePage('reel', 'https://reels.example', { values: { reelid: 'abc', reeltitle: 'Tea', reelwho: 'Peter', reelstate: 'ready', here } });
@@ -1172,7 +1183,7 @@ describe('making a reel starts on the home page', () => {
 
   it('has the theatre say Make your own now under its last picture, where its foot is left out of a full screen', () => {
     // straight after its player, for the player to take in (11 December 2026)
-    const next = (page) => /<\/noscript>\n<\/div>\s*(?:<!--[^>]*-->\s*)?<div class="reel-turn"[^>]* hidden>\s*<button type="button" data-again>Again<\/button>\s*<a class="btn btn-gold" href="([^"]*)">([^<]*)<\/a>\s*<\/div>\s*<div class="theatre-foot">/.exec(page)?.slice(1);
+    const next = (page) => /<\/noscript>\n<\/div>\s*(?:<!--[^>]*-->\s*)?<div class="reel-turn"[^>]* hidden>\s*(?:<div class="reel-nexts"[\s\S]*?<\/div>\s*)?<button type="button" data-again>Again<\/button>\s*<a class="btn btn-gold" href="([^"]*)">([^<]*)<\/a>\s*<\/div>\s*<div class="theatre-foot">/.exec(page)?.slice(1);
     assert.deepEqual(next(sitePage('home', 'https://reels.example', { values: { here: 'on' } })), ['/#make', 'Make your own now']);
     assert.deepEqual(next(html.home), ['/claude', 'Add Pixel Reel to Claude'], 'and where reels are made only in Claude, the way to that');
     assert.match(readFileSync(root('site/js/player.js'), 'utf8'), /turn\.querySelector\('a\.btn'\)\?\.addEventListener\('click', \(\) => this\.leaveFull\(\)\);/, 'pressed in a full screen, it leaves it');
@@ -5320,7 +5331,7 @@ describe('the box', () => {
       // labels, each with its picture, two to one as the box's pictures are; no sentence of instruction
       assert.deepEqual([...items.matchAll(/<li(?: class="promise-new")?><svg class="px"[^>]*>[\s\S]*?<\/svg><span>([^<]+)<\/span><\/li>/g)].map(([, words]) => words), ['Free', 'No sign-up', 'Delete any time'], name);
       // straight under the box: after what it says, inside the panel, before the things to try or the remakes
-      assert.match(page, /<p class="mynotes-says" id="mynotes-says" role="status"><\/p>\s*(?:<p class="mynotes-get"[^>]*>[^\n]*<\/p>\s*)?<ul class="promises/, name);
+      assert.match(page, /<p class="mynotes-says" id="mynotes-says" role="status"><\/p>\s*(?:<p class="mynotes-says" id="mynotes-due" role="status"><\/p>\s*)?(?:<p class="mynotes-get"[^>]*>[^\n]*<\/p>\s*)?<ul class="promises/, name);
     }
     assert.equal((html.home.match(/class="promises/g) ?? []).length, 1, 'said once on the home page, not again under the examples');
   });
