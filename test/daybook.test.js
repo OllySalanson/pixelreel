@@ -4,11 +4,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { CHECK_TITLE, daySummary, entryOf, isOurs, madeOf, whereFrom, handleDaybook, hadRight, NO_MAIL, plainName, sendSummary, summaryHtml, summaryOf, summaryText, topicOf, unnamed, wantedOver } from '../service/daybook.mjs';
-import { EXAMPLE_REEL, EXAMPLE_STAGE_REEL } from '../service/mcp.mjs';
+import { EXAMPLE_REEL } from '../service/mcp.mjs';
 import { Reels } from '../service/reels.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { readWanted } from '../service/wanted.mjs';
 import { addToLibrary, drawingProblems, libraryHas, libraryName, LIBRARY_FILE, recognised } from '../scripts/drawer.mjs';
+import { GAS_BILL } from './gas-bill.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-daybook-'));
 after(() => rmSync(tmp, { recursive: true, force: true }));
@@ -16,7 +17,7 @@ after(() => rmSync(tmp, { recursive: true, force: true }));
 /** A store with a day's book: one reel with the right drawings, one that wished for two. */
 async function bookedStore() {
   const store = new DiskStore(join(tmp, `s${Math.random()}`));
-  await store.put('daybook/2026-11-26/a.json', JSON.stringify({ id: 'a', at: '2026-11-26T09:00:00Z', ...entryOf(EXAMPLE_STAGE_REEL, { how: 'website', topic: 'bills' }), critic: { faults: 2, mended: true, wishes: [] } }));
+  await store.put('daybook/2026-11-26/a.json', JSON.stringify({ id: 'a', at: '2026-11-26T09:00:00Z', ...entryOf(GAS_BILL, { how: 'website', topic: 'bills' }), critic: { faults: 2, mended: true, wishes: [] } }));
   await store.put('daybook/2026-11-26/b.json', JSON.stringify({ id: 'b', at: '2026-11-26T10:00:00Z', ...entryOf(EXAMPLE_REEL, { wishes: ['Gas Meter', 'inhaler', '<b>'] }), critic: { faults: 1, mended: false, wishes: ['inhaler'] } }));
   await store.put('daybook/2026-11-24/c.json', JSON.stringify({ id: 'c', at: '2026-11-24T10:00:00Z', ...entryOf(EXAMPLE_REEL, { wishes: ['inhaler'] }) }));
   return store;
@@ -33,12 +34,12 @@ async function ask(store, path, { method = 'GET', key = 'secret', mail = null } 
 
 describe('the day book', () => {
   it('keeps no words of a reel: its title cut short, its pictures, its drawings and its wishes', () => {
-    const entry = entryOf(EXAMPLE_STAGE_REEL, { wishes: ['Gas meter', 'not a <name>', 'x'.repeat(50)] });
+    const entry = entryOf(GAS_BILL, { wishes: ['Gas meter', 'not a <name>', 'x'.repeat(50)] });
     assert.equal(entry.title, 'Your gas bill');
     assert.equal(entry.kinds.stage, 4);
     assert.ok(entry.things.includes('gas-meter') && !entry.things.includes('reelie'));
     assert.deepEqual(entry.wishes, ['gas meter']);
-    for (const scene of EXAMPLE_STAGE_REEL.scenes) assert.ok(!JSON.stringify(entry).includes(scene.say));
+    for (const scene of GAS_BILL.scenes) assert.ok(!JSON.stringify(entry).includes(scene.say));
     assert.equal(plainName('Smart  Meter'), 'smart meter');
     assert.equal(plainName('<script>'), null);
   });

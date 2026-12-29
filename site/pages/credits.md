@@ -50,7 +50,7 @@ The licences in full are in the picture bank's
 
 ## The letter {#letter}
 
-Count Dracula's letter, on the [home page](/) and in its cartoon, is the government's own sample of a
+Count Dracula's letter, on [the privacy page](/privacy) and in [its cartoon](/watch/dracula-letter), is the government's own sample of a
 [Dart Charge penalty charge notice](https://www.gov.uk/government/publications/dart-charge-penalty-charge-notice)
 from 2022, with our changes. The government has nothing to do with Pixel Reel.
 
