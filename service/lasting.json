@@ -74,7 +74,7 @@
   ["Why it sticks", "As the food cools, outside air presses the lid tight.", "As food cools, air inside shrinks, leaving lower pressure than outside. That outside air presses the lid down tight."],
   ["Break the seal", "A tap on the edge lets air hiss in.", "Tap the lid rim round with a spoon. That cracks the seal, like a suction cup peeling off glass, letting air in."],
   ["Get a grip", "A towel stops your hand slipping round.", "Wrap a tea towel round the lid and hold the jar steady. Twist the lid, not the jar, and your grip won't slip."],
-  ["Warmth helps", "Warm the lid, then lift its edge gently.", "Still tight? Warm the lid with warm water, then lift one edge gently with a spoon. Air hisses in and pressure equalises."],
+  ["Warmth helps", "Warm the lid, then lift its edge gently.", "Still tight? Warm the lid with warm water, then lift one edge gently with a spoon until air hisses in. If the glass chips, throw it all away."],
   ["Seal first", "Once it pops, opening is easy.", "Once it pops, opening is easy, because pressure is equal inside and out. Never force a bulging lid; throw that jar away safely."]
  ] },
  "how-do-you-stop-a-door-squeaking": { "question": "How do you stop a door squeaking?", "from": [["Homebase", "https://www.homebase.co.uk/en-uk/ideas-and-advice/how-to-fix-a-squeaky-door"]], "scenes": [
@@ -423,7 +423,7 @@
   ["Look alike spokes", "Each spoke looks like the next.", "Every spoke looks much like the next one, so your brain matches it to the closest spoke nearby. It's like matching two snapshots of a fence."],
   ["Just short", "Just short of a spoke looks backwards.", "But if the wheel turns just short of the next spoke, the closest match now sits slightly behind it. So the wheel seems to turn backwards."],
   ["Speed changes it", "At some speeds it looks still.", "A little faster looks forwards, and exactly in time it can look still. Helicopter rotors do the same trick on film."],
-  ["In real life", "In real life it turns forwards.", "Watch the real wheel and it turns forwards all along. Next time one looks backwards, remember the camera only showed you snapshots."]
+  ["In real life", "In real life it turns forwards.", "The real wheel turns forwards all along. In a film, the camera only showed you snapshots of it. A flickering light can fool your eyes the same way."]
  ] },
  "why-do-your-feet-get-pins-and-needles": { "question": "Why do your feet get pins and needles?", "search": "Why do you get pins and needles in your feet?", "from": [["Nationwide Children's Hospital, on pins and needles", "https://www.nationwidechildrens.org/family-resources-education/family-resources-library/understanding-the-pins-and-needles-feeling"], ["the NHS, on pins and needles", "https://www.nhs.uk/symptoms/pins-and-needles/"]], "scenes": [
   ["Pressed nerve", "A freed nerve sends odd signals.", "A pressed nerve stops sending clear messages, so your foot goes numb. When pressure lifts, it wakes and fires odd signals."],
@@ -476,7 +476,7 @@
   ["They reopen fast", "Then the vessels open wide again, very quickly.", "Then the cold passes, and the vessels spring open again. Warm blood rushes back in, just as fast as it was held back."],
   ["That rush hurts", "That sudden rush is the sharp ache you feel.", "That sudden rush stretches pain sensors around the vessels. Your brain reads it as a sharp ache across your forehead, even though your brain itself is fine."],
   ["Why some foods", "Big, fast, very cold gulps are the worst.", "That is why milkshakes and slush drinks hurt most. They reach the back of your throat in one big, fast, very cold gulp."],
-  ["Warm it gently", "Slow down, or press your tongue to the roof of your mouth.", "Eating slower usually stops it happening. If it starts, pressing your warm tongue to the roof of your mouth helps the vessels settle."]
+  ["Warm it gently", "Slow down, or press your tongue to the roof of your mouth.", "Eating slower usually stops it happening. If it starts, try pressing your warm tongue to the roof of your mouth. It may help, though nobody has proved it."]
  ] },
  "why-does-mint-taste-cold": { "question": "Why does mint taste cold?", "from": [["The Conversation, on mint and cold water", "https://theconversation.com/why-does-mint-make-water-taste-so-cold-a-scientist-explains-267550"], ["the Nobel Prize, 2021", "https://www.nobelprize.org/prizes/medicine/2021/press-release/"]], "scenes": [
   ["Mint tastes cold", "Menthol triggers your mouth's cold sensors.", "Mint tastes cold because menthol tricks the cold sensors in your mouth. Your brain then reads that signal as cold."],

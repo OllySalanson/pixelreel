@@ -8,7 +8,7 @@ export const says = [
   'Then the cold passes, and the vessels spring open again. Warm blood rushes back in, just as fast as it was held back.',
   'That sudden rush stretches pain sensors around the vessels. Your brain reads it as a sharp ache across your forehead, even though your brain itself is fine.',
   'That is why milkshakes and slush drinks hurt most. They reach the back of your throat in one big, fast, very cold gulp.',
-  'Eating slower usually stops it happening. If it starts, pressing your warm tongue to the roof of your mouth helps the vessels settle.'
+  'Eating slower usually stops it happening. If it starts, try pressing your warm tongue to the roof of your mouth. It may help, though nobody has proved it.'
 ];
 export const seconds = [9.3, 8.3, 7.4, 7.8, 10.2, 8.7, 8.3];
 

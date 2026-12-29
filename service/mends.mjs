@@ -11,6 +11,14 @@ import { createHash } from 'node:crypto';
 import { leftBehind, withLine } from '../src/line.js';
 
 export const MENDS = [
+  // how do you open a stuck jar: levered, the glass can chip into what is in it
+  { was: 'Still tight? Warm the lid with warm water, then lift one edge gently with a spoon. Air hisses in and pressure equalises.',
+    say: 'Still tight? Warm the lid with warm water, then lift one edge gently with a spoon until air hisses in. If the glass chips, throw it all away.' },
+
+  // why do wheels spin backwards in films: under a flickering light a real one can seem to, with no camera there
+  { was: 'Watch the real wheel and it turns forwards all along. Next time one looks backwards, remember the camera only showed you snapshots.',
+    say: 'The real wheel turns forwards all along. In a film, the camera only showed you snapshots of it. A flickering light can fool your eyes the same way.' },
+
   // why don't microwaves heat the plate: usually, as the next scene tells of plates that heat up by themselves
   { was: 'So if the plate feels warm afterwards, that heat has travelled across from the food. It did not come from the microwaves themselves.',
     say: 'So if the plate feels warm afterwards, that heat has usually travelled across from the food. It didn\'t come straight from the microwaves.' },
@@ -394,8 +402,9 @@ export const MENDS = [
   { was: 'Those tears do the job and carry the irritant away. Sweet onions still sting because they still make some gas, though they taste milder.',
     caption: 'Tears carry the gas away. Sweet onions sting too.' },
 
-  // why does ice cream give you brain freeze: the line says the roof of the mouth, not the throat
+  // why does ice cream give you brain freeze: the line says the roof of the mouth, not the throat, and nothing is proven to stop one that has begun
   { was: 'Eating slower usually stops it happening. If it starts, pressing your warm tongue to the roof of your mouth helps the vessels settle.',
+    say: 'Eating slower usually stops it happening. If it starts, try pressing your warm tongue to the roof of your mouth. It may help, though nobody has proved it.',
     caption: 'Slow down, or press your tongue to the roof of your mouth.' },
 
   // what is the cloud: in the old drawings the computers stood outside the cloud, joined to it; the cloud was for the part nobody needed to see
