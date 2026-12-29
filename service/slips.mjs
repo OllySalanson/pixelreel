@@ -520,7 +520,7 @@ const WITHIN = /\bwithin (?:just |only )?(?:one|an?|1) /i;
 
 /** What a film says of a letter that is a trick: "This is a scam", "It looks like a fake". Nothing of such a letter is shown: "To stop your arrest you must pay £2,998.45 before 4pm today." stood under "Do not pay" (25 Dec 2026). */
 const A_SCAM = /(^|[^\p{L}])(?:this|it|that|(?:this|the|your) (?:letter|message|text|email|call|bill|notice))(?:['’]s| is| looks| may| could| might| sounds| seems| must| has)(?: [\p{L}]+){0,4}? (scam|fraud|fake|con|trick)(?![\p{L}])/giu;
-const callsItAScam = (words, paper) => [...String(words).matchAll(A_SCAM)].some((m) => !/\b(?:not|never|no|about|after|because|against|from)\b|n['’]t\b/i.test(m[0]) && !/\b(?:if|when|whether|think|unless)\b[^.!?]*$|\b(?:if you (?:ever )?(?:get|see) an?|(?:any|some)(?:body|one) (?:who|asks|rings|calls|does))\b/i.test(words.slice(0, m.index + m[1].length)) && !new RegExp(`\\b${m[2]}(?:s|mers?|sters?|ulent)?\\b`, 'i').test(paper));
+export const callsItAScam = (words, paper) => [...String(words).matchAll(A_SCAM)].some((m) => !/\b(?:not|never|no|about|after|because|against|from)\b|n['’]t\b/i.test(m[0]) && !/\b(?:if|when|whether|think|unless)\b[^.!?]*$|\b(?:if you (?:ever )?(?:get|see) an?|(?:any|some)(?:body|one) (?:who|asks|rings|calls|does))\b/i.test(words.slice(0, m.index + m[1].length)) && !new RegExp(`\\b${m[2]}(?:s|mers?|sters?|ulent)?\\b`, 'i').test(paper));
 
 /**
  * For each of `scenes`, what `paper` itself says of its figures: { said, marks }, `said` cut out of the paper and `marks` the figures of it that the scene says too (with `at`, placesOf), or null where the scene says

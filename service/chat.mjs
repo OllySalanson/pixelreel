@@ -6,7 +6,7 @@
 import { posterName } from '../site/js/reels.js';
 
 /** What is asked, the reel that answers it, the scene its picture rests on, and how many seconds it lasts (test/chat.test.js holds it to that). */
-export const ASKED = { ask: 'What does this pension letter want?', reel: 'pension-letter', scene: 2, seconds: 53 };
+export const ASKED = { ask: 'What does this pension letter want?', reel: 'pension-letter', scene: 2, seconds: 56 };
 
 /** How the long answer opens. */
 export const OPENS = "Great question! Pension letters can feel a little overwhelming, so let's break this one down step by step. First, it helps to take a step back and look at what a pension actually is.";
@@ -46,6 +46,8 @@ export const GOES_ON = [
   'This letter is only about this pension. If you have had several jobs, you may have several pensions, and each of them may send you a letter. Those letters may look like this one, or they may look different.',
   '# 12. Why is it so long?',
   'There is a great deal that a pension letter could say, and many of them say it. A long letter can feel more important than it is.',
+  '# 13. What if something looks wrong?',
+  'You may wish to contact your pension company. A phone number can be found in a number of places, one of which is the letter. However, some letters are fakes, so it is generally advisable to find the number on GOV.UK instead.',
   '# Key points',
   '- A pension is a way of saving for later life.',
   '- The big number is what you have today.',

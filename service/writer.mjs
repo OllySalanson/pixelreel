@@ -18,6 +18,7 @@ import { PICTURE_HERE } from './docx.mjs';
 import { readRepo, repoOf, repoText } from './github.mjs';
 import { hintLine, wordsGiven } from './hints.mjs';
 import { Anthropic, claudeClient } from './libraries.mjs';
+import { withLookUp } from './look-up.mjs';
 import { foundNotes, LookupError, tidySearches } from './lookup.mjs';
 import { formatGuide } from './mcp.mjs';
 import { countryOf, NATIONS, placeName } from '../site/js/place.js';
@@ -1327,6 +1328,8 @@ export async function writeChecked(writer, source, { check, named = (reel) => re
     // and one made again from such a reel, simpler or shorter, is held to that reel as closely (`sent` in a source: Reels.write)
     if (reel.sent === true || (source.kind === 'reel' && (source.sent || (source.careful && source.held)))) given = { ...given, sent: true };
     delete reel.sent;
+    // and beside a number or an address of that letter's goes the one line to look it up first (look-up.mjs)
+    const beside = (one) => (given?.sent ? withLookUp(one, { language: source.language, place: source.where?.place }) : one);
     // words its writer says are somebody's own are a paper from here on: held to what they say (facts.mjs), never sent back to go deeper, and nobody else's
     if (reel.own === true || source.own) {
       delete reel.own;
@@ -1346,7 +1349,7 @@ export async function writeChecked(writer, source, { check, named = (reel) => re
       if (more?.scenes?.length && write.padded(more, source).length < padded.length) reel = more;
     }
     try {
-      return await check(reel, by(), given);
+      return await check(beside(reel), by(), given);
     } catch (err) {
       if (!(err instanceof ReelError)) throw err;
       onAgain(err.problems);
@@ -1358,7 +1361,7 @@ export async function writeChecked(writer, source, { check, named = (reel) => re
       }
     }
     try {
-      return await check(reel, by(), given);
+      return await check(beside(reel), by(), given);
     } catch (err) {
       if (!(err instanceof ReelError)) throw err;
       handOver(err);

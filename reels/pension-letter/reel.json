@@ -415,21 +415,22 @@
     },
     {
       "title": "If in doubt",
-      "caption": "Ring the number on the letter.",
-      "say": "And if anything looks wrong, ring the number on the letter. That's exactly what it's there for.",
+      "caption": "Find their number on GOV.UK, not on the letter.",
+      "say": "And if anything looks wrong, find their number on GOV.UK, and ring them. Don't use the one on the letter, in case it's a fake.",
       "picture": {
         "type": "stage",
         "place": "kitchen",
         "things": [
-          {"id": "long", "is": "long-letter", "spot": "far-left", "label": "The number"},
+          {"id": "long", "is": "long-letter", "spot": "far-left", "label": "Your letter"},
           {"id": "you", "is": "woman", "skin": "medium", "hair": "black", "wears": "everyday", "spot": "left", "label": "You"},
-          {"id": "phone", "is": "phone", "spot": "middle", "label": "Ring them"},
+          {"id": "found", "is": "laptop", "spot": "middle", "label": "GOV.UK"},
           {"id": "help", "is": "man", "wears": "suit", "skin": "deep", "hair": "black", "spot": "far-right", "label": "Your pension"}
         ],
         "moves": [
-          {"do": "mark", "on": "long", "with": "question", "cue": "looks wrong", "at": 0.9},
-          {"do": "wave", "from": "phone", "to": "help", "cue": "ring the number", "at": 1.9},
-          {"do": "say", "who": "help", "text": "Happy to help", "cue": "exactly", "at": 4.6}
+          {"do": "mark", "on": "long", "with": "question", "cue": "looks wrong", "at": 1},
+          {"do": "mark", "on": "found", "with": "tick", "cue": "number on GOV.UK", "at": 2.5},
+          {"do": "say", "who": "help", "text": "Happy to help", "cue": "ring them", "at": 4.4},
+          {"do": "mark", "on": "long", "with": "cross", "cue": "the one on the letter", "at": 6.4}
         ]
       }
     }
