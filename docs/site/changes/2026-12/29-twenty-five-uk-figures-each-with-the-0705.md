@@ -5,7 +5,7 @@
 - **Seen in a test of our own**, on the first thing the writer answers. Twelve questions where a figure is a side matter, twice each: 9 of 24 asked to look something up before, and none of 24 with the sheet. Six that ask for the figure itself: 20 of 22 before, and none of 24. Every figure from the sheet was right in all 48.
 - **What the sheet does not have is still looked up.** Ten questions near one of its lines, such as the best cash ISA rate today or the wait for a driving test: all 20 of 20 asked, before and after.
 - **A reel about anything else is told nothing more**, and none kept ready is made again.
-- **Nobody has to remember it.** A test goes red a week before the first line runs out, and says which figure to read again, and where. The first is due on 25 March 2027.
+- **Nobody has to remember it.** The day after a line's last day it is told to nobody, so such a question is looked up again by itself. The first is the energy cap, on 31 March 2027. `npm run figures` says which run out soon, and where to read the new ones.
 - `npm run rules` now opens each page once, a few at a time, and tries a slow one again.
 
 ## Walked

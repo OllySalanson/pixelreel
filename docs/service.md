@@ -4098,8 +4098,9 @@ reel on hard questions about those; and it left the scams wrong, as the writer h
 **The figures the UK sets.** A limit, a rate or a fare changes every year, and a rule written for each once it is seen wrong never keeps up. So the 25 that people ask about most stand on one sheet
 (`FIGURES` in `service/uk-figures.mjs`: ISAs, the minimum wage, the State Pension, tax, Universal Credit, mileage, bus fares, the energy cap and the like), each from the page of whoever sets it, with
 next year's beside this year's where it is known, and the last day all of it is true (`until`). They are told exactly as the rules above are, only where the question or the reel touches one, so
-a reel about anything else is told nothing more; and a question they answer needs no look-up. **`test/uk-figures.test.js` goes red a week before the first of them runs out**, and says which line, and on
-which page to read the new figure: write it in, with its new last day, and run `npm run rules`.
+a reel about anything else is told nothing more; and a question they answer needs no look-up. The writer is told them only of a question known to be asked in the UK. **The day after a line's last day it is told
+to nobody**, by the clock, so such a question is looked up again and stays right with nobody doing anything. `npm run figures` says which have run out or do in the next 14 days, and on which page to read the
+new figure: write it in, with its new last day, and run `npm run rules`. No test goes by today's date, so none of it can stop a release.
 
 Measured on 29 December 2026 on the first thing the writer answers, Claude writing. Of 12 questions where a figure is a side matter, twice each, 9 of 24 asked for a look-up without the sheet and none with it; of six
 that ask for the figure itself, 20 of 22 and none of 24. Each figure from the sheet was right in all 48. Ten questions near a line that ask what it does not give (the best cash ISA rate, the wait for a

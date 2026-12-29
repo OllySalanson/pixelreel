@@ -4,6 +4,7 @@
 // the council tax line 2 times in 7: what it remembered was the old rule too. So those a reel got wrong are written down here, for
 // both writers, Claude in a chat (formatGuide) and the fact check (facts.mjs).
 import { countryOf } from '../site/js/place.js';
+import { dayIn } from './today.mjs';
 import { FIGURES } from './uk-figures.mjs';
 
 /** The rules reels have told as they once were: what is `so`, and the `page` it is from. Add one only from the page of whoever makes the rule or of its law, and take it out if it changes. */
@@ -60,20 +61,28 @@ export const RULES_WHEN = [
 
 const plain = (words) => String(words ?? '').toLowerCase().replace(/['\u2018\u2019`]/g, '').replace(/[^\p{L}\p{N}£]+/gu, ' ').trim();
 
-/** Those of RULES_WHEN, and of the UK's figures (uk-figures.mjs), that `words`, a question or a reel's, touch: none for a `place` outside the UK, as each is a rule of the UK. */
-export function rulesFor(words, place = null) {
-  const said = plain(words);
-  return place && countryOf(place) !== 'GB' ? [] : [...RULES_WHEN, ...FIGURES].filter(({ about }) => about.test(said));
+/**
+ * Those of RULES_WHEN, and of the UK's figures (uk-figures.mjs), that `words`, a question or a reel's, touch: none for a `place` outside the UK, as each is a
+ * rule of the UK. A figure whose last day has passed `at` this time is none of them, so a question about it goes back to being looked up by itself.
+ */
+export function rulesFor(words, place = null, at = Date.now()) {
+  if (place && countryOf(place) !== 'GB') return [];
+  const said = plain(words), day = dayIn(at);
+  return [...RULES_WHEN, ...FIGURES.filter(({ until }) => day <= until)].filter(({ about }) => about.test(said));
 }
 
 /** What both looks at a reel's facts are told of them, after its question, or "" where `words` touch none: each remembers the old rule, and would mend a right line back to it. */
-export function rulesJudged(words, place = null) {
-  const rules = rulesFor(words, place).map(({ so }) => `- ${so}`);
+export function rulesJudged(words, place = null, at = Date.now()) {
+  const rules = rulesFor(words, place, at).map(({ so }) => `- ${so}`);
   return rules.length ? `These rules are so on the day it was asked, read on their official pages, and may be newer than what you learnt:\n${rules.join('\n')}\nA line that agrees with one is right: never question it, nor mend it to what you remember. A line that goes against one is wrong. No line is wrong for leaving one out.` : '';
 }
 
-/** What the writer of a reel is told of them, as part of its request, or "" for a question in `words` that touches none. */
-export function rulesLine(words, place = null) {
-  const rules = rulesFor(words, place).map(({ so }) => `- ${so}`);
-  return rules.length ? `These are so now, read on their official pages, and may be newer than what you learnt. Where the answer needs one, say it as it is here, only as much of it as answers what was asked; leave out any that does not belong, and never say that you were told it. Where they give all that the answer needs of what changes, nothing is to be looked up: write the reel.\n${rules.join('\n')}` : '';
+/**
+ * What the writer of a reel is told of them, as part of its request, or "" for a question in `words` that touches none. A figure is told only of a question
+ * known to be asked in the UK, as one from nobody knows where is answered for anyone in any country; and with it, leave to write at once.
+ */
+export function rulesLine(words, place = null, at = Date.now()) {
+  const told = rulesFor(words, place, at).filter((rule) => place || !FIGURES.includes(rule)), rules = told.map(({ so }) => `- ${so}`);
+  const enough = told.some((rule) => FIGURES.includes(rule)) ? ' Where they give all that the answer needs of what changes, nothing is to be looked up: write the reel.' : '';
+  return rules.length ? `These are so now, read on their official pages, and may be newer than what you learnt. Where the answer needs one, say it as it is here, only as much of it as answers what was asked; leave out any that does not belong, and never say that you were told it.${enough}\n${rules.join('\n')}` : '';
 }

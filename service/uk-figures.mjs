@@ -3,8 +3,12 @@
 // had dropped, though asked for the limit itself the same writer looks it up. So the writer of a question that touches one is told its line, and so are both
 // looks at the facts of a reel that says anything of it (rules.mjs, which tells them), in the request, so that no other reel pays for it.
 //
+// Where a line needs two words, its pattern looks for each from the start (`^(?=.*one).*two`): with a `.*` between two words that may stand anywhere, a long text
+// takes the square of its length.
+//
 // 25 at most, each from the page of whoever sets it. `until` is the last day all of a line is true, or, where no end is set, the day it could next change:
-// test/uk-figures.test.js goes red a week before the first of them, and says which and where to read the new one. Where next year's is known, a line has both.
+// the day after, the line is told to nobody, and a question about it is looked up as it was before there was a sheet. `npm run figures` says which have run
+// out, which do soon, and where to read the new one. Where next year's is known, a line has both.
 
 const BUDGET = 'https://www.gov.uk/government/publications/budget-2026-document/budget-2026-html';
 const BENEFITS = 'https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028';
@@ -17,7 +21,7 @@ export const FIGURES = [
   { id: 'isa', until: '2028-04-05', about: /\bl?isas?\b|\btax free savings?\b/,
     so: 'ISAs in the UK: you must be 18 or over to open one, cash ISAs too (never say 16). You may put in up to £20,000 a tax year, shared across all your ISAs, and all of it may be cash: that stays so after April 2027, as the planned cut to £12,000 of cash for under-65s was dropped in the Budget of 28 October 2026. A Lifetime ISA takes up to £4,000 of it.',
     page: BUDGET, shows: 'the government has decided not to reduce the cash ISA limit' },
-  { id: 'minimum wage', until: '2028-03-31', about: /\b(minimum|living) wages?\b|\b(wages?|paid|pay|paying|earn\w*|hourly)\b.*\b(1[5-9]|2[01]|age|younger|apprentice\w*|an hour|per hour|legal\w*)\b|\bapprentice\w*\b/,
+  { id: 'minimum wage', until: '2028-03-31', about: /\b(minimum|living) wages?\b|^(?=.*\b(wages?|paid|pay|paying|earn\w*|hourly)\b).*\b((im|i am|am|at|aged?|under|over|turn\w*) (1[5-9]|2[01])|(1[5-9]|2[01]) (years? old|yr old)|younger|an hour|per hour)\b|\bapprentice\w*\b/,
     so: 'Minimum wage in the UK, an hour: from 1 April 2026 it is £12.71 at 21 or over, £10.85 at 18 to 20, and £8 under 18 or as an apprentice; from 1 April 2027 it is £13.21, £11.27 and £8.31. An apprentice of 19 or over gets the rate for their age after the first year.',
     page: 'https://www.gov.uk/national-minimum-wage-rates', shows: 'April 2027 £13.21 £11.27 £8.31 £8.31' },
   { id: 'state pension', until: '2028-03-05', about: /\bstate pensions?\b|\bpension age\b|\bretir\w*\b|\bpensioners?\b/,
@@ -32,7 +36,7 @@ export const FIGURES = [
   { id: 'savings and rent tax', until: '2028-04-05', about: /^(?=.*\btax\w*\b).*\b(savings?|interest|landlords?|rent\w*|let|letting|property)\b/,
     so: 'Tax on savings interest across the UK, and on rent in England, Wales and Northern Ireland, goes up by 2 points on 6 April 2027, to 24% at the basic rate, 44% at the higher and 49% at the additional. It is only on what is above somebody\'s allowances.',
     page: BUDGET, shows: 'The savings basic rate will be 24%, the savings higher rate will be 44%' },
-  { id: 'selling and side work', until: '2028-04-05', about: /\b(vinted|ebay|depop|etsy|side hustle|side job|trading allowance|self employ\w*|sole trader|freelanc\w*|car boot)\b|\b(sell|sells|selling|sold)\b.*\b(online|clothes|things|stuff|tax\w*|crafts?|cakes?)\b|\btax\w*\b.*\b(sell|sells|selling|sold|hobby)\b/,
+  { id: 'selling and side work', until: '2028-04-05', about: /\b(vinted|ebay|depop|etsy|side hustle|side job|trading allowance|self employ\w*|sole trader|freelanc\w*|car boot)\b|^(?=.*\b(sell|sells|selling|sold)\b).*\b(online|clothes|things|stuff|tax\w*|crafts?|cakes?)\b|^(?=.*\btax\w*\b).*\bhobby\b/,
     so: 'The trading allowance in the UK, what somebody may take from trading in a tax year before any of it is taxed: £1,000 up to 5 April 2027, and £3,000 from 6 April 2027. Give both, with the day. Selling your own old things for less than you paid is not trading.',
     page: BUDGET, shows: 'increase the Trading Allowance from £1,000 to £3,000' },
   { id: 'universal credit', until: '2028-04-05', about: /\buniversal credit\b|\buc\b/,
@@ -56,13 +60,13 @@ export const FIGURES = [
   { id: 'bus fares', until: '2027-12-31', about: /^(?=.*\b(bus|buses)\b).*(\b(fares?|tickets?|costs?|prices?|how much|pay|caps?|capped|cheap)|£ ?\d)/,
     so: 'Single bus fares in England, outside London: at most £3 until 31 December 2026, and at most £2 from 1 January 2027 to the end of 2027, on the routes that take part.',
     page: 'https://www.gov.uk/guidance/2-bus-fare-cap', shows: 'will be capped at £2 from 1 January 2027' },
-  { id: 'energy price cap', until: '2027-03-31', about: /\b(energy|electric\w*|gas|heating) (bills?|price\w*|caps?|costs?|tariffs?)\b|\bprice cap\b|\b(cost|costs|cheap\w*|bill)\b.*\b(electric\w*|gas|heating|kwh)\b/,
+  { id: 'energy price cap', until: '2027-03-31', about: /\b(energy|electric\w*|gas|heating) (bills?|price\w*|caps?|costs?|tariffs?)\b|\bprice cap\b|^(?=.*\b(cost|costs|cheap\w*|bill)\b).*\b(electric\w*|gas|heating|kwh)\b/,
     so: 'Ofgem\'s energy price cap in Great Britain, 1 January to 31 March 2027: £2,166 a year for a usual home that pays by Direct Debit, 26% more than in October to December 2026. It caps the price of each unit and the daily charge, not the bill: about 32.69p a unit of electricity (26.32p until 31 December 2026).',
     page: 'https://www.ofgem.gov.uk/information-consumers/energy-advice-households/get-energy-price-cap-standing-charges-and-unit-rates-region', shows: '£2,166 per year' },
-  { id: 'stamp duty', until: '2027-10-31', about: /\bstamp duty\b|\bsdlt\b|\b(buy|buying|first)\b.*\b(house|home|flat)\b/,
+  { id: 'stamp duty', until: '2027-10-31', about: /\bstamp duty\b|\bsdlt\b|^(?=.*\b(buy|buying|first)\b).*\b(house|home|flat)\b/,
     so: 'Stamp duty on a home in England and Northern Ireland: nothing on the first £125,000, 2% on the part up to £250,000, 5% up to £925,000, 10% up to £1.5 million, then 12%. A first-time buyer pays nothing up to £300,000 and 5% from there to £500,000; above £500,000 there is no such relief. Scotland and Wales have their own tax.',
     page: 'https://www.gov.uk/stamp-duty-land-tax/residential-property-rates', shows: 'no SDLT up to £300,000' },
-  { id: 'inheritance tax', until: '2027-10-31', about: /\binherit\w*\b|\b(estate|will|dies?|died|death)\b.*\btax\w*\b|\bprobate\b/,
+  { id: 'inheritance tax', until: '2027-10-31', about: /\binherit\w*\b|^(?=.*\b(estate|will|dies?|died|death)\b).*\btax\w*\b|\bprobate\b/,
     so: 'Inheritance Tax in the UK: 40% of what somebody leaves above £325,000, or above £500,000 where their home goes to their children or grandchildren and the estate is under £2 million. Nothing is due on what goes to a husband, wife or civil partner, whose own limit takes in any left unused. From 6 April 2027 most unused pension money counts too.',
     page: 'https://www.gov.uk/inheritance-tax', shows: '£325,000 threshold' },
   { id: 'student loans', until: '2027-04-05', about: /\bstudent (loans?|finance|debts?)\b|\btuition fees?\b|\bplan [1245]\b|^(?=.*\b(uni|university)\b).*\b(costs?|fees?|pay|loans?|afford)\b/,
@@ -90,3 +94,10 @@ export const FIGURES = [
     so: 'The UK government\'s digital ID scheme, announced in September 2025, was cancelled in the Budget of 28 October 2026. Nobody has to have one.',
     page: BUDGET, shows: 'cancelling the Digital ID scheme' }
 ];
+
+/** What is to be read again, for `npm run figures`: the lines that have run out by `day` (2027-04-01), or do within `within` days of it, soonest first. */
+export function figuresDue(day, { within = 14, figures = FIGURES } = {}) {
+  const left = (until) => Math.round((Date.parse(until) - Date.parse(day)) / 86_400_000);
+  return figures.filter(({ until }) => left(until) <= within).sort((a, b) => (a.until < b.until ? -1 : 1))
+    .map(({ id, until, page }) => `${left(until) < 0 ? `RAN OUT ${id}: told to nobody since` : `READ AGAIN ${id}: true until`} ${until}, ${page}`);
+}
