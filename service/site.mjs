@@ -1766,12 +1766,16 @@ export function lastingPage(name, baseUrl, { listed = false, here = false, mic =
       strip: scenes.map(({ caption, say }, i) => `<li${i ? '' : ' class="on-paper"'}><div class="strip-shows"><img src="/watch/${name}/${i + 1}.png" width="856" height="488"${i ? ' loading="lazy"' : ''} decoding="async" alt="${escapeHtml(caption)}">${overStill(pictures[i])}</div><p>${escapeHtml(say)}</p></li>`).join('\n      '),
       yoursasks: letter ? YOUR_LETTER : YOURS_ASKS,
       onpaper: letter ? ['What I need to do:', 'By when:'].map((words, i) => `<p>${words}</p><p class="strip-line"></p>${i ? '' : '<p class="strip-line"></p>'}`).join('') : `<p>In your own words: ${escapeHtml(question[0].toLowerCase() + question.slice(1))}</p><p class="strip-line"></p><p class="strip-line"></p><p>What would you ask next?</p><p class="strip-line"></p>`,
+      straight: letter ? `<nav class="straight" aria-labelledby="straight-title">
+      <p id="straight-title">${escapeHtml(letter.over)}</p>
+      <ul>${letter.more.map(([over], i) => `<li><a href="#also-${i + 1}">${escapeHtml(over)}</a></li>`).join('')}</ul>
+    </nav>` : '',
       also: letter ? `<section class="section besides" aria-labelledby="besides-title">
   <link rel="stylesheet" href="/site/css/besides.css">
   <div class="wrap">
     <h2 id="besides-title">${escapeHtml(letter.over)}</h2>
     <div class="besides-all">
-      ${letter.more.map(([over, words]) => `<div><h3>${escapeHtml(over)}</h3><p>${escapeHtml(words)}</p></div>`).join('\n      ')}
+      ${letter.more.map(([over, words], i) => `<div><h3 id="also-${i + 1}">${escapeHtml(over)}</h3><p>${escapeHtml(words)}</p></div>`).join('\n      ')}
     </div>
   </div>
 </section>` : alsoHtml(also),

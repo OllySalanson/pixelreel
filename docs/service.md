@@ -2523,6 +2523,9 @@ comic, what else the letter may say, and the box to put their own in. It is laid
   TV Licensing's own site does not let a program read it, so it could not be held to it again each year (29 Dec 2026).
   The DWP page says nobody need ask to have a Carer's Allowance debt looked at again, as https://www.gov.uk/carers-allowance did on 29 Dec 2026: once DWP has a form
   for the older ones there, whose records it no longer has, the page has to say so.
+- **Under its film is a list of what else it answers** (`straight`), each going to its own answer under the comic. Without it, readers with that very letter in hand
+  stopped at the box in the comic's last square and went back to the search, with their answer printed below. A page answers and lets them go: five other
+  offers over the cartoon, one of them saying who runs the site, got no more of them to put their letter in (29 Dec 2026).
 - **The DWP one names what a carer may earn** (£204 a week, from April 2026): put the new figure in each April, with the tax ones.
 - **The payment on account one names HMRC's interest** (8% a year, December 2026), which moves with the Bank of England's: look at it whenever that does.
 - **Two of them name years, and go stale by themselves**: the Simple Assessment page (which letters are due by 31 January 2027), and the payment on account
