@@ -700,6 +700,19 @@ html:is(.translated-ltr, .translated-rtl) :is(.hero-lead, .mynotes-get) > font:h
 .reel .reel-turn > :is(button, .btn) { display: inline-grid; align-items: center; width: auto; min-height: 3rem; margin: 0 0 var(--u); padding: 0.3rem 0.6rem; font-size: 1.125rem; line-height: 1.15; }
 .reel .reel-turn > button { flex: 1 0 auto; }
 .reel .reel-turn > .btn { flex: 3 1 7em; }   /* beside Again on a phone too, in two lines, as Turn sound off is */
+/* and at the end of the front page's own film, two questions to press over them (service/first.mjs), in the place of the last words said, as a phone has no room for both.
+   Not in a full screen, which has none under the picture */
+.reel.is-full .reel-nexts { display: none; }
+.reel.has-turn.end-shown:not(.is-full):has(.reel-nexts:not([hidden])) > .reel-cap { display: none; }
+.reel.has-turn.end-shown:not(.is-full) > .reel-turn:has(> .reel-nexts:not([hidden])) { padding-top: 1rem; }
+.reel-nexts { flex: 1 0 100%; min-width: 0; }
+.reel-nexts > p { max-width: none; font-weight: 700; font-size: 1.25rem; line-height: 1.2; color: var(--gold); }
+.reel-nexts > ul { display: grid; gap: calc(var(--u) * 3); margin: 0.6rem 0 0.35rem; padding: 0; list-style: none; }
+.reel-nexts a { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.7rem; min-height: 3rem; padding: var(--u); background: #fffcf2; color: #141b2d; font-weight: 600; font-size: 1.0625rem; line-height: 1.2; text-decoration: none; box-shadow: 0 0 0 var(--u) #05080f; }
+.reel-nexts img { width: 5rem; height: auto; image-rendering: pixelated; }
+/* the words alone where a picture beside them would cut a long word in two: on the narrowest phone, and on any with the bigger letters (further down) */
+@media (max-width: 22rem) { .reel-nexts img { display: none; } .reel-nexts a { grid-template-columns: minmax(0, 1fr); padding-inline: 0.6rem; } }
+@media (hover: hover) { .reel-nexts a:hover { background: var(--gold); } }
 @media (hover: hover) { .reel-big:hover { filter: brightness(1.06); } }
 /* pressed before its reel had come (keepPress, player.js, and boot.js): it says Starting, its mark going out and in, one step each way */
 .reel.is-pressed .reel-big { cursor: progress; }
@@ -3067,6 +3080,8 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption, legend
   .reel-by span { font-size: 1rem; }
   .reel-big .ico { width: 1.05rem; height: 1.2rem; }
   .theatre-in { padding: 1rem; }
+  html:is([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .reel-nexts img { display: none; }   /* its words alone, as on the narrowest phone */
+  html:is([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .reel-nexts a { grid-template-columns: minmax(0, 1fr); padding-inline: 0.6rem; }
   .theatre-foot .btn { width: calc(100% - var(--u) * 2); }
   /* there Link copied is a row of its own, between the buttons: its room is kept while Copy link is there, or saying it made
      the theatre 28 pixels taller and moved its player up 15 at 390 x 844 */

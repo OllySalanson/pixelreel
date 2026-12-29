@@ -4,6 +4,8 @@
 // (26 Dec 2026). Its question is on a yellow note stuck to it, and it has one key: with three to choose from, 41 of the 48 said it was too much at once.
 
 import { readFileSync } from 'node:fs';
+import { lastingAt } from './lasting.mjs';
+import { filmOf } from './tries.mjs';
 
 /** The film, by its reel's name (reels/). To put another in: change this line, and `npm run first-film`. Its first scene must show what it is about, and move, from its first moment. */
 export const FIRST_FILM = 'square-poo';
@@ -35,6 +37,20 @@ export function firstFilmHtml(name = FIRST_FILM) {
       <div class="ff-perch" aria-hidden="true"><span class="ff-stand"><canvas class="ff-reelie" width="31" height="33"></canvas></span><span class="ff-hello">Hello!</span></div>
     </div>`;
 }
+
+/**
+ * What it ends on, over the page: two everyday questions to press, each with a page of its own that plays at once and uses nothing up, and the way to ask one's own.
+ * Whoever comes with nothing in mind has nothing to type: of 12 fresh readers on a phone who had watched it, all 12 left where it ended on "Make your own now", which they
+ * took for a tool to draw cartoons with, and all 12 watched another where it ended on two to press. 11 of the 12 pressed the one about shopping, and one the zebras: so
+ * both are of everyday life (29 Dec 2026). Only after this film: what else plays over the page may be about somebody's letter, where a light question is out of place.
+ */
+export const FIRST_THEN = ['How do supermarkets get you to buy more?', 'Why do songs get stuck in your head?'];
+
+export const firstThenHtml = (name = FIRST_FILM, questions = FIRST_THEN) => `<div class="reel-nexts" data-after="${name}" hidden>
+        <p>Your turn. What next?</p>
+        <ul role="list">${questions.map((words) => { const { name: still } = filmOf(words); return `<li><a href="${lastingAt(words)}" data-still="${still}"><img src="/site/art/film-${still}.png" width="107" height="61" alt="" loading="lazy"><span>${safe(words)}</span></a></li>`; }).join('')}</ul>
+      </div>
+      `;
 
 /** Where Reelie holds up somebody's own letter, in the film's place, once there is one (letter.js, feed.js): nothing until then. */
 export const ownLetterHtml = '<div class="munch" id="munch"></div>';

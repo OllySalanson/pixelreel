@@ -1,11 +1,16 @@
 // The theatre: "Make a pixel reel about this" opens it over the page and plays the reel
 // that was made earlier for that part of the page. Any <button data-reel="name"> opens it, or a link so marked.
 // Also "Hear Peter say hello", which plays one line.
+import { count } from './count.js';
 import { wakes } from './onepress.js';
 import { rateOf } from './pace.js';
 import { addTalker, hush, ReelPlayer, SILENCE } from './player.js';
-import { loadReel } from './reels.js';
+import { askToPlay, loadReel } from './reels.js';
 import { countSent, sendReel, sentWords } from './send.js';
+import { tabStorage } from './stored.js';
+
+/** What the way to one's own says where there are questions to press over it, as at the end of a reel somebody was sent (NEXT_SAYS, watch.js). */
+const NEXT_OWN = 'Ask my own';
 
 export function startTheatre() {
   const dialog = document.getElementById('theatre');
@@ -14,6 +19,8 @@ export function startTheatre() {
   // the reels with a page of their own (/watch/<name>) can be sent to someone from here
   const send = document.getElementById('theatre-send'), sent = document.getElementById('theatre-sent'), own = document.getElementById('theatre-own');
   const pages = (dialog.dataset.pages ?? '').split(' ');
+  // the questions to press as the front page's own film ends (service/first.mjs), and the way to one's own under them, which says so there
+  const nexts = dialog.querySelector('.reel-nexts'), way = dialog.querySelector('.reel-turn > .btn'), waySays = way.textContent;
   let run = null;   // what is showing: { queue: [reel names], at }
   const more = () => dialog.open && run && run.at < run.queue.length - 1;
   const player = new ReelPlayer(dialog.querySelector('.reel'), {
@@ -40,6 +47,11 @@ export function startTheatre() {
     send.hidden = !pages.includes(name);
     sent.textContent = '';   // Link copied was said of the reel before
     own.hidden = !send.hidden;   // there is room for one or the other beside the button to add it
+    if (nexts) {
+      nexts.hidden = nexts.dataset.after !== name;
+      way.textContent = nexts.hidden ? waySays : NEXT_OWN;
+      if (!nexts.hidden) for (const still of nexts.querySelectorAll('img')) still.loading = 'eager';   // there as the film ends
+    }
     try {
       await player.load(name);
       if (!dialog.open || run !== mine || mine.at !== at) return;   // closed, or moved on, while it loaded
@@ -59,6 +71,14 @@ export function startTheatre() {
     player.fillOnItsSide();   // in the press itself: on a phone held on its side the reel fills the screen
     play(run, 0);
   }
+
+  // pressed, its page plays it as it opens (answer.js); opened in a tab of its own, it waits for Play there
+  nexts?.addEventListener('click', (e) => {
+    const one = e.target.closest('a');
+    if (!one || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    askToPlay(tabStorage(), one.dataset.still);
+    count('make_step', { step: 'next_pressed', how: 'film' });
+  });
 
   const opener = (target) => target instanceof Element && target.closest('button[data-reel], button[data-reels], a[data-reel]');
   document.addEventListener('click', (e) => {

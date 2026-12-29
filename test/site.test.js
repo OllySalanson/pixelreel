@@ -1172,7 +1172,7 @@ describe('making a reel starts on the home page', () => {
 
   it('has the theatre say Make your own now under its last picture, where its foot is left out of a full screen', () => {
     // straight after its player, for the player to take in (11 December 2026)
-    const next = (page) => /<\/noscript>\n<\/div>\s*(?:<!--[^>]*-->\s*)?<div class="reel-turn"[^>]* hidden>\s*<button type="button" data-again>Again<\/button>\s*<a class="btn btn-gold" href="([^"]*)">([^<]*)<\/a>\s*<\/div>\s*<div class="theatre-foot">/.exec(page)?.slice(1);
+    const next = (page) => /<\/noscript>\n<\/div>\s*(?:<!--[^>]*-->\s*)?<div class="reel-turn"[^>]* hidden>\s*(?:<div class="reel-nexts"[\s\S]*?<\/div>\s*)?<button type="button" data-again>Again<\/button>\s*<a class="btn btn-gold" href="([^"]*)">([^<]*)<\/a>\s*<\/div>\s*<div class="theatre-foot">/.exec(page)?.slice(1);
     assert.deepEqual(next(sitePage('home', 'https://reels.example', { values: { here: 'on' } })), ['/#make', 'Make your own now']);
     assert.deepEqual(next(html.home), ['/claude', 'Add Pixel Reel to Claude'], 'and where reels are made only in Claude, the way to that');
     assert.match(readFileSync(root('site/js/player.js'), 'utf8'), /turn\.querySelector\('a\.btn'\)\?\.addEventListener\('click', \(\) => this\.leaveFull\(\)\);/, 'pressed in a full screen, it leaves it');
