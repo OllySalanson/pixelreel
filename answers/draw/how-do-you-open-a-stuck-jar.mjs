@@ -6,7 +6,7 @@ export const says = [
   'As food cools, air inside shrinks, leaving lower pressure than outside. That outside air presses the lid down tight.',
   'Tap the lid rim round with a spoon. That cracks the seal, like a suction cup peeling off glass, letting air in.',
   'Wrap a tea towel round the lid and hold the jar steady. Twist the lid, not the jar, and your grip won\'t slip.',
-  'Still tight? Warm the lid with warm water, then lift one edge gently with a spoon. Air hisses in and pressure equalises.',
+  'Still tight? Warm the lid with warm water, then lift one edge gently with a spoon until air hisses in. If the glass chips, throw it all away.',
   'Once it pops, opening is easy, because pressure is equal inside and out. Never force a bulging lid; throw that jar away safely.'
 ];
 export const seconds = [5.4, 7.3, 6.9, 7.1, 8.6, 7.8];
