@@ -1,0 +1,140 @@
+{
+  "engine": "pocket",
+  "voice": "peter_yearsley",
+  "clips": [
+    {
+      "text": "The snail got a letter. Council Tax. He'd missed a hundred and sixty pounds.",
+      "file": "54455a008f374be9.mp3",
+      "seconds": 5.04,
+      "said": [
+        0.42,
+        0.59,
+        0.85,
+        1.02,
+        1.1,
+        1.93,
+        2.5,
+        3.18,
+        3.38,
+        3.66,
+        3.73,
+        4.05,
+        4.21,
+        4.45
+      ]
+    },
+    {
+      "text": "He had seven days to pay it, or they'd want the whole year's. Sixteen hundred pounds.",
+      "file": "f2e7025b903eb75d.mp3",
+      "seconds": 5.28,
+      "said": [
+        0.28,
+        0.41,
+        0.58,
+        0.86,
+        1.08,
+        1.21,
+        1.38,
+        1.79,
+        1.89,
+        2.15,
+        2.33,
+        2.47,
+        2.68,
+        3.8,
+        4.19,
+        4.57
+      ]
+    },
+    {
+      "text": "So he rang the number on the letter. They kept him on hold an hour. For a snail, that's quick.",
+      "file": "ae8472749599ea81.mp3",
+      "seconds": 6.64,
+      "said": [
+        0.35,
+        0.46,
+        0.57,
+        0.77,
+        0.92,
+        1.2,
+        1.31,
+        1.46,
+        2.45,
+        2.68,
+        2.9,
+        3.08,
+        3.21,
+        3.44,
+        3.56,
+        5.28,
+        5.45,
+        5.53,
+        5.95,
+        6.27
+      ]
+    },
+    {
+      "text": "Money tight? Ask to pay over twelve months, not ten.",
+      "file": "6a23ee8fb2390b08.mp3",
+      "seconds": 3.6,
+      "said": [
+        0.2,
+        0.52,
+        1.32,
+        1.51,
+        1.65,
+        1.84,
+        2.08,
+        2.43,
+        2.97,
+        3.16
+      ]
+    },
+    {
+      "text": "Live on your own? Ask for a quarter off. For him, that's four hundred pounds.",
+      "file": "7de3f46b44ecbf4c.mp3",
+      "seconds": 5.52,
+      "said": [
+        0.21,
+        0.42,
+        0.54,
+        0.75,
+        1.25,
+        1.42,
+        1.59,
+        1.67,
+        2.03,
+        3.27,
+        3.48,
+        4.05,
+        4.34,
+        4.55,
+        4.89
+      ]
+    },
+    {
+      "text": "So pay it, or ring them, within seven days. Unless you're a slug. No house, no bill.",
+      "file": "9b47e30860c07590.mp3",
+      "seconds": 6.8,
+      "said": [
+        0.22,
+        0.34,
+        0.51,
+        0.8,
+        0.92,
+        1.13,
+        1.51,
+        1.82,
+        2.08,
+        3.46,
+        3.78,
+        4.1,
+        4.18,
+        5.34,
+        5.51,
+        6.11,
+        6.29
+      ]
+    }
+  ]
+}

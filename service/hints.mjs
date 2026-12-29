@@ -87,8 +87,10 @@ const linkWords = (text) => text.replace(/\S+/g, (word) => {
   return link ? (link[1] ?? '').replace(/[/_.?=&#%+-]+/g, ' ') : word;
 });
 
+/** Text that is so already, as nearly every name in the bank is, so that it is not gone through again. */
+const PLAIN = /^[a-z0-9]+(?: [a-z0-9]+)*$/;
 /** Text as the bank compares it: small letters and numbers, one space between words, no accents or apostrophes (as plain in bank.mjs). */
-const plain = (text) => String(text ?? '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const plain = (text) => (typeof text === 'string' && PLAIN.test(text) ? text : String(text ?? '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim());
 
 /** A name said as several, as one: "tea bags" is tea bag, "churches" church, "berries" berry. Only the plain ways, so "rates" is never rat. */
 function one(phrase) {
@@ -149,10 +151,13 @@ export function createLookUp(things, { find, senses = () => [], twoMeanings = []
   // other traffic lights, and the words that say it is meant ("traffic", "signal"), which are the bank's for that picture.
   // The Great Gatsby's green light was a traffic light on a beach for most of a reel (reels-judged F5, 23 Dec 2026)
   const oneOfTwo = new Map(), byName = new Map(things.map((thing) => [thing.name, thing]));
+  // the names with each word in them, so that they are not all gone through for every one of those
+  const namesWith = new Map();
+  for (const name of byName.keys()) for (const word of new Set(name.split('-'))) { if (!namesWith.has(word)) namesWith.set(word, []); namesWith.get(word).push(name); }
   for (const { words, picture } of twoMeanings) {
     const phrase = plain(words), parts = phrase.split(' '), thing = byName.get(picture), more = String(picture).split('-').filter((word) => !parts.includes(word));
     if (parts.length < 2 || !thing || !more.length) continue;
-    const wrong = [...byName.keys()].filter((name) => { const own = name.split('-'); return own.some((word) => parts.includes(word)) && own.some((word) => more.includes(word)); });
+    const wrong = [...new Set(parts.flatMap((part) => namesWith.get(part) ?? []))].filter((name) => { const own = name.split('-'); return own.some((word) => more.includes(word)); });
     const itself = wordsOf(phrase), says = wordsOf([picture.replace(/-/g, ' '), ...(thing.words ?? []), thing.says ?? ''].join(' ')).filter((word) => !itself.includes(word));
     oneOfTwo.set(phrase, { says: new Set(says), wrong: new Set([picture, ...wrong]) });
   }

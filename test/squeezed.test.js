@@ -1,6 +1,7 @@
 // What the service squeezes to send, and when. In a file of its own, so that it is as new here as in a service that has just woken.
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -9,7 +10,7 @@ import zlib from 'node:zlib';
 import { Reels } from '../service/reels.mjs';
 import { createService } from '../service/server.mjs';
 import { sitePage } from '../service/site.mjs';
-import { codeVersion, squeezed, staticFile } from '../service/static.mjs';
+import { codeVersion, squeezed, squeezedIn, staticFile } from '../service/static.mjs';
 import { DiskStore } from '../service/store.mjs';
 
 const real = { br: zlib.brotliCompressSync, gzip: zlib.gzipSync }, how = zlib.constants.BROTLI_PARAM_QUALITY;
@@ -54,6 +55,21 @@ describe('what is squeezed to be sent', () => {
       const plain = await get(path, 'identity');
       assert.deepEqual([plain.headers.get('content-encoding'), plain.headers.get('vary')], [null, 'accept-encoding'], 'and whatever keeps it knows that there are others');
     }), []);
+  });
+
+  it('is nothing of a script the image has squeezed already, as it was made with it, and one that it has not is squeezed here', async (t) => {
+    const kept = join(folder, 'squeezed'), was = squeezedIn.folder;
+    t.after(() => { squeezedIn.folder = was; });
+    assert.match(String(execFileSync(process.execPath, ['scripts/squeeze.mjs', kept], { cwd: new URL('..', import.meta.url) })), /^\d{3,} scripts and styles squeezed/);
+    squeezedIn.folder = kept;
+    const says = async (path, takes) => { const res = await get(`/v/${codeVersion()}${path}`, takes); return [res.headers.get('content-encoding'), res.headers.get('vary'), await res.text() === String(staticFile(path).bytes)]; };
+    assert.deepEqual(await during(async () => assert.deepEqual(await says('/site/css/site.css', 'gzip, br'), ['br', 'accept-encoding', true])), []);
+    assert.deepEqual(await during(async () => assert.deepEqual(await says('/site/css/site.css', 'gzip'), ['gzip', 'accept-encoding', true])), []);
+    // one that has changed since has another tag, so what is kept of it as it was is never sent
+    const tag = staticFile('/src/stage.js').tag.replaceAll('"', ''), [old] = readdirSync(kept).filter((name) => name.startsWith(tag) && name.endsWith('.br'));
+    writeFileSync(join(kept, old.replace(tag, 'another-tag-of-its-own')), 'as it was');
+    rmSync(join(kept, old));
+    assert.deepEqual(await during(async () => assert.deepEqual(await says('/src/stage.js', 'gzip, br'), ['br', 'accept-encoding', true])), [['br', 8]]);
   });
 
   it('is a page of the site once for all who open it, and one made for one visitor quickly, as everybody else waits on it', async () => {

@@ -937,6 +937,21 @@ describe('the writer', () => {
     assert.equal(silent.asked.length, 1);
   });
 
+  it('sends the whole of a reply back where one bracket too many leaves only a scene of it to be read', async () => {
+    // asked why the Romans left Britain, the site made a reel of a treasure found in 1992: all it had kept of the first reply was its last scene (26 Dec 2026)
+    const broken = JSON.stringify(tea).replace('"scenes":[{', '"scenes":[{"title":"First","caption":"The answer.","say":"This is the answer.","picture":{"type":"title","text":"TEA"}}},{');
+    assert.throws(() => JSON.parse(broken));
+    const client = fakeClient(reply(broken), reply(JSON.stringify(tea)));
+    assert.deepEqual(await createWriter({ client })({ kind: 'notes', notes: ['why did the romans leave britain'] }), tea);
+    assert.equal(client.asked.length, 2);
+    assert.deepEqual(client.asked[1].messages[1], { role: 'assistant', content: broken }, 'Claude is shown all it wrote, never the one scene that could be read');
+    assert.match(client.asked[1].messages[2].content, /could not be read as one JSON object/);
+    // and a second reply no better is no reel, never one to be made up from what is left of it
+    const stubborn = fakeClient(reply(broken), reply(broken));
+    await assert.rejects(createWriter({ client: stubborn })({ kind: 'notes', notes: ['why did the romans leave britain'] }), (err) => err instanceof TryError && err.blank);
+    assert.equal(stubborn.asked.length, 2);
+  });
+
   it('carries on a turn the page fetch paused', async () => {
     const paused = { model: 'claude-sonnet-5-5', stop_reason: 'pause_turn', content: [{ type: 'server_tool_use', id: 't1', name: 'web_fetch', input: {} }], usage: { input_tokens: 10, output_tokens: 5 } };
     const client = fakeClient(paused, reply(JSON.stringify(tea)));
