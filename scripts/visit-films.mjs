@@ -14,17 +14,18 @@ async function watch(name, old = false) {
     await page.goto(new URL(`/watch/${name}`, site).href); await page.waitForFunction(() => document.querySelector('.reel[data-reel]')?.pixelreel?.show); await page.waitForTimeout(800);
     await page.locator('main .reel .reel-play').first().click();
     const got = await page.evaluate(() => new Promise((done) => {
-      const { pixelreel } = document.querySelector('.reel[data-reel]'), from = document.querySelector('.reel[data-reel] canvas[role=img]'), small = Object.assign(document.createElement('canvas'), { width: 96, height: 54 }), pen = small.getContext('2d', { willReadFrequently: true });
-      const scenes = pixelreel.show.reel.scenes.map(() => ({ seen: 0, still: 0 })), began = performance.now(); let last = null, since = 0, at = -1, plays = false;
+      const { pixelreel } = document.querySelector('.reel[data-reel]'), from = document.querySelector('.reel[data-reel] canvas[role=img]'), small = Object.assign(document.createElement('canvas'), { width: 320, height: 180 }), pen = small.getContext('2d', { willReadFrequently: true }); pen.imageSmoothingEnabled = false;
+      const scenes = pixelreel.show.reel.scenes.map(() => ({ seen: 0, still: 0, rests: [], from: 0, to: 0 })), began = performance.now(); let last = null, since = 0, at = -1, plays = false;
       const look = setInterval(() => {
         const { player } = pixelreel, now = performance.now(), index = player.index; plays ||= player.playing;
-        if (index !== at) { at = index; since = player.positionMs; last = null; }
-        pen.drawImage(from, 0, 0, 96, 54); const bits = pen.getImageData(0, 0, 96, 54).data; let sum = 0; for (let i = 0; i < bits.length; i++) sum = (sum * 31 + bits[i]) | 0;
-        if (sum !== last) { last = sum; since = player.positionMs; }
-        const scene = scenes[at]; if (scene) { scene.seen++; scene.still = Math.max(scene.still, player.positionMs - since); }
+        if (index !== at) { at = index; since = player.positionMs; last = null; if (scenes[at]) scenes[at].from = since; }
+        pen.drawImage(from, 0, 0, 320, 180); const bits = new Uint32Array(pen.getImageData(0, 0, 320, 180).data.buffer); let sum = 0; for (let i = 0; i < bits.length; i++) sum = (Math.imul(sum, 31) + bits[i]) | 0;
+        if (sum !== last) { if (last !== null && player.positionMs - since > 1500) scenes[at]?.rests.push([since, player.positionMs]); last = sum; since = player.positionMs; }
+        const scene = scenes[at]; if (scene) { scene.seen++; scene.to = player.positionMs; scene.open = since; scene.still = Math.max(scene.still, player.positionMs - since); }
         if (now - began > 130000 || (plays && !player.playing && player.positionMs > pixelreel.show.line.total - 1500)) { clearInterval(look); done({ scenes, position: player.positionMs, total: pixelreel.show.line.total, keys: Object.keys(player).slice(0, 30) }); }
       }, 100);
     }));
+    const lines = got.scenes.map(({ from, to, open, rests }, n) => { const s = (ms) => Math.round((ms - from) / 100) / 10, all = [...rests.map(([a, b]) => `${s(a)}-${s(b)}`)], tail = (to - open) / 1000; return `${n + 1}: ${s(to)} s, ends still ${Math.round(tail * 10) / 10}${all.length ? `, rests ${all.join(' ')}` : ''}`; }); console.log(`RESTS ${name}${old ? ' AS IT WAS' : ''}: ${lines.join(' | ')}`);
     const stands = got.scenes.map(({ still, seen }) => (seen ? Math.round(still / 100) / 10 : 'not seen')), whole = got.position > got.total - 2500, most = Math.max(...stands.filter(Number)), ok = old ? most > 3 && given > 0 : whole && !stands.includes('not seen') && most < 2.5;
     if (!ok) wrong++;
     console.log(`${ok ? 'right' : 'WRONG'} ${name}${old ? ' AS IT WAS' : ''}: ${Math.round(got.position / 1000)} of ${Math.round(got.total / 1000)} s, longest each scene stood still: ${stands.join(', ')} s${ok ? '' : ` ${got.keys.join(',')}`}`);
