@@ -1607,11 +1607,11 @@ describe('the pages, with the till off and on', () => {
     assert.match(terms, /<a href="mailto:help@example\.org">help@<wbr>example\.org<\/a> within\s+14\s+days\s+of\s+pressing\s+Pay,\s+and\s+you\s+get\s+that\s+money\s+back/);
     // what is paid is the longest rule: in short pieces, each from its words in bold, and how to stop starts one of them
     const paid = /<h2>If you pay\.<\/h2>([\s\S]*?)<\/li>/.exec(terms)[1];
-    assert.deepEqual([...paid.matchAll(/<p><strong>([^<]+)<\/strong>/g)].map(([, starts]) => starts), ['You pay by the month,', 'Stop any time,', 'If you change your mind,', 'You pay']);
-    assert.equal(paid.match(/<p>/g).length, 4, 'nothing outside them');
+    assert.deepEqual([...paid.matchAll(/<p><strong>([^<]+)<\/strong>/g)].map(([, starts]) => starts), ['You pay by the month,', 'Stop any time,', 'We remind you', 'If you change your mind,', 'You pay']);
+    assert.equal(paid.match(/<p>/g).length, 5, 'nothing outside them');
     assert.match(terms, /14 days[\s\S]*<\/li><li class="strip-yours rules-ask"><h2>Questions\?<\/h2><p>Write to <a href="mailto:hello@pixelreel\.pro">/, 'and whom to write to comes after them');
     assert.match(privacyDoor(on).doorwho, /Stripe/);
-    assert.match(privacyDoor(on).nobody, /If you press Pay: which plan, Stripe's number for that page, and your time zone, so our emails\s+name the right day\. If you pay: until when, what you paid and when, and Stripe's numbers for you\./);
+    assert.match(privacyDoor(on).nobody, /If you press Pay: which plan, Stripe's number for that page, and your time zone, so our emails\s+name the right day\. If you pay: until when, what you paid and when, which payment we last reminded you of, and Stripe's numbers for you\./);
     assert.match(page('how', { ...on, till: { ...on.till, least: { reels: 3, prices: { GB: '£1', US: '$2' } } } }), /<span class="whole">Want more\?<\/span> <span class="whole">3 for <span data-cost>£1<\/span> a month\.<\/span>/, 'what it buys, and one country\'s price');
     assert.ok(page('home', on).includes('data-till'));
   });
