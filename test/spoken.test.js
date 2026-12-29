@@ -176,6 +176,20 @@ describe('a film on the wall whose lines were put right', () => {
     assert.deepEqual([right.louder.length, right.recorded], [3, []]);
   });
 
+  it('is given at once, and nothing is read or paid for, where a line of it cannot be slowed, whoever chose what (29 Dec 2026)', async () => {
+    for (const how of [{ narrator: 'peter' }, { chosen: false }]) {
+      const one = await onTheWall(`cannot-slow-${how.narrator ?? 'nobody'}`, { loud: 'quick', here: [now[1]] }), waits = [];
+      one.saved.even = async () => { waits.push(1); throw new Error('no ffmpeg'); };
+      for (let press = 1; press <= 2; press++) {
+        const given = await one.saved.give(question, how);
+        assert.deepEqual([given.state, given.narrator, await one.heard(given.id), one.recorded], ['ready', undefined, BY_PETER, []], `press ${press}`);
+        await one.saved.settled();
+      }
+      assert.ok(waits.length > 0 && one.said.some((said) => /is as it was read: no ffmpeg/.test(said)));
+      assert.equal(await one.store.get(`${one.at}${one.mark}.peter.calm/reading.json`), null, 'and is not kept as calm');
+    }
+  });
+
   it('is played by a page that was open as its voice changed, under the names that page has for it', async () => {
     const { saved } = await onTheWall('open', { own: IMOGEN, here: now }), voice = await saved.voiceSoFar(question, now);
     assert.equal(voice.who, 'peter');
