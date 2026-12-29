@@ -2476,7 +2476,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .till-days p { max-width: none; padding-inline: 0.5rem; font-size: 1.125rem; line-height: 1.35; }
 .till-head { display: grid; gap: 0.6rem; }
 .till-any { max-width: none; font-size: 1.5rem; line-height: 1.25; font-weight: 800; text-wrap: balance; }
-.till-more { display: grid; gap: 0.75rem; font-size: 1.125rem; }
+.till-more { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; font-size: 1.125rem; }   /* never as wide as its longest word: an email address took the card over Pay off a small phone in the biggest letters */
 /* the plain facts of paying again and again, all together and apart from the rest, straight before Pay (payingSays, till.js) */
 .till-key { gap: 0.4rem; margin: var(--u); padding: 0.75rem 1rem 0.8rem; font-size: 1.0625rem; background: var(--card); box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
 .till-key .till-more { gap: inherit; font-size: inherit; }

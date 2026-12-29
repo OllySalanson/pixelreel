@@ -5,6 +5,7 @@
 // service's too.
 
 import { count, countPaid, mention } from './count.js';
+import { addressBits } from './door.js';
 import { backWhen, dayEnds, untilWhen, zoneHere } from './given.js';
 import { placeHeaders, uncounted } from './place.js';
 import { unreached } from './mine.js';
@@ -516,7 +517,7 @@ export function startPlans(door) {
     $('till-title').classList.toggle('sr-only', !paysNow());   // the ticket says it, all but that it is in the place of what they have
     if (ticketed !== plan.id + plan.price) { ticketed = plan.id + plan.price; $('till-ticket').replaceChildren(ticketOf(seatOf(plan))); }
     $('till-days').replaceChildren(...leaves(days.map(({ on, price, gets, was }) => ({ on, big: price, small: gets, was }))));
-    for (const [id, said] of [['till-more', [more.join(' ')]], ['till-facts', lines]]) $(id).replaceChildren(...said.map((line) => a('p', line)));
+    for (const [id, said] of [['till-more', [more.join(' ')]], ['till-facts', lines]]) $(id).replaceChildren(...said.map((line) => { const p = a('p', ''); p.append(...line.split(/(\S+@\S+)/).flatMap((bit, n) => (n % 2 ? addressBits(bit) : [bit]))); return p; }));
     go.textContent = today && today !== plan.price ? `Pay ${today} today` : `Pay ${plan.price} a month`;   // what the press takes: the month's price is in the words beside its tick
   };
 
