@@ -67,8 +67,7 @@ export function startMakeKey(page = document) {
   const look = (which, rootMargin) => {
     const watch = new IntersectionObserver((all) => {
       for (const { target, isIntersecting } of all) if (isIntersecting) which.add(target); else which.delete(target);
-      const now = seen.size ? 'page' : !near.size || !root.dataset.make ? 'bar' : root.dataset.make;
-      if (now !== root.dataset.make) root.dataset.make = now;   // said again as it was, it had the whole page measured afresh (boot.js), which can move the box, which says it again
+      if (seen.size) root.dataset.make = 'page'; else if (!near.size || !root.dataset.make) root.dataset.make = 'bar';
     }, { rootMargin });
     for (const way of ways) watch.observe(way);
   };
