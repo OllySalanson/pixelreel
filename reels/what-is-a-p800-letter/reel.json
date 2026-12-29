@@ -690,8 +690,8 @@
   },
   {
    "title": "Check it",
-   "caption": "Numbers wrong? Tell HMRC. A text about it? Don't answer.",
-   "say": "If a number in it looks wrong, tell HMRC, and they'll look at it again. And if a text offers you a tax refund and asks for your bank details, don't answer it.",
+   "caption": "Numbers wrong? Tell HMRC. A text about it? Don't tap it.",
+   "say": "If a number in it looks wrong, tell HMRC, and they'll look at it again. And if a text offers you a tax refund and asks for your bank details, don't answer it, and don't open any link in it.",
    "picture": {
     "type": "drawn",
     "colours": [

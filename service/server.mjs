@@ -1630,7 +1630,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       if (drawn && LETTERS.includes(drawn[1]) && sendStill(req, res, drawn[1], drawn[2], letterStill, context)) return;
       const watch = /^\/watch\/([a-z0-9-]+)(\/card\.png|\/play\.json|\/embed)?$/.exec(path);
       if (reading && watch && [...WATCH, ...LETTERS].includes(watch[1])) {
-        if (watch[2] === '/card.png') await sendWatchCard(req, res, watch[1], context, { things: WATCH_THINGS[watch[1]] ?? null });
+        if (watch[2] === '/card.png') await sendWatchCard(req, res, watch[1], context, { things: WATCH_THINGS[watch[1]] ?? null, still: LETTERS.includes(watch[1]) ? 0 : null });   // a letter's own first picture: the bank's for "code" is a computer program
         else if (watch[2] === '/embed') sendExampleEmbed(req, res, watch[1], context);
         else if (watch[2]) sendExamplePlay(req, res, watch[1], context);
         else sendSitePage(req, res, 200, `watch/${watch[1]}`, context);

@@ -21,7 +21,8 @@ describe('a letter people search for', () => {
       letter.scenes.forEach(({ say, caption }, i) => assert.ok(said.includes(`<p>${say}</p>`) && said.includes(`src="/watch/${name}/${i + 1}.png"`) && said.includes(`alt="${caption}"`), say));
       for (const [over, words] of letter.more) assert.ok(said.includes(`<div><h3>${over}</h3><p>${words}</p></div>`), over);
       for (const { url } of letter.from) assert.ok(said.includes(`href="${url}"`) && /^https:\/\/(?:www\.gov\.uk|nationaldebtline\.org|www\.carersuk\.org)\//.test(url), url);
-      assert.match(said, new RegExp(`<p class="strip-from">As it was on ${Number(letter.on.slice(8))} December 2026: `));
+      const day = new Date(`${letter.on}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+      assert.ok(said.includes(`<p class="strip-from">As it was on ${day}: `), day);
       assert.match(letter.on, /^20\d\d-\d\d-\d\d$/);
       assert.doesNotMatch(page, /\{\{/);
     });
@@ -55,6 +56,8 @@ describe('a letter people search for', () => {
       assert.deepEqual([to.length, to.includes(name)], [4, false]);
       for (const one of LETTERS.filter((other) => other !== name)) assert.ok(to.includes(one));
       for (const one of to) assert.ok([...LETTERS, ...LASTING].includes(one));
+      assert.ok([...lettersHtml({ besides: name, here: false }).matchAll(/href="\/watch\/([^"]+)"/g)].every(([, one]) => LETTERS.includes(one)), 'and to no page that is not there');
+      assert.ok(lettersHtml().includes(`href="/watch/${name}" data-film="-1" data-still="${name}"`), 'pressed here, it plays as its page opens');
     }
     const examples = sitePage('examples', BASE, { values: { here: 'on' } });
     for (const name of LETTERS) assert.ok(examples.includes(`href="/watch/${name}"`), name);
@@ -63,7 +66,8 @@ describe('a letter people search for', () => {
   it('has a name no other reel of the site has', () => assert.equal(new Set([...WATCH, ...LASTING, ...LETTERS]).size, WATCH.length + LASTING.length + LETTERS.length));
 
   it('is served with its pictures, its voice, its own player for a frame and what a chat plays, whether or not there is a store', async () => {
-    const server = createService({ baseUrl: BASE, reels: { idle: async () => {} }, log: () => {}, listed: true });
+    const shown = [], picture = async (raw, { still, things }) => { shown.push([raw.title, still, things]); return Buffer.from('a card'); };
+    const server = createService({ baseUrl: BASE, reels: { idle: async () => {}, picture }, log: () => {}, listed: true });
     await new Promise((ok) => { server.listen(0, '127.0.0.1', ok); });
     const at = `http://127.0.0.1:${server.address().port}`, [name] = LETTERS, { scenes } = letterOf(name), ask = async (path) => { const res = await fetch(`${at}${path}`); return [res.status, res.headers.get('content-type'), await res.arrayBuffer()]; };
     try {
@@ -71,6 +75,8 @@ describe('a letter people search for', () => {
       assert.deepEqual(png.slice(0, 2), [200, 'image/png']);
       assert.ok(Buffer.from(png[2]).equals(letterStill(name, 2)));
       assert.equal((await ask(`/watch/${name}/${scenes.length + 1}.png`))[0], 404);
+      assert.deepEqual((await ask(`/watch/${name}/card.png`)).slice(0, 2), [200, 'image/png']);
+      assert.deepEqual(shown, [[letterOf(name).question, 0, null]], 'a link to it shows its own first picture, not one the bank has for a word in its name');
       for (const path of [`/watch/${name}`, `/watch/${name}/embed`]) assert.deepEqual((await ask(path)).slice(0, 2), [200, 'text/html; charset=utf-8'], path);
       const play = JSON.parse(Buffer.from((await ask(`/watch/${name}/play.json`))[2]));
       assert.deepEqual([play.state, play.clips.map(({ text }) => text)], ['ready', scenes.map(({ say }) => say)]);

@@ -61,6 +61,14 @@ const plays = () => Promise.all([[chromium, 'chromium'], [firefox, 'firefox'], [
   }));
   if (own !== browser) await own.close();
 }));
-await Promise.all([looks(), easier()]);   // the plays by themselves after, as a busy machine makes a reel stutter
+// what a link to each shows, and a letter pressed under Examples: it plays as its page opens
+const pressed = async () => {
+  const page = await opened(browser, LOOKS[390], paths[0]);
+  for (const [i, path] of paths.slice(0, 3).entries()) { await page.goto(`${site}${path}/card.png`); await page.locator('img').screenshot({ path: `${out}/card-${i}.jpg`, type: 'jpeg', quality: 60 }); }
+  await page.goto(`${site}/examples`); await page.locator('.asked-letters a.asked-one').nth(1).click(); await page.waitForURL('**/watch/**'); await page.waitForTimeout(6000);
+  console.log(`pressed under Examples, after 6 s: ${page.url().split('/').pop()}, ${await page.evaluate(() => `Play ${document.querySelector('#main .reel-big')?.getClientRects().length ? 'still waits' : 'is gone'}, "${document.querySelector('#main .reel-words p')?.textContent.trim()}"`)}`);
+  await still(page, 'pressed'); await page.context().close();
+};
+await Promise.all([looks(), easier(), pressed()]);   // the plays by themselves after, as a busy machine makes a reel stutter
 await plays();
 await browser.close();

@@ -126,15 +126,16 @@ export function draw(scene, t, px) {
   px.rect(0, 0, 54, 61, WALL); px.rect(0, 47, 54, 14, UNDER); px.rect(54, 0, 53, 61, WARM); px.rect(54, 47, 53, 14, WARM2);
   kit.letter(7, 13, 40, 52, { head: BLUE, rows: [0, 0, 0, 0, 0, 0, 0, 31, 34, 24, 30], from: 9, fold: false });
   kit.big('2571', 16, 24, 1, K);
-  const ring = E(0.06, 0.24);
+  const ring = E(0.05, 0.2);
   for (let q = 0; q < 6.6 * ring; q += 0.05) px.rect(R(27.5 + 16 * Math.cos(q - 2)), R(27 + 7 * Math.sin(q - 2)), 2, 2, RED[1]);
-  if (ring > 0 && t < 0.34) { const q = 6.6 * ring - 2, off = 40 * E(0.25, 0.33), u = R(28 + 16 * Math.cos(q) + off / 2), v = R(28 + 7 * Math.sin(q) + off); px.outlined(() => px.line(u + 1, v + 1, u + 10, v + 14, BLUE[1], 3)); px.set(u, v, K); kit.hand('f', u + 7, v + 11, SKA); px.outlined(() => kit.limb(u + 24, v + 36, 4.6, u + 13, v + 19, 4, GREEN)); }
-  if (t > 0.22) px.label('tell HMRC', 27, 6);
+  if (ring > 0 && t < 0.28) { const q = 6.6 * ring - 2, off = 40 * E(0.21, 0.27), u = R(28 + 16 * Math.cos(q) + off / 2), v = R(28 + 7 * Math.sin(q) + off); px.outlined(() => px.line(u + 1, v + 1, u + 10, v + 14, BLUE[1], 3)); px.set(u, v, K); kit.hand('f', u + 7, v + 11, SKA); px.outlined(() => kit.limb(u + 24, v + 36, 4.6, u + 13, v + 19, 4, GREEN)); }
+  if (t > 0.18) px.label('tell HMRC', 27, 6);
   px.rect(54, 0, 1, 61, K);
   kit.phone(67, 5, 27, 58);
-  if (t > 0.5) {
-    if (t > 0.56) { px.outlined(() => kit.rr(62, 15, 37, 12, 3, PAPER[2])); px.poly([[66, 26], [72, 26], [65, 31]], PAPER[2]); px.label('tax refund!', 80.5, 21); }
-    if (t > 0.68) { px.outlined(() => kit.rr(62, 33, 37, 12, 3, PAPER[2])); px.label('bank details?', 80.5, 39); }
-    if (t > 0.84) kit.cross(80, 53, R(5 * E(0.84, 0.9)), 3);
+  if (t > 0.42) {
+    if (t > 0.47) { px.outlined(() => kit.rr(62, 15, 37, 12, 3, PAPER[2])); px.poly([[66, 26], [72, 26], [65, 31]], PAPER[2]); px.label('tax refund!', 80.5, 21); }
+    if (t > 0.57) { px.outlined(() => kit.rr(62, 33, 37, 12, 3, PAPER[2])); px.label('bank details?', 80.5, 39); }
+    // "don't answer it", and once more, bigger, for "and don't open any link"
+    if (t > 0.7) kit.cross(80, 53, R(5 * E(0.7, 0.75) + 2 * (E(0.86, 0.89) - E(0.92, 0.95))), 3);
   }
 }

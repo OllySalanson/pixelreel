@@ -1729,7 +1729,7 @@ export function lastingPage(name, baseUrl, { listed = false, here = false, mic =
 </section>` : '',
       from: from.length ? `<p class="strip-from">${letter ? `As it was on ${dayWritten(letter.on)}` : 'See for yourself'}: ${from.map(({ name: who, url }) => `<a href="${escapeHtml(url)}">${escapeHtml(who)}</a>`).join('; ')}${endsItself(from.at(-1).name) ? '' : '.'}</p>` : '',
       nexttitle: letter ? 'Got a different letter?' : 'Somebody had to ask these too.',
-      others: letter ? lettersHtml({ besides: name, lasts }) : moreAsked(question, { lasts })
+      others: letter ? lettersHtml({ besides: name, here, lasts }) : moreAsked(question, { lasts })
     }
   });
 }

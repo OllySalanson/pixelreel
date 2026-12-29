@@ -573,7 +573,7 @@
   {
    "title": "Put right",
    "caption": "Usually put right. Paid too much? You can get it back.",
-   "say": "For a while, you could pay the wrong amount of tax. HMRC usually puts the code right by itself. Paid too much? You can get it back. Too little? Then you pay the rest.",
+   "say": "For a while, you could pay the wrong amount of tax. HMRC usually puts the code right once it has your details. Paid too much? You can get it back. Too little? Then you pay the rest.",
    "picture": {
     "type": "drawn",
     "colours": [
