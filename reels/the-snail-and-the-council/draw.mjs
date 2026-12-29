@@ -58,12 +58,11 @@ function bell(px, x, y, c = K) { px.rect(x, y, 9, 2, c); px.rect(x, y + 2, 3, 3,
 /** Somebody's pen, round a thing on a letter: k of the way round. */
 function ring(px, x, y, rx, ry, k, c = RED) { if (k > 0) for (let a = 0; a < k * 6.6; a += 0.02) for (const s of [0, 1]) px.set(Math.round(x + Math.cos(a - 2) * (rx + s * 0.8 + a * 0.15)), Math.round(y + Math.sin(a - 2) * (ry + s * 0.8)), c); }
 /** The letter, big, its top left at x, y. */
-function reminder(px, x, y, { w = 72, h = 35, days = true, number = false, marks = [0, 0, 0], his = false } = {}) {
+function reminder(px, x, y, { w = 72, h = 35, days = true, marks = [0, 0], his = false } = {}) {
   px.outlined(() => px.rect(x, y, w, h, CREAM)); px.rect(x + w - 2, y, 2, h, '#dfd3bd'); px.rect(x, y, w, 10, GREEN); px.rect(x, y, w, 1, GREEN1);
-  [[11, 11], [22, 11], [34, 8]].forEach(([a, b], i) => px.rect(x + 1, y + a, (w - 4) * marks[i], b, YEL));   // somebody's yellow pen, along what matters
+  [[11, 11], [22, 11]].forEach(([a, b], i) => px.rect(x + 1, y + a, (w - 4) * marks[i], b, YEL));   // somebody's yellow pen, along what matters
   words(px, 'COUNCIL TAX', x + w / 2, y + 2, WH, { middle: true }); if (his) words(px, 'MR SNAIL', x + w / 2, y + 13, K, { middle: true }); words(px, '£160 MISSED', x + w / 2, y + (his ? 24 : 13), RED, { middle: true });
   if (days) words(px, '7 DAYS LEFT', x + w / 2, y + 24, K, { middle: true });
-  if (number) { bell(px, x + 7, y + 36); for (const [a, n] of [[20, 4], [36, 3], [48, 4]]) for (let i = 0; i < n; i++) px.rect(x + a + i * 3, y + 36, 2, 4, '#5b6472'); }
 }
 const stars = (px, list, c = WH) => { for (const [a, b, d, e] of list) px.line(a, b, d, e, c); };
 
@@ -132,16 +131,16 @@ function days(px, all) {
 /** An old telephone's handset, its middle at x, y. */
 function handset(px, x, y, z = 1) { px.outlined(() => { px.rect(x - 9 * z, y - 2 * z, 18 * z, 4 * z, RED); px.rect(x - 11 * z, y - 1 * z, 6 * z, 7 * z, RED); px.rect(x + 5 * z, y - 1 * z, 6 * z, 7 * z, RED); }); px.rect(x - 8 * z, y - 2 * z, 16 * z, 1, RED1); px.rect(x - 10 * z, y + 5 * z, 4 * z, 1, RED2); px.rect(x + 6 * z, y + 5 * z, 4 * z, 1, RED2); }
 /** When the number, the ringing, home, being on hold, the hour and how quick that is are said, in seconds. */
-const RING = { number: 0.5, letter: 1, ring: 1.55, home: 1.95, hold: 3.2, hour: 3.56, quick: 5.9 };
+const RING = { number: 0.7, letter: 2.2, ring: 3.06, home: 3.6, hold: 5.2, hour: 5.69, quick: 7.89 };
 function fromHome(px, sec, at) {
   // he reads the number, and then it dawns on him: he has a telephone, in his own house, which is on his back
   const { number, letter, ring: call, home, hold, hour, quick } = RING, x = 40, y = 57, dawns = letter + 0.45, open = at(call - 0.05, call + 0.15), out = at(call + 0.15, call + 0.55), up = at(number - 0.45, number - 0.1) * (1 - at(call + 0.15, call + 0.4));
   lawn(px, sec, { y: 56 });
   const look = sec < 0.2 ? [0, 0] : sec < dawns ? [1, 0.4] : sec < call + 0.25 ? [-1, 0.5] : sec < home + 0.3 ? [0, -1] : sec < hold ? [0, 0] : sec < quick - 0.4 ? [1, -0.3] : [0, 0];
   snail(px, x, y, 1.32, { smoke: sec + 3, look, mood: sec < dawns ? 'flat' : sec < call + 0.2 ? 'oh' : sec < quick - 0.1 ? 'flat' : 'smile', door: open, wide: sec > dawns && sec < call + 0.3 ? 1.15 : 1, back: 0.5 * at(dawns, dawns + 0.2) * (1 - at(call + 0.2, call + 0.4)), lid: sec > hold + 0.5 && sec < quick - 0.3 ? 0.6 : sec > quick + 0.7 && sec < quick + 0.9 ? 0.95 : 0 });
-  if (up > 0) {   // the bottom of the letter, where the number is
-    const lx = 72, ly = 61 - 44 * up; px.outlined(() => px.rect(lx, ly, 40, 50, CREAM)); px.rect(lx, ly, 40, 6, GREEN); px.rect(lx, ly, 40, 1, GREEN1); for (const k of [10, 13]) px.rect(lx + 4, ly + k, 27, 1, GREY);
-    bell(px, lx + 13, ly + 19); for (let i = 0; i < 9; i++) px.rect(lx + 5 + i * 3, ly + 27, 2, 4, '#5b6472'); ring(px, lx + 18, ly + 25, 16, 11, at(letter - 0.5, letter));
+  if (up > 0) {   // the council's own page, where the number is: never the one on the letter, which anybody could have sent
+    const lx = 72, ly = 61 - 44 * up; px.outlined(() => px.rect(lx - 2, ly, 36, 36, '#5b6472')); px.rect(lx, ly + 2, 32, 32, WH); px.rect(lx, ly + 2, 32, 5, '#d3dbe6'); [RED, YEL, GREEN1].forEach((c, i) => px.rect(lx + 2 + i * 3, ly + 4, 2, 2, c)); px.rect(lx + 12, ly + 3, 19, 3, WH); px.rect(lx, ly + 7, 32, 9, GREEN);
+    bell(px, lx + 11, ly + 19); for (let i = 0; i < 9; i++) px.rect(lx + 3 + i * 3, ly + 27, 2, 4, '#5b6472'); ring(px, lx + 16, ly + 25, 13, 9, at(letter - 0.5, letter)); if (up > 0.95) px.label('The council', lx + 16, ly + 11);
   }
   if (out > 0) {   // the telephone comes out of the front door, on its curly wire, to his ear
     const hx = 46 + 18 * out, hy = 44 - 14 * out + Math.sin(out * 3.1) * -5; let a = [44, 49]; for (let i = 1; i <= 16; i++) { const u = i / 16, b = [44 + (hx - 8 - 44) * u, 49 + (hy + 3 - 49) * u + Math.sin(u * 3.1) * 6 + (i % 2 ? 1.4 : -1.4)]; px.line(a[0], a[1], b[0], b[1], K); a = b; }
@@ -223,13 +222,14 @@ function last(px, sec, at) {
   }
   lawn(px, sec); const both = sec >= 6.75;
   if (both) slug(px, 83, 53, sec, { z: 0.55 });
-  if (!both) reminder(px, 37, 5, { w: 70, h: 45, number: true, marks: [at(LAST.pay, LAST.pay + 0.35), at(LAST.days, LAST.days + 0.35), at(LAST.ring, LAST.ring + 0.35)] });
+  if (!both) reminder(px, 37, 5, { w: 70, h: 35, marks: [at(LAST.pay, LAST.pay + 0.35), at(LAST.days, LAST.days + 0.35)] });
+  if (!both) { const up = at(LAST.ring - 0.1, LAST.ring + 0.25); if (up > 0) handset(px, 76 + (sec > LAST.ring + 0.25 && sec < LAST.ring + 0.75 ? Math.sin(sec * 40) : 0), 72 - 21 * up); }   // a telephone, and no number on the letter
   if (both) { note(px, 40, 3); snail(px, 17, 53, 0.85, { smoke: sec, look: sec < 7.3 ? [1, 0.2] : [0, 0], mood: 'flat', lid: sec > 7.3 ? 0.9 : 0 }); return; }
   snail(px, 17, 53, 0.85, { smoke: sec, look: [1, sec < LAST.ring ? -0.6 : sec < LAST.days ? 0.7 : 0], mood: 'smile' });
 }
 
 /** How many times as long each line lasts as it did when its drawing was timed to it, before Peter read at a calm pace (scripts/pace.mjs). */
-const SLOWER = [1.188, 1.189, 1.075, 1.192, 1.121, 1];
+const SLOWER = [1.188, 1.189, 1, 1.192, 1.121, 1];
 
 export function draw(scene, t, px) {
   const sec = px.seconds / SLOWER[scene], at = (a, b) => { const k = clamp((sec - a) / (b - a)); return k * k * (3 - 2 * k); };

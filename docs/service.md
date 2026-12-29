@@ -1465,6 +1465,10 @@ help and how to get it, where each form goes, what spoils it, and what happens i
 To name one is not to tell it: "the letter also mentions Council Tax support" helped nobody. What goes instead is what nobody would be
 hurt by not knowing, such as a smoking ban. The same sixteen then came to 103 seconds on average, from 146, with 2 such things lost.
 A phone number, an address or a reference is never read aloud: the voice says it is on the screen, and the caption has it.
+**Look it up yourself first** (29 Dec 2026). A letter can be a fake, and then so is its number. The number or web address of somebody's own letter stays on the screen, as it helps most people, and beside it, said and shown once in the
+film: "A tip from Pixel Reel, for any letter: search for their own website yourself first, and see that the number matches the one on your letter." (GOV.UK for an office, a council or a pension: `withLookUp` in `service/look-up.mjs`). The service puts it in, always in the same words, and not the writer, which
+was told nothing new: it costs no call. It has shorter forms, said and shown, for a scene with little room, and goes to the next scene that gives a number or is left out where none has any: it never takes a scene or a reel past `LIMITS`, which would send the writer its reel back. Made-up readers of films of made-up letters, twelve to a wording, settled its words: it says that it is ours, or they took it for the letter's and trusted a faked one the more; and it has them compare the two, or they asked why the letter's was on the screen. It is not there where the address is one only the government, the NHS or the police can have, where the number is for somebody ill or in
+danger, or where the film says the letter is a trick, and it is in English alone. Neither look of the fact check sees it (it is in no letter), and where a check moves the number, the line goes with it.
 **Owed, or only asked for** (24 Dec 2026). A school's letter asked for a voluntary £14, "voluntary" was said once, aloud, in the middle, and the reel ended "return the
 form and pay by 1 June". So the first thing told of any money is whether it is owed. What a letter only asks for, suggests or offers (a contribution, a gift, an
 insurance, a photo) is said to be up to them in the same sentence as its amount, in each caption that shows it, as a caption is read alone, and in the last scene, as
@@ -3737,6 +3741,7 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 | `service/site.mjs` | Puts the website's pages together, from `site/`. |
 | `service/static.mjs` | Serves the files those pages load (styles, scripts, fonts, pictures and the site's reels), and nothing else. |
 | `service/depth.mjs` | How long a question's reel runs, and the check that sends a thin one back to its writer once, or has a saved one made better. |
+| `service/look-up.mjs` | The one line beside a number of somebody's own letter: look it up yourself first. |
 | `service/official.mjs` | Who to ring, and the official page, for a question about somebody's health, money, rights or safety. |
 | `service/older.mjs` | What becomes of saved reels when the reel maker changes: the marks a change leaves on them, and the checks for a weak one and one that no longer plays. |
 | `service/store.mjs` | Where reels are kept: a folder now, behind an interface an S3-style store can take over. |

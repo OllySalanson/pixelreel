@@ -22,6 +22,7 @@ import { claudeClient } from './libraries.mjs';
 import { EMERGENCY } from './official.mjs';
 import { RULE_ASKED, RULE_JUDGED, rulesJudged } from './rules.mjs';
 import { figuresIn } from './slips.mjs';
+import { mendsWithLookUp, withoutLookUp } from './look-up.mjs';
 import { replyJson } from './try.mjs';
 import { DayCap, limitProblems } from './limits.mjs';
 import { warningsIn, warningsLost } from './warnings.mjs';
@@ -509,7 +510,9 @@ export function sourceParts(given) {
  */
 export function createFactCheck({ client = claudeClient({ timeout: 45_000, maxRetries: 1 }), model = 'claude-haiku-5-5', effort = 'medium', mender = 'claude-sonnet-5-5', menderEffort = 'low', perDay = 1000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} } = {}) {
   const cap = new DayCap({ perDay, counter, now });   // counted in `counter` (a Tally's, tally.mjs), which outlasts a restart
-  async function check(raw, { id = '', asked = '', place = null, given = null, language = null, taught = null } = {}) {
+  async function check(whole, { id = '', asked = '', place = null, given = null, language = null, taught = null } = {}) {
+    // the line to look a letter's number up first is the service's own, and in no letter: neither look is shown it, and it goes back once they have done
+    const sent = given?.sent === true, raw = sent ? withoutLookUp(whole) : whole, whose = (words) => (sent ? mendsWithLookUp(whole, words, withWords, { language: language ?? 'english', place }) : words);
     if (given?.unread) { log(`facts: ${id} not checked: only its writer could read what its search found`); return null; }
     if (!cap.take()) { log(`facts: ${id} not checked: ${perDay} checks today already`); return null; }
     const began = now();
@@ -549,8 +552,8 @@ export function createFactCheck({ client = claudeClient({ timeout: 45_000, maxRe
       log(`facts: ${id} ${source ? 'held to what it was made from, ' : ''}${emergency && !typed ? 'an emergency, ' : ''}${questioned.length} questioned, ${words.length} mended${words.length ? ` (scene ${words.map((one) => one.scene).join(', ')})` : ''}${refused.length ? `, and the mend of ${refused.length} would not do${warnings.length ? `, as ${warnings.length === 1 ? 'a warning' : `${warnings.length} warnings`} would have gone` : ''}, so it is not taken as checked` : ''}; ${((now() - began) / 1000).toFixed(1)} s, ${tokensIn(took)} tokens in, ${took.output_tokens} out (${model}, ${mender})${keptSays(took)}, ${cents.toFixed(2)} cents`);
       const kinds = {};   // what the checker called each scene's line, by its number: what whoever has heard it is told of it goes by that (toldAgain)
       for (const { scene, kind } of questioned) if (words.some((one) => one.scene === scene)) (kinds[scene] ??= []).push(kind);
-      if (taught && source && given.sent) return { words, kinds, refused: refused.length, ...endJudged(reply.end, taught, withWords(raw, words), { mended: words.length > 0 }), ...(language || emergency ? { stands: false } : {}), questioned: questioned.length, cents: cents4(cents) };
-      return { words, kinds, refused: refused.length, taught: words.length && typeof reply.taught === 'string' ? reply.taught : null, questioned: questioned.length, cents: cents4(cents) };
+      if (taught && source && given.sent) return { words: whose(words), kinds, refused: refused.length, ...endJudged(reply.end, taught, withWords(raw, words), { mended: words.length > 0 }), ...(language || emergency ? { stands: false } : {}), questioned: questioned.length, cents: cents4(cents) };
+      return { words: whose(words), kinds, refused: refused.length, taught: words.length && typeof reply.taught === 'string' ? reply.taught : null, questioned: questioned.length, cents: cents4(cents) };
     } catch (err) {
       log(`facts: ${id} could not be checked: ${err.message}`);
       return null;
