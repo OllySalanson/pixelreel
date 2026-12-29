@@ -341,16 +341,10 @@ export const readyWords = (maker, stoodFor = null) => (!maker ? READY_SENT : sto
 export const SOUND_KEPT = 'pixelreel-sound';
 
 /** What a reel says before Play while the sound is off, in place of the words that promise sound (INTRO): as long, so it takes the same room. */
-export const HUSHED = 'The sound is off. Use Next and Back any time.';
+export const HUSHED = 'The sound is off.';
 
-/**
- * Words before Play that end on what Next and Back do, in two: what comes first, and that. On the page of a reel somebody was
- * sent, those two keys are not there until it plays (site.css), nor is that sentence. Others come whole, with nothing after them.
- */
-export function beforeKeys(line) {
-  const at = line.search(/ Use[ \u00a0]Next and Back/);
-  return at < 0 ? [line, ''] : [line.slice(0, at), line.slice(at)];
-}
+/** Words before Play, without what Next and Back do at their end: a chat's player has keys of those names, and here they are arrows, which come as it plays. */
+export const beforeKeys = (line) => line.replace(/ Use[ \u00a0]Next[ \u00a0]and[ \u00a0]Back.*$/, '');
 
 /** Whether the sound was switched off, the last time it was switched. */
 export function soundKeptOff(storage) {

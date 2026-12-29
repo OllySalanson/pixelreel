@@ -131,7 +131,7 @@ describe('a reel in another website\'s frame', () => {
     assert.equal(saysFirst({ help: { unchecked: true, says: null, page: null } }), 'Nobody has checked this reel yet.');
     for (const play of [{}, { help: { unchecked: false, page: { name: 'the NHS' } } }]) assert.equal(saysFirst(play), '');
     const code = readFileSync(new URL('../site/js/embed.js', import.meta.url), 'utf8'), css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
-    assert.match(css, /html\[data-scripts\] \.embed-in > \.reel:not\(:has\(> \.reel-screen > \.reel-full\)\) > \.reel-seek \{ height: calc\(2\.75rem - 2 \* var\(--u\)\); \}/, 'with that key gone the bar was 26 pixels tall for a finger, and the words jumped 18 as the page woke');
+    assert.match(css, /\n\.reel:not\(:has\(\.reel-full\)\) \{ --keys: 1; \}/, 'with that key gone the bar is as tall, for the sound beside it, and goes on to it');
     assert.match(embedState({ state: 'gone' }).words, /this reel/, 'heard by itself, in the middle of another page');
     assert.match(code, /if \(live && live\.textContent !== now\.words\) live\.textContent = now\.words;/, 'said once, however often it is asked');
     assert.match(code, /if \(!document\.fullscreenEnabled\) root\.querySelector\('\.reel-full'\)\?\.remove\(\);[^\n]*\n {2}const player = new ReelPlayer\(root\);/, 'gone before the player asks for it');
