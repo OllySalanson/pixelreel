@@ -2741,12 +2741,16 @@ describe('the box beside a reel still being made', () => {
     document.documentElement.dataset.motion = 'off';
     Object.assign(globalThis, { document, getComputedStyle: () => ({ visibility: 'visible' }), addEventListener() {}, MutationObserver: class { observe() {} }, innerHeight: 664, matchMedia: () => ({ matches: false, addEventListener() {} }) });
     try {
-      const notes = startNotes('r1'), kept = { preventScroll: true }, up = { block: 'start', behavior: 'auto' };
+      const notes = startNotes('r1'), kept = { preventScroll: true }, up = { block: 'start', behavior: 'instant' };
       const pressed = (from) => { top = from; moved.length = 0; notes.focus(); return [...moved]; };
       assert.deepEqual(pressed(560), [kept, up], 'Make it under the foot of an iPhone 13, 664 tall');
       assert.deepEqual(pressed(430), [kept, up], 'Make it on the screen, the promises under it not');
       assert.deepEqual(pressed(-300), [kept, up], 'gone up past the top');
       assert.deepEqual(pressed(40), [kept, up], 'its name under the bar');
+      // 29 Dec 2026: a smooth one stopped half way in Safari's engine, as Make a reel joined the bar, and left the box 2,000 pixels further down with the cursor in it
+      document.documentElement.dataset.motion = 'on';
+      assert.deepEqual(pressed(2600), [kept, up], 'at once for whoever has asked for no less movement too, so that nothing can stop it on its way');
+      document.documentElement.dataset.motion = 'off';
       assert.deepEqual(pressed(136), [kept], 'all in sight, as beside a reel on a laptop: nothing moves');
       bar = -200;
       assert.deepEqual(pressed(-20), [kept, up], 'on a phone on its side the bar has gone up, and the box after it');

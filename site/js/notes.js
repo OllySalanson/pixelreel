@@ -2385,7 +2385,10 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       box.focus({ preventScroll: true });
       const foot = Math.max(make.getBoundingClientRect().bottom, panel.querySelector('.promises')?.getBoundingClientRect().bottom ?? 0);
       if (panel.getBoundingClientRect().top >= barFoot() && foot <= innerHeight) return;   // all in sight already, as beside a reel on a computer: nothing moves
-      panel.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
+      // at once, and never a smooth scroll: Make a reel joins the bar as the key that was pressed goes off the screen (startMakeKey, menu.js), and that stops Safari's
+      // engine where it is. From the end of an answer's film it left the box some 2,000 pixels further down, the cursor in it, 6 presses of 6 (29 Dec 2026).
+      // 'instant', as 'auto' is still smooth here (html in site.css)
+      panel.scrollIntoView({ block: 'start', behavior: 'instant' });
     },
     add,
     /** Clips a photo or a PDF to the box; with `andMake`, makes the reel at once (something shared from a phone), of it and the `words` that came with it. */
