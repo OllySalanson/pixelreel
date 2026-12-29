@@ -1,0 +1,9 @@
+// A visit: how wide the two posts are on small phones, by the phone's own width, plain and in the biggest letters.
+import { chromium, webkit } from 'playwright';
+const [site, out] = process.argv.slice(2), B = [['chrome', await chromium.launch()], ['safari', await webkit.launch()]], BIG = { size: '3', space: '3', font: 'opendyslexic' };
+await Promise.all(B.flatMap(([engine, b]) => [320, 360, 390].flatMap((width) => [{}, BIG].map(async (c) => { for (const post of ['two-tabs-one-list', 'a-file-that-stops-a-server']) { const way = `${engine} ${width}${c.size ? ' biggest' : ''} ${post.slice(0, 8)}`; try {
+  const context = await b.newContext({ viewport: { width, height: 640 }, isMobile: true, hasTouch: true }); await context.addInitScript((c) => { localStorage.setItem('pixelreel-count', 'off'); if (c.size) localStorage.setItem('pixelreel-comfort', JSON.stringify(c)); }, c); const page = await context.newPage(); await page.goto(`${site}/blog/${post}`); await page.waitForTimeout(1200);
+  const now = await page.evaluate((width) => ({ page: document.documentElement.scrollWidth, over: [...document.querySelectorAll('main *')].filter((e) => { if (e.closest('.reel, .post-code, .post-table > *, pre')) return false; const r = e.getBoundingClientRect(); return r.width && r.right > width + 1; }).slice(0, 5).map((e) => `${e.tagName}.${e.className} ${Math.round(e.getBoundingClientRect().right)}`) }), width);
+  if (width === 360 && c.size && engine === 'chrome') { const t = page.locator('.post-table'); if (await t.count()) { await t.scrollIntoViewIfNeeded(); await page.screenshot({ path: `${out}/table-biggest.jpg`, type: 'jpeg', quality: 70 }); } }
+  console.log(`WIDE ${now.page <= width && !now.over.length ? 'right' : 'WRONG'} ${way}: ${JSON.stringify(now)}`); await context.close(); } catch (f) { console.log(`WIDE WRONG ${way}: ${f.message.split('\n')[0]}`); } } }))));
+for (const [, b] of B) await b.close(); process.exit(0);

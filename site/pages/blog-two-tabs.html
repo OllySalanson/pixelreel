@@ -97,6 +97,7 @@ show();
   <p>If your page only saves when somebody presses a button, you can stop here. They will hardly ever meet what is left.</p>
   <p>If it saves by itself, as somebody types or on a timer, there is more to do. Two tabs can both read, and then both save. And what one tab saves takes a moment to reach the other, so even a fresh read can be old.</p>
   <p>Here two tabs were open, and each saved about every hundredth of a second. They saved 4,800 things between them in each of three browsers. This many were lost:</p>
+  <div class="post-table" tabindex="0" role="region" aria-label="How many each way of saving lost">
   <table class="post-lost">
     <thead><tr><th scope="col">How each saved</th><th scope="col">Chrome</th><th scope="col">Firefox</th><th scope="col">Safari</th></tr></thead>
     <tbody>
@@ -106,6 +107,7 @@ show();
       <tr><th scope="row">IndexedDB, one transaction</th><td>0</td><td>0</td><td>0</td></tr>
     </tbody>
   </table>
+  </div>
   <p>The lock is <code>navigator.locks</code>, which is what people are often told to use. It does make the tabs take turns. But a tab can have its turn before the last save has reached it. <a href="https://html.spec.whatwg.org/multipage/webstorage.html#dom-localstorage">The standard</a> says "to assume that there is no locking mechanism" for <code>localStorage</code>. Safari here is a test build of its engine, not an iPhone. <a href="https://github.com/OllySalanson/pixelreel/blob/main/scripts/visit-two-tabs.mjs">The script that counted</a> is on GitHub.</p>
   <p>The simplest way is to give each thing a key of its own. Then there is no list to save over. Put these where <code>read</code> and <code>add</code> are:</p>
   <div class="post-paste">
