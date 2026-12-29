@@ -3,7 +3,7 @@
 // nothing else in the project can be asked for. Text is sent compressed, and everything
 // carries a tag, so a browser that already has a file is told so instead of sent it again.
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -69,8 +69,8 @@ export function staticFile(path) {
   const kept = files.get(path);
   if (kept && kept.mtimeMs === stat.mtimeMs && kept.size === stat.size) return kept;
   const bytes = readFileSync(file), ext = extname(file);
-  const bare = { '.css': bareCss, '.js': bareJs }[ext], sent = bare ? bare(bytes.toString('utf8')) : bytes;   // their notes are for whoever changes them
-  const entry = Object.assign(TEXT.has(ext) ? squeezed(sent) : { bytes }, { type: TYPES[ext], keep: rule[1], mtimeMs: stat.mtimeMs, size: stat.size, tag: tagOf(bytes) });
+  const bare = { '.css': bareCss, '.js': bareJs }[ext];   // their notes are for whoever changes them
+  const tag = tagOf(bytes), entry = Object.assign(TEXT.has(ext) ? squeezed(bytes, { bare, tag: bare && tag }) : { bytes }, { type: TYPES[ext], keep: rule[1], mtimeMs: stat.mtimeMs, size: stat.size, tag });
   files.set(path, entry);
   return entry;
 }
@@ -204,10 +204,13 @@ const CODE_IN = ['/site/css', '/site/js', '/src'];
 /** The version last worked out, and when: every page and script asks for it, and it takes a look at every one of the files. */
 let known = null;
 
+/** The address of each of the site's scripts and styles, in the order their version is made in. */
+const codePaths = () => CODE_IN.flatMap((folder) => readdirSync(join(ROOT, folder)).sort().map((name) => `${folder}/${name}`).filter((path) => CODE.test(path)));
+
 /** The version of the site's scripts and styles, all of them together: it changes as any one of them does, within a second. */
 export function codeVersion() {
   if (known && performance.now() - known.at < 1000) return known.version;
-  const tags = CODE_IN.flatMap((folder) => readdirSync(join(ROOT, folder)).sort().map((name) => `${folder}/${name}`).filter((path) => CODE.test(path)).map((path) => path + staticFile(path).tag));
+  const tags = codePaths().map((path) => path + staticFile(path).tag);
   known = { version: createHash('sha256').update(tags.join('\n')).digest('base64url').slice(0, 12), at: performance.now() };
   return known.version;
 }
@@ -230,23 +233,53 @@ const TINY = 512;
  */
 const KEPT = 8;
 
-/** Bytes, and the same compressed two ways, `br` and `gzip`: each made the first time it is asked for, and kept. */
+/** Where the image has the site's scripts and styles squeezed already (keptSqueezed), each by its tag; there is none on a computer somebody works on. */
+export const squeezedIn = { folder: join(ROOT, '.squeezed') };
+
+/** How they are made here: a name made any other way is another file's, so one squeezed by other rules than these is never sent. */
+let how = null;
+const squeezedName = (tag, way) => `${tag.replaceAll('"', '')}-${(how ??= tagOf(readFileSync(fileURLToPath(import.meta.url))).slice(1, 13))}.${way}`;
+
+/** Bytes, less what `bare` takes out of them, and the same compressed two ways, `br` and `gzip`: each made the first time it is asked for, and kept, or as the image has it by its `tag`. */
 class Squeezed {
+  #bytes;
+  #bare;
+  #tag;
   #br = null;
   #gzip = null;
-  constructor(bytes) { this.bytes = bytes; }
-  get br() { return (this.#br ??= brotliCompressSync(this.bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: KEPT } })); }
-  get gzip() { return (this.#gzip ??= gzipSync(this.bytes, { level: 9 })); }
+  constructor(bytes, bare = null, tag = null) { this.#bytes = bytes; this.#bare = bare; this.#tag = tag; }
+  get bytes() {
+    if (this.#bare) { this.#bytes = Buffer.from(this.#bare(this.#bytes.toString('utf8'))); this.#bare = null; }
+    return this.#bytes;
+  }
+  get br() { return (this.#br ??= this.#made('br') ?? brotliCompressSync(this.bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: KEPT } })); }
+  get gzip() { return (this.#gzip ??= this.#made('gzip') ?? gzipSync(this.bytes, { level: 9 })); }
+  #made(way) {
+    if (!this.#tag) return null;
+    try { return readFileSync(join(squeezedIn.folder, squeezedName(this.#tag, way))); } catch { return null; }
+  }
+}
+
+/** Squeezes every script and style of the site into `folder`, as the image is built (Dockerfile): on the service that has just woken, whoever woke it waited half a second for that. Gives how many. */
+export function keptSqueezed(folder = squeezedIn.folder) {
+  mkdirSync(folder, { recursive: true });
+  const paths = codePaths().filter((path) => 'br' in staticFile(path));
+  for (const path of paths) for (const way of ['br', 'gzip']) {
+    const file = join(folder, squeezedName(staticFile(path).tag, way));
+    writeFileSync(`${file}.part`, staticFile(path)[way]);
+    renameSync(`${file}.part`, file);   // whole or not at all: half of one, had this been stopped, was sent as it was
+  }
+  return paths.length;
 }
 
 /**
- * Text that is kept and sent again and again: { bytes } and, unless it is tiny, `br` and `gzip`. Neither is made before a browser that takes it asks: the
- * first page after the service woke waited for every script and style of the site to be squeezed both ways, a second and more, though all it wanted of
- * them was their version (24 Dec 2026).
+ * Text that is kept and sent again and again: { bytes }, without what `bare` takes out of it, and, unless it is tiny, `br` and `gzip`. None is made before a
+ * browser that takes it asks: the first page after the service woke waited for every script and style of the site to be squeezed both ways, a second and more,
+ * though all it wanted of them was their version (24 Dec 2026), and then for the notes to be taken out of them all, a third of one (25 Dec 2026).
  */
-export function squeezed(text) {
+export function squeezed(text, { bare = null, tag = null } = {}) {
   const bytes = Buffer.from(text);
-  return bytes.length <= TINY ? { bytes } : new Squeezed(bytes);
+  return bytes.length <= TINY ? { bytes: bare ? Buffer.from(bare(bytes.toString('utf8'))) : bytes } : new Squeezed(bytes, bare, tag);
 }
 
 /**
@@ -266,7 +299,7 @@ export function sendSqueezed(req, res, status, entry, headers) {
   const accepts = String(req.headers['accept-encoding'] ?? '');
   const coding = 'br' in entry && /\bbr\b/.test(accepts) ? 'br' : 'gzip' in entry && /\bgzip\b/.test(accepts) ? 'gzip' : null;
   const body = coding ? entry[coding] : entry.bytes;
-  res.writeHead(status, { ...headers, ...(coding ? { 'content-encoding': coding } : {}), ...(entry.bytes.length > TINY ? { vary: 'accept-encoding' } : {}), 'content-length': body.length });
+  res.writeHead(status, { ...headers, ...(coding ? { 'content-encoding': coding } : {}), ...('br' in entry || entry.bytes.length > TINY ? { vary: 'accept-encoding' } : {}), 'content-length': body.length });
   res.end(req.method === 'HEAD' ? undefined : body);
 }
 
