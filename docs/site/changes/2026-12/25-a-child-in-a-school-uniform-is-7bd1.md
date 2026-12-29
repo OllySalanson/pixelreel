@@ -4,7 +4,7 @@
 - **A label says who is one**: "Your child", "Pupil", "Sam, aged 7", and anybody in a school uniform. "Your child's nurse" and "Child benefit officer" are grown-ups still, and so is "Your son" in a suit.
 - They are a girl or a boy as the label or the line has it ("Your daughter", "he starts on Monday"), or else as often the one as the other, and the same one all through the reel.
 
-| What the picture shows: before, then now |
+| The same room, before and then now |
 | --- |
 | ![A room, twice: beside the teacher stands a grown man in a school uniform, and then a small boy in one](../../log/2026-12-25-a-child-in-a-school-uniform-is-7bd1.jpg) |
 
