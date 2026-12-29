@@ -9,3 +9,5 @@
 - **Fresh readers held every line to GOV.UK and the others it names, on 29 December 2026.** The worst they found: somebody whose money has stopped was told to send the missing papers and wait, while the month to
   ask DWP to look again ran out.
 - **Six letters stand together under Examples**, in whole rows, and each leads to the other five.
+- **The film on owing DWP money says to ring the number GOV.UK gives**, as its page does. It said the one on the letter, and a fake letter has a fake one.
+- **Peter's lines are guessed at 67 ms a letter, not 66**: over the 223 he has read for the site, the guess had fallen a quarter of a second short a line.
