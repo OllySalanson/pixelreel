@@ -1594,6 +1594,9 @@ export function robotsTxt(baseUrl, listed = false) {
   return `${previews}${listed ? `${search}User-agent: *\nDisallow: /r/\nDisallow: /mcp\n\nSitemap: ${baseUrl}/sitemap.xml\n` : 'User-agent: *\nDisallow: /\n'}`;
 }
 
+/** The key search engines know the site's own word by (IndexNow: scripts/tell-search.mjs), shown at /<key>.txt: anybody may read it. */
+export const INDEXNOW_KEY = /^[A-Za-z0-9-]{8,128}$/;
+
 /** The pages a search engine may list, once the site is listed. */
 export function sitemapXml(baseUrl, door = null, { lasting = false } = {}) {
   const pages = [...Object.keys(pagesAt(door)).filter((path) => !isUnlisted(path, door)), ...[...WATCH, ...(lasting ? LASTING : [])].map((name) => `/watch/${name}`)].map((path) => `  <url><loc>${escapeHtml(`${baseUrl}${path}`)}</loc></url>`);
