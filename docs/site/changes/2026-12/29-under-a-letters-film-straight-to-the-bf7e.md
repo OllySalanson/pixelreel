@@ -1,0 +1,5 @@
+# Under a letter's film, straight to the answer that is yours
+
+- **A letter's page now lists, right under its film, what else it answers.** Press "S1257L or C1257L", "Is my letter real?" or "What if I write, and it is late?" and the page goes to it. The answers were always there, but under the comic and the box, and readers with that very letter in their hand went back to their search without getting that far.
+- **Twelve readers, each with a letter and a worry of their own, were asked if the page answers them.** Four have a worry that the page has an answer to. Without the list one of the four found it, and with it all four did. The other eight asked what no letter's page says yet, such as how much is taken each month.
+- **The way to put a letter in stays as it was.** Five other offers were tried there: what to do and by when, a photo that is never kept, a question with no letter needed, the same with who runs the site, and "Ask" in place of "Make it". Of sixty readings, one gave the site anything. Whoever came for one answer and got it has no more to ask, and that is as it should be.
