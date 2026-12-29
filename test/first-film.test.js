@@ -2,7 +2,9 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, it, mock } from 'node:test';
-import { FIRST_FILM, firstFilmHtml } from '../service/first.mjs';
+import { FIRST_FILM, FIRST_THEN, firstFilmHtml } from '../service/first.mjs';
+import { lastingAt } from '../service/lasting.mjs';
+import { TRY_MORE, TRY_ONE } from '../service/site.mjs';
 import { sitePage } from '../service/site.mjs';
 import { reelFromData } from '../src/format.js';
 import { fakeContext } from './fake-canvas.js';
@@ -25,6 +27,17 @@ function webpOf(file) {
 
 describe('the film on the first screen', () => {
   const home = sitePage('home', 'https://reels.example', { values: { here: 'on' } });
+
+  it('ends over the page on two questions to press, each with a page of its own that plays at once, and nowhere else', () => {
+    // with nothing in mind, whoever had watched it had nothing to type: 12 fresh readers of 12 left there (29 Dec 2026)
+    const page = sitePage('home', 'https://reels.example', { values: { here: 'on' } }), [, after, then] = /<div class="reel-nexts" data-after="([^"]+)" hidden>([\s\S]*?)<\/div>/.exec(page), theatre = read('site/js/theatre.js');
+    assert.equal(after, FIRST_FILM);
+    assert.deepEqual([...then.matchAll(/<a href="([^"]+)" data-still="([^"]+)">.*?<span>([^<]+)<\/span>/g)].map(([, href, still, words]) => [href, still, words]), FIRST_THEN.map((words) => [lastingAt(words), lastingAt(words).split('/').pop(), words]));
+    for (const words of FIRST_THEN) assert.ok([...TRY_ONE, ...TRY_MORE].includes(words), `${words}: one the home page offers, whose pictures show the answer`);
+    assert.match(theatre, /nexts\.hidden = nexts\.dataset\.after !== name;/, 'not after a reel of somebody\'s letter');
+    assert.match(theatre, /askToPlay\(tabStorage\(\), one\.dataset\.still\);/, 'pressed, it plays as its page opens');
+    for (const other of [sitePage('home', 'https://reels.example', { values: { here: 'off' } }), sitePage('how', 'https://reels.example', { values: { here: 'on' } })]) assert.doesNotMatch(other, /reel-nexts|\{\{thennext/);
+  });
 
   it('is there before the box, one press on it playing the reel over the page, and is only on the home page', () => {
     assert.ok(home.indexOf('id="first-film"') < home.indexOf('id="mynotes-box"') && home.indexOf('id="first-film"') > home.indexOf('id="make"'));

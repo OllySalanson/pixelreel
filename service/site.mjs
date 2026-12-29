@@ -33,7 +33,7 @@ import { WHO_AT, WHO_SAYS } from '../site/js/till.js';
 import { daftHtml } from './daft.mjs';
 import { askHtml, companiesHtml, joiningHtml } from './joining.mjs';
 import { lostHtml } from './lost.mjs';
-import { FIRST_FILM, firstFilmHtml, ownLetterHtml } from './first.mjs';
+import { FIRST_FILM, firstFilmHtml, firstThenHtml, ownLetterHtml } from './first.mjs';
 import { inTwoLines } from './namewidth.mjs';
 import { filmOf, tryPlace } from './tries.mjs';
 import { crowdHtml } from './crowd.mjs';
@@ -1522,6 +1522,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     told: listed ? toldHtml(told) : '',
     page: escapeHtml(name),
     watchable: WATCH.join(' '),
+    thennext: name === 'home' && links.here === 'on' ? firstThenHtml() : '',
     canonical: escapeHtml(`${baseUrl}${path}`),
     link: escapeHtml(link ?? `${baseUrl}${path}`),   // its address as one sent: Facebook takes all with the same for one thing, and shows them all as the first
     robots: listed && !NOTHING_THERE.has(name) && !isUnlisted(path, doorOn) ? 'index, follow' : 'noindex, nofollow',
