@@ -22,4 +22,4 @@
 - **Step**: 1. Land
 - **Who and where**: eight fresh readers, on a phone (390 by 844) and a laptop (1440 by 800); then 48, beside the page as it was, on the first try; then 72 on this one and 48 on the page as it was, on one day (29 December)
 - **Before**: "No cartoon showing yet."
-- **After**: all 72 saw it move unasked and knew what the site does; more would press to watch (47 to 58 in 100, against 33 to 46), and marks went from 6.0 to 6.4 up to 6.7 to 6.8, short of the 0.7 more it was asked for
+- **After**: all 72 saw it move unasked and knew what the site does; more would press to watch (48 to 57 in 100, against 33 to 46), and marks went from 6.0 to 6.4 up to 6.7 to 6.8, short of the 0.7 more it was asked for
