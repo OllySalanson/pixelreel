@@ -2689,7 +2689,8 @@ describe('the box beside a reel still being made', () => {
   });
 
   // whole-jobs bug hunt, 12 Dec 2026 (Sam): Enter in Ask more about it while the reel was still being made did nothing, and nothing was said.
-  it('says, when Make it is pressed before the reel can be followed, that it is still being made, and makes nothing', async () => {
+  // 29 Dec 2026: it said to press again in a moment, and a few seconds on the line was gone and nothing was made: whoever had looked away never knew
+  it('keeps the press when Make it is pressed before the reel can be followed, and makes the next as it can, unless its words have changed', async () => {
     const { startNotes, WAIT_SAYS } = await import('../site/js/notes.js');
     const { parts, heard, document } = page();
     const was = ['document', 'getComputedStyle', 'addEventListener', 'MutationObserver'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
@@ -2700,28 +2701,56 @@ describe('the box beside a reel still being made', () => {
       MutationObserver: class { observe() {} }
     });
     try {
+      let made = 0;
+      parts['mynotes-add'].requestSubmit = () => { made++; };
       const notes = startNotes('r1');
       const box = parts['mynotes-box'], says = parts['mynotes-says'], make = parts['mynotes-make'];
+      const submitted = async () => { heard.get('mynotes-add:submit')({ preventDefault() {} }); await new Promise((ok) => { setTimeout(ok, 0); }); };
+      await submitted();
+      assert.equal(says.textContent, '', 'with nothing written, nothing is next');
       box.value = 'make it shorter please';
       const press = enter();
       heard.get('mynotes-box:keydown')(press);
       assert.equal(press.stopped, true, 'no new line in the box');
       assert.equal(make.pressed, true, 'Enter is Make it');
       assert.equal(make.disabled, false);
-      heard.get('mynotes-add:submit')({ preventDefault() {} });
+      await submitted();
       assert.equal(says.textContent, WAIT_SAYS);
       assert.equal(box.value, 'make it shorter please', 'the words stay in the box');
-      make.pressed = undefined;
+      box.value = 'make it longer please';
+      heard.get('mynotes-box:input')({});
+      assert.equal(says.textContent, '', 'other words are not what it was pressed for, so none starts by itself');
       notes.ready();
-      assert.equal(says.textContent, '', 'once it can be followed, the line has said what it had to');
+      assert.equal(made, 0);
+      make.pressed = undefined;
       heard.get('mynotes-box:keydown')(enter());
       assert.equal(make.pressed, true, 'and Enter presses Make it');
+      // and with the words as they were
+      const other = page(), said = other.parts['mynotes-says'];
+      globalThis.document = other.document;
+      other.parts['mynotes-add'].requestSubmit = () => { made++; };
+      const again = startNotes('r2');
+      other.parts['mynotes-box'].value = 'and on Mars?';
+      other.heard.get('mynotes-add:submit')({ preventDefault() {} });
+      await new Promise((ok) => { setTimeout(ok, 0); });
+      assert.equal(said.textContent, WAIT_SAYS);
+      again.ready();
+      assert.equal(said.textContent, '', 'once it can be followed, the line has said what it had to');
+      assert.equal(made, 1, 'and the next one starts by itself, once');
+      again.ready();
+      assert.equal(made, 1);
     } finally {
       for (const [name, had] of was) {
         if (had) Object.defineProperty(globalThis, name, had);
         else delete globalThis[name];
       }
     }
+  });
+
+  it('asks whoever must sign in for the next one at once, not once the reel is made', async () => {
+    const { signsInFirst } = await import('../site/js/notes.js');
+    assert.equal(signsInFirst({ last: 'yes', account: 'out' }), true);
+    for (const page of [{ last: 'yes', account: 'in' }, { account: 'out' }, { last: 'yes' }, {}]) assert.equal(signsInFirst(page), false, JSON.stringify(page));
   });
 
   // 23 Dec 2026: at the end of a reel they were sent, Make your own now left Make it under the foot of every iPhone tried, as
