@@ -53,3 +53,13 @@ it('is not said to be being made any longer, and leads back to the box its words
     assert.deepEqual([back.hidden, back.textContent, back.href], [false, 'Back to my words', `/r/${beside}#mynotes`]);
   });
 });
+
+it('leads back to the words asked with where it says to try again, and to something else where asking again would do no better', async () => {
+  for (const [error, says] of [['Claude is busy just now. Try again in a minute.', 'Back to my words'], ['Claude did not finish that reel. Try again, or give it less.', 'Back to my words'], ['Claude would not write a reel about that.', 'Try something else']]) {
+    const asked = { [`pixelreel-asked:${id}`]: JSON.stringify({ words: ['And in winter?'], at: 1_000_000 }) };
+    await watching({ id, state: 'failed', kept, tab: { ...tab('And in winter?'), ...asked }, answer: (path) => (path.includes('/play.json') ? { state: 'failed', title: 'Your reel', error, givenBack: true } : {}) }, async () => {
+      const back = globalThis.document.getElementById('watch-retry');
+      assert.deepEqual([back.hidden, back.textContent, back.getAttribute('href')], [false, says, '/#make'], error);
+    });
+  }
+});
