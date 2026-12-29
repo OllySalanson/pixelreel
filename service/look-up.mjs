@@ -14,10 +14,10 @@ const SHORT = ['Our tip for any letter: look it up first, and see that it matche
  * Two others were tried, twelve readers each. "If it doesn't match, use the one you found" had half of them wonder whether the whole letter was a fake. "Use the number there", with nothing to compare, had ten ask why the letter's was on the screen at all.
  */
 const SAYS = {
-  number: (where) => (where === GOV ? { say: 'A tip from Pixel Reel, for any letter: look them up on GOV.UK yourself first, and see that the number matches.', caption: 'Our tip for any letter: look them up on GOV.UK first, and see that it matches.' }
-    : { say: 'A tip from Pixel Reel, for any letter: search for their own website yourself first, and see that the number matches.', caption: 'Our tip for any letter: search for their own website first, and see that it matches.' }),
-  address: (where) => (where === GOV ? { say: 'A tip from Pixel Reel, for any letter: look them up on GOV.UK yourself first, and see that the address matches.', caption: 'Our tip for any letter: look them up on GOV.UK first, and see that it matches.' }
-    : { say: 'A tip from Pixel Reel, for any letter: search for their own website yourself first, and see that the address matches.', caption: 'Our tip for any letter: search for their own website first, and see that it matches.' })
+  number: (where) => (where === GOV ? { say: 'A tip from Pixel Reel, for any letter: look them up on GOV.UK yourself first, and see that the number matches the one on your letter.', caption: 'Our tip for any letter: look them up on GOV.UK first, and see that it matches.' }
+    : { say: 'A tip from Pixel Reel, for any letter: search for their own website yourself first, and see that the number matches the one on your letter.', caption: 'Our tip for any letter: search for their own website first, and see that it matches.' }),
+  address: (where) => (where === GOV ? { say: 'A tip from Pixel Reel, for any letter: look them up on GOV.UK yourself first, and see that the address matches the one on your letter.', caption: 'Our tip for any letter: look them up on GOV.UK first, and see that it matches.' }
+    : { say: 'A tip from Pixel Reel, for any letter: search for their own website yourself first, and see that the address matches the one on your letter.', caption: 'Our tip for any letter: search for their own website first, and see that it matches.' })
 };
 /** Who is found on GOV.UK: an office of the government, a council (it has them all), a court, and a pension's, whose number it finds. "On their own website or GOV.UK" had five of eight ask why a gas firm, or a hospital, would be there. */
 const ON_GOV = /\b(?:council|hmrc|hm revenue|tax office|dwp|department for work|universal credit|jobcentre|benefits? office|dvla|driver and vehicle|home office|passport office|state pension|pensions?|county court|magistrates)\b/i;

@@ -21,7 +21,7 @@ describe('the line', () => {
   it('stands once, in the first scene that shows a number or an address of the letter\'s, both said and shown', () => {
     const so = withLookUp(film('Your bill is £84.10.', 'Pay on 01632 960123', 'Help: 01632 960456'));
     assert.deepEqual([times(so), shown(so)], [[0, 1, 0], [0, 1, 0]]);
-    assert.equal(so.scenes[1].say, 'Line 2. A tip from Pixel Reel, for any letter: search for their own website yourself first, and see that the number matches.');
+    assert.equal(so.scenes[1].say, 'Line 2. A tip from Pixel Reel, for any letter: search for their own website yourself first, and see that the number matches the one on your letter.');
     assert.equal(so.scenes[1].caption, 'Pay on 01632 960123. Our tip for any letter: search for their own website first, and see that it matches.');
     assert.deepEqual(withLookUp(so), so, 'and never twice');
     assert.deepEqual(withoutLookUp(so).scenes[0], so.scenes[0]);
