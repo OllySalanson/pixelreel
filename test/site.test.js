@@ -418,7 +418,7 @@ describe('the site\'s own pictures', () => {
     // nor on the hills or asleep at the foot, while the page says who to ring
     assert.deepEqual(drawn({ nobody: true }), { given: {}, said: 0 });
     for (const [nobody, there] of [[false, true], [true, false]]) assert.equal(Boolean(SCENES.footer(createKit(fakeContext()), 360, 120, 30, { poked: 0.2, nobody })?.reelie), there);
-    assert.match(scenery, /nobody: rings\(\), letter: quietZones\(scene, box, '#munch'\), flocks: Boolean\(document\.getElementById\('first-film'\)\?\.offsetWidth \|\| document\.querySelector\('#make\[data-feeding\]'\)\), fold: \(innerHeight - box\.top - scrollY\) \/ UNIT \}/, 'sheep as the page is shown: somebody signed in has no film there, and has him on the hill');
+    assert.match(scenery, /nobody: rings\(\), letter: quietZones\(scene, box, '#munch'\), flocks: Boolean\(document\.querySelector\('\.ff-perch'\)\?\.offsetWidth \|\| document\.querySelector\('#make\[data-feeding\]'\)\), fold: \(innerHeight - box\.top - scrollY\) \/ UNIT \}/, 'sheep as the page is shown: on a phone he is not on the film, and somebody signed in has no film there, and each has him on the hill');
     assert.match(scenery, /new MutationObserver\(again\)\.observe\(document\.documentElement, \{ attributeFilter: \['data-ring'\] \}\);/, 'at once, pictures kept still or not');
   });
 
