@@ -11,10 +11,10 @@ async function watch(name, old = false) {
   const was = old ? await (await fetch(`${BEFORE}/${name}/reel.json`)).text() : null; let given = 0;
   if (old) await page.route(new RegExp(`/reels/${name}/reel\\.json`), (route) => { given++; return route.fulfill({ contentType: 'application/json', body: was }); });
   try {
-    await page.goto(new URL(`/watch/${name}`, site).href); await page.locator('.reel-play, .reel-big').first().waitFor(); await page.waitForFunction(() => document.querySelector('.reel')?.pixelreel?.show); await page.waitForTimeout(800);
-    await page.locator('.reel-big').click().catch(() => page.locator('.reel-play').click());
+    await page.goto(new URL(`/watch/${name}`, site).href); await page.waitForFunction(() => document.querySelector('.reel[data-reel]')?.pixelreel?.show); await page.waitForTimeout(800);
+    await page.locator('.reel[data-reel] .reel-big').click({ timeout: 8000 }).catch(() => page.locator('.reel[data-reel] .reel-play').click());
     const got = await page.evaluate(() => new Promise((done) => {
-      const { pixelreel } = document.querySelector('.reel'), from = document.querySelector('.reel canvas[role=img]'), small = Object.assign(document.createElement('canvas'), { width: 96, height: 54 }), pen = small.getContext('2d', { willReadFrequently: true });
+      const { pixelreel } = document.querySelector('.reel[data-reel]'), from = document.querySelector('.reel[data-reel] canvas[role=img]'), small = Object.assign(document.createElement('canvas'), { width: 96, height: 54 }), pen = small.getContext('2d', { willReadFrequently: true });
       const scenes = pixelreel.show.reel.scenes.map((scene) => ({ lasts: scene.picture.seconds ?? null, seen: 0, still: 0 })), began = performance.now(); let last = null, since = 0, at = -1, plays = false;
       const look = setInterval(() => {
         const { player } = pixelreel, now = performance.now(), index = player.index ?? player.scene ?? player.current; plays ||= player.playing;
@@ -28,7 +28,7 @@ async function watch(name, old = false) {
     const stands = got.scenes.map(({ still, seen }) => (seen ? Math.round(still / 100) / 10 : 'not seen')), whole = got.position > got.total - 2500, most = Math.max(...stands.filter(Number)), ok = old ? most > 3 && given > 0 : whole && !stands.includes('not seen') && most < 2.5;
     if (!ok) wrong++;
     console.log(`${ok ? 'right' : 'WRONG'} ${name}${old ? ' AS IT WAS' : ''}: ${Math.round(got.position / 1000)} of ${Math.round(got.total / 1000)} s, longest each scene stood still: ${stands.join(', ')} s${ok ? '' : ` ${got.keys.join(',')}`}`);
-    if (!old) await page.locator('.reel canvas[role=img]').first().screenshot({ path: `${out}/${name}.png` });
+    if (!old) await page.locator('.reel[data-reel] canvas[role=img]').first().screenshot({ path: `${out}/${name}.png` });
   } catch (fault) { wrong++; console.log(`WRONG ${name}: ${fault.message.split('\n')[0]}`); }
   if (faults.length) { wrong++; console.log(`WRONG ${name}: the page complained: ${faults.join(' / ')}`); }
   await context.close();
