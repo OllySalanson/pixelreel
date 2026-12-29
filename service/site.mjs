@@ -1246,7 +1246,6 @@ export function appManifest({ files = false } = {}) {
 export const addToClaudeLink = (baseUrl) =>
   `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=${encodeURIComponent('Pixel Reel')}&connectorUrl=${encodeURIComponent(`${baseUrl}/mcp`)}`;
 
-/** One of the site's own reels in reels/, or another of its files. */
 /** A file of the site's own reel `name`: of the copy that is played in its place where there is a till (tillFile). */
 const siteReel = (name, { file = 'reel.json', till = false } = {}) => { const path = `/reels/${name}/${file}`; return JSON.parse(readFileSync(new URL(`..${till ? tillFile(path) : path}`, import.meta.url), 'utf8')); };
 const reelTitle = (name) => siteReel(name).title;
