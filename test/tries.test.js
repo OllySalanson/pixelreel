@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { sitePage, TRY_MORE, TRY_ONE, TRY_ROWS } from '../service/site.mjs';
-import { fileOf, isDrawn, letterStill, pictureFor, readFilm, stillOf } from '../scripts/films.mjs';
+import { isDrawn, pictureFor, readFilm, stillOf } from '../scripts/films.mjs';
 import { filmOf, TRY_FILMS, TRY_PICTURES, TRY_SHEET, tryPixels, tryPlace } from '../service/tries.mjs';
 
 const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url));
@@ -58,8 +58,6 @@ describe('the still beside each thing to try that is drawn', () => {
       assert.ok(film.scene > 0, `${words}: the first scene keeps its top clear for the reel's name`);
     }
     assert.deepEqual(Object.keys(TRY_FILMS).filter((name) => !drawn.some((words) => filmOf(words).name === name)), [], 'and none is chosen for a question that is not there');
-    const { cells, colours } = readFilm(readFileSync(fileOf({ name: 'letter' }))), letter = letterStill();
-    assert.ok(cells.every((c, i) => colours[c] === letter.colours[letter.cells[i]].toLowerCase()), 'and the letter: npm run films');
   });
 
   it('is on its key, and those with one come first, in the order they had', () => {

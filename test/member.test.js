@@ -1253,7 +1253,8 @@ describe('the home page straight after paying', () => {
     });
     const home = page('home');
     assert.match(home, /<h1 id="hero-title">.*<span class="for-paid" hidden data-styled>Paid\. Thank you\.<\/span><\/h1>/);
-    assert.match(home, /<div class="just-paid" id="just-paid" data-leaves hidden data-styled>[\s\S]*?<a href="\/you">your&nbsp;account<\/a>\. Your receipt comes by email\.<\/p>\s*<\/div>\s*<aside class="mynotes"/, 'over the box');
+    assert.match(home, /<div class="just-paid" id="just-paid" data-leaves hidden data-styled>[\s\S]*?<a href="\/you">your&nbsp;account<\/a>\. Your receipt comes by email\.<\/p>\s*<\/div>\s*<div class="ff" id="first-film"[\s\S]*?<aside class="mynotes"/, 'over the box');
+    assert.match(readFileSync(new URL('../site/css/first.css', import.meta.url), 'utf8'), /:root\[data-account="in"\] #make > \.ff \{ display: none; \}/, 'with no film between them: who has just paid is signed in');
     assert.doesNotMatch(home, /just-paid[^>]*>[^<]*£/, 'and no price in the page itself');
     assert.doesNotMatch(page('home', OFF), /for-paid|just-paid/, 'nothing of it with nothing to buy');
   });

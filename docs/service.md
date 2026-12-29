@@ -166,8 +166,8 @@ claude -p "Make me a pixel reel about how to read my gas meter." --mcp-config mc
 Read what it wrote, how many tries it took, and what it said to the person afterwards:
 
 - **A reel like the site's own.** `make_reel`'s description, its schema and the guide all ask
-  for what the [examples on the site](site/README.md#the-reels-it-plays) are: a title picture first,
-  the pictures mixed, in Peter's voice. How long, and how deep, is [below](#how-deep-a-reel-goes).
+  for what the [examples on the site](site/README.md#the-reels-it-plays) are: the answer happening
+  in the first scene, never a title card (26 Dec 2026), something that happens in every one after it, in Peter's voice. How long, and how deep, is [below](#how-deep-a-reel-goes).
 - **One press where it can be.** The essentials are in `make_reel` itself, so Claude can write
   a good reel without calling `reel_format` first, and a first-timer has one fewer thing to
   allow. A reel that leaves out `"format"` is taken as `pixelreel/1` rather than sent back.
@@ -4261,7 +4261,7 @@ nothing of it is kept at all, and it is emptied as the page is left (`ringing` i
 somebody who must sign in first (`WANTED`), for half an hour, as the link in their email opens a tab of its own.
 
 **Nothing plays beside it.** While a page with a box says who to ring, or 999, it is marked `data-ring` (`lookNow` in `site/js/notes.js`), and nothing
-on it jokes: the letter on the front page and Reelie go (`letter.css`, `scenery.js`), and beside a reel the faces, the bow and whoever talks at its end
+on it jokes: the film on the front page and Reelie go (`first.css`, `scenery.js`), and beside a reel the faces, the bow and whoever talks at its end
 (`rung` in `site/js/watch.js`). Anything new that plays on a page with a box goes by `data-ring` too.
 Fed somebody's own letter there (`site/js/feed.js`), Reelie shows nothing out of it until `play.json` no longer says `unsaid`, and where there is somebody to ring,
 or it is their own trouble, he shows nothing at all: the reel's own page opens, which says so (`ownPageFirst`). All of a letter's reel is judged only once it is

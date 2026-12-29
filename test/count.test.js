@@ -175,7 +175,7 @@ describe('a page that counts', () => {
 
   it('counts these things and no others: before one more, look at what the privacy page says is counted (QUIET, service/site.mjs)', () => {
     const scripts = readdirSync(new URL('../site/js/', import.meta.url)).filter((file) => file.endsWith('.js')).map((file) => readFileSync(new URL(`../site/js/${file}`, import.meta.url), 'utf8')).join('\n');
-    assert.deepEqual([...new Set([...scripts.matchAll(/\bcount\(\s*'([a-z_]+)'/g)].map(([, name]) => name))].sort(), ['cartoon_changed', 'cartoon_sent', 'letter_fed', 'letter_yours', 'letter_yours_fed', 'letter_yours_out', 'letter_yours_watched', 'make_step', 'purchase',
+    assert.deepEqual([...new Set([...scripts.matchAll(/\bcount\(\s*'([a-z_]+)'/g)].map(([, name]) => name))].sort(), ['cartoon_changed', 'cartoon_sent', 'letter_yours', 'letter_yours_fed', 'letter_yours_out', 'letter_yours_watched', 'make_step', 'purchase',
       'reel_completed', 'reel_made', 'reel_played', 'reel_shared', 'sign_up', 'site_step', 'why_stopped']);
   });
 
