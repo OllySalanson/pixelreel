@@ -87,6 +87,14 @@ describe('a line as the voice is given it', () => {
     ['Your rent is £73.90pw.', 'Your rent is seventy-three pounds ninety a week.'], ['It is £950pcm, or £219 pw.', 'It is nine hundred and fifty pounds a month, or two hundred and nineteen pounds a week.'],
     ['You are paid £12.21 p/h.', 'You are paid twelve pounds twenty-one an hour.'], ['It is £30,000 p.a. before tax.', 'It is thirty thousand pounds a year before tax.'], ['It costs £5 pm to 6pm.', 'It costs five pounds pm to 6pm.']
   ]));
+  it('has the dots of a website\'s address said, which Peter left out', () => reads([
+    ['Check it on gov.uk before you pay.', 'Check it on gov dot UK before you pay.'], ['Apply at www.gov.uk, and nowhere else.', 'Apply at gov dot UK, and nowhere else.'],
+    ['Go to nhs.uk.', 'Go to NHS dot UK.'], ['Ask rspca.org.uk.', 'Ask RSPCA dot org dot UK.'], ['It\'s on https://www.moneyhelper.org.uk/ for free.', 'It\'s on moneyhelper dot org dot UK for free.'],
+    ['Pay at gov.uk/pay-dartford-crossing-charge, by 10 January.', 'Pay at gov dot UK slash pay-dartford-crossing-charge, by the tenth of January.'],
+    ['Open excalidraw.com: it\'s free.', 'Open excalidraw dot com: it\'s free.'], ['Send it to report@phishing.gov.uk today.', 'Send it to report@phishing dot gov dot UK today.'],
+    ['Read the README.md, or Node.js itself.'], ['He paid.In the end it came.'], ['At 5 p.m. it shuts, e.g. on Sundays.']
+  ]));
+
   it('has the day of a month as a day', () => reads([
     ['Send it by 20 November.', 'Send it by the twentieth of November.'], ['On Friday 11 December 2026, bring a coat.', 'On Friday the eleventh of December twenty twenty-six, bring a coat.'],
     // with slashes in it, only past the twelfth: 3/4 is another day to an American, and three quarters of a cup
