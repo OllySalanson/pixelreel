@@ -4,23 +4,50 @@
   "clips": [
     {
       "text": "Getting a pixel reel takes three steps. And one of them is pressing play.",
-      "file": "f182e61084ce27e2.mp3",
-      "seconds": 4.24
+      "file": "cdde0fb091fb422b.mp3",
+      "seconds": 5.43
     },
     {
       "text": "First, add Pixel Reel to Claude. You only do this once, and it takes about a minute.",
-      "file": "10e2d4e0034ac816.mp3",
-      "seconds": 5.12
+      "file": "5f0d2a7d64b6abbd.mp3",
+      "seconds": 6.35
     },
     {
       "text": "Then ask for a reel. Say what you want explained. You can paste in a link, or a whole letter.",
-      "file": "4dfe778dd7d89dce.mp3",
-      "seconds": 5.2
+      "file": "67980fe37d92ea65.mp3",
+      "seconds": 7.14
     },
     {
       "text": "A minute or two later, it's ready. Press play, right there in the chat. And you get a link to send to anyone you like.",
-      "file": "407d9006122ce338.mp3",
-      "seconds": 5.92
+      "file": "08ab7a1ebc2f4bea.mp3",
+      "seconds": 8.93,
+      "said": [
+        0.29,
+        0.38,
+        0.78,
+        0.94,
+        1.16,
+        1.71,
+        1.99,
+        2.9,
+        3.24,
+        3.74,
+        4.08,
+        4.42,
+        4.59,
+        4.8,
+        5.95,
+        6.18,
+        6.41,
+        6.64,
+        6.74,
+        7.04,
+        7.2,
+        7.5,
+        7.66,
+        8.08,
+        8.32
+      ]
     }
   ]
 }

@@ -354,8 +354,11 @@ function home(px, sec, at) {
   if (strip > 0) { const y = 50 + 12 * (1 - strip); px.outlined(() => px.rect(0, y, 107, 12, YEL)); words(px, 'POST IT IN 28 DAYS', 53.5, y + 2, K, { middle: true }); }
 }
 
+/** How many times as long each line lasts as it did when its drawing was timed to it, before Peter read at a calm pace (scripts/pace.mjs). */
+const SLOWER = [1.085, 1.119, 1.202, 1.148, 1.41, 1];
+
 export function draw(scene, t, px) {
-  const sec = px.seconds, at = (a, b) => { const k = clamp((sec - a) / (b - a)); return k * k * (3 - 2 * k); };
+  const sec = px.seconds / SLOWER[scene], at = (a, b) => { const k = clamp((sec - a) / (b - a)); return k * k * (3 - 2 * k); };
 
   if (scene === 0) {
     // the letter, in her two hands; in close to its photo; the photo comes alive, down the road; and is caught

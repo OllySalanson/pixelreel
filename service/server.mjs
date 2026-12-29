@@ -1739,6 +1739,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
    * maker as it was, and makes none of them. Resolves with those, none where the service has no writer.
    */
   server.review = () => context.saved?.review() ?? Promise.resolve([]);
+  server.calmed = () => context.saved?.calmed() ?? Promise.resolve(0);
   server.saved = context.saved;
   return server;
 }
