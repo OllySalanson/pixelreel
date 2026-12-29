@@ -143,7 +143,7 @@ function gut(px, s) {
   for (const k of [-1, 1]) { const x = cx + k * (hx + 5); px.rect(x - 2, cy - 5, 2, 3, K); px.rect(x + 1, cy - 5, 2, 3, K); px.rect(x - 3, cy - 7, 7, 1, K); px.rect(x - 2, cy + 2, 5, 1, K); }
   for (const k of [-1, 1]) { const y = cy + k * 20 - (k > 0 ? 1 : 0) - k * beat * 2; px.rect(cx - 5, y - 1, 3, 1, K); px.rect(cx + 3, y - 1, 3, 1, K); px.set(cx - 6, y, K); px.set(cx - 2, y, K); px.set(cx + 2, y, K); px.set(cx + 6, y, K); px.rect(cx - 1, y + 1, 3, 2, '#a83a4e'); }
   if (s > 0.75) { px.line(cx + hx + 9, 43, 72, 47, '#fff6dd'); px.label('stiff', 83, 48); }
-  if (s > 1.8) { px.line(cx + 17, 11, 68, 9, '#fff6dd'); px.label('stretchy', 85, 9); }
+  if (s > 1.8) { px.line(cx + 17, 11, 65, 9, '#fff6dd'); px.label('stretchy', 80, 9); }
   if (s > 3.45) { const n = R(clamp((s - 3.5) / 1.9) ** 2.2 * 100000); px.outlined(() => px.rect(63, 17, 44, 21, '#2f3a4d')); number(px, done ? '100,000' : n >= 1000 ? `${Math.floor(n / 1000)},${String(n % 1000).padStart(3, '0')}` : n, 85, 19, done ? '#ffd23f' : '#fff6dd', 1); px.label('squeezes', 85, 32); }
   if (done) { px.label('corners', cx, cy + 2); const u = clamp((s - 5.49) * 3); if (u < 1) for (const [i, j] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) px.rect(cx + i * (10 + u * 6) - 1, cy + j * (10 + u * 6) - 1, 3, 3, '#ffffff'); }
 }
@@ -266,7 +266,7 @@ function prize(px, s) {
   px.ellipse(M - 9, 33, 2, 2, '#ee9a7a'); px.ellipse(M + 9, 33, 2, 2, '#ee9a7a');
   px.outlined(() => { px.rect(M - 17, 20, 4, 18, '#c93448'); px.ellipse(M - 15, 38, 4, 4, '#f0bd95'); });
   if (u < 1.05) bubble(px, 27, 54, 40, 'We won!', 27, 40); else if (u > 1.2) bubble(px, 81, 54, 46, 'For what?', M, 42);
-  px.label('mum', 98, 6);
+  px.label('mum', 69, 6);   // clear of the pause on the home page's first screen, in the corner at the right
 }
 
 const SCENES = [(s, px) => first(px, s), (s, px) => scan(px, s), (s, px) => gut(px, s), (s, px) => rocks(px, s), (s, px) => slope(px, s), (s, px) => prize(px, s)];

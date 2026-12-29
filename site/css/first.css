@@ -64,7 +64,6 @@ html:not([data-scripts]) :is(.ff-press, .ff-hold, .ff-key) { display: none; }
   :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] { row-gap: 0; }
   :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] > .hero-lead { margin-bottom: 0.5rem; }
 }
-<<<<<<< HEAD
 @container hero not (min-width: 22rem) { .ff-note { font-size: 0.8125rem; } }
 /* on a phone nothing stands on the film but its question: Reelie and his Hello! were all over it, and 10 of 24 fresh readers said it was too much at once (29 Dec 2026). He is on
    the hill under the page there, and says it as you reach him (scenery.js) */
@@ -74,32 +73,15 @@ html:not([data-scripts]) :is(.ff-press, .ff-hold, .ff-key) { display: none; }
   .ff-key { gap: 0; padding: 0.45rem 0.55rem 0.45rem 0.65rem; font-size: 0; }   /* the triangle alone: beside Watch the answer, Play with sound was a second key to choose from. Its words are read aloud (.ff-press) */
 }
 @container hero not (min-width: 24rem) { .ff-hold { top: 0.6rem; } }   /* on a narrow one the note ends over that corner */
-=======
-/* on the narrowest, or in big letters, its key is two lines, as the words beside it are: they were four, and put the box's key under the screen */
-@container hero not (min-width: 22rem) { .ff-key { width: 6.9rem; padding-block: 0.1rem; font-size: 0.875rem; white-space: normal; } .ff-note { font-size: 0.8125rem; } }
-@container hero not (min-width: 34rem) { :root:is([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"]) .ff-key { width: min-content; min-width: 6.9rem; padding-block: 0.1rem; font-size: 0.875rem; white-space: normal; } }
-@container hero not (min-width: 34rem) { .hero-in > .hero-words { padding-right: 0; } .ff-perch { right: 5.5rem; } }   /* there the sun is at its right */
->>>>>>> origin/main
 @container hero not (min-width: 22rem) { .ff { --least: 5.5rem; } }
 /* what this is, in the sky over the film, where a phone's first screen with its browser's bars on it ended before the line came under the box. With bigger or wider letters, or on a short phone, there is no room for it there, and it is under the box as before */
 @media (min-height: 38rem) {
   @container hero (min-width: 19.9rem) and (max-width: 33.99rem) {
     :root[data-scripts]:not([data-account="in"], [data-ring], [data-size], [data-font], [data-space]) #make[data-here="on"] {
-<<<<<<< HEAD
       & > .hero-words { position: static; order: -2; margin-top: -0.7rem; }
       & .hero-lead { display: block; margin: 0; font-size: 1rem; line-height: 1.35; }
       & .mynotes-get { display: none; }
       & > .ff { margin-top: 0.9rem; }
-=======
-      & > .hero-words { position: static; order: -2; margin-top: -0.7rem; padding-right: 5rem; }
-      & .hero-lead { display: block; margin: 0; font-size: 1rem; line-height: 1.35; }
-      & .mynotes-get { display: none; }
-      & > .ff { margin-top: 0.9rem; }
-      & .ff-perch { right: 0.5rem; }
-      & .ff-note { z-index: 2; }   /* he looks over the end of it: he stood on its last word */
-      & .ff-hello { right: 0; top: calc(100% + var(--u) + 1.1rem); }   /* under him, on the film's sky: beside him are the words */
-      & .ff-hello::after { left: auto; right: 1.4rem; bottom: 100%; clip-path: polygon(33.4% 0, 66.7% 0, 66.7% 33.4%, 100% 33.4%, 100% 100%, 0 100%, 0 33.4%, 33.4% 33.4%); }
->>>>>>> origin/main
     }
   }
 }
