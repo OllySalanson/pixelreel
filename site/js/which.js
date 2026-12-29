@@ -5,13 +5,13 @@
 import { calm } from './calm.js';
 import { bustOf, drawnAs, keepYou, LOOKS, NOBODY, readYou, saysLook } from './looks.js';
 import { deviceStorage } from './stored.js';
-import { PEOPLE } from '../../src/library.js';
+import { FACED } from '../../src/library.js';
 import { PALETTE } from '../../src/palette.js';
 
 /** How long everybody else takes to drop, before the one pressed is shown alone. */
 const DROP_MS = 1500;
-/** Nobody in particular: the reel's own faceless outline. */
-const PLAIN = { rows: PEOPLE.person.rows, colours: { F: '#2fae98', C: '#2fae98', T: '#2fae98' } };
+/** Nobody in particular: as the reel draws anybody at all. */
+const PLAIN = { rows: FACED, colours: { F: '#2fae98', C: '#2fae98', T: '#2fae98' } };
 
 /** Somebody on a canvas of their own, one of its pixels to one of theirs, which the page's styles make bigger: all of them, or for a `window` their head and shoulders. */
 function picture(name, { window = false } = {}) {

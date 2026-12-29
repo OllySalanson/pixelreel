@@ -532,7 +532,7 @@ export function startWatching() {
     spoken = code;
     for (const words of [heading, name, document.getElementById('sheet-name'), document.getElementById('sheet-list')]) words?.setAttribute('lang', code);   // and the player its lines (show.lang)
   };
-  const keys = root.querySelectorAll('.reel-keys button, .reel-full');   // and the button to fill the screen, which a phone's player shows under the picture while it waits
+  const keys = root.querySelectorAll('.reel-keys button, .reel-corner button');   // and the button to fill the screen, which a phone's player shows under the picture while it waits
   // nothing to play yet: the buttons say so by being switched off, and the words keep room for two lines. The page comes
   // so from the service (playerHtml), for a reel being made; a reel the page says is made looks ready to play from the first,
   // and stays so while it is asked for (round 108: it showed Play, then the wait's picture with its buttons off, then Play)
@@ -815,7 +815,7 @@ export function startWatching() {
       if (i === at) li.setAttribute('aria-current', 'step');
       else li.removeAttribute('aria-current');
     });
-    player.pairKeys();   // its word is wider or narrower than the last one's
+    player.fitKeys();   // its word is wider or narrower than the last one's
   };
   const born = performance.now();
   const draw = (at) => {
