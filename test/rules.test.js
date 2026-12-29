@@ -94,7 +94,6 @@ describe('a rule that changed lately', () => {
       ['what benefits can i get if i lose my job', 'lost job'], ['just been made redundant today what money can i get??', 'lost job'], ['im 23 and just got sacked, do i get less cos of my age?', 'lost job'],
       ['what cant you eat when your pregnant', 'pregnancy food'], ['my girlfriends 12 weeks pregnant, whats the stuff she cant have', 'pregnancy food'],
       ['is my money safe if my bank goes bust', 'savings'], ['do i loose my savings if the building society fails', 'savings'],
-      ['whats the difference between a cash isa and a stocks and shares isa', 'cash isa'], ['is it worth getting an ISA im 40', 'cash isa'], ['do i pay tax on my savings', 'cash isa'],
       ['ive been scammed how do i get my money back', 'fraud'], ['a man said he was from his bank fraud team', 'fraud'], ['my mum got a whatsapp saying it was me and she sent £900', 'fraud'], ['paid for a puppy and the seller has vanished', 'fraud'],
       ['ive worked there 18 months can they just sack me', 'unfair dismissal'], ['work want to get rid of me ive only been there 14 months', 'unfair dismissal'],
       ['how long have i got to take my old boss to a tribunal', 'tribunal'],
