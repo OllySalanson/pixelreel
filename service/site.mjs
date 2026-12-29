@@ -101,6 +101,8 @@ const GUESSED = Object.assign(Object.create(null), {
   '/press-kit': '/press', '/presskit': '/press', '/media': '/press', '/download': '/app', '/phone': '/app', '/ios': '/app', '/android': '/app', '/pictures': '/bank', '/delete': '/account/delete', '/delete-account': '/account/delete'
 });
 
+/** How many letters an address may have and still be nearly right: the longest of the site's own, and what is picked up at its ends, where a letter of another alphabet can be nine. */
+const NEAR_MOST = 600;
 /**
  * The address someone meant, for one that is nearly right: a link copied with the full stop
  * or the bracket that came after it, or with a star at each end, typed with a capital letter,
@@ -109,6 +111,7 @@ const GUESSED = Object.assign(Object.create(null), {
  * `isId` says what a reel's id looks like (service/reels.mjs).
  */
 export function addressMeant(path, isId, door = null) {
+  if (path.length > NEAR_MOST) return null;
   let text;
   try { text = decodeURIComponent(path); } catch { return null; }   // not an address at all
   // A reel. Capitals count in its id, so the id is left as it is: only what was picked up
@@ -478,9 +481,6 @@ const FULL_ICONS = '<svg class="ico on" viewBox="0 0 9 9" shape-rendering="crisp
  */
 export const SOUND_WORDS = { on: 'Turn sound off', off: 'Turn sound on' };
 
-/** The Sound key's words, all but the first in a part of their own, which goes under it where four keys share a row only so (pairKeys, player.js). */
-const soundHtml = (words) => words.replace(/ (.*)/, ' <span>$1</span>');
-
 /** A speaker with its sound coming out, while the sound is on; with a cross where the sound was, while it is off. */
 const SOUND_ICONS = {
   on: ['....X.....', '...XX...X.', '..XXX.X..X', 'XXXXX..X.X', 'XXXXX..X.X', 'XXXXX..X.X', 'XXXXX..X.X', '..XXX.X..X', '...XX...X.', '....X.....'],
@@ -488,6 +488,14 @@ const SOUND_ICONS = {
 };
 
 const PLAY_ICON = '<svg class="ico" viewBox="0 0 7 8" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path d="M0 0h2v1h2v1h2v1h1v2h-1v1h-2v1h-2v1h-2z"/></svg>';
+/** On the key under the picture, with Play: two bars, and an arrow that goes round. */
+const PAUSE_ICON = keyIcon(['XXX..XXX', 'XXX..XXX', 'XXX..XXX', 'XXX..XXX', 'XXX..XXX', 'XXX..XXX', 'XXX..XXX', 'XXX..XXX']);
+const AGAIN_ICON = keyIcon(['..XXXX.X', '.XX..XXX', 'XX...XXX', 'XX......', 'XX.....X', 'XX....XX', '.XX..XX.', '..XXXX..']);
+/** Beside it, the scene before and the next one: an arrow that stops at a line. They said Back and Next, which on a page of the web are the page before and another cartoon (26 Dec 2026). */
+const SCENE_ICONS = {
+  before: keyIcon(['XX......XX', 'XX....XXXX', 'XX..XXXXXX', 'XX.XXXXXXX', 'XX.XXXXXXX', 'XX..XXXXXX', 'XX....XXXX', 'XX......XX']),
+  after: keyIcon(['XX......XX', 'XXXX....XX', 'XXXXXX..XX', 'XXXXXXX.XX', 'XXXXXXX.XX', 'XXXXXX..XX', 'XXXX....XX', 'XX......XX'])
+};
 
 /**
  * The player as it stands before its script wakes it (site/js/player.js): the screen, the
@@ -519,32 +527,33 @@ export const STOP_WORDS = 'Stop and change my question';
 export function playerHtml(name = null, { titleHtml = null, waiting = null, held = [], long = null, longest = null, off = Boolean(waiting), reel = name ? JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8')) : null } = {}) {
   const title = titleHtml ?? escapeHtml(reel?.title ?? 'A pixel reel');
   const own = waiting ? null : reel?.intro ?? INTRO;
-  const intro = waiting ? wholeHtml(waitingFor({ state: waiting.state, narrator: waiting.who }).words) : escapeHtml(keepStarts(own));
+  const intro = waiting ? wholeHtml(waitingFor({ state: waiting.state, narrator: waiting.who }).words) : escapeHtml(keepStarts(beforeKeys(own)));
   // words that promise sound have the quiet ones with them, last, shown in their place while the sound is off (site.css; setWords, player.js)
   const loud = own === INTRO;
-  const inTwo = (line) => { const [said, keys] = beforeKeys(keepStarts(line)).map(escapeHtml); return `${said}<span class="by-keys">${keys}</span>`; };   // as setWords, player.js
   const keyOff = off ? ' disabled' : '';
   // with the big Play over its picture, the key under it plain (big-shown, player.js): it was gold too till the script woke
   return `<div class="reel${off ? ' is-waiting' : ' big-shown'}"${name ? ` data-reel="${escapeHtml(name)}"` : ''}>
   <div class="reel-screen">
     <canvas width="960" height="540" role="img" aria-label="Pictures for: ${title}"></canvas>
     <button class="reel-big" type="button"${off ? ' hidden' : ''}>${PLAY_ICON}<span>Play</span></button>
-    <button class="reel-full" type="button" aria-label="Fill the screen"${keyOff}>${FULL_ICONS}</button>
+    <div class="reel-corner">
+      <button class="reel-sound" type="button"${keyOff}><span class="on">${keyIcon(SOUND_ICONS.on)}${SOUND_WORDS.on}</span><span>${keyIcon(SOUND_ICONS.off)}${SOUND_WORDS.off}</span></button>
+      <button class="reel-full" type="button" aria-label="Fill the screen"${keyOff}>${FULL_ICONS}</button>
+    </div>
   </div>
   <div class="reel-seek" role="slider" ${waiting ? 'tabindex="-1" aria-disabled="true"' : 'tabindex="0"'} aria-label="Where you are in the reel" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><div class="reel-seek-fill"></div></div>
   <div class="reel-cap${longest?.name ? ' has-room' : ''}">
     <p class="reel-title"${waiting && title === escapeHtml(WRITING_TITLE) ? ' data-naming' : ''}>${title}</p>
     <p class="reel-time" aria-hidden="true"></p>
-    <div class="reel-words" aria-hidden="true"><p class="on"${loud ? ' data-loud' : ''}>${loud ? inTwo(own) : intro}</p>${(reel?.scenes ?? []).map((scene) => `<p>${escapeHtml(scene.caption ?? '')}</p>`).join('')}${(waiting ? waitRoom(waiting.who) : []).map((html) => `<p data-wait>${html}</p>`).join('')}${held.map((words) => `<p data-held>${escapeHtml(words)}</p>`).join('')}${loud ? `<p data-hush>${inTwo(HUSHED)}</p>` : ''}</div>${waiting ? `
+    <div class="reel-words" aria-hidden="true"><p class="on"${loud ? ' data-loud' : ''}>${intro}</p>${(reel?.scenes ?? []).map((scene) => `<p>${escapeHtml(scene.caption ?? '')}</p>`).join('')}${(waiting ? waitRoom(waiting.who) : []).map((html) => `<p data-wait>${html}</p>`).join('')}${held.map((words) => `<p data-held>${escapeHtml(words)}</p>`).join('')}${loud ? `<p data-hush>${escapeHtml(HUSHED)}</p>` : ''}</div>${waiting ? `
     <button class="reel-stop" type="button" hidden>${STOP_WORDS}</button>` : ''}${longest?.name ? `
     <div class="cap-room" aria-hidden="true"><span class="cap-name"><span class="cap-two">${escapeHtml(inTwoLines(longest.name))}</span><span class="cap-all">${escapeHtml(longest.name)}</span></span><span class="cap-time">${escapeHtml(longest.time)}</span><span class="cap-words">${escapeHtml(longest.says || ROOM)}</span></div>` : ''}
   </div>
   <p class="sr-only reel-live" aria-live="polite"></p>
-  <div class="reel-keys at-first">
-    <button class="reel-back" type="button"${keyOff}>Back</button>
-    <button class="reel-play" type="button"${keyOff}><span class="on"${long ? ` data-room="${escapeHtml(long)}"` : ''}>Play</span><span>Pause</span><span>Again</span></button>
-    <button class="reel-next" type="button"${keyOff}>Next</button>
-    <button class="reel-sound" type="button"${keyOff}><span class="on">${keyIcon(SOUND_ICONS.on)}${soundHtml(SOUND_WORDS.on)}</span><span>${keyIcon(SOUND_ICONS.off)}${soundHtml(SOUND_WORDS.off)}</span></button>${waiting ? `
+  <div class="reel-keys">
+    <button class="reel-back" type="button" title="The scene before"${keyOff}>${SCENE_ICONS.before}</button>
+    <button class="reel-play" type="button"${keyOff}><span class="on"${long ? ` data-room="${escapeHtml(long)}"` : ''}>${PLAY_ICON}Play</span><span>${PAUSE_ICON}Pause</span><span>${AGAIN_ICON}Again</span></button>
+    <button class="reel-next" type="button" title="The next scene"${keyOff}>${SCENE_ICONS.after}</button>${waiting ? `
     ${stepsHtml(stepOf({ state: waiting.state }))}` : ''}
   </div>
   <noscript><p class="reel-off">This reel needs JavaScript switched on to play.</p></noscript>
@@ -825,7 +834,7 @@ export function privacyDoor(door) {
   }
   return {
     keyscookie: '- One more cookie keeps the keys to the reels you made without an account, so that you can still\n  delete them if your browser forgets your list. Pixel Reel only hands them back to you.\n',
-    nobody: `**An account, only if you make one:** your email address, how you sign in, the days you joined\n  and last signed in, how many reels you made in the day or month, which emails you want,${door.counts ? ' the last day\n  you made one, whether you made one a week and four weeks after you joined, one word\n  for where you first came from, such as Google, the name of the link of ours you pressed,' : ''} and\n  a list of your reels, so they are on every device you sign in on. [Delete it any\n  time](/account/delete): the address and the list go at once. A spare copy of every account\n  is made each day, in case something goes wrong, and goes after 14 days. What you\n  change or delete can be in one until then.\n${door.till ? '  If you pay: which plan, until when, what you\n  paid and when, Stripe\'s numbers for you, and your time zone, so our emails name the right day.\n' : ''}${door.till?.own ? "  If your reels have your own ending: its name, web address and logo, until you take them off or\n  delete your account. A logo is shown to Anthropic's AI as you add it, to see that it is fit to show. A reel you made keeps its own until you delete it.\n" : ''}  When you delete your account a little stays, under a code made from your address, so we know it if you come back: how many reels you made\n  that day or month, how often you signed out, and when we last sent you a sign-in email.${door.till ? ' If you paid, Stripe keeps its own record of it.' : ''}`,
+    nobody: `**An account, only if you make one:** your email address, how you sign in, the days you joined\n  and last signed in, how many reels you made in the day or month, which emails you want,${door.counts ? ' the last day\n  you made one, whether you made one a week and four weeks after you joined, one word\n  for where you first came from, such as Google, the name of the link of ours you pressed,' : ''} and\n  a list of your reels, so they are on every device you sign in on. [Delete it any\n  time](/account/delete): the address and the list go at once. A spare copy of every account\n  is made each day, in case something goes wrong, and goes after 14 days. What you\n  change or delete can be in one until then.\n${door.till ? '  If you press Pay: which plan, Stripe\'s number for that page, and your time zone, so our emails\n  name the right day. If you pay: until when, what you paid and when, and Stripe\'s numbers for you.\n' : ''}${door.till?.own ? "  If your reels have your own ending: its name, web address and logo, until you take them off or\n  delete your account. A logo is shown to Anthropic's AI as you add it, to see that it is fit to show. A reel you made keeps its own until you delete it.\n" : ''}  When you delete your account a little stays, under a code made from your address, so we know it if you come back: how many reels you made\n  that day or month, how often you signed out, and when we last sent you a sign-in email. That last stays too if you ask for one and never sign in.${door.till ? ' If you paid, Stripe keeps its own record of it.' : ''}`,
     marked: ' If you have an account, a mark of it\n  is kept there, with the day. It goes after you delete the reel, or with your account.',
     listtoo: ' (kept with your\n  account too, if you have one)',
     counted: '**A count, to stop misuse:** your internet address is counted for up to a day. It is never\n  written down. Reels made without an account are counted on your device too.',
@@ -1367,8 +1376,8 @@ const banked = (name) => {
  * as writersSaid has it), and the email address an account is kept with (`door`, Door.page or null).
  */
 export const shredSays = ({ door = null, other = null } = {}) => ({
-  airuns: `An AI reads it, and makes your cartoon. Anthropic${other ? ` or ${PLAINLY[other]?.whose ?? 'another company'}` : ''} runs that AI. Its copy goes within 30 days, unless its safety checks flag it or the law says to keep it.`,
-  keepsemail: door ? `\n      <li><span class="keeps-pic">${spriteSvg(banked('letterbox').rows, { colours: banked('letterbox').colours, scale: 4 })}</span><h3>Your email address</h3><p>Only if you make an account, with your list of reels. <strong>Close it, and they go at once. Our spare copies go within 14 days.</strong></p></li>` : ''
+  airuns: `Anthropic${other ? ` or ${PLAINLY[other]?.whose ?? 'another company'}` : ''} runs the AI that reads it. <strong>Its copy goes within 30 days</strong>, unless its safety checks flag it or the law says to keep it.`,
+  keepsemail: door ? `\n      <li><span class="keeps-pic">${spriteSvg(banked('letterbox').rows, { colours: banked('letterbox').colours, scale: 4 })}</span><h3>Your email address</h3><p>Only if you make an account, with your list of reels. <strong>Close it, and they go at once. Our spare copies go within 14 days.</strong> A few numbers stay.</p></li>` : ''
 });
 
 /**

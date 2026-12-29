@@ -62,7 +62,7 @@ export function startEmbed() {
   takeTurns(player);
   player.takePageKeys();   // the frame is this reel's: Space plays it, once the frame has been pressed
   const canvas = root.querySelector('canvas'), g = canvas.getContext('2d'), px = createKit(g);
-  const words = root.querySelector('.reel-words p'), keys = root.querySelectorAll('.reel-keys button, .reel-full');
+  const words = root.querySelector('.reel-words p'), keys = root.querySelectorAll('.reel-keys button, .reel-corner button');
   let tries = 0, fitting = 0;
   // the frame made taller or shorter alone (the website's own page changing it) leaves the picture as wide as it was, which
   // is all the player hears of; so the frame is heard, and the player fitted to it again. The page is as tall as the frame

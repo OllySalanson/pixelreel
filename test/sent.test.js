@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { CLAUDE_ADDRESSES, Sent, SENT_PER_DAY, SENT_TELLS } from '../service/limits.mjs';
@@ -126,7 +126,7 @@ describe('what is sent to one internet connection in a day', () => {
 
 describe('the service, and what it has sent', () => {
   it('counts every answer as it goes, and asks a connection that has had its share to come back tomorrow, whoever else asks', async (t) => {
-    const film = 2_021_824, limits = { sent: new Sent({ perDay: 10 * film / GIB }) };   // five films, and ten films' worth of anything
+    const film = statSync(new URL(`..${FILM}`, import.meta.url)).size, limits = { sent: new Sent({ perDay: 10 * film / GIB }) };   // five films, and ten films' worth of anything
     const store = new DiskStore(mkdtempSync(join(tmpdir(), 'pixel-reel-sent-')));
     const server = createService({ reels: new Reels({ store, record: async () => ({}), video: async () => ({}) }), baseUrl: 'https://reels.example', limits, trustProxy: 1, log: () => {} });
     await new Promise((done) => { server.listen(0, '127.0.0.1', done); });

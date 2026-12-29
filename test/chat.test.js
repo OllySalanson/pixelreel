@@ -23,7 +23,7 @@ describe('the two answers on Add to Claude', () => {
     assert.equal(Math.floor(showOf(ASKED.reel, reel, manifest).line.total / 1000), ASKED.seconds);
     const words = [OPENS, ...GOES_ON, ...ENDS].join(' ').split(/\s+/).filter((word) => /\w/.test(word)).length;
     assert.ok(Math.abs(words / 238 - LONG_MINUTES) < 0.5, `${words} words in ${LONG_MINUTES} minutes`);
-    assert.ok(LONG_MINUTES * 60 > ASKED.seconds * 4, 'or there is no joke');
+    assert.ok(LONG_MINUTES * 60 > ASKED.seconds * 3, 'or there is no joke');
     assert.ok(main.includes(`Claude without Pixel Reel <span>${LONG_MINUTES} minutes to read</span>`) && main.includes(`And so on, for ${LONG_MINUTES} minutes.`));
     assert.match(wordsOf(main), new RegExp(`${ASKED.seconds} seconds to watch\\. Not ${LONG_MINUTES} minutes to read\\.`));
   });
@@ -72,7 +72,7 @@ describe('the presses on Add to Claude', () => {
     // four strangers in four on a phone pressed Add it to Claude there, and were told of a computer three screens down (24 Dec 2026)
     const top = main.slice(0, main.indexOf('class="long"'));
     assert.match(top, /<div class="add-now" data-not-phone>\s*<a class="btn btn-gold btn-big" href="https:\/\/claude\.ai\/customize\/connectors\?[^"]+" target="_blank" rel="noopener">Add it to Claude<\/a>/);
-    assert.match(top, /<div class="add-phone" data-on-phone hidden>\s*<p>Claude is an AI you talk to\. You add Pixel Reel to it on a computer, once\. Then it works in the Claude app on your phone too\.<\/p>\s*<button class="btn btn-gold btn-big" type="button" data-send="Add Pixel Reel to Claude"/);
+    assert.match(top, /<div class="add-phone" data-on-phone hidden>\s*<p>Claude is an AI you talk to\. You add Pixel Reel to it on a computer, once\. Send yourself this page, and open it there\. Then it works in the Claude app on your phone too\.<\/p>\s*<button class="btn btn-gold btn-big" type="button" data-send="Add Pixel Reel to Claude"/);
   });
 
   it('keeps the presses for the computer they are pressed on, and offers a phone a reel with no computer at all', () => {

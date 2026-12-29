@@ -25,7 +25,9 @@ docker run -p 8787:8787 -e PIXELREEL_URL=https://reels.example -v pixelreel-data
   says how soon. Whoever wakes a service that sleeps is waiting, so what can wait (its spare voice,
   the picture bank, the look over the reels it has kept) begins once they have their page and all it
   asks for, or after ten seconds (`calmed` in [`service/calm.mjs`](../service/calm.mjs)): anything new
-  that is slow as it starts goes there too.
+  that is slow as it starts goes there too. The rules every question is read by are used once there as well
+  (`service/practise.mjs`), as their first use is half a second's work. The scripts and styles are squeezed
+  as the image is built (`scripts/squeeze.mjs`), each kept by its tag: one that is not there is squeezed as it is asked for.
   It is answered before anything else and sets nothing going: no count, no look at whether the owner
   is to be told something or Claude's words are to be read again. So where the service is paid for only
   while a request is open, asking for it is paid for as long as the answer takes and no longer.
@@ -147,6 +149,7 @@ wrong:
    passed on that commit (it waits up to 20 minutes for CI still running, and up to 15 while
    GitHub turns us away for asking too often). An unmerged or red
    commit is never deployed.
+   Where GitHub started no run for the merge (29 Dec 2026), `gh workflow run ci.yml --ref main` starts it.
 2. It waits for any other build of the service to finish. Two deploys can still be on their way at once, one building as
    the other goes live, so it asks live once more just before step 4, and stops where live has a commit that main did not
    have when this one began: else the older of the two could land on top of the newer.

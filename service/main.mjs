@@ -67,6 +67,7 @@ import { loadLibraries } from './libraries.mjs';
 import { campaignDays, CLAUDE_ADDRESSES, EachDay, KEPT_PER_HOUR, limitSet, LOOKS_PER_DAY, LOOKS_PER_HOUR, RateLimit, REFUSED_CHECKS, Sent, SENT_PER_DAY, triesPerDay, UNHEARD_PER_HOUR } from './limits.mjs';
 import { DAY, Tally } from './tally.mjs';
 import { reelMakers } from './makers.mjs';
+import { practise } from './practise.mjs';
 import { HANDOVER_MS, NARRATORS, recordWith, Reels, SPEECHIFY_NARRATORS, videosAtOnce, videoWith } from './reels.mjs';
 import { createService } from './server.mjs';
 import { Money, moneySaid } from './money.mjs';
@@ -326,6 +327,7 @@ server.listen(port, () => {
 });
 const calm = calmed(server);
 during('its libraries loading', calm.then(loadLibraries)).catch((err) => log(`a library could not be loaded ahead: ${err.message}`));
+if (writer) during('its rules being practised', calm.then(() => practise({ languages, narrators }))).catch((err) => log(`its rules could not be practised: ${err.message}`));
 if (bank) {
   during('its pictures loading', calm.then(makersReady)).then(() => {
     const drawn = bank.size - bank.committed.size;
@@ -347,7 +349,7 @@ log(`awake: ${((performance.now() - answering) / 1000).toFixed(1)} seconds after
 // with `npm run ready -- make` (scripts/ready.mjs), and a kept one is handed out wherever there is one. At each start, where
 // they are kept (PIXELREEL_READY=1, which the image has), the log says which were made by the reel maker as it was, and
 // saved reels that are faulty are taken away, and no others (Saved.review, older.mjs).
-if (writer && process.env.PIXELREEL_READY === '1') during('what is kept being looked at', calm.then(() => server.review())).catch((err) => log(`what is kept could not be looked at: ${err.stack ?? err}`));
+if (writer && process.env.PIXELREEL_READY === '1') during('what is kept being looked at', calm.then(() => server.review()).then(() => server.calmed())).catch((err) => log(`what is kept could not be looked at: ${err.stack ?? err}`));
 
 // A deploy wakes this copy before the one it replaces is told to stop, and that one goes on writing and recording until it
 // has (ten seconds on Cloud Run): what it leaves, a reel written as it stopped but not recorded, or one cut short, is picked

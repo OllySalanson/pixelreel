@@ -2089,10 +2089,12 @@ sentence of it that says so, with the sum, the day or the number marked (`servic
 
 - **It is cut out, never written.** `quotesFor` finds the sentence by plain rules, one that has a figure the scene says too, so it costs nothing, holds nothing up, and cannot make one up. A sum the
   letter does not have gets no slip. Only a whole figure is marked, never the "£45" of "£450", and of two alike the one that stands with the scene's other words (`at`, `placesOf`). A length ("30 days") is said of many things in one letter, so it must be of the same thing as the scene.
-- **It still says what it said** (24 Dec 2026). A line of a list goes with the lead that turns it round ("You do not need to:"), and a "not" is never lost: where a dot may be a shortened word's ("Barton Homes
+- **It still says what it said** (24 Dec 2026). A line of a list goes with the lead that turns it round ("You do not need to:"; where that is longer than 200 letters, nothing is shown), and a "not" is never lost: where a dot may be a shortened word's ("Barton Homes
   Ltd. £245.00 for the work", "9.15 a.m. Monday"), the sentence goes on (`cutsShort`), as a longer slip is right and a shorter one may say the opposite.
   The foot of a page is taken out before anything is read, and a sentence is joined over it (`overFeet`, 25 Dec 2026). Where anything else stands between the two halves of a sentence (an address at a page's
   foot, a gap) and one of them has a "not" or an "if", neither half is shown (`halvesIn`). What takes a sentence back ("That is not happening now") goes with it, wherever the page breaks its lines.
+- **It is seen whole** (25 Dec 2026): in the box beside the player where that has room for the longest of them, else under the words, as on a phone. The box is as tall as the player and no taller, and on a laptop
+  "should have been paid by Friday 5 June" was under its foot, a scroll away (`slipPlace`, `site/js/slip.js`).
 - **A line goes with what its list is called** (25 Dec 2026): "January £75" under "Already paid:" was shown as if it were owed. Of two lines alike but for their month, the one with the scene's month is
   shown. **A sentence with a sum or a day in it is never cut**: it is shown whole, on as many lines as it needs, and so is one with a word that turns it round, however the letter's own lines break it
   (`brokenIn`: two lines of a paragraph that both end in a day are no rows of a table), and so is one with any other number, month or day of the week ("before 03/06"). Any
@@ -2524,7 +2526,10 @@ A line of a reel kept ready that is wrong is put right in `service/mends.mjs`, b
   once stood on "This line is still being recorded" for 15 seconds, and 66 of the 117 kept films had such a line. A film first read by somebody
   else (`WHOLE` there) is kept whole, as a line of his in the middle of hers would be two voices. `npm run live-check` names any film
   that still has a line nobody has read. His recordings from before every narrator was [as loud as the next](voices.md#how-loud-it-is) are
-  brought to the same loudness as they are first asked for, and kept beside themselves so (`Saved.soundOf`).
+  brought to the same loudness as they are first asked for, and kept beside themselves so (`Saved.soundOf`), and to the same
+  [calm pace](voices.md#how-fast-it-is), with nothing read again: each kept film is put together at it once, in a quiet moment after
+  the service starts (`Saved.calmed`), so that no press waits for it, under a name that ends in `.calm`. A reel somebody made before
+  keeps the voice it had.
   How long such a film is as it is given today is noted with it at each start (`Saved.measure`), for its picture on the wall.
 - **Look the fact up first**, and hear the line before and the line after it. A line put right again is read again by itself. Once a reel is made again,
   its entries do nothing, and may go.
@@ -3575,7 +3580,9 @@ and Speechify's accounts allow. What a bigger machine costs is in
   of that is built. A reel made before then still has an `expires` in its `status.json`, which
   `Reels.status` drops, so it is kept like any other.
 - Of a reel from the website that could not be made, its status and its key alone (`Reels.forget`): what it was asked with, and any scenes written
-  of it, go as it fails.
+  of it, go as it fails. Its status keeps what `FAILED_KEEPS` in `service/reels.mjs` names and nothing else: the day, the way it was asked for, why it failed, what kind of
+  moment it seemed. Not its title nor any website's name, and the country only where its page says who to ring, as that number depends on it. Its line in the day book says
+  only that one was asked for. A new thing in a reel's status that the page of one that failed needs has to be named there too.
 - Where each reel was made from, since 16 Dec 2026 (`madeOf` in `service/daybook.mjs`): `made` in its
   `status.json` and `way` and `place` in its line in the day book. `way` is `website`, `connector`, `browser button`
   (the toolbar button, `extension/`), `saved` (a better one made in place of a weak saved reel:

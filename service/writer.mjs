@@ -30,7 +30,7 @@ import { american, REACH_ASK } from './reach.mjs';
 import { languageName } from './reels.mjs';
 import { rulesLine } from './rules.mjs';
 import { shareable } from './saved.mjs';
-import { AGAIN, AGAIN_PAPER, bracedIn, called, replyJson, TryError, WONT_SAYS, writtenSoFar } from './try.mjs';
+import { AGAIN, AGAIN_PAPER, BLANK_SAYS, bracedIn, called, replyJson, TryError, WONT_SAYS, writtenSoFar } from './try.mjs';
 
 /**
  * Which of Claude's web searches looks up what is happening now: the plain one. The newer one
@@ -203,6 +203,13 @@ export const HOME_ZONE = 'Europe/London';
 
 /** The day where the visitor is (in time zone `zone`, or HOME_ZONE), as a reel's `checked` keeps it: YYYY-MM-DD. */
 const dayIn = (ms, zone = null) => new Date(ms).toLocaleDateString('en-CA', { timeZone: zone ?? HOME_ZONE });
+
+/**
+ * Whether what was read of a reply is all of an answer: a reel, or word that there is none, that it is to be looked up or that another writes it. One
+ * bracket too many closes a reel early, and all that can be read is then its last scene: sent back as the reel, with the question not said again, a
+ * whole new one was made up out of it, and somebody who asked why the Romans left Britain was shown a treasure found in 1992 (26 Dec 2026; 2 reels in 117).
+ */
+const isAnswer = (reply) => Array.isArray(reply?.scenes) || typeof reply?.cannot === 'string' || Boolean(reply?.search) || reply?.careful === true;
 
 /** What Claude is told of a reply that could not be read as a reel. */
 const UNREADABLE = 'Your reply could not be read as one JSON object. Reply with the reel as one JSON object and nothing else: no words before or after it, and only once';
@@ -953,6 +960,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
     let reply;
     try {
       reply = replyJson(text);
+      if (!isAnswer(reply)) throw new TryError(BLANK_SAYS, { blank: true });   // a piece of one, which is not to be put right by itself: all of it is
     } catch (err) {
       if (!(err instanceof TryError)) throw err;
       // what it looked like, never what it said, so that the next one can be understood

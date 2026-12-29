@@ -137,7 +137,7 @@ export function wishIn(source, { languages = [], narrators = [] } = {}) {
       // "how is the shipping forecast read by the BBC" is a question; "why is the sky blue, read by Hugh" is one with a wish after it
       const straight = ASKS_WHY.test(words) ? AFTER.exec(words) : null, after = straight && !OF_VOICES.test(words.slice(0, straight.index)) ? `,${straight[0]}` : '';
       const spoken = TELLS.test(words) ? '' : after || (QUESTION.test(words) ? /[,;:(].*$/.exec(words)?.[0] ?? '' : words);
-      const named = [...narrators, 'peter'].find((name) => reads(name).test(spoken));
+      const heard = spoken.toLowerCase(), named = [...narrators, 'peter'].find((name) => heard.includes(name) && reads(name).test(spoken));   // a pattern for each of forty names was 0.4 s to make for the first who asked
       if (named) wish.narrator = named;
       else if ([KIND, KNOWN, A_VOICE].some((one) => one.test(spoken))) wish.cannot ??= 'voice';
     }

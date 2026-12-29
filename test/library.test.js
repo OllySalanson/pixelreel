@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createKit } from '../src/kit.js';
-import { DRESS_LOOKS, LEGS, outfitOn, PEOPLE, personRows, THING_GROUPS, THINGS, TOPS, WEARS } from '../src/library.js';
+import { DRESS_LOOKS, FACED, LEGS, outfitOn, PEOPLE, personRows, THING_GROUPS, THINGS, TOPS, WEARS } from '../src/library.js';
 import { PALETTE } from '../src/palette.js';
 import { HAIRS, pictureProblems, samePeople, SKINS, stageLook } from '../src/pictures.js';
 import { normalizeReel } from '../src/reel.js';
@@ -44,6 +44,18 @@ describe('the library', () => {
     assert.ok(skins.size > 1, 'nobody is one skin by default');
     assert.equal(stageLook({ id: 'g', is: 'older-man', label: 'Grandad' }).H, HAIRS.grey, 'an older person has grey hair unless told');
     assert.equal(stageLook({ id: 'p', is: 'person' }).S, undefined, 'a person is an outline: anyone at all');
+  });
+
+  it('gives anybody at all eyes and a mouth, and nobody else the colour You are', () => {
+    // of 42 strangers shown one film with and without, all 30 who saw a difference chose the faces (26 Dec 2026)
+    const seen = (raw) => { const g = fakeContext(), s = normalizeReel({ title: 'R', scenes: [{ title: 'S', caption: 'c', say: 'c', picture: { type: 'stage', place: 'plain', things: [{ id: 'a', is: 'person', spot: 'middle', ...raw }], moves: [{ do: 'pulse', on: 'a', at: 9 }] } }] }).scenes[0]; s.draw(5, createKit(g), s); return g.rects.map((r) => r.c); };
+    assert.ok(seen({ label: 'You' }).includes(PALETTE.R), 'a mouth');
+    const eyes = (rows) => rows.filter((r) => r.includes('kFkFkFk')).length;
+    assert.equal(eyes(PEOPLE.person.rows), 0);
+    assert.equal(eyes(FACED), 1);
+    assert.deepEqual(FACED.map((r) => r.length), PEOPLE.person.rows.map((r) => r.length), 'and stands where the outline stood');
+    const you = stageLook({ id: 'y', is: 'person', label: 'You' }).C;
+    for (const label of ['Citizens Advice', 'Your nose', 'Neighbour', 'Ana', 'Ben', 'Cy', 'Dee', 'Eli', 'Fay', 'Gus', 'Hal', 'Ida']) assert.notEqual(stageLook({ id: 'p', is: 'person', label }).C, you, label);
   });
 
   it('gives somebody in their own people\'s dress a look that goes with it, in every scene, and draws anybody described as they are described', () => {
@@ -99,6 +111,13 @@ describe('the library', () => {
         ['Your dad', 'The nurse will ring you when she has the results.', 'man'], ['Your mum', 'The consultant says he will see her on Monday.', 'woman'], ['Mrs Smith', 'Come in.', 'woman'], ['Mr Smith', 'Come in.', 'man'],
         ["Your son's teacher", 'She is new here.', 'woman']
       ]) assert.equal(gown(label, line), is, `${label}: ${line}`);
+      // and "Your child", in a school uniform or a gown, was a grown-up in one (25 Dec 2026)
+      const worn = (label, wears, line = 'It starts on Monday.') => samePeople([{ type: 'stage', place: 'home', things: [{ id: 'p', is: 'person', spot: 'left', label, wears }], moves: [] }], [line])[0].things[0].is;
+      for (const [label, wears, line, is] of [['Your child', 'hospital-gown', 'He can go home at four.', 'boy'], ['Pupil', 'school-uniform', 'She has a new teacher.', 'girl'], ['Your son', 'school-uniform', '', 'boy'], ['Your daughter', 'school-uniform', '', 'girl'], ['Sam, aged 7', 'pyjamas', 'He is asleep.', 'boy'],
+        ["Your child's nurse", 'nurse', 'She is new here.', 'woman'], ['Child benefit officer', 'suit', 'He rings back.', 'man'], ['Your son', 'suit', '', 'man']]) assert.equal(worn(label, wears, line), is, `${label}, ${wears}`);
+      assert.ok(['girl', 'boy'].includes(worn('Your child', 'winter-coat')));
+      const [gowned, home] = samePeople([{ wears: 'pyjamas' }, {}].map((more) => ({ type: 'stage', place: 'home', things: [{ id: 'p', is: 'person', spot: 'left', label: 'Your child', ...more }], moves: [] })), ['She is poorly.', 'And well again.']).map((p) => p.things[0].is);
+      assert.deepEqual([gowned, home], ['girl', 'girl'], 'the same child all through');
       assert.equal(gown('You', 'The nurse will ring you when she can.'), gown('You', 'The nurse will ring you when he can.'), 'what is said of the nurse is not said of you');
       assert.equal(gown('You', 'Your wife is pregnant, and you can come too.'), gown('You', 'You can come too.'), 'nor what is said of somebody of yours');
       const seen = Object.keys(WEARS).filter((name) => WEARS[name]).map((wears) => cast([{ id: wears, is: 'person', spot: 'left', wears }])[0][0]);
