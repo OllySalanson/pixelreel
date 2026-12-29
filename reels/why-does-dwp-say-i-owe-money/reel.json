@@ -363,7 +363,7 @@
   {
    "title": "If it is wrong",
    "caption": "Ask the office that first told you, within a month.",
-   "say": "Does something look wrong? Find the first letter or journal message that said you were paid too much. You have one month from its date to ask that office for a mandatory reconsideration. They look at your whole claim again, so it could go up, or down. Later than a month? You need a good reason, like being in hospital.",
+   "say": "Does something look wrong? Find the first letter or journal message that said you were paid too much. You have one month from its date to ask that office for a mandatory reconsideration. They look at your whole claim again, so it could go up, go down, or stop. Later than a month? You need a good reason, like being in hospital.",
    "picture": {
     "type": "drawn",
     "colours": [

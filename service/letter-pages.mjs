@@ -10,11 +10,11 @@ const GOV = 'https://www.gov.uk';
 /** Each letter: `says`, what a search shows under its name; `over` and `more`, what else it may say, each [heading, words]; `from`, the pages it was held to, the first the one its answer is from; `on`, the day it was; `since`, the day its page began. */
 const PAGES = {
   'what-does-tax-code-1257l-mean': {
-    since: '2026-12-26', on: '2026-12-26',
+    since: '2026-12-29', on: '2026-12-29',
     says: 'It means you can have £12,570 a year before you pay any income tax. What the number and the L are, and what M1, W1 or X after it means.',
     over: 'Does yours say something else?',
     more: [
-      ['1257L M1, 1257L W1 or 1257L X', 'An emergency code. Each payday is taxed by itself, without looking at the rest of the year. Started a new job? Give it the P45 from your old one. No P45? Ask your old job for it. It can take up to 35 days from when you start. Still wrong after that? Check it on GOV.UK, and put your details right there. If it came with a State Pension or a benefit from work, such as a company car, it can last until the tax year ends in April.'],
+      ['1257L M1, 1257L W1 or 1257L X', 'An emergency code. Some payslips say NONCUM for it. Each payday is taxed by itself, without looking at the rest of the year. Started a new job? Give it the P45 from your old one. No P45? Ask your old job for it. It can take up to 35 days from when you start. Still wrong after that? Check it on GOV.UK, and put your details right there. If it came with a State Pension or a benefit from work, such as a company car, it can last until the tax year ends in April.'],
       ['S1257L or C1257L', 'The same, at Scotland\'s rates (S) or Wales\'s (C).'],
       ['A smaller number, such as 1100L', 'Something has been taken off your £12,570 first, such as the cost of medical insurance from work. 1100L means £11,000.'],
       ['BR', 'All the pay from this job or pension is taxed at the basic rate, 20%. It is often a second job. Only one job? Check it.'],
@@ -24,7 +24,7 @@ const PAGES = {
     from: [['GOV.UK, on what your tax code means', `${GOV}/tax-codes/what-your-tax-code-means`], ['on emergency tax codes', `${GOV}/tax-codes/emergency-tax-codes`], ['where you check yours', `${GOV}/check-income-tax-current-year`]]
   },
   'what-is-a-p800-letter': {
-    since: '2026-12-26', on: '2026-12-26',
+    since: '2026-12-29', on: '2026-12-29',
     says: 'It is HMRC\'s sum of your tax for a year that is over: you paid too much, or too little. How a refund comes, and what happens if you owe.',
     over: 'What else people ask',
     more: [
@@ -37,7 +37,7 @@ const PAGES = {
     from: [['GOV.UK, on paying too much or too little tax', `${GOV}/tax-overpayments-and-underpayments`], ['on a Simple Assessment', `${GOV}/understand-simple-assessment`], ['on whether a letter from HMRC is real', `${GOV}/guidance/check-if-a-letter-youve-received-from-hmrc-is-genuine`], ['on texts that pretend to be HMRC', `${GOV}/guidance/identify-hmrc-related-scam-phone-calls-emails-and-text-messages`]]
   },
   'why-does-dwp-say-i-owe-money': {
-    since: '2026-12-26', on: '2026-12-26',
+    since: '2026-12-29', on: '2026-12-29',
     says: 'Usually it thinks you were paid too much benefit. It can be wrong. What to look for in the letter, how to ask them to look again, and what to do if you cannot pay.',
     over: 'What else people ask',
     more: [
@@ -45,12 +45,12 @@ const PAGES = {
       ['What if I write, and it is late?', 'A letter has to reach them within the month. After a month, say why you are late. After 13 months it is usually too late.'],
       ['What if they still say no?', 'You can appeal to a tribunal, which does not belong to DWP. It is free, and you usually have one month from their answer. Citizens Advice can help you, for free.'],
       ['Do I still pay while they look again?', 'With Universal Credit, and new style JSA or ESA, yes. With other benefits, DWP\'s own rules say it should stop, if you asked in time. If it goes on, ask it to stop.'],
-      ['Is it about Carer\'s Allowance?', 'Did your pay go up and down? DWP is looking again at some of those debts, from between 10 April 2015 and 2 September 2025. Yours may be made smaller, or cancelled. Think it is wrong? Still ask within the month.'],
+      ['Is it about Carer\'s Allowance?', 'Did your pay go up and down? DWP is looking again at some of those debts, from between 10 April 2015 and 2 September 2025. Yours may be made smaller, or cancelled, and you may get back what you have paid. You need not ask for that: DWP will get in touch. What you pay now does not stop while you wait. Think it is wrong? Still ask within the month.'],
       ['What else could it be for?', 'An old Social Fund loan, or an advance you were paid. Tax credits? If they look wrong, ask HMRC. Housing Benefit? Ask your council.'],
       ['Is it the same all over the UK?', 'For a letter from DWP, yes. Social Security Scotland, and the Department for Communities in Northern Ireland, have their own ways and their own dates. Follow the ones in their letter.'],
       ['What if I have other debts too?', 'A debt charity will look at all of them with you, for free. GOV.UK has a list of them.']
     ],
-    from: [['GOV.UK, on being paid too much benefit', `${GOV}/benefit-overpayments`], ['on asking them to look again', `${GOV}/mandatory-reconsideration`], ['on appeals', `${GOV}/appeal-benefit-decision`], ['on Carer\'s Allowance', `${GOV}/carers-allowance`], ['and which of those debts are looked at again', `${GOV}/government/news/unpaid-carers-impacted-by-unclear-guidance-to-have-debts-cancelled`], ['on free help with debt', `${GOV}/debt-advice`], ['on when DWP stops collecting', `${GOV}/government/publications/benefit-overpayment-recovery-staff-guide/benefit-overpayment-recovery-guide`], ['on how DWP collects debts', `${GOV}/government/publications/dwp-debt-management-performance-data/dwp-debt-management-customer-service-standards`], ['and National Debtline, on older benefits paid by mistake', 'https://nationaldebtline.org/get-information/guides/dwp-legacy-benefit-overpayments-ew/']]
+    from: [['GOV.UK, on being paid too much benefit', `${GOV}/benefit-overpayments`], ['on asking them to look again', `${GOV}/mandatory-reconsideration`], ['on appeals', `${GOV}/appeal-benefit-decision`], ['on Carer\'s Allowance', `${GOV}/carers-allowance`], ['and which of those debts are looked at again', `${GOV}/government/news/unpaid-carers-impacted-by-unclear-guidance-to-have-debts-cancelled`], ['on free help with debt', `${GOV}/debt-advice`], ['on when DWP stops collecting', `${GOV}/government/publications/benefit-overpayment-recovery-staff-guide/benefit-overpayment-recovery-guide`], ['on how DWP collects debts', `${GOV}/government/publications/dwp-debt-management-performance-data/dwp-debt-management-customer-service-standards`], ['Carers UK, on paying while they look again at those', 'https://www.carersuk.org/help-and-advice/financial-support/carers-allowance/support-with-overpayments-carers-allowance/'], ['and National Debtline, on older benefits paid by mistake', 'https://nationaldebtline.org/get-information/guides/dwp-legacy-benefit-overpayments-ew/']]
   }
 };
 

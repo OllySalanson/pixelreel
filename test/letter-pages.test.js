@@ -20,7 +20,7 @@ describe('a letter people search for', () => {
       assert.ok(said.includes(`<h1 id="watch-title" data-quiet>${letter.question}</h1>`) && said.includes(`<p class="answer-says" data-quiet>${letter.scenes[0].say}</p>`));
       letter.scenes.forEach(({ say, caption }, i) => assert.ok(said.includes(`<p>${say}</p>`) && said.includes(`src="/watch/${name}/${i + 1}.png"`) && said.includes(`alt="${caption}"`), say));
       for (const [over, words] of letter.more) assert.ok(said.includes(`<div><h3>${over}</h3><p>${words}</p></div>`), over);
-      for (const { url } of letter.from) assert.ok(said.includes(`href="${url}"`) && /^https:\/\/(?:www\.gov\.uk|nationaldebtline\.org)\//.test(url), url);
+      for (const { url } of letter.from) assert.ok(said.includes(`href="${url}"`) && /^https:\/\/(?:www\.gov\.uk|nationaldebtline\.org|www\.carersuk\.org)\//.test(url), url);
       assert.match(said, new RegExp(`<p class="strip-from">As it was on ${Number(letter.on.slice(8))} December 2026: `));
       assert.match(letter.on, /^20\d\d-\d\d-\d\d$/);
       assert.doesNotMatch(page, /\{\{/);
