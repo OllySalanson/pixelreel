@@ -44,6 +44,7 @@ describe('the line', () => {
     const so = withLookUp(film(long));
     assert.deepEqual([shown(so), times(so)], [[1], [1]]);
     assert.match(so.scenes[0].caption, /123\. Our tip for any letter: look it up yourself first\.$/);
+    assert.deepEqual(shown(withLookUp(film(long, 'Ring 01632 960456'))), [1, 0], 'by the first number, not the next with room for more');
     const next = withLookUp(film(`${'The council says so and so. '.repeat(5)}01632 960123`, 'Ring 01632 960456'));
     assert.deepEqual(shown(next), [0, 1]);
     for (const { caption } of [...so.scenes, ...next.scenes]) assert.ok(caption.length <= LIMITS.captionChars);

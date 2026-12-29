@@ -46,7 +46,7 @@ export const withoutLookUp = (raw) => ({ ...raw, scenes: raw.scenes.map((scene) 
 const after = (words, more) => `${/[.!?:]$/.test(words) ? words : `${words}.`} ${more}`;
 
 /**
- * Reel `raw`, of a letter somebody was sent, with the line said and shown once: in the first scene that shows a number or an address of the letter's, or the first of them with room for it on the screen.
+ * Reel `raw`, of a letter somebody was sent, with the line said and shown once: in the first scene that shows a number or an address of the letter's, in fewer words on the screen where there is little room (the first is mostly the one to pay on).
  * As it was where none does, where only an official address is shown, where the number is for somebody ill or in danger, or where the film says the letter is a trick, as then nobody is to ring at all.
  * Only in English, as nobody has read it in another language. `place` is where whoever asked is: GOV.UK is named in the UK alone, or where nobody knows.
  */
@@ -56,10 +56,9 @@ export function withLookUp(raw, { language = null, place = null } = {}) {
   if (bare.scenes.some(({ title = '', caption, say = '' }) => [title, caption, say].some((words) => callsItAScam(words, '')))) return bare;
   const first = bare.scenes[0], where = (!place || countryOf(place) === 'GB') && ON_GOV.test(`${bare.title ?? ''} ${first.title ?? ''} ${first.caption} ${first.say ?? ''}`) ? GOV : THEIRS;   // whose letter it is, is said first
   const those = bare.scenes.map(({ title = '', caption, say = '' }, i) => ({ i, kind: URGENT.test(`${title} ${caption} ${say}`) ? null : givesOut(caption), caption })).filter(({ kind }) => kind);
-  const fits = (words) => those.find(({ kind, caption }) => after(caption, words(kind)).length <= LIMITS.captionChars);
-  const room = fits((kind) => SAYS[kind](where).caption), one = room ?? fits(() => SHORT);
+  const fits = ({ caption }, words) => after(caption, words).length <= LIMITS.captionChars, one = those.find((each) => fits(each, SHORT));
   if (!one) return bare;
-  const words = SAYS[one.kind](where), scenes = [...bare.scenes], scene = scenes[one.i];
+  const words = SAYS[one.kind](where), room = fits(one, words.caption), scenes = [...bare.scenes], scene = scenes[one.i];
   scenes[one.i] = { ...scene, caption: after(scene.caption, room ? words.caption : SHORT), say: after(scene.say ?? scene.caption, words.say) };
   return { ...bare, scenes };
 }
