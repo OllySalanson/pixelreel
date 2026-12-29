@@ -21,8 +21,8 @@ describe('the line', () => {
   it('stands once, in the first scene that shows a number or an address of the letter\'s, both said and shown', () => {
     const so = withLookUp(film('Your bill is £84.10.', 'Pay on 01632 960123', 'Help: 01632 960456'));
     assert.deepEqual([times(so), shown(so)], [[0, 1, 0], [0, 1, 0]]);
-    assert.equal(so.scenes[1].say, 'Line 2. A tip from Pixel Reel, for any letter: look their number up yourself first, on their own website. If it doesn\'t match, use the one you found.');
-    assert.equal(so.scenes[1].caption, 'Pay on 01632 960123. Our tip for any letter: look it up on their own website first. No match? Use the one you found.');
+    assert.equal(so.scenes[1].say, 'Line 2. A tip from Pixel Reel, for any letter: search for their own website yourself, and use the number there.');
+    assert.equal(so.scenes[1].caption, 'Pay on 01632 960123. Our tip for any letter: search for their own website, and use the number there.');
     assert.deepEqual(withLookUp(so), so, 'and never twice');
     assert.deepEqual(withoutLookUp(so).scenes[0], so.scenes[0]);
   });
@@ -52,7 +52,7 @@ describe('the line', () => {
   it('names GOV.UK for whoever is found there, in the UK alone, and is in English alone', () => {
     const of = (first, place) => JSON.stringify(withLookUp(film(first, 'Pay on 01632 960123'), { place }));
     for (const first of ['A council tax reminder.', 'HMRC says you owe £80.', 'Your yearly pension statement.', 'A county court claim.']) { assert.match(of(first, 'GB-ENG'), /on GOV\.UK/, first); assert.match(of(first, null), /on GOV\.UK/); assert.doesNotMatch(of(first, 'IE'), /GOV\.UK/); }
-    for (const first of ['Your gas bill.', 'A parking charge from Parkwell, a private firm.', 'St Aidan\'s Hospital has booked you in.', 'A debt collector has written.']) assert.match(of(first, 'GB'), /on their own website/, first);
+    for (const first of ['Your gas bill.', 'A parking charge from Parkwell, a private firm.', 'St Aidan\'s Hospital has booked you in.', 'A debt collector has written.']) assert.match(of(first, 'GB'), /search for their own website/, first);
     const raw = film('Pay on 01632 960123');
     assert.deepEqual(withLookUp(raw, { language: 'french' }), raw);
   });
