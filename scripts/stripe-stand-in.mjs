@@ -13,7 +13,7 @@ const TAKES = {
   'POST products': ['id', 'name', 'description', 'metadata*'],
   'POST products/:id': ['name', 'description', 'metadata*'],
   'POST checkout/sessions': [
-    'mode', 'client_reference_id', 'customer', 'customer_email', 'metadata*', 'subscription_data[metadata]*', 'allowed_payment_method_types*', 'adaptive_pricing[enabled]', 'wallet_options[link][display]', 'success_url', 'cancel_url', 'expires_at', 'locale',
+    'mode', 'client_reference_id', 'customer', 'customer_email', 'metadata*', 'subscription_data[metadata]*', 'allowed_payment_method_types*', 'adaptive_pricing[enabled]', 'wallet_options[link][display]', 'custom_text[submit][message]', 'success_url', 'cancel_url', 'expires_at', 'locale',
     ...['quantity', 'price_data[currency]', 'price_data[unit_amount]', 'price_data[tax_behavior]', 'price_data[product]', 'price_data[recurring][interval]'].map((name) => `line_items[0][${name.replace('[', '][').replace(/\]$/, '')}]`)
   ],
   'POST checkout/sessions/:id/expire': [],

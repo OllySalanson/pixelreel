@@ -35,7 +35,8 @@ describe('what each email says', () => {
     failed: letters.failed({ plan: 'Small', price: '£1', left: 1, holds: JAN, count: 10 }),
     asks: letters.failed({ plan: 'Small', price: '£1', left: 1, count: 10, asks: true }),
     stopped: letters.stopped({ until: Date.parse('2027-02-20T10:00:00Z') }),
-    returned: letters.returned({}),
+    remind: letters.remind({ plan: 'Small', price: '£1', next: JAN, then: Date.parse('2027-02-20T10:00:00Z'), last: '£1' }),
+    returned: letters.returned({ on: JAN }),
     again: letters.again({ price: '£1', count: 10, next: Date.parse('2027-02-20T10:00:00Z') }),
     ended: letters.ended({ plan: 'Small', price: '£1' })
   };
@@ -44,7 +45,7 @@ describe('what each email says', () => {
     for (const [name, { subject, text, html }] of Object.entries(all)) {
       const at = `${name}: ${text}`;
       assert.ok(subject.length < 60 && !/undefined|null|NaN|\{\{/.test(subject + text + html), at);
-      assert.ok(text.split(/\s+/).length < 90, at);
+      assert.ok(text.split(/\s+/).length < (name === 'remind' ? 105 : 92), at);
       assert.equal(html.match(/border-bottom-width:8px/g).length, 1, `${name} has one button`);
       const [to] = /<a href="([^"]+)" style="display:inline-block/.exec(html).slice(1);
       assert.ok(text.includes(to.replace(/&amp;/g, '&')), `${name}: its button's address is in the plain words too`);
@@ -52,7 +53,7 @@ describe('what each email says', () => {
       assert.doesNotMatch(html.replace(FOR_WORD, ''), /<script|<style|<link/);
     }
     assert.match(all.signIn.html, /signin=abc&amp;by=facebook/);
-    assert.deepEqual(Object.values(all).map(({ tag }) => tag), ['signin', 'welcome', 'used', ...Array(7).fill('money')]);
+    assert.deepEqual(Object.values(all).map(({ tag }) => tag), ['signin', 'welcome', 'used', ...Array(8).fill('money')]);
     assert.ok(all.welcome.text.includes(`\n${BASE}/?mail=welcome#make\n`), 'its button says which email it was in, and nothing of whose');
   });
 
@@ -119,6 +120,21 @@ describe('what each email says', () => {
     assert.match(letters.stopped({ until: Date.parse('2027-02-05T10:13:00Z') }).text, /You keep what you paid for until 10:13\u00a0am on 5\u00a0February\./, 'read on that morning, the day alone was all of it');
     assert.match(letters.stopped({ until: Date.parse('2027-02-05T00:00:00Z') }).text, /until the end of 4\u00a0February\./);
     assert.match(letters.stopped({ until: null }).text, /Nothing more will be taken\.\n\nYou have 2 free reels every month\.\n/);
+  });
+
+  // what the law asks of each, and that it is the plainest thing there (Digital Markets, Competition and Consumers Act 2024, sections 259 and 261; from 1 January 2027)
+  it('says in its big words the day a plan ends, and, every six months, what is taken next and when', () => {
+    const big = ({ html }) => /<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html)[1].replace(/<[^>]+>/g, '').replace(/\u00a0/g, ' '), stopped = (given) => big(letters.stopped(given));
+    assert.equal(stopped({ until: Date.parse('2027-02-20T10:00:00Z') }), 'You have stopped. Your plan ends on 20 February.');
+    assert.equal(stopped({ until: Date.parse('2027-02-05T00:00:00Z') }), 'You have stopped. Your plan ends on 4 February.', 'as the hour under it says: the end of that day');
+    assert.equal(stopped({ until: null, on: JAN }), 'You have stopped. Your plan ended on 20 January.');
+    assert.equal(stopped({ until: null }), 'You have stopped.', 'one kept waiting since before the day was kept with it');
+    assert.deepEqual([big(all.returned), big(letters.returned({})), big(letters.closed({ on: JAN }))], ['Your plan ended on 20 January.', 'Your plan has ended.', 'Your account is deleted. Your plan ended on 20 January.']);
+    assert.deepEqual([all.remind.subject, big(all.remind)], ['A reminder: £1 on 20 January, unless you stop', 'A reminder: £1 on 20 January.']);
+    for (const said of ['It is the same as last time.', 'Then it is £1 a month until you stop. The next is on 20\u00a0February. Stop before that, and this £1 is the last.', 'To stop, open your account and press Stop paying, before 10\u00a0am on 20\u00a0January.', 'https://reels.example/you?mail=money']) assert.ok(all.remind.text.includes(said), said);
+    assert.match(letters.remind({ plan: 'Small', price: '£1.50', next: JAN, then: JAN, last: '£1', dearer: '£0.50' }).text, /Last time it was £1, so this is £0\.50 more\./);
+    assert.match(all.paid.text, /It is £1 a month until you stop\. Stop any time, in one press, in your account\. Every 6 months we email you a reminder, 5 to 14 days before a payment\./);
+    assert.doesNotMatch(letters.paid({ plan: 'Small', taken: '£1', price: '£1', count: 10, next: JAN, first: false }).text, /reminder/);
   });
 
   it('can be stopped, but for those to sign in and about money', () => {
@@ -318,6 +334,20 @@ describe('who is sent which', () => {
     went.length = 0;
     for (let copy = 0; copy < 2; copy++) await post.owner('owner@example.org', { title: 'A plan was ended', lines: ['Look in Stripe.'] }, { now: true });
     assert.deepEqual(went, ['A plan was ended']);
+  });
+
+  it('a reminder that waited goes only while that payment is still to come', async () => {
+    const jo = await enter(), next = now + 7 * 86_400_000, given = { plan: 'Small', price: '£1', next, then: next + 31 * 86_400_000 }, stands = (pay) => db.put(`accounts/${jo.id}`, { ...jo, pay });
+    for (const [pay, goes] of [[{ state: 'on', until: next }, 1], [{ state: 'ends', until: next }, 0], [{ state: 'on', until: given.then }, 0]]) {
+      sent.length = 0;
+      fail = new Error('Resend did not answer in 10 s');
+      await post.remind(jo, given);
+      await stands(pay);
+      fail = null;
+      now += 11 * 60_000;
+      await post.look();
+      assert.deepEqual([sent.length, await db.having('waiting', 'at')], [goes, []], JSON.stringify(pay));
+    }
   });
 
   it('about money that Resend would not take is tried again in ten minutes, and never says what is so no longer', async () => {

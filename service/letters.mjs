@@ -1,5 +1,5 @@
 // The emails an account is sent, and when. The words are createLetters: the number to sign in with, a welcome, a month's reels
-// all made, something new for whoever asked (scripts/news.mjs), and, for whoever pays, that they paid, that their card did not, and that their plan stopped or ended;
+// all made, something new for whoever asked (scripts/news.mjs), and, for whoever pays, that they paid, that their card did not, every six months that it goes on, and that their plan stopped or ended;
 // and what the site's owner asked to be told by email (owner.mjs). Each is
 // { subject, text, html, headers }: a few words, one button, the site's own look, and the same said in plain text. Nothing in them says whether they
 // were opened. Every one but those to sign in and about money has a way to stop them all in one press. Post sends them: what
@@ -7,7 +7,7 @@
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { hourSays, periodEnds, zoneHere } from '../site/js/given.js';
 import { asItIs } from './keep-awake.mjs';
-import { backTogether, daySays, WHO_AT, WHO_SAYS } from '../site/js/till.js';
+import { backTogether, daySays, REMIND_SAYS, WHO_AT, WHO_SAYS } from '../site/js/till.js';
 
 const escape = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const FONT = "font-family:Lexend,Verdana,Tahoma,sans-serif;";
@@ -29,7 +29,7 @@ const forWord = (html) => `<!--[if mso]>${html}<![endif]-->`;
  */
 export const EMAIL_PICTURES = {
   signin: 'A door at night, and its key.', welcome: 'Your seat at the pictures.', used: 'A film reel, all wound out.', news: 'A present in the light.', paid: 'A gold ticket on a red carpet.',
-  failed: 'A card that a card machine will not take.', asks: 'A bank, with a question.', stopped: 'A curtain, half drawn.', again: 'A curtain, open again.', ended: 'A curtain that has come down.'
+  remind: 'A calendar, with one day marked.', failed: 'A card that a card machine will not take.', asks: 'A bank, with a question.', stopped: 'A curtain, half drawn.', again: 'A curtain, open again.', ended: 'A curtain that has come down.'
 };
 
 /**
@@ -71,6 +71,8 @@ function untilOf(at, zone) {
   const hour = hourSays(at, zoneHere(zone) ?? 'Europe/London');
   return hour === 'midnight' ? `the end of ${kept(dayOf(at - 60_000, zone))}` : `${kept(hour)} on ${kept(dayOf(at, zone))}`;
 }
+/** The last day of what lasts until `at`: the day before, for midnight, as untilOf says it. */
+const lastDay = (at, zone) => dayOf(hourSays(at, zoneHere(zone) ?? 'Europe/London') === 'midnight' ? at - 60_000 : at, zone);
 const every = (allowance) => `every ${allowance.period === 'day' ? 'day' : 'month'}`;
 
 
@@ -105,7 +107,7 @@ export function createLetters({ baseUrl, free = null, seller = null, who = false
     paid: ({ plan, taken, price, count, next, first = true, own = false, refund = null, too = {}, zone = null }) => letter(baseUrl, {
       subject: `Thank you. You paid ${taken}`, before: `${plan}: ${reels(count)} a month.`, picture: 'paid', title: 'Thank you.', mark: `${taken} paid.`,
       lines: [`${plan}: ${reels(count)} a month.`, ...(next ? [`The next ${price} is on ${kept(dayOf(next, zone))}.`] : []), ...(own ? ['Your reels can end with your own name and logo. Add them in your account.'] : [])], button: { words: 'Make a reel', to: make },
-      after: ['Stop any time, in one press, in your account.', ...(refund ? [`Changed your mind? Reply to this email by ${kept(dayOf(refund, zone))} and you get ${backTogether(`your ${taken}`, dayOf(refund, zone), too.refund ? { sum: too.back, day: dayOf(too.refund, zone) } : null)}.${first ? '' : ' Your plan then ends at once.'}`] : [])], why: pays, who, tag: 'money'
+      after: [`${first ? `It is ${price} a month until you stop. ` : ''}Stop any time, in one press, in your account.${first ? ` ${REMIND_SAYS}` : ''}`, ...(refund ? [`Changed your mind? Reply to this email by ${kept(dayOf(refund, zone))} and you get ${backTogether(`your ${taken}`, dayOf(refund, zone), too.refund ? { sum: too.back, day: dayOf(too.refund, zone) } : null)}.${first ? '' : ' Your plan then ends at once.'}`] : [])], why: pays, who, tag: 'money'
     }),
     /** A card that did not pay for the next month, whose payer has `left` of the last one's reels to make until `holds`, and `count` once it pays; or a bank that `asks` first whether it is them, when there is no card to change.
      * It says which `card` that was (its last four numbers), and that they can go there themselves: with neither, nobody of eight took it for real, nor any that began with
@@ -116,15 +118,28 @@ export function createLetters({ baseUrl, free = null, seller = null, who = false
       button: { words: asks ? 'Go to the check' : 'Change card', to: account },
       after: [`Or go to ${new URL(baseUrl).host} yourself, and open Your account.`, 'If you do nothing, your plan ends and you go back to free.'], why: pays, who, tag: 'money'
     }),
-    /** Stopped, by them: what they paid for is theirs `until` then, or, where it was over already (null), nothing is; and until when they may have what they paid back (`refund`, and `back`, the sum), if they still may. */
-    stopped: ({ until, refund = null, back = 'money', zone = null }) => letter(baseUrl, {
-      subject: 'You have stopped paying', before: 'Nothing more will be taken.', picture: 'stopped', title: 'You have stopped.',
+    /**
+     * Every six months, a week or two before a payment they could still stop (Till.look): `price` for `plan` on `next`, what the one before it was (`last`) and, where this is `dearer`, by how much, and when the one after is (`then`).
+     * What it must say, and that all of it comes before anything else, is the law's (Digital Markets, Competition and Consumers Act 2024, section 259 and schedule 23, part 3).
+     */
+    remind: ({ plan, price, next, then, last = null, dearer = null, zone = null }) => letter(baseUrl, {
+      subject: `A reminder: ${price} on ${dayOf(next, zone)}, unless you stop`, before: 'Your plan goes on until you stop it.', picture: 'remind', title: 'A reminder:', mark: `${price} on ${kept(dayOf(next, zone))}.`,
+      lines: [
+        `Your plan, ${plan}, goes on. We take ${price} on ${kept(dayOf(next, zone))}, unless you stop first.${last === price ? ' It is the same as last time.' : last ? ` Last time it was ${last}${dearer ? `, so this is ${dearer} more` : ''}.` : ''}`,
+        `Then it is ${price} a month until you stop. The next is on ${kept(dayOf(then, zone))}. Stop before that, and this ${price} is the last.`,
+        `To stop, open your account and press Stop paying, before ${untilOf(next, zone)}.`
+      ],
+      button: { words: 'Your account', to: account }, after: [`Or go to ${new URL(baseUrl).host}/you yourself. To go on, do nothing.`], why: pays, who, tag: 'money'
+    }),
+    /** Stopped, by them: what they paid for is theirs `until` then, or, where it was over already (null), nothing is, from the day it ended (`on`). That day is in the big words, as the law asks (section 261): it was the fourth thing said. And until when they may have what they paid back (`refund`, and `back`, the sum), if they still may. */
+    stopped: ({ until, on = null, refund = null, back = 'money', zone = null }) => letter(baseUrl, {
+      subject: 'You have stopped paying', before: until ? `Your plan ends on ${lastDay(until, zone)}.` : 'Nothing more will be taken.', picture: 'stopped', title: 'You have stopped.', mark: until ? `Your plan ends on ${kept(lastDay(until, zone))}.` : on ? `Your plan ended on ${kept(dayOf(on, zone))}.` : '',
       lines: ['Nothing more will be taken.', until ? `You keep what you paid for until ${untilOf(until, zone)}. ${afterwards}` : afterwards.replace(/^Then you/, 'You').replace(/^Then your/, 'Your')], button: { words: 'Your account', to: account },
       after: [...(refund ? [`Want your ${back} back? Reply to this email by ${kept(dayOf(refund, zone))} and you get it. Your plan then ends at once.`] : []), 'Changed your mind? Start again there, any time.'], why: paid, who, tag: 'money'
     }),
     /** Ended before the month they paid for was, as when they asked for that money back (docs/deploy.md): nothing came to say that it was done, and their account had gone back to free without a word (25 Dec 2026). */
-    returned: () => letter(baseUrl, {
-      subject: 'Your plan has ended', before: 'Nothing more will be taken.', picture: 'ended', title: 'Your plan has ended.',
+    returned: ({ on = null, zone = null }) => letter(baseUrl, {
+      subject: 'Your plan has ended', before: 'Nothing more will be taken.', picture: 'ended', ...(on ? { title: 'Your plan ended', mark: `on ${kept(dayOf(on, zone))}.` } : { title: 'Your plan has ended.' }),
       lines: ['Nothing more will be taken.', afterwards.replace(/^Then you/, 'You').replace(/^Then your/, 'Your')], button: { words: 'Your account', to: account },
       after: ['If you asked for your money back, it goes to the card you paid with. Banks can take two weeks.', 'Every reel you made is still yours.'], why: paid, who, tag: 'money'
     }),
@@ -135,8 +150,8 @@ export function createLetters({ baseUrl, free = null, seller = null, who = false
       after: ['Stop any time, in one press, in your account.'], why: pays, who, tag: 'money'
     }),
     /** Deleted, by somebody who paid: that it has ended, as they can look no more, and until when they may have what they paid back (`refund`, and `back`, the sum), if they still may. */
-    closed: ({ refund = null, back = 'money', zone = null }) => letter(baseUrl, {
-      subject: 'Your account is deleted', before: 'Nothing more will be taken.', picture: 'ended', title: 'Your account is deleted.',
+    closed: ({ on = null, refund = null, back = 'money', zone = null }) => letter(baseUrl, {
+      subject: 'Your account is deleted', before: 'Nothing more will be taken.', picture: 'ended', title: 'Your account is deleted.', mark: on ? `Your plan ended on ${kept(dayOf(on, zone))}.` : '',
       lines: ['Nothing more will be taken.', ...(refund ? [`Want your ${back} back? Reply to this email by ${kept(dayOf(refund, zone))} and you get it.`] : []), 'Any reels you left up still play at their own links.'],
       after: ['This is the last email we send you.'], why: paid, who, tag: 'money'
     }),
@@ -161,11 +176,11 @@ export function stopsWho(secret, words) {
 }
 
 /** The emails that must arrive, late if not at once, by what each is called in the log. */
-const SURELY = { paid: 'that a plan was paid', failed: 'that a plan was not paid for', stopped: 'that a plan was stopped', again: 'that a plan was started again', ended: 'that a plan was ended', returned: 'that a plan was ended early', owner: 'what the owner asked to be told' };
+const SURELY = { paid: 'that a plan was paid', failed: 'that a plan was not paid for', stopped: 'that a plan was stopped', again: 'that a plan was started again', remind: 'that a plan goes on', ended: 'that a plan was ended', returned: 'that a plan was ended early', owner: 'what the owner asked to be told' };
 
 /** Whether one that waited is still so of `account`: nobody is told to change a card that has paid since, nor that they have stopped once they have started again. A payment stays paid. */
 const STILL = {
-  paid: () => true, failed: ({ pay }) => pay?.state === 'late', stopped: ({ pay }) => !['on', 'late'].includes(pay?.state), again: ({ pay }) => pay?.state === 'on', ended: ({ pay }) => !['on', 'late', 'ends'].includes(pay?.state),
+  paid: () => true, failed: ({ pay }) => pay?.state === 'late', stopped: ({ pay }) => !['on', 'late'].includes(pay?.state), again: ({ pay }) => pay?.state === 'on', remind: ({ pay }, { next }) => pay?.state === 'on' && pay.until === next, ended: ({ pay }) => !['on', 'late', 'ends'].includes(pay?.state),
   returned: ({ pay }) => !['on', 'late', 'ends'].includes(pay?.state)
 };
 
@@ -274,6 +289,11 @@ export class Post {
     return this.#pays(account, 'again', given);
   }
 
+  /** Whoever pays is told that it goes on, before a payment they can still stop (`given`, letters.remind; Till.look). Nothing has happened, so the owner is not told. */
+  remind(account, given) {
+    return this.#pays(account, 'remind', given);
+  }
+
   /** About money, to whoever pays: `which` is paid, failed, stopped, returned or ended, and `given` what it says. One that cannot go now goes later. */
   money(account, which, given) {
     this.tells?.paid(account, which, given);
@@ -281,7 +301,7 @@ export class Post {
   }
 
   #pays(account, which, given) {
-    const one = { to: account.email, account: account.id, which, given: { zone: account.pay?.zone ?? null, ...given } };
+    const one = { to: account.email, account: account.id, which, given: { zone: account.pay?.zone ?? null, on: this.now(), ...given } };   // `on`, the day it is so
     return TURNS.includes(which) ? this.during('an email being sent', this.#overtake(account.id).then(() => this.#surely(one))) : this.#surely(one);
   }
 
@@ -295,7 +315,7 @@ export class Post {
 
   /** To somebody who paid, whose `account` is closed now: its address is in no list any more, so this is not kept to go later, and the page says the same (closedSays, site/js/till.js). */
   closed(account, given) {
-    return this.#send(account.email, this.letters.closed({ zone: account.pay?.zone, ...given }), 'money', 'that a plan ended with its account');
+    return this.#send(account.email, this.letters.closed({ zone: account.pay?.zone, on: this.now(), ...given }), 'money', 'that a plan ended with its account');
   }
 
   /**
@@ -342,7 +362,7 @@ export class Post {
       // one copy of the service sends each: whichever marks it first
       if (!found || found.data.held > now || !(await db.put(doc, { ...found.data, held: now + AGAIN_MS }, { version: found.version }))) continue;
       const { at, account, once, which, given } = found.data, payer = account && await this.#payer(account), to = account ? payer?.email : this.tells?.to;
-      if (to && now - at < KEEP_MS && (!account || STILL[which](payer))) {
+      if (to && now - at < KEEP_MS && (!account || STILL[which](payer, given))) {
         if (!(await this.#sent(to, { ...this.letters[which](given), once }, 'money', SURELY[which]))) return;   // and the rest wait too
       }
       await db.remove(doc);

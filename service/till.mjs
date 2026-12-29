@@ -13,7 +13,7 @@
 import { randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { countryOf, placeName } from '../site/js/place.js';
-import { mindEnds, TILL_SAYS } from '../site/js/till.js';
+import { mindEnds, monthOn, REMIND, REMIND_SAYS, TILL_SAYS } from '../site/js/till.js';
 import { asItIs } from './keep-awake.mjs';
 import { createStripe, isPractice, signedByStripe, StripeError } from './stripe.mjs';
 
@@ -46,6 +46,12 @@ const FIXING_MS = 60 * 60_000;
 
 /** The most a message from Stripe may be, in bytes: theirs are a few thousand. */
 const HOOK_MOST = 512 * 1024;
+
+/** How often who is to be reminded is looked up (Till.look), and where it is kept that it was. */
+const REMIND_EVERY_MS = 12 * 3600_000, REMINDED = 'till/reminded';
+
+/** The plain facts of paying `price` again and again, as they stand by Stripe's own key: those of the step before it (payingSays, site/js/till.js), with no day named. `host` is where to stop. */
+const factsBy = (price, { seller, host }) => `It goes on, and you pay ${price} a month, until you stop. Stop any time: open Your account at ${host}/you and press Stop paying. Stop before the second payment and ${price} is all you pay. ${REMIND_SAYS} Changed your mind? Email ${seller} within 14 days and you get your ${price} back.`;
 
 /** A price in words: "£1", "$2.50". `amount` is in pence or cents. */
 export const priceSays = (amount, currency) => `${signOf(currency) ?? `${currency.toUpperCase()} `}${amount % 100 ? (amount / 100).toFixed(2) : amount / 100}`;
@@ -128,7 +134,19 @@ class Refused extends Error {
 }
 
 /** What Stripe's answer decides of what an account pays (`pay`, payOf): all of it but what the site keeps there of its own. While two are the same, no newer answer was written between. */
-const saidOf = (pay) => (pay ? { ...pay, count: null, tries: null, fixing: null, asking: null, zone: null } : null);
+const saidOf = (pay) => (pay ? { ...pay, count: null, tries: null, fixing: null, asking: null, reminded: null, zone: null } : null);
+
+/** How many months, as Stripe bills them, from `from` to `to`. */
+const monthsTo = (from, to) => { const [a, b] = [new Date(from), new Date(to)]; return (b.getUTCFullYear() - a.getUTCFullYear()) * 12 + b.getUTCMonth() - a.getUTCMonth(); };
+
+/**
+ * Whether whoever pays `pay` is to be reminded `now` that it goes on: before every sixth payment since they last pressed Pay, or were last reminded (`pay.reminded`, the payment that was before), which is the last one in
+ * each six months of theirs, as the law counts them (Digital Markets, Competition and Consumers Act 2024, section 258), and from two weeks before it. One missed is made good before the next. Never to somebody who has stopped, or whose card has not paid: nothing is on its way.
+ */
+export function remindDue(pay, now) {
+  if (pay?.state !== 'on' || !(pay.until > now) || pay.until - now > REMIND.first * 86_400_000) return false;
+  return monthsTo(Math.max(pressedOf(pay).at(-1)?.at ?? pay.from, pay.reminded ?? 0), pay.until) >= REMIND.months;
+}
 
 /** Whether a subscription of Stripe's may still take money. */
 const isLive = (sub) => !['canceled', 'incomplete_expired'].includes(sub.status);
@@ -163,6 +181,8 @@ export function payOf(sub, was = null) {
     ...(kept?.fixing ? { fixing: kept.fixing } : {}),
     // when their bank was last left to ask them, on a page of Stripe's, about a dearer plan (Till.#toBank), or this month was first seen to wait on it (Till.#unpaid), until that is paid or given up
     ...(kept?.asking && kept.plan === sub.metadata.plan && kept.state === state ? { asking: kept.asking } : {}),
+    // the payment they were last reminded of before it was taken (remindDue)
+    ...(kept?.reminded ? { reminded: kept.reminded } : {}),
     // the time zone it was bought in, which every day about it is said in
     ...(kept?.zone ? { zone: kept.zone } : {})
   };
@@ -179,6 +199,7 @@ export class Till {
     this.stripe = stripe ?? createStripe({ key: settings.key, fetch });
     this.practice = isPractice(settings.key);
     this.products = new Map();   // each plan's product at Stripe, once it is there
+    this.next = 0;               // when who is to be reminded is looked at again (look)
     this.looked = new Map();     // when each account past its month was last looked up (fresh)
   }
 
@@ -445,6 +466,30 @@ export class Till {
     else if (before?.state !== pay.state && ['on', 'late'].includes(before?.state)) tell('stopped', { until: pay.until > this.now() ? pay.until : null, ...(pay.state === 'ends' ? this.#refund(pay) : {}) });
   }
 
+  /**
+   * Reminds whoever pays, every six months, that it goes on (remindDue): asked with each request, as the service's clock may stop between them, and looked at twice a day at most, by one copy of the service for all of
+   * them, as it reads everybody who pays. Stripe sends reminders of its own, but not every six months, and not known to say all of this.
+   */
+  look() {
+    if (this.now() < this.next) return undefined;
+    this.next = this.now() + REMIND_EVERY_MS;
+    return this.during('whoever pays being reminded', this.#remind().catch((err) => this.log(`till: who is to be reminded could not be read: ${err.message}`)));
+  }
+
+  async #remind() {
+    const marked = await this.db.get(REMINDED), at = this.now();
+    if (marked?.data.at > at - REMIND_EVERY_MS || !(await (marked ? this.db.put(REMINDED, { at }, { version: marked.version }) : this.db.create(REMINDED, { at })))) return;
+    for (const { id, data } of await this.db.having('accounts', 'pay', ['closed', 'to'])) {
+      if (data.closed || data.to || !remindDue(data.pay, at)) continue;
+      // written first, so that nobody is told twice: from then on the email is sent, or waits until it can be (Post)
+      const { data: account, changed } = await this.accounts.records.change(id, (now) => (now && !now.closed && !now.to && remindDue(now.pay, at) ? { ...now, pay: { ...now.pay, reminded: now.pay.until } } : null));
+      if (!changed) continue;
+      const { pay } = account, says = (amount) => priceSays(amount, pay.currency);
+      if (pay.until - at < REMIND.last * 86_400_000) this.log(`till: a reminder went later than ${REMIND.last} days before its payment`);
+      await this.post?.remind({ id, ...account }, { plan: pay.name, price: says(pay.amount), next: pay.until, then: monthOn(pay.until), last: pay.taken ? says(pay.taken) : null, ...(pay.taken && pay.amount > pay.taken ? { dearer: says(pay.amount - pay.taken) } : {}) });
+    }
+  }
+
   /** Has plan `plan` be a product of Stripe's, by the name it has now: its id there. */
   #product(plan) {
     const id = `pixelreel-${plan.id}`, named = `${id}:${plan.name}`;
@@ -473,6 +518,8 @@ export class Till {
       // paid: never offered in the visitor's own currency at a rate with 2 to 4% added. And no Onelink (`link`), which a page
       // that takes cards may offer though only cards are named above: Stripe's own account for a card, not ours
       adaptive_pricing: { enabled: false }, wallet_options: { link: { display: 'never' } },
+      // the plain facts again by Stripe's own key, the last there is to press: with no day in them, as one page asked for twice is asked for in the same words
+      custom_text: { submit: { message: factsBy(priceSays(buy.amount, buy.currency), { seller: this.settings.seller.email, host: new URL(this.baseUrl).host }) } },
       success_url: `${back}?session={CHECKOUT_SESSION_ID}`, cancel_url: `${back}?no=1`
     }, { once: `buy-${buy.once}` });
   }

@@ -82,6 +82,20 @@ export const EMAIL_SCENES = {
     k.box('#b8323f', 0, 36, W, 6);
     for (const y of [35, 42]) k.box(GOLD, 0, y, W, 1);
   },
+  // a page of a calendar, one day of it marked
+  remind(k) {
+    k.night('#12283a', '#17364b', '#24384a');
+    k.beam('#1f4a63', 64, 26);
+    k.pool('#3b6076', 56);
+    k.box(INK, 48, 6, 32, 32);
+    k.box('#b8323f', 49, 7, 30, 7);
+    k.box('#8c2330', 49, 13, 30, 1);
+    k.box('#f3efe0', 49, 14, 30, 23);
+    for (const x of [55, 71]) { k.box(INK, x, 4, 3, 6); k.box('#d9d3bd', x + 1, 4, 1, 5); }
+    for (let row = 0; row < 3; row++) for (let day = 0; day < 5; day++) k.box('#a9b3c4', 52 + day * 5, 17 + row * 7, 3, 3);
+    k.box('#b8323f', 66, 23, 5, 5);
+    k.box(GOLD, 67, 24, 3, 3);
+  },
   failed(k) {
     k.night('#231420', '#3a1a24', '#2c1d28', '#8c5560');
     k.pool('#5a2a34', 50);
