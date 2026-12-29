@@ -211,7 +211,7 @@
   ["Two high tides", "Most coasts get two high tides daily.", "The Sun helps too, about half as strongly, making bigger tides when it lines up with the Moon. But the two bulges are why most coasts get two high tides a day."]
  ] },
  "how-does-wi-fi-get-through-walls": { "question": "How does Wi-Fi get through walls?", "from": [["CHOICE, an Australian consumer group", "https://www.choice.com.au/electronics-and-technology/internet/connecting-to-the-internet/articles/the-best-place-to-put-your-wi-fi-router"], ["Wikipedia, on wi-fi", "https://en.wikipedia.org/wiki/Wi-Fi"]], "scenes": [
-  ["Through walls", "Radio waves pass through, but weaker.", "Wi-Fi passes through walls because radio waves go through many materials. They arrive weaker, especially through thick or solid walls."],
+  ["Through walls", "Radio waves pass through, but weaker.", "Wi-Fi is radio waves, and most walls stop only part of them. A wall soaks up some and bounces some back, and the rest comes out the other side, weaker."],
   ["From the router", "The router sends waves everywhere.", "Your router sends Wi-Fi out in every direction, not just to one device. It is like a lamp shining through frosted glass."],
   ["Inside a wall", "Some signal is lost inside.", "Some energy is lost in the wall as waves pass through. Thin hollow walls let plenty through, solid brick far less."],
   ["Metal blocks it", "Metal reflects and absorbs Wi-Fi.", "Metal is the big blocker, because it reflects and absorbs the waves. Foil-backed walls and steel cabinets can stop them."],
@@ -345,7 +345,7 @@
   ["Warmer days", "On warmer days they do it less.", "One clue is the weather. When it is warmer, flamingos stand on one leg less often. That fits with a bird that is saving heat."]
  ] },
  "why-do-kettles-go-quiet-before-they-boil": { "question": "Why do kettles go quiet before they boil?", "search": "Why does a kettle go quiet before it boils?", "from": [["The Naked Scientists", "https://www.thenakedscientists.com/articles/questions/why-does-kettle-get-louder-water-heats-then-quieter-it-reaches-boiling-point"]], "scenes": [
-  ["The quiet moment", "Bubbles stop collapsing just before boiling.", "Kettles go quiet just before boiling because bubbles stop collapsing as they rise. They survive and reach the top."],
+  ["The quiet moment", "Bubbles stop collapsing just before boiling.", "The noise is bubbles collapsing in cooler water. Just before a kettle boils, the water is hot all through, so they reach the top instead, and it goes quiet."],
   ["Bubbles at first", "Only the hot base makes bubbles.", "At first, only water near the hot base makes bubbles. The water above is cooler, so those bubbles shrink and collapse."],
   ["That noise", "Collapsing bubbles make the singing sound.", "Each collapse makes a tiny shock in the water, like a little tap. Millions together sound like singing, then rumbling."],
   ["Warming through", "Higher water warms, so bubbles rise farther.", "As more water warms, bubbles rise farther before collapsing. Soon almost all the water is near 100 Celsius, which is 212 Fahrenheit."],
@@ -539,7 +539,7 @@
   ["Just moving", "Usually normal. Persistent symptoms? Get checked.", "So a rumble usually just means things are moving. If pain, vomiting or diarrhoea won't settle, get checked promptly."]
  ] },
  "why-dont-microwaves-heat-the-plate": { "question": "Why don't microwaves heat the plate?", "search": "Why do plates not get hot in the microwave?", "from": [["the US Food and Drug Administration", "https://www.fda.gov/radiation-emitting-products/resources-you-radiation-emitting-products/microwave-ovens"], ["Digitalfire, a potters' reference, on plates that heat up", "https://digitalfire.com/glossary/microwave+safe"]], "scenes": [
-  ["Hot food", "Microwaves pass through most plates.", "Microwaves pass straight through most plates. They heat the water in your food, and the plate only gets warm from the food."],
+  ["Hot food", "Microwaves pass through most plates.", "Microwaves pass straight through most plates. They heat the water in your food, but hot food can still make the plate hot."],
   ["Soaked up by water", "Microwaves make water molecules spin.", "Microwaves are invisible waves that water soaks up well. Your oven sends them flying through the food, and that is where they do their work."],
   ["Twisting molecules", "Twisting molecules knock together and heat up.", "Each water molecule has two ends, positive and negative. The waves flip them back and forth, so billions twist and knock into each other until hot."],
   ["Little to grab", "A plate has hardly any water.", "A glass or ceramic plate holds hardly any water, so the waves have almost nothing to grab. With so little water to flip about, most of them pass through."],
@@ -640,7 +640,7 @@
   ["Solvent wash", "Washing grabs the caffeine, and steam cleans the beans.", "Some makers wash the beans again and again with a liquid that grabs caffeine, then steam them clean. Roasting drives off nearly all that is left of that liquid."],
   ["Nearly none", "Decaf is low caffeine, not none at all.", "Then beans are dried and roasted, but some caffeine stays. So decaf means low caffeine, not none at all."]] },
  "how-do-vending-machines-know-a-coin": { "question": "How do vending machines know a coin?", "search": "How do vending machines know what coin you put in?", "from": [["the London Bullion Market Association, on telling false coins","https://www.lbma.org.uk/alchemist/issue-78/how-the-battle-against-counterfeiting-in-the-coin-industry-has-driven-innovation-in-security-and-validation"],["Wikipedia, on currency detectors","https://en.wikipedia.org/wiki/Currency_detector"]], "scenes": [
-  ["Measuring the coin", "It checks the coin, not its picture.", "Most machines don't go by the picture on a coin. They measure its size and metal, and check that they fit a genuine coin."],
+  ["Measuring the coin", "It checks the coin, not its picture.", "Most machines measure a coin's size and metal, then match them to the coins they know. So they can tell a pound from a 10p without looking at the picture."],
   ["Through the slot", "Its size is checked first.", "A coin too wide or too thick won't fit the slot, and one too small can drop straight to the return cup. The right size rolls on."],
   ["Past the sensor", "Its metal makes tiny electrical currents.", "Then it rolls past an electrical sensor, rather like a metal detector at the beach. Its metal makes tiny swirling currents, strong or weak by type."],
   ["Comparing the pattern", "The machine compares it with genuine coins.", "The machine compares those currents with the pattern it has stored for each coin it accepts. A close match means the size and metal are right together."],

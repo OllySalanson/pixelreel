@@ -105,9 +105,9 @@
   ]
  },
  "how-do-vending-machines-know-a-coin": {
-  "from": "00c6701bb998ea32",
+  "from": "f5db4eb8d6189949",
   "says": [
-   "Most machines don't go by the picture on a coin. They measure its size and metal, and check that they fit a genuine coin.",
+   "Most machines measure a coin's size and metal, then match them to the coins they know. So they can tell a pound from a 10p without looking at the picture.",
    "A coin too wide or too thick won't fit the slot, and one too small can drop straight to the return cup. The right size rolls on.",
    "Then it rolls past an electrical sensor, rather like a metal detector at the beach. Its metal makes tiny swirling currents, strong or weak by type.",
    "The machine compares those currents with the pattern it has stored for each coin it accepts. A close match means the size and metal are right together.",
@@ -387,9 +387,9 @@
   ]
  },
  "how-does-wi-fi-get-through-walls": {
-  "from": "6e5f1ffc61d90511",
+  "from": "8aab45d99198940c",
   "says": [
-   "Wi-Fi passes through walls because radio waves go through many materials. They arrive weaker, especially through thick or solid walls.",
+   "Wi-Fi is radio waves, and most walls stop only part of them. A wall soaks up some and bounces some back, and the rest comes out the other side, weaker.",
    "Your router sends Wi-Fi out in every direction, not just to one device. It is like a lamp shining through frosted glass.",
    "Some energy is lost in the wall as waves pass through. Thin hollow walls let plenty through, solid brick far less.",
    "Metal is the big blocker, because it reflects and absorbs the waves. Foil-backed walls and steel cabinets can stop them.",
@@ -579,9 +579,9 @@
   ]
  },
  "why-do-kettles-go-quiet-before-they-boil": {
-  "from": "c7782da5d2b2f9e3",
+  "from": "0c3239cd906c77cd",
   "says": [
-   "Kettles go quiet just before boiling because bubbles stop collapsing as they rise. They survive and reach the top.",
+   "The noise is bubbles collapsing in cooler water. Just before a kettle boils, the water is hot all through, so they reach the top instead, and it goes quiet.",
    "At first, only water near the hot base makes bubbles. The water above is cooler, so those bubbles shrink and collapse.",
    "Each collapse makes a tiny shock in the water, like a little tap. Millions together sound like singing, then rumbling.",
    "As more water warms, bubbles rise farther before collapsing. Soon almost all the water is near 100 Celsius, which is 212 Fahrenheit.",
@@ -871,9 +871,9 @@
   ]
  },
  "why-dont-microwaves-heat-the-plate": {
-  "from": "2421972e3aa8edae",
+  "from": "e79679cb23bb3127",
   "says": [
-   "Microwaves pass straight through most plates. They heat the water in your food, and the plate only gets warm from the food.",
+   "Microwaves pass straight through most plates. They heat the water in your food, but hot food can still make the plate hot.",
    "Microwaves are invisible waves that water soaks up well. Your oven sends them flying through the food, and that is where they do their work.",
    "Each water molecule has two ends, positive and negative. The waves flip them back and forth, so billions twist and knock into each other until hot.",
    "A glass or ceramic plate holds hardly any water, so the waves have almost nothing to grab. With so little water to flip about, most of them pass through.",
