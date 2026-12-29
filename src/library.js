@@ -210,6 +210,11 @@ export const PEOPLE = {
   }
 };
 
+/** Somebody nobody knows the look of, beside a real person: the outline with eyes. */
+export const EYED = PEOPLE.person.rows.map((row, i) => (i === 2 ? '...kFkFkFk...' : row));
+/** Anybody at all, as a stage draws them: with a mouth too, and no skin or hair to make them anyone. */
+export const FACED = EYED.map((row, i) => (i === 4 ? '...kFFRFFk...' : row));
+
 /** Hats, as rows drawn over the top of a person's head: C, A and Z are the outfit's own colours. */
 const HATS = {
   chef: ['.kkkkk.', 'kwwwwwk', 'kwwwwwk', 'kwwwwwk', '.kwwwk.', 'kkkkkkk'],
@@ -778,12 +783,14 @@ function bodyOf(rows) {
   const hands = arms.filter(([i, j]) => !arms.some(([i2, j2]) => i2 > i && (j2 < mid) === (j < mid)));
   // the face: skin, eyes and mouth (or an outline's head) above the top
   const head = range(top, firstTop), faceLetters = head.some((i) => rows[i].includes('S')) ? 'SkR' : 'F';
-  const eyeRow = faceLetters === 'F' ? head[Math.floor(head.length / 2)] : head.find((i) => rows[i].includes('k') && rows[i].includes('S'));
+  // an outline has eyes only beside a real person, or as anybody at all (EYED, FACED)
+  const eyes = faceLetters === 'F' ? head.find((i) => /Fk+F/.test(rows[i].join(''))) : undefined, plain = eyes !== undefined;
+  const eyeRow = faceLetters === 'F' ? eyes ?? head[Math.floor(head.length / 2)] : head.find((i) => rows[i].includes('k') && rows[i].includes('S'));
   const [faceL, faceR] = span(rows[eyeRow], faceLetters);
   const mouthRow = head.find((i) => rows[i].includes('R')) ?? Math.min(eyeRow + 2, firstTop - 1);
   // the waist: as wide as the top of the legs or skirt under it, without the sleeves either side
   const waist = span(rows[lastTop + 1] ?? [], 'T') ?? span(rows[firstTop], 'C');
-  return { rows, width, mid, top, torso, firstTop, lastTop, shoes, end, lower: range(lastTop + 1, end), arms, hands, legs, head, faceLetters, eyeRow, faceL, faceR, mouthRow, waist };
+  return { rows, width, mid, top, torso, firstTop, lastTop, shoes, end, lower: range(lastTop + 1, end), arms, hands, legs, head, faceLetters, plain, eyeRow, faceL, faceR, mouthRow, waist };
 }
 
 /** True for hair under the eyes with skin both sides of it, in its row: a moustache, which stays a person's own. */
@@ -821,11 +828,12 @@ function before(b, high, low) {
  * just the eyes. Hair under it is hidden.
  */
 function enclose(b, { shell, rim = null, glass = null, window = 'face', hair = false }) {
-  const { rows, top, firstTop, faceL, faceR, eyeRow, mouthRow, faceLetters } = b;
+  const { rows, top, firstTop, faceL, faceR, eyeRow, mouthRow, faceLetters, plain } = b;
   const edge = rim ? 1 : 0, r0 = top - 1 - edge, r1 = firstTop - 1, c0 = faceL - 1 - edge, c1 = faceR + 1 + edge;
   const w0 = window === 'eyes' ? eyeRow : eyeRow - 1, w1 = { eyes: eyeRow, face: mouthRow, chin: mouthRow + 1 }[window];
   // what shows through: skin, eyes and mouth, and a moustache under the eyes
-  const shows = (i, j) => i >= w0 && i <= w1 && j >= faceL && j <= faceR && faceLetters !== 'F' && ('SkR'.includes(rows[i][j]) || moustache(b, i, j));
+  // (an outline with eyes shows its plain head so too)
+  const shows = (i, j) => i >= w0 && i <= w1 && j >= faceL && j <= faceR && (faceLetters !== 'F' ? 'SkR'.includes(rows[i][j]) || moustache(b, i, j) : plain && 'FkR'.includes(rows[i][j]));
   const inside = (i, j) => {
     if (i < r0 || i > r1 || j < c0 || j > c1) return false;
     const fromSide = Math.min(j - c0, c1 - j), fromTop = i - r0;
@@ -837,7 +845,7 @@ function enclose(b, { shell, rim = null, glass = null, window = 'face', hair = f
       if (!inside(i, j) || shows(i, j) || (hair && rows[i][j] === 'H')) continue;
       const face = i >= w0 && i <= w1 && j >= faceL && j <= faceR;
       const outer = rim && (!inside(i - 1, j) || !inside(i, j - 1) || !inside(i, j + 1));
-      // an outline has no face to show: what it wears shows a dark opening where its face would be, unless it has glass
+      // an outline with no eyes has no face to show: what it wears shows a dark opening where its face would be, unless it has glass
       rows[i][j] = outer ? rim : face ? (glass ?? (faceLetters === 'F' ? 'k' : shell)) : shell;
     }
   }
