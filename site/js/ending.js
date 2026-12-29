@@ -14,6 +14,21 @@ export const MADE_WITH = {
   italian: 'Creato con', portuguese: 'Feito com', dutch: 'Gemaakt met'
 };
 
+/**
+ * What the band under them says over and under the address, in each language: why anybody would go there, and that it costs nothing to. With the
+ * address alone, none of ten made-up friends who were sent a film knew that it was free, or that they could ask for one of their own, and four took
+ * ".pro" for something to pay for; with a line like each of these, nine did (23 Dec 2026). Nobody who speaks the others has read them over.
+ */
+export const ASK_YOURS = {
+  english: ['What do you want explained?', 'Free to try. No sign-up to start.'],
+  french: ['Que voulez-vous comprendre ?', 'Essai gratuit, sans inscription.'],
+  german: ['Was möchten Sie verstehen?', 'Kostenlos testen, ohne Anmeldung.'],
+  spanish: ['¿Qué quiere entender?', 'Prueba gratis, sin registrarse.'],
+  italian: ['Che cosa vuole capire?', 'Prova gratis, senza registrarsi.'],
+  portuguese: ['O que quer compreender?', 'Experimente grátis, sem registo.'],
+  dutch: ['Wat wilt u begrijpen?', 'Gratis proberen, zonder account.']
+};
+
 /** The most of each part of an ending of somebody's own: letters of a name and an address, and a logo's pixels, about as many as the video shows of it. */
 export const ENDING_MOST = { name: 40, web: 60, width: 640, height: 320 };
 
@@ -135,9 +150,9 @@ const bandMiddle = ({ width, picture, band }) => picture + edgeOf(width) + (band
 export const NAMED_BY = { x: (W - SPRITES.reelie.rows[0].length * 2) / 2, foot: 14 + SPRITES.reelie.rows.length * 2 };
 
 /**
- * The video's end: Reelie and "Made with Pixel Reel" where the picture was, and the address where the
- * caption was, as big as it goes. It stands still, so it adds next to nothing to the file. `still` leaves out Reelie, who
- * smiles: for a reel about somebody's own trouble (docs/service.md). `reelie` false leaves only him out, as while he is drawn with the film
+ * The video's end: Reelie and "Made with Pixel Reel" where the picture was, and where the caption was the address, with what to
+ * go there for over it and that it is free under it (ASK_YOURS). It stands still, so it adds next to nothing to the file. `still`
+ * leaves out Reelie, who smiles, and those two lines, and has the address alone, as big as it goes: for a reel about somebody's own trouble (docs/service.md). `reelie` false leaves only him out, as while he is drawn with the film
  * wound on to him (scripts/video.mjs).
  */
 export function drawName(g, px, layout, scale, language, { still = false, reelie = !still } = {}) {
@@ -149,11 +164,28 @@ export function drawName(g, px, layout, scale, language, { still = false, reelie
   px.text(MADE_WITH[language] ?? MADE_WITH.english, W / 2, 78 - down, 32, COLOURS.star, 'center');
   px.text('Pixel Reel', W / 2, 106 - down, 64, COLOURS.title, 'center');
   g.setTransform(1, 0, 0, 1, 0, 0);
-  g.font = `${Math.round((264 * layout.width) / 1280)}px ${PICTURE_FONT}`;
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.fillStyle = COLOURS.words;
-  g.fillText('pixelreel.pro', layout.width / 2, bandMiddle(layout));
+  /** `text` on a line of its own, `size` high on a film 1280 wide and smaller where its words are too long for it, `down` from the middle of the band. */
+  const line = (text, size, down, colour) => {
+    const by = layout.width / 1280, most = layout.width * 0.92;
+    g.font = `${Math.round(size * by)}px ${PICTURE_FONT}`;
+    const wide = g.measureText(text).width;
+    if (wide > most) g.font = `${Math.floor((size * by * most) / wide)}px ${PICTURE_FONT}`;
+    g.fillStyle = colour;
+    g.fillText(text, layout.width / 2, bandMiddle(layout) + down * by);
+  };
+  if (still) { line('pixelreel.pro', 264, 0, COLOURS.words); return; }
+  const [ask, free] = ASK_YOURS[language] ?? ASK_YOURS.english;
+  if (layout.band < layout.width / 2) {
+    line(ask, 104, -118, COLOURS.title);
+    line('pixelreel.pro', 176, -6, COLOURS.words);
+    line(free, 84, 116, COLOURS.words);
+  } else {   // held upright, where the band is twice as tall: bigger and wider apart, and over its middle, as an app's own bar is on the last eighth (upright.mjs)
+    line(ask, 122, -230, COLOURS.title);
+    line('pixelreel.pro', 220, -78, COLOURS.words);
+    line(free, 104, 76, COLOURS.words);
+  }
 }
 
 /**
