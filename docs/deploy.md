@@ -599,7 +599,7 @@ To switch it off again: `--update-env-vars PIXELREEL_DOOR=0`. Accounts and sums 
 
 ### Opening the till
 
-The till ([service.md](service.md#the-till)) is off. In this order, each step changing nothing a visitor sees until the last:
+The till ([service.md](service.md#the-till)) has been on since 23 December 2026. It was opened in this order, each step changing nothing a visitor sees until the last. For one open already, what is new is in step 3, *Upcoming renewal events*, and in step 6, `invoice.upcoming`, added to the destination there is:
 
 1. **The front door is on** ([above](#switching-on-the-front-door)), with `PIXELREEL_STOP` and `PIXELREEL_REELS_PLAN_FREE` set.
 2. **A Stripe account**, with the business's details, the bank account money is paid into, and proof of who owns it. Under

@@ -31,7 +31,7 @@ describe('what each email says', () => {
     signIn: letters.signIn({ number: '123456', link: `${BASE}/#signin=abc&by=facebook` }),
     welcome: letters.welcome({ stops }),
     used: letters.used({ most: 2, back: Date.parse('2027-02-01T00:00:00Z'), plan: { reels: 10, price: '£1' }, stops }),
-    paid: letters.paid({ plan: 'Small', taken: '£1', price: '£1', count: 10, next: Date.parse('2027-02-20T10:00:00Z'), refund: Date.parse('2027-02-03T10:00:00Z') }),
+    paid: letters.paid({ plan: 'Small', taken: '£1', price: '£1', count: 10, next: Date.parse('2027-02-20T10:00:00Z'), refund: Date.parse('2027-02-03T10:00:00Z'), on: JAN }),
     failed: letters.failed({ plan: 'Small', price: '£1', left: 1, holds: JAN, count: 10 }),
     asks: letters.failed({ plan: 'Small', price: '£1', left: 1, count: 10, asks: true }),
     stopped: letters.stopped({ until: Date.parse('2027-02-20T10:00:00Z') }),
@@ -45,7 +45,7 @@ describe('what each email says', () => {
     for (const [name, { subject, text, html }] of Object.entries(all)) {
       const at = `${name}: ${text}`;
       assert.ok(subject.length < 60 && !/undefined|null|NaN|\{\{/.test(subject + text + html), at);
-      assert.ok(text.split(/\s+/).length < (name === 'remind' ? 105 : 92), at);
+      assert.ok(text.split(/\s+/).length < (name === 'paid' ? 265 : name === 'remind' ? 105 : 92), at);
       assert.equal(html.match(/border-bottom-width:8px/g).length, 1, `${name} has one button`);
       const [to] = /<a href="([^"]+)" style="display:inline-block/.exec(html).slice(1);
       assert.ok(text.includes(to.replace(/&amp;/g, '&')), `${name}: its button's address is in the plain words too`);
@@ -103,7 +103,7 @@ describe('what each email says', () => {
     assert.match(all.paid.text, /£1 paid\.\n\nSmall: 10 new reels a month\.\n\nThe next £1 is on 20\u00a0February\./);
     assert.match(all.paid.text, /Changed your mind\? Reply to this email by 3\u00a0February and you get your £1 back\./);
     assert.doesNotMatch(letters.paid({ plan: 'Small', taken: '£1', price: '£1', count: 10, next: JAN }).text, /Changed your mind/, 'the first time only');
-    for (const name of ['paid', 'failed', 'stopped', 'returned', 'again', 'ended']) assert.ok(all[name].text.includes('Sold by A Seller. Questions? help@example.org'), name);
+    for (const name of ['failed', 'stopped', 'returned', 'again', 'ended']) assert.ok(all[name].text.includes('Sold by A Seller. Questions? help@example.org'), name);   // and `paid` among its facts, below
     assert.deepEqual(['paid', 'failed', 'asks', 'stopped', 'again', 'ended'].map((name) => /You (pay|paid) for Pixel Reel by the month/.exec(all[name].text)[1]), ['pay', 'pay', 'pay', 'paid', 'pay', 'paid'], 'never that they pay, under "You have stopped" (24 Dec 2026)');
     assert.match(all.failed.text, /You can still make 1 new reel until 10\u00a0am on 20\u00a0January, unless you stop\./);
     assert.match(all.asks.text, /You can still make 1 new reel, unless you stop\.\n/, 'and one that has waited since before the day was kept with it says none');
@@ -133,8 +133,16 @@ describe('what each email says', () => {
     assert.deepEqual([all.remind.subject, big(all.remind)], ['A reminder: £1 on 20 January, unless you stop', 'A reminder: £1 on 20 January.']);
     for (const said of ['It is the same as last time.', 'Then it is £1 a month until you stop. The next is on 20\u00a0February. Stop before that, and this £1 is the last.', 'To stop, open your account and press Stop paying, before 10\u00a0am on 20\u00a0January.', 'https://reels.example/you?mail=money']) assert.ok(all.remind.text.includes(said), said);
     assert.match(letters.remind({ plan: 'Small', price: '£1.50', next: JAN, then: JAN, last: '£1', dearer: '£0.50' }).text, /Last time it was £1, so this is £0\.50 more\./);
-    assert.match(all.paid.text, /It is £1 a month until you stop\. Stop any time, in one press, in your account\. We email you a reminder every 6 months, 5 to 14 days before a payment\./);
-    assert.doesNotMatch(letters.paid({ plan: 'Small', taken: '£1', price: '£1', count: 10, next: JAN, first: false }).text, /reminder/);
+    // every fact the law wants in writing with whoever buys, all together, and as they press Pay alone
+    const facts = all.paid.text.slice(all.paid.text.indexOf('Your plan, all together'));
+    for (const said of ['Small: 10 new reels every month', '£1 a month, with any tax in it', 'We took £1 on ', 'It goes on every month until you stop. Stop before 20\u00a0February and £1 is all you pay.', 'press Stop paying, before 10\u00a0am on 20\u00a0February',
+      'We email you a reminder every 6 months, 5 to 14 days before a payment.', 'by 3\u00a0February and you get your £1 back. Your plan then ends at once. That is 14 days', 'In the UK, the law says', SELLER.name, SELLER.email]) assert.ok(facts.includes(said), `${said}: ${facts}`);
+    const renewed = letters.paid({ plan: 'Small', taken: '£1', price: '£1', count: 10, next: JAN, first: false }).text;
+    assert.doesNotMatch(renewed, /all together|reminder/);
+    assert.match(renewed, /Stop any time, in one press, in your account\./);
+    // where the seller's address is, and never the address
+    const known = createLetters({ baseUrl: BASE, free: FREE, seller: SELLER, who: true }).paid({ plan: 'Small', taken: '£1', price: '£1', count: 10, next: JAN, refund: JAN });
+    assert.ok(known.text.includes(`Their address is in our terms: ${BASE}/terms#who`) && known.html.includes(`<a href="${BASE}/terms#who"`), known.text);
   });
 
   it('can be stopped, but for those to sign in and about money', () => {

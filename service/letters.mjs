@@ -34,11 +34,11 @@ export const EMAIL_PICTURES = {
 
 /**
  * One email. `picture` names what stands at its top, `title` is the big words, `mark` the part of them on gold, `number` one to type, `lines` a line each, the first of them in heavy letters where it is the `lead`, `button`
- * { words, to }, `after` what is said under it, quieter, and `why` why they were sent it, with `who`, where the terms say who sells, the way there. `stops`, on every one but those to
+ * { words, to }, `facts` the plain facts under it, each { name, says } and perhaps a `link` { words, to } to end it, under the words `factsOf`, `after` what is said last, quieter, and `why` why they were sent it, with `who`, where the terms say who sells, the way there. `stops`, on every one but those to
  * sign in and about money, says whose emails its Stop these emails stops (stopsOf), which their mail program may offer too. `tag` is its kind
  * (LETTERS, numbers.mjs), which Resend is told, and its button's address says (`?mail=`), so that how many are pressed can be counted (site/js/came.js).
  */
-function letter(baseUrl, { subject, before, picture = '', title, mark = '', number = '', lines = [], lead = false, button = null, after = [], why, who = false, stops = null, tag = null }) {
+function letter(baseUrl, { subject, before, picture = '', title, mark = '', number = '', lines = [], lead = false, button = null, factsOf = '', facts = [], after = [], why, who = false, stops = null, tag = null }) {
   if (button && tag && tag !== 'signin') { const to = new URL(button.to); to.searchParams.set('mail', tag); button = { ...button, to: to.href }; }
   const stop = stops && `${baseUrl}/stop#${stops}`, from = who && `${baseUrl}${WHO_AT}`;
   const p = (words, more = '') => `<p style="margin:0 0 14px;${FONT}font-size:18px;line-height:1.5;color:#141b2d;${more}">${words}</p>`;
@@ -54,11 +54,11 @@ ${picture ? `<tr><td style="background:#141b2d;border:4px solid #141b2d;border-b
 <h1 style="margin:0 0 18px;${FONT}font-size:27px;line-height:1.25;font-weight:800;color:#141b2d;">${escape(title)}${mark ? ` <span style="display:inline-block;background:${BEHIND.gold};padding:0 8px;">${escape(mark)}</span>` : ''}</h1>
 ${number ? `<p style="margin:0 0 16px;${FONT}font-size:40px;line-height:1.2;font-weight:800;letter-spacing:8px;color:#141b2d;">${escape(number)}</p>\n` : ''}${lines.map((line, i) => p(escape(line), lead && !i ? 'font-weight:700;' : '')).join('\n')}
 ${button ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 22px;"><tr><td style="background:${BEHIND.gold};border:4px solid #141b2d;border-bottom-width:8px;mso-padding-alt:13px 24px;"><a href="${escape(button.to)}" style="display:inline-block;padding:13px 24px;${FONT}font-size:19px;font-weight:700;color:#141b2d;text-decoration:none;">${escape(button.words)}</a></td></tr></table>` : ''}
-${after.map((line) => p(escape(line), 'font-size:16px;color:#454f68;')).join('\n')}</td></tr>
+${facts.length ? `<h2 style="margin:0 0 10px;padding:18px 0 0;border-top:4px solid #141b2d;${FONT}font-size:20px;line-height:1.3;font-weight:800;color:#141b2d;">${escape(factsOf)}</h2>\n${facts.map(({ name, says, link }) => p(`<strong>${escape(name)}</strong><br>${escape(says)}${link ? ` <a href="${escape(link.to)}" style="color:#141b2d;">${escape(link.words)}</a>.` : ''}`, 'margin-bottom:12px;font-size:16px;')).join('\n')}\n` : ''}${after.map((line) => p(escape(line), 'font-size:16px;color:#454f68;')).join('\n')}</td></tr>
 <tr><td style="padding:18px 4px 0;"><p style="margin:0;${FONT}font-size:15px;line-height:1.6;color:#141b2d;">${escape(why)}${from ? ` <a href="${escape(from)}" style="color:#141b2d;">${WHO_SAYS}</a>.` : ''}${stop ? ` <a href="${escape(stop)}" style="color:#141b2d;">Stop these emails</a>.` : ''}</p></td></tr>
 </table>${forWord('</td></tr></table>')}</td></tr></table></body></html>
 `;
-  const text = [`${title}${mark ? ` ${mark}` : ''}`, number, ...lines, button ? `${button.words}:\n${button.to}` : '', ...after, `${why}${from ? `\n${WHO_SAYS}: ${from}` : ''}${stop ? `\nStop these emails: ${stop}` : ''}`, `Pixel Reel\n${baseUrl}`].filter(Boolean).join('\n\n');
+  const text = [`${title}${mark ? ` ${mark}` : ''}`, number, ...lines, button ? `${button.words}:\n${button.to}` : '', factsOf, ...facts.map(({ name, says, link }) => `${name}${name.endsWith('?') ? '' : ':'} ${says}${link ? ` ${link.words}: ${link.to}` : ''}`), ...after, `${why}${from ? `\n${WHO_SAYS}: ${from}` : ''}${stop ? `\nStop these emails: ${stop}` : ''}`, `Pixel Reel\n${baseUrl}`].filter(Boolean).join('\n\n');
   // a mail program's own Unsubscribe presses the same, by the standard it goes by (RFC 8058)
   const headers = stops ? { 'List-Unsubscribe': `<${baseUrl}/account/stop?who=${stops}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } : null;
   return { subject, text: `${text}\n`, html, ...(headers ? { headers } : {}), ...(tag ? { tag } : {}) };
@@ -82,6 +82,20 @@ export function createLetters({ baseUrl, free = null, seller = null, who = false
   const sold = seller ? ` Sold by ${seller.name}. Questions? ${seller.email}` : '', pays = `You pay for Pixel Reel by the month.${sold}`, paid = `You paid for Pixel Reel by the month.${sold}`;   // the second once nothing more is taken
   const from = (card) => (card ? ` from your card ending ${card}` : '');
   const afterwards = free ? `Then you have ${free.most} free reel${free.most === 1 ? '' : 's'} ${every(free)}.` : 'Then your account is free again.';
+  /**
+   * Every fact of a plan as it is bought, together and in writing, which the law wants with whoever buys as soon as can be (Digital Markets, Competition and Consumers Act 2024, section 257 and schedule 23, part 2): what it is, its
+   * price, how it goes on and is stopped, when they are reminded, their 14 days, and who to write to. The seller's address is in the terms, and no email says it (whoSells, site.mjs).
+   */
+  const planFacts = ({ plan, taken, price, count, next, first, own, refund, too, on, zone }) => [
+    { name: 'What you have', says: `${plan}: ${reels(count)} every month, each a short film made from your question or your letter, to watch in a web browser.${own ? ' They can end with your own name and logo.' : ''} Unused reels do not carry over.` },
+    { name: 'Price', says: `${price} a month, with any tax in it. There is nothing more to pay us. We took ${taken}${on ? ` on ${kept(dayOf(on, zone))}` : ''}, and take ${price} on ${kept(dayOf(next, zone))}.` },
+    { name: 'How long', says: `It goes on every month until you stop. Stop before ${kept(dayOf(next, zone))} and ${taken} is all you pay${first ? '' : ' for it'}.` },
+    { name: 'To stop', says: `Open your account at ${new URL(account).host}/you and press Stop paying, before ${untilOf(next, zone)} if you do not want to pay again. You keep the month you paid for.` },
+    { name: 'Reminders', says: REMIND_SAYS },
+    { name: 'Changed your mind?', says: `Reply to this email by ${kept(dayOf(refund, zone))} and you get ${backTogether(`your ${taken}`, dayOf(refund, zone), too.refund ? { sum: too.back, day: dayOf(too.refund, zone) } : null)}. Your plan then ends at once. That is 14 days, however many reels you make in them.` },
+    { name: 'Something wrong?', says: `Reply to this email${seller ? `, or write to ${seller.email}` : ''}. In the UK, the law says that what you pay for must be as described, fit for purpose and of satisfactory quality. If it is not, you can have it put right, or some or all of your money back.` },
+    ...(seller ? [{ name: 'Who you buy from', says: `${seller.name}.${who ? ' Their address is in' : ''}`, ...(who ? { link: { words: 'our terms', to: `${baseUrl}${WHO_AT}` } } : {}) }] : [])
+  ];
   return {
     /** The number to sign in with, and the link that does the same. */
     signIn: ({ number, link }) => letter(baseUrl, {
@@ -103,11 +117,14 @@ export function createLetters({ baseUrl, free = null, seller = null, who = false
     }),
     /** Something new, to whoever ticked New things: `title`, a few `lines` and one `button`. */
     news: ({ title, lines, button, stops }) => letter(baseUrl, { subject: title, before: lines[0], picture: 'news', title, lines, button, why: 'You asked for emails about new things.', stops, tag: 'news' }),
-    /** Money taken: `taken` now, for `plan` of `count` reels a month, and `price` again on `next`. Where they pressed Pay for it, with until when they may have it back (`refund`). */
-    paid: ({ plan, taken, price, count, next, first = true, own = false, refund = null, too = {}, zone = null }) => letter(baseUrl, {
+    /**
+     * Money taken: `taken` now, for `plan` of `count` reels a month, and `price` again on `next`. Where they pressed Pay for it, with until when they may have it back (`refund`), and so with every fact of the plan
+     * together, to keep (planFacts).
+     */
+    paid: ({ plan, taken, price, count, next, first = true, own = false, refund = null, too = {}, on = null, zone = null }) => letter(baseUrl, {
       subject: `Thank you. You paid ${taken}`, before: `${plan}: ${reels(count)} a month.`, picture: 'paid', title: 'Thank you.', mark: `${taken} paid.`,
       lines: [`${plan}: ${reels(count)} a month.`, ...(next ? [`The next ${price} is on ${kept(dayOf(next, zone))}.`] : []), ...(own ? ['Your reels can end with your own name and logo. Add them in your account.'] : [])], button: { words: 'Make a reel', to: make },
-      after: [`${first ? `It is ${price} a month until you stop. ` : ''}Stop any time, in one press, in your account.${first ? ` ${REMIND_SAYS}` : ''}`, ...(refund ? [`Changed your mind? Reply to this email by ${kept(dayOf(refund, zone))} and you get ${backTogether(`your ${taken}`, dayOf(refund, zone), too.refund ? { sum: too.back, day: dayOf(too.refund, zone) } : null)}.${first ? '' : ' Your plan then ends at once.'}`] : [])], why: pays, who, tag: 'money'
+      ...(refund && next ? { factsOf: 'Your plan, all together', facts: planFacts({ plan, taken, price, count, next, first, own, refund, too, on, zone }), why: 'You pay for Pixel Reel by the month.' } : { after: ['Stop any time, in one press, in your account.'], why: pays, who }), tag: 'money'
     }),
     /** A card that did not pay for the next month, whose payer has `left` of the last one's reels to make until `holds`, and `count` once it pays; or a bank that `asks` first whether it is them, when there is no card to change.
      * It says which `card` that was (its last four numbers), and that they can go there themselves: with neither, nobody of eight took it for real, nor any that began with
