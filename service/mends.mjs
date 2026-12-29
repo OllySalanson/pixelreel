@@ -11,6 +11,10 @@ import { createHash } from 'node:crypto';
 import { leftBehind, withLine } from '../src/line.js';
 
 export const MENDS = [
+  // why don't microwaves heat the plate: usually, as the next scene tells of plates that heat up by themselves
+  { was: 'So if the plate feels warm afterwards, that heat has travelled across from the food. It did not come from the microwaves themselves.',
+    say: 'So if the plate feels warm afterwards, that heat has usually travelled across from the food. It didn\'t come straight from the microwaves.' },
+
   // why do kettles go quiet before they boil: bubbles that burst at the top make a softer sound than those that shut under it, never a second loud one
   { was: 'At a rolling boil, big bubbles burst at the surface and steam escapes. So it gets noisy again, just not in the same way.',
     say: 'At a rolling boil, big bubbles burst at the surface and steam escapes. You can still hear that, but it\'s a much softer sound.' },
