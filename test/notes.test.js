@@ -902,8 +902,8 @@ describe('a link in the line that cannot be read (a video, a site that turns the
   it('is said to be one as it is put there, with Make it not gold for it, and the words go once it is not', () => {
     // round 155, Priya: said only once the button was pressed, and left gold over the link it had just turned away
     const js = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(js, /const refused = words && !clipped && cannotRead\(box\.value\);[^\n]*\n {4}if \(refused\) \{ if \(saidIn\(says\) !== refused\) \{ sayIn\(says, refused\); sayAside\(\); \} \} else if \(UNREAD_SAYS\.includes\(saidIn\(says\)\) \|\| \(saidIn\(says\) === NOTHING_SAYS && saysSomething\(box\.value\)\)\) \{ says\.textContent = ''; sayAside\(\); \}/);
-    assert.match(js, /make\.setAttribute\('aria-disabled', String\(!canMake\(\{ link: Boolean\(link\), clipped: Boolean\(clipped\), words: words && !refused && saysSomething\(box\.value\) \}\) \|\| \(paused && !\(trying && picked\(\)\)\) \|\| lacksFile\(\)\)\);/);
+    assert.match(js, /const refused = words && !clipped && cannotRead\(box\.value\);[^\n]*\n {4}if \(refused\) \{ if \(saidIn\(says\) !== refused\) \{ sayIn\(says, refused\); sayAside\(\); \} \} else if \(UNREAD_SAYS\.includes\(saidIn\(says\)\) \|\| \(saidIn\(says\) === NOTHING_SAYS && \(link \|\| clipped \|\| saysSomething\(box\.value\)\)\)\) \{ says\.textContent = ''; sayAside\(\); \}/);
+    assert.match(js, /make\.setAttribute\('aria-disabled', String\(\(!canMake\(\{ link: Boolean\(link\), clipped: Boolean\(clipped\), words: words && !refused && saysSomething\(box\.value\) \}\) && !filmHere\(\)\) \|\| \(paused && !\(trying && picked\(\)\)\) \|\| lacksFile\(\)\)\);/);
     assert.equal(canMake({ link: true, words: false }), true, 'a link given before it still makes a reel');
     assert.match(js, /const refused = clipped \? null : cannotRead\(box\.value\);\n {4}if \(refused\) \{ tell\(refused\); box\.select\(\); return; \}/, 'and pressed, it makes nothing');
     assert.match(js, /if \(cannotRead\(note\) \|\| !saysSomething\(note\)\) \{ holdShared\(all\); lookNow\(\); sayAside\(\); sightOf\(\); return; \}/, 'and shared from a phone, it waits in the line to be said');
@@ -1012,6 +1012,44 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     const press = async () => { for (const fn of heard['mynotes-add:submit']) await fn({ preventDefault() {} }); };
     return { parts, heard, put, press, executed: () => executed };
   }
+
+  // Its big gold key stands under a film asking "Why is wombat poo square?", and with nothing in the line a press of it did nothing anybody could see (30 Dec 2026)
+  it('plays the film beside it where Watch the answer is pressed with nothing typed, and says what to do where there is none in sight', async () => {
+    const { startNotes } = await import('../site/js/notes.js'), { NOTHING_SAYS } = await import('../site/js/given.js');
+    for (const [name, { words = '', film = 300, ring = false, enter = false, said = '', early = false }, plays, says] of [
+      ['a press', {}, 1, ''],
+      ['a press where the film is not shown', { film: 0 }, 0, NOTHING_SAYS],
+      ['a press beside who to ring', { ring: true }, 0, NOTHING_SAYS],
+      ['Enter in the line', { enter: true }, 0, NOTHING_SAYS],
+      ['a press under why a photo was taken out', { said: 'Your photo was taken out, and not sent.' }, 0, 'Your photo was taken out, and not sent.'],
+      ['one kept from before the page was awake, and what they wrote taken out since', { early: true }, 0, NOTHING_SAYS],
+      ['only marks in it', { words: '???' }, 0, NOTHING_SAYS]
+    ]) {
+      const page = doorHome({ words }), make = page.parts['mynotes-make'];
+      let played = 0, cursor = 0, off = null;
+      globalThis.document.querySelector = (what) => (what === '#first-film .ff-press' ? { offsetWidth: film, click: () => { played += 1; } } : null);
+      globalThis.document.documentElement.hasAttribute = (what) => what === 'data-ring' && ring;
+      Object.assign(page.parts['mynotes-box'], { focus: () => { cursor += 1; }, select() {} });
+      let sent = null;
+      make.click = () => { sent = page.press(); };
+      try {
+        make.setAttribute = (what, on) => { if (what === 'aria-disabled') off = on; };
+        if (early) make.pixelreelPressed = () => { delete make.pixelreelPressed; };
+        startNotes('make', { first: true }).ready();
+        if (!words && !said) assert.equal(off, String(!film || ring), `${name}: a screen reader says it is unavailable only where it does nothing`);
+        if (said) page.parts['mynotes-says'].textContent = said;
+        if (enter) for (const fn of page.heard['mynotes-box:keydown']) fn({ key: 'Enter', preventDefault() {}, target: page.parts['mynotes-box'] });
+        else if (early) await new Promise((done) => { setTimeout(done, 0); });   // onepress.js presses it
+        else make.click();
+        assert.equal(played, plays, `${name}: in the press itself, or a phone would keep it silent`);
+        await sent;
+        assert.equal(played, plays, name);
+        assert.equal(page.parts['mynotes-says'].textContent, says, name);
+        if (says === NOTHING_SAYS && !words) assert.equal(cursor, 1, `${name}: and the cursor is in the line`);
+        if (plays) assert.equal(cursor, 0, `${name}: no keyboard over the film`);
+      } finally { page.put(); }
+    }
+  });
 
   // beside 10,000 letters a key took 266 milliseconds on a fast computer, and 430 on a slow phone, all of it the line measuring itself again (24 Dec 2026)
   it('is not measured at every key beside something long, once it shows no more of it, and is again as it gets short', async () => {
