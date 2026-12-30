@@ -5,7 +5,7 @@
   long in place of 21. Every answer is still in the page, for a search, on paper and with no scripts.
 - **"Is the letter real?" comes first there**, where it was fifteenth of eighteen.
 - **The 23 pages it was checked against are folded** behind one line that says how many they are and on what day.
-- **What to do in danger is never behind a press**: an answer that says 999 is open already, as on the Cold Weather Payment page.
+- **What to do in danger is never behind a press**: an answer that says 999 is open already, as on the Cold Weather Payment page. So is "Ring your bank now", for whoever has just given a thief their details, on the page about the Household Energy Payment letter.
 - **Not changed:** any word of an answer.
 
 | What the picture shows: the whole page before and now, the list, and a line pressed |

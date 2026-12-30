@@ -1,5 +1,7 @@
 # Sharing a reel
 
+[![The player's showreel. The PIXELREEL logo slams down in a burst of confetti, then a sunset, a star wipe, a robot working for electricity and fireworks. A Watch button sits in the corner.](readme/hero.svg)](https://ollysalanson.github.io/pixelreel/)
+
 A reel is a handful of static files: no server code, no accounts, no build step. That makes
 it easy to put almost anywhere, and easy for other tools to make.
 

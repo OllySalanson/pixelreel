@@ -20,7 +20,7 @@ describe('a letter people search for', () => {
       assert.ok(said.includes(`<h1 id="watch-title" data-quiet>${letter.question}</h1>`) && said.includes(`<p class="answer-says" data-quiet>${letter.scenes[0].say}</p>`));
       letter.scenes.forEach(({ say, caption }, i) => assert.ok(said.includes(`<p>${say}</p>`) && said.includes(`src="/watch/${name}/${i + 1}.png"`) && said.includes(`alt="${caption}"`), say));
       for (const [asks, words] of letter.more) assert.ok(said.includes(`<summary>${asks}</summary><p>${words}</p></details>`), asks);
-      for (const { url } of letter.from) assert.ok(said.includes(`href="${url}"`) && /^https:\/\/(?:www\.gov\.uk|data\.parliament\.uk|www\.nidirect\.gov\.uk|nationaldebtline\.org|www\.carersuk\.org|taxaid\.org\.uk|www\.turn2us\.org\.uk|www\.nhs\.uk)\//.test(url), url);
+      for (const { url } of letter.from) assert.ok(said.includes(`href="${url}"`) && /^https:\/\/(?:www\.gov\.uk|data\.parliament\.uk|www\.nidirect\.gov\.uk|nationaldebtline\.org|www\.carersuk\.org|taxaid\.org\.uk|www\.turn2us\.org\.uk|www\.nhs\.uk|stopthinkfraud\.campaign\.gov\.uk)\//.test(url), url);
       const day = new Date(`${letter.on}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
       assert.ok(said.includes(letter.from.length > 6 ? `<details class="strip-from"><summary>As it was on ${day}. See all ${letter.from.length} pages it is from</summary>` : `<p class="strip-from">As it was on ${day}: `), day);
       assert.match(letter.on, /^20\d\d-\d\d-\d\d$/);
@@ -72,8 +72,8 @@ describe('a letter people search for', () => {
       assert.ok(said.indexOf('data-asks') < said.indexOf(part) && said.indexOf(part) < said.indexOf('<ol class="strip"') && part.includes(`>${over}</h2>`), name);
       const lines = [...part.matchAll(/<details id="([^"]+)"( open)?><summary>([^<]+)<\/summary><p>/g)];
       assert.deepEqual(lines.map(([, id, , asks]) => [id, asks]), more.map(([asks], i) => [`also-${i + 1}`, asks]), `${name}: one press, and no line that only opens on more lines`);
-      // what to do in danger is never behind a press
-      for (const [asks, words] of more) if (/\b999\b/.test(words)) assert.ok(lines.some(([, , open, line]) => open && line === asks), asks);
+      // what to do in danger, or with money going out this minute, is never behind a press
+      for (const [asks, words] of more) if (/\b999\b|ring your bank now/i.test(words)) assert.ok(lines.some(([, , open, line]) => open && line === asks), asks);
     }
     assert.match(readFileSync(new URL('../site/css/besides.css', import.meta.url), 'utf8'), /html:has\(\.besides\) \{ scroll-behavior: auto; \}/, 'gone to by a jump, as a glide stops halfway on an iPhone');
     assert.ok(!main(lastingPage(LASTING[0], BASE)).includes('besides-all'), 'and a question\'s page has none');
