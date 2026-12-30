@@ -145,11 +145,15 @@ export async function onPage(html, { address = '/', answer, stored = {}, session
     dispatchEvent: (event) => { fired.push([event.type, event.detail]); for (const handler of heard[event.type] ?? []) handler(event); return true; },
     fetch: async (path, init) => { const body = init?.body ? JSON.parse(init.body) : null; asked.push([path, body]); return answer(path, body, init); }
   };
+  // what a page has still to do goes with it, as in a browser: the last page's look at its box came 900 ms on, over the words of the next one, on a busy machine
+  const due = new Set(), { setTimeout: wait } = globalThis;
+  given.setTimeout = (...asked) => { const one = wait(...asked); due.add(one); return one; };
   const were = Object.keys(given).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
   for (const [name, value] of Object.entries(given)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
   try {
     await work({ $: document.getElementById, document, asked, fired, went, stored, session, tell: (type, detail, more = {}) => given.dispatchEvent(Object.assign(new Event(type), { detail, ...more })) });
   } finally {
+    for (const one of due) clearTimeout(one);
     for (const [name, was] of were) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; }
   }
 }

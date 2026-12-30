@@ -70,3 +70,19 @@ export function startAnswer(root, name, { storage = tabStorage(), page = documen
 const root = globalThis.document?.querySelector('main .answer .reel');
 if (root?.pixelreel) startAnswer(root, location.pathname.split('/').pop());
 globalThis.document?.getElementById('strip-print')?.addEventListener('click', () => print());
+
+/** Opens the answer the address names (`#also-3`), for whoever was sent to that one or came from a search for it. */
+export function openNamed(doc = document, at = location) {
+  const named = at.hash.length > 1 ? doc.getElementById(at.hash.slice(1)) : null;
+  if (!named?.matches('.besides details')) return;
+  named.open = true;
+  named.scrollIntoView();
+}
+if (globalThis.document?.querySelector('.besides')) {
+  openNamed();
+  addEventListener('hashchange', () => openNamed());
+  // the comic is a sheet of paper by itself, so what stands over it on a screen is printed after it
+  const besides = document.querySelector('.besides'), strip = document.querySelector('.strip-part');
+  addEventListener('beforeprint', () => strip.after(besides));
+  addEventListener('afterprint', () => strip.before(besides));
+}
