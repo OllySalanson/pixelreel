@@ -2763,8 +2763,8 @@ html:has(> .page-embed) { scroll-behavior: auto; }
    words and keys under the reel took what they need first: at 640 x 360 the picture was 115 pixels tall, and at 480 x 270 it was 90 and the
    keys were cut off at the frame's foot (24 Dec 2026). There it is laid out as on a full screen: the picture has all that a line of words
    and one row of keys leave, and the line that leads to Pixel Reel is Reelie at the end of that row. The lines Put it on my website copies
-   never make a frame this shape */
-@media (min-aspect-ratio: 6/5) {
+   never make a frame this shape, nor one under 460 pixels tall: in a square box Pause was cut in half, and Next with it (30 Dec 2026) */
+@media (min-aspect-ratio: 6/5), (max-height: 460px) {
   .embed-in { position: relative; display: block; }
   .embed-in > .reel:not(.is-full) { display: grid; grid-template: minmax(min(5rem, 22svh), 1fr) auto auto auto / minmax(0, 1fr); min-height: 100svh; }
   .embed-in > .reel:not(.is-full) > .reel-screen { display: grid; place-items: center; min-height: 0; container-type: size; }
@@ -2784,6 +2784,8 @@ html:has(> .page-embed) { scroll-behavior: auto; }
   .embed-from a > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .embed-from svg { width: 1.75rem; }
 }
+/* there is no room beside Play, or beside Play again, for the sound's key and a full screen's: they lay over it, and a press on its end was theirs. They come as it plays */
+@media (max-width: 26rem) and (min-aspect-ratio: 6/5), (max-width: 26rem) and (max-height: 460px) { .embed-in > .reel.big-shown:not(.is-full) > .reel-screen > .reel-corner { visibility: hidden; } }
 @media (min-aspect-ratio: 6/5) and (min-width: 35rem) {
   .embed-in > .reel:not(.is-full) { grid-template: minmax(min(5rem, 22svh), 1fr) auto auto / minmax(30%, 1fr) auto; }
   .embed-in > .reel:not(.is-full) > :is(.reel-screen, .reel-seek) { grid-column: 1 / -1; }
