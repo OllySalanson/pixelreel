@@ -8,7 +8,7 @@ import { lengthOf } from './reels.mjs';
 import { stillOf } from './still.mjs';
 
 const GOV = 'https://www.gov.uk';
-/** Each letter: `says`, what a search shows under its name; `over` and `more`, what else it may say, each [heading, words]; `from`, the pages it was held to, the first the one its answer is from; `on`, the day it was; `since`, the day its page began; `own`, where it is a question and no letter in anybody's hand, what its box asks and what stands over the letters under it. */
+/** Each letter: `says`, what a search shows under its name; `over` and `more`, what else it may say, each [heading, words], or a few of one kind under one heading, [heading, [[heading, words], ...]], the most frightening first; `from`, the pages it was held to, the first the one its answer is from; `on`, the day it was; `since`, the day its page began; `own`, where it is a question and no letter in anybody's hand, what its box asks and what stands over the letters under it. */
 const PAGES = {
   'what-does-tax-code-1257l-mean': {
     since: '2026-12-29', on: '2026-12-29',

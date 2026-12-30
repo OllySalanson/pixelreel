@@ -2528,9 +2528,11 @@ comic, what else the letter may say, and the box to put their own in. It is laid
   TV Licensing's own site does not let a program read it, so it could not be held to it again each year (29 Dec 2026).
   The DWP page says nobody need ask to have a Carer's Allowance debt looked at again, as https://www.gov.uk/carers-allowance did on 29 Dec 2026: once DWP has a form
   for the older ones there, whose records it no longer has, the page has to say so.
-- **Under its film is a list of what else it answers** (`straight`), each going to its own answer under the comic. Without it, readers with that very letter in hand
-  stopped at the box in the comic's last square and went back to the search, with their answer printed below. A page answers and lets them go: five other
-  offers over the cartoon, one of them saying who runs the site, got no more of them to put their letter in (29 Dec 2026).
+- **Under its film is one list of what else it answers** (`besidesHtml`): each question opens its answer in its place, on paper all of them stand open, and a link to
+  one (`#also-3`) opens it. Without a list there, readers with that very letter in hand stopped at the box in the comic's last square and went back to the search, with their
+  answer printed below (29 Dec 2026); as a list of links with every answer open under the comic, the longest was said twice, 2,139 words on 21 screens of a phone (30 Dec 2026).
+  What frightens somebody most is its first line. **At most twelve lines**: past that, those of one kind go under one line of theirs (in `more`, a heading with a list in the place of
+  its words). A page answers and lets them go: five other offers over the cartoon, one of them saying who runs the site, got no more of them to put their letter in (29 Dec 2026).
 - **The DWP one names what a carer may earn** (£204 a week, from April 2026): put the new figure in each April, with the tax ones.
 - **The payment on account one names HMRC's interest** (8% a year, December 2026), which moves with the Bank of England's: look at it whenever that does.
 - **Two of them name years, and go stale by themselves**: the Simple Assessment page (which letters are due by 31 January 2027), and the payment on account
