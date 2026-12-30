@@ -39,10 +39,10 @@ export function draw(scene, t, px) {
     thermometer(93, 6, 34, 28, 22 + wob);
     px.label('zero', 78, 28.5);
     if (t < 0.34) px.label('not cold enough', 66, 49);
-    const north = t > 0.81;
+    const north = t > 0.81 && t < 0.97;   // its last moment is its still too, so it ends on the week
     // the seven days, one at a time
     if (!north) for (let i = 0; i < days; i++) { const x = 41 + i * 6; px.outlined(() => px.rect(x, 45, 5, 6, i % 3 === 1 ? ORANGE[2] : BLUE[2])); px.rect(x, 45, 5, 2, i % 3 === 1 ? ORANGE[1] : BLUE[1]); }
-    if (t > 0.45 && !north) px.label('7 days', 62, 37);
+    if (t > 0.45 && !north) px.label(t < 0.81 ? '7 days' : 'not cold enough', 62, 37);
     if (north) { px.outlined(() => px.rect(47, 32, 23, 13, BLUE[0])); px.line(47, 32, 69, 44, WHITE, 2); px.line(69, 32, 47, 44, WHITE, 2); px.label('a different one', 62, 50); }
     return;
   }
