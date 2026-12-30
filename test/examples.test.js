@@ -51,6 +51,18 @@ describe('the wall of questions', () => {
     assert.match(frames[3], /<a href="\/#make"><span class="asked-line">What about you\?<\/span><strong class="btn btn-gold">Ask your own<\/strong><\/a>/);
   });
 
+  it('ends the letters with a frame that reaches the end of its row, however many letters there are', () => {
+    const css = readFileSync(new URL('../site/css/examples.css', import.meta.url), 'utf8');
+    const wide = css.match(/@container asked \(min-width: 36rem\) \{\n([\s\S]*?)\n\}/)[1], phone = css.replace(wide, '');
+    const span = (rules, nth) => Number(rules.match(new RegExp(`\\.asked-letters > \\.asked-yours:nth-child\\(${nth.replace('+', '\\+')}\\) \\{ grid-column: span (\\d)`))?.[1] ?? 0);
+    for (let letters = 8; letters < 24; letters++) {
+      const nth = letters + 1, two = nth % 2 ? span(phone, 'odd') : 1;
+      const four = nth % 4 === 1 ? span(wide, '4n + 1') : nth % 4 === 2 ? span(wide, '4n + 2') : two;
+      assert.equal((letters + two) % 2, 0, `${letters} letters on a phone`);
+      assert.equal((letters + four) % 4, 0, `${letters} letters on a laptop`);
+    }
+  });
+
   it('says of each that it plays, and for how long, where its reel is ready to be played', () => {
     const lasts = new Map([[asked[0], 41], [asked[1], 64]]), said = wallHtml({ lasts }).match(/<li[\s\S]*?<\/li>/g);
     assert.match(said[0], /alt=""><time class="asked-lasts" datetime="PT41S">0:41<\/time><span>Why does popcorn pop\?<\/span>/);
