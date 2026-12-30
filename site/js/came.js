@@ -99,7 +99,7 @@ export function brokeAt({ filename = '', lineno = 0, reason, error } = {}) {
 }
 
 /** The page at `path`, in a word of at most `most` letters: the front page, a reel's (never which), `lost` for one that is not there (its address may be a reel's, broken), or its own address. */
-const pageOf = (path, most = 24) => (document.getElementById?.('lost') ? 'lost' : path === '/' ? 'front' : /^\/r\//.test(path) ? 'reel' : path.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, most) || 'front');
+const pageOf = (path, most = 24) => (document.getElementById?.('lost') ? 'lost' : path === '/' ? 'front' : /^\/r\//i.test(path) ? 'reel' : path.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, most) || 'front');
 
 /** The name of the link a page was opened by, as it is counted: its utm_campaign in small letters and numbers, "Reddit post, 28 December" as "reddit_post_28_december"; or null. */
 export function linkOf(href) {
