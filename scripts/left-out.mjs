@@ -9,8 +9,8 @@
 // looked after by themselves. A visit that brings a browser of its own takes this file with it (scripts/visit-older-iphones.sh),
 // and one that does not is given no way to the live site: it visits the stand (--stand).
 //
-// And every browser it opens says that it is ours (OURS, site/js/count.js), as the owner's own do, so no visit is counted as a person on the
-// live site, whatever the visit does. One that hid that a program worked it, and meant to stop what its pages send, put five people who were
+// And every browser it opens says that it is ours (OURS, site/js/count.js), as the owner's own do, and
+// nothing it tells that count is sent, so no visit is counted as a person on the live site. One that hid that a program worked it, and meant to stop what its pages send, put five people who were
 // nobody in the count: Safari's engine sends some of it past Playwright (29 Dec 2026).
 /* global document, location, MutationObserver */
 import { execFileSync } from 'node:child_process';
@@ -57,10 +57,12 @@ export function emptyIt([mark, says]) {
   empty();
 }
 
-/** In a page, before anything of its own runs: this browser is ours, and is not counted. Not on the stand, where a visit may be there to see the count. It writes it again on every page, should the visit have cleared what is kept. */
+/** In a page, before anything of its own runs: this browser is ours, and is not counted. And nothing is sent to the count, should the visit wipe what is kept. Not on the stand, where a visit may be there to see the count. */
 export function saysOurs(name) {
   if (/^(?:localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;
-  try { localStorage.setItem(name, 'yes'); } catch { /* it keeps nothing, and nothing that keeps nothing is counted (came.js) */ }
+  try { localStorage.setItem(name, 'yes'); } catch { /* it keeps nothing */ }
+  const ask = globalThis.fetch.bind(globalThis);
+  globalThis.fetch = (to, ...how) => (new URL(to?.url ?? to, location.href).pathname === '/came' ? Promise.resolve(new Response(null, { status: 204 })) : ask(to, ...how));
 }
 
 const isPage = (type) => /\b(?:html|xml)\b/i.test(type ?? '');

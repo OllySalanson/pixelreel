@@ -66,14 +66,24 @@ test('a page empties it before it is drawn, whenever it comes, so no still or fi
 // one that hid that a program worked it put five people who were nobody in the live count (29 Dec 2026)
 test('every browser of a visit says on the live site that it is ours, and so is never counted, but not on the stand', async () => {
   assert.equal(OURS, OURS_THERE);
-  for (const [host, kept] of [['pixelreel.pro', 'yes'], ['www.pixelreel.pro', 'yes'], ['pixelreel-abc.a.run.app', 'yes'], ['localhost', null], ['127.0.0.1', null]]) {
-    await onPage('<html></html>', { address: '/' }, async () => {
-      globalThis.location.hostname = host;
-      saysOurs(OURS);
-      assert.equal(localStorage.getItem(OURS), kept, host);
-      localStorage.setItem = () => { throw new Error('nothing may be kept here'); };
-      saysOurs(OURS);
-    });
+  const was = globalThis.fetch;
+  try {
+    for (const [host, kept] of [['pixelreel.pro', 'yes'], ['www.pixelreel.pro', 'yes'], ['pixelreel-abc.a.run.app', 'yes'], ['localhost', null], ['127.0.0.1', null]]) {
+      await onPage('<html></html>', { address: '/' }, async () => {
+        const sent = [];
+        Object.assign(globalThis.location, { hostname: host, href: `https://${host}/` });
+        globalThis.fetch = async (to) => { sent.push(to.url ?? to); return new Response(''); };
+        saysOurs(OURS);
+        assert.equal(localStorage.getItem(OURS), kept, host);
+        localStorage.clear?.();
+        for (const to of ['/came', '/status?a=1', new Request('https://reels.example/came')]) await fetch(to, { method: 'POST' });
+        assert.deepEqual(sent, kept ? ['/status?a=1'] : ['/came', '/status?a=1', 'https://reels.example/came'], 'nothing goes to the count, though what was kept is wiped');
+        localStorage.setItem = () => { throw new Error('nothing may be kept here'); };
+        saysOurs(OURS);
+      });
+    }
+  } finally {
+    globalThis.fetch = was;
   }
 });
 

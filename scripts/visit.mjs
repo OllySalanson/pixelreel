@@ -21,7 +21,7 @@
 // (A .sh visit finds the same two as VISIT_URL and VISIT_OUT.) The machine is in America: the
 // locale and time zone are what put a visitor in Britain, or anywhere else. It cannot reach
 // Google's counter, and every browser it opens says on the live site that it is ours (scripts/left-out.mjs), so no
-// visit is ever counted; saying off, as above, also spares some presses the second they would wait for its answer.
+// visit is ever counted as a person (a reel or an account it made there would be); saying off, as above, also spares some presses the second they would wait for its answer.
 //
 // It visits https://pixelreel.pro unless told otherwise: --stand visits this branch's own site,
 // stood up there with scripts/flow-stand.mjs, where a reel costs nothing, and is the one to choose
