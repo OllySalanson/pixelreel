@@ -337,6 +337,7 @@ if (bank) {
     log(`the picture bank has ${bank.size} pictures${drawn > 0 ? `, ${drawn} of them drawn here and kept` : ''}`);
   }).catch((err) => log(`its pictures could not all be loaded ahead: ${err.stack ?? err}`));
 }
+during('Speechify being asked whether it has letters again', calm.then(() => reels.askAgain()));
 if (voice) during('the voice loading', calm.then(() => voice.start())).catch((err) => log(`the voice could not be loaded ahead: ${err.stack ?? err}`));
 // what the copy before left, counted, so the log shows when a restart or a deploy really did cut something short
 const jobs = (n) => `${n} job${n === 1 ? '' : 's'}`;
