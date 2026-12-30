@@ -30,18 +30,21 @@
             "do": "walk",
             "who": "you",
             "to": "middle",
-            "cue": "virtual whiteboard"
+            "cue": "virtual whiteboard",
+            "at": 1
           },
           {
             "do": "glow",
             "on": "board",
-            "cue": "sketched by hand"
+            "cue": "sketched by hand",
+            "at": 4.3
           },
           {
             "do": "mark",
             "on": "board",
             "with": "heart",
-            "cue": "free"
+            "cue": "free",
+            "at": 6.2
           }
         ]
       }
@@ -78,12 +81,14 @@
             "do": "put",
             "what": "pad",
             "on": "map",
-            "cue": "boxes, arrows, text"
+            "cue": "boxes, arrows, text",
+            "at": 0.4
           },
           {
             "do": "grow",
             "who": "map",
-            "cue": "never runs out"
+            "cue": "never runs out",
+            "at": 4
           }
         ]
       }
@@ -121,14 +126,16 @@
             "what": "document",
             "from": "code",
             "to": "shapes",
-            "cue": "paste it in"
+            "cue": "paste it in",
+            "at": 3
           },
           {
             "do": "change",
             "who": "code",
             "what": "flow-chart",
             "label": "Shapes",
-            "cue": "turns into shapes"
+            "cue": "turns into shapes",
+            "at": 4.7
           }
         ]
       }
@@ -165,19 +172,22 @@
             "do": "flow",
             "from": "a",
             "to": "b",
-            "cue": "draw together"
+            "cue": "draw together",
+            "at": 2.5
           },
           {
             "do": "block",
             "from": "b",
             "to": "server",
-            "cue": "can't read"
+            "cue": "can't read",
+            "at": 7
           },
           {
             "do": "mark",
             "on": "server",
             "with": "lock",
-            "cue": "encrypted"
+            "cue": "encrypted",
+            "at": 5.5
           }
         ]
       }
@@ -214,14 +224,16 @@
             "do": "mark",
             "on": "pc",
             "with": "tick",
-            "cue": "saves as you go"
+            "cue": "saves as you go",
+            "at": 0.3
           },
           {
             "do": "send",
             "what": "document",
             "from": "pc",
             "to": "pic",
-            "cue": "export a picture"
+            "cue": "export a picture",
+            "at": 5.4
           }
         ]
       }
@@ -259,12 +271,14 @@
             "do": "put",
             "what": "editor",
             "on": "app",
-            "cue": "drop the editor"
+            "cue": "drop the editor",
+            "at": 0.8
           },
           {
             "do": "glow",
             "on": "app",
-            "cue": "already do"
+            "cue": "already do",
+            "at": 7
           }
         ]
       }
@@ -296,18 +310,21 @@
             "do": "walk",
             "who": "you",
             "to": "middle",
-            "cue": "Open excalidraw.com"
+            "cue": "Open excalidraw.com",
+            "at": 0.3
           },
           {
             "do": "pulse",
             "on": "lap",
-            "cue": "draw a box"
+            "cue": "draw a box",
+            "at": 1.9
           },
           {
             "do": "mark",
             "on": "lap",
             "with": "tick",
-            "cue": "nothing to use"
+            "cue": "nothing to use",
+            "at": 5.5
           }
         ]
       }

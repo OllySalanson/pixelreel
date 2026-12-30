@@ -7,13 +7,16 @@ import { runInNewContext } from 'node:vm';
 import { after, describe, it } from 'node:test';
 import { bundle } from '../scripts/bundle.mjs';
 import { onePage, pageHtml } from '../scripts/page.mjs';
+import { readReel } from '../scripts/reel-file.mjs';
 import { GAP, PLUGIN_SKILL, SKILL_ZIP, skillFiles, skillZip } from '../scripts/skill.mjs';
 import { unzip, zip } from '../scripts/zip.mjs';
-import { REEL_FORMAT } from '../src/format.js';
+import { parseReelJson, REEL_FORMAT } from '../src/format.js';
+import { createKit } from '../src/kit.js';
 import { THING_GROUPS } from '../src/library.js';
 import { PICTURES } from '../src/pictures.js';
 import { MOVES, PLACES } from '../src/stage.js';
 import { crc32 } from '../src/png.js';
+import { fakeContext } from './fake-canvas.js';
 
 const src = (name) => new URL(`../src/${name}`, import.meta.url).pathname;
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-page-'));
@@ -78,6 +81,21 @@ describe('npm run page', () => {
     assert.deepEqual(pageJson(page, 'reel-audio').clips, [{ text: tea.scenes[0].caption, file: 'data:audio/mpeg;base64,SUQz', seconds: 2 }]);
     assert.match(page, /<body>/, 'with recordings, the sound starts on');
     assert.match(page, /<title>Tea - pixelreel<\/title>/);
+  });
+
+  it('has its pictures timed to its voice, as the player times nothing itself', async () => {
+    const dir = join(tmp, 'timed'), say = 'First you walk over there, and much later on the pot begins to glow.';
+    mkdirSync(join(dir, 'audio'), { recursive: true });
+    const moves = [{ do: 'walk', who: 'you', to: 'right', cue: 'walk over there' }, { do: 'glow', on: 'pot', cue: 'begins to glow' }];
+    writeFileSync(join(dir, 'reel.json'), JSON.stringify({ ...tea, scenes: [{ title: 'A', caption: 'A.', say, picture: { type: 'stage', place: 'plain', things: [{ id: 'you', is: 'person', spot: 'left' }, { id: 'pot', is: 'cup', spot: 'middle' }], moves } }] }));
+    writeFileSync(join(dir, 'audio', 'a.mp3'), 'ID3');
+    writeFileSync(join(dir, 'audio', 'manifest.json'), JSON.stringify({ clips: [{ text: say, file: 'a.mp3', seconds: 8, said: [0.1, 0.4, 0.6, 1, 1.3, 1.6, 1.8, 2, 4, 4.4, 4.6, 5, 5.4, 6] }] }));
+    const paged = pageJson(await onePage(dir), 'reel-data');
+    assert.deepEqual(paged.scenes[0].picture.moves.map(({ at }) => at), [0.4, 4.8]);
+    const drawnAt = ({ scenes: [scene] }) => [1, 3, 5.5].map((t) => { const g = fakeContext(); scene.draw(t, createKit(g, {}), scene); return g.rects; });
+    const filmed = drawnAt(await readReel(dir, { manifest: JSON.parse(readFileSync(join(dir, 'audio', 'manifest.json'), 'utf8')) }));
+    assert.deepEqual(filmed, drawnAt(parseReelJson(JSON.stringify(paged))), 'and its video is drawn the same (renderVideo)');
+    assert.notDeepEqual(filmed, drawnAt(await readReel(dir)), 'which is not as it was written');
   });
 
   it('makes a page of a reel.js that is all data, as npm run new makes from notes', async () => {

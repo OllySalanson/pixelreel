@@ -8,6 +8,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
+import { timedReel } from '../service/pacing.mjs';
 import { parseReelJson, REEL_FORMAT } from '../src/format.js';
 import { bundle } from './bundle.mjs';
 import { reelFile } from './reel-file.mjs';
@@ -99,15 +100,15 @@ export async function onePage(dir) {
     }
   }
   const manifestFile = join(dir, 'audio', 'manifest.json');
-  let manifest = null;
+  let manifest = null, timed = raw;
   if (existsSync(manifestFile)) {
     const said = new Set(reel.scenes.map((s) => s.say));
-    const clips = JSON.parse(readFileSync(manifestFile, 'utf8')).clips
-      .filter((c) => said.has(c.text?.trim()) && existsSync(join(dir, 'audio', c.file)))
-      .map((c) => ({ text: c.text, file: dataUrl(join(dir, 'audio', c.file)), seconds: c.seconds }));
+    const read = JSON.parse(readFileSync(manifestFile, 'utf8')).clips.filter((c) => said.has(c.text?.trim()) && existsSync(join(dir, 'audio', c.file)));
+    timed = timedReel(raw, { clips: read });   // the player times nothing itself
+    const clips = read.map((c) => ({ text: c.text, file: dataUrl(join(dir, 'audio', c.file)), seconds: c.seconds }));
     if (clips.length) manifest = { clips };
   }
-  return pageHtml({ reelJson: JSON.stringify(raw), manifest, title: `${reel.title} - pixelreel` });
+  return pageHtml({ reelJson: JSON.stringify(timed), manifest, title: `${reel.title} - pixelreel` });
 }
 
 async function main() {
