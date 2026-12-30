@@ -84,6 +84,10 @@
 .strip-head h2 { margin: 0; }
 /* where its facts come from: five strangers in eight said that it told nobody was the worst thing on the page */
 .strip-from { margin: 1rem 0 0; font-size: 1.0625rem; }
+/* a letter's are up to 23, shut until asked for: 125 words of links stood between the comic and the rest (30 Dec 2026) */
+.strip-from summary { width: fit-content; padding-block: 0.6rem; cursor: pointer; }
+.strip-from summary span { text-decoration: underline; text-underline-offset: 0.15em; }
+.strip-from > p { max-width: none; margin: 0.25rem 0 0; font-size: inherit; line-height: 1.7; }
 html:not([data-scripts]) #strip-print { display: none; }
 @media (max-width: 40rem) { #strip-print { display: none; } }   /* on a phone it was a key as wide as the page between somebody and the comic */
 @media print {
@@ -92,7 +96,9 @@ html:not([data-scripts]) #strip-print { display: none; }
   /* what else a letter may say comes after its comic, which is a sheet by itself, and all of it open, with no scripts to open it too (main.js does) */
   .strip-part > .wrap:has(.besides) { display: flex; flex-direction: column; }
   .strip-part .besides { order: 1; margin: 1.5rem 0 0; }
-  .besides details::details-content { content-visibility: visible; block-size: auto; }
+  .strip-from summary { padding: 0; }
+  .strip-from summary span { display: none; }
+  :is(.besides details, .strip-from)::details-content { content-visibility: visible; block-size: auto; }
   .besides summary::after { display: none; }
   .besides summary { min-height: 0; padding: 0.4rem 0 0.2rem; }
   .besides summary h3 { font-size: 1.125rem; }

@@ -1762,6 +1762,7 @@ export function besidesHtml({ over, more }) {
 export function lastingPage(name, baseUrl, { listed = false, here = false, mic = false, counting = null, door = null, lasts = null } = {}) {
   const letter = letterOf(name), { question, search = question, scenes, from, also = [] } = letter ?? lastingOf(name), reel = letter?.reel ?? lastingReel(name), pictures = reel.scenes.map(({ picture }) => picture);
   const seconds = letter?.seconds ?? lasts?.get(question) ?? null, says = scenes[0].say, saysSo = from.find(({ aside }) => !aside);
+  const links = `${from.map(({ name: who, url }) => `<a href="${escapeHtml(url)}">${escapeHtml(who)}</a>`).join('; ')}${from.length && endsItself(from.at(-1).name) ? '' : '.'}`;
   const player = playerHtml(name, { reel: { title: question, intro: reel.intro ?? lastingIntro, scenes }, long: seconds ? lengthSaid(seconds * 1000) : null })
     .replace('<canvas', `<img class="reel-still" src="/watch/${name}/1.png" width="856" height="488" alt="" fetchpriority="high"><canvas`)
     // the question is the page's own, over it: before Play the player says what it is instead (player.js)
@@ -1789,7 +1790,7 @@ export function lastingPage(name, baseUrl, { listed = false, here = false, mic =
       onpaper: letter ? ['What I need to do:', 'By when:'].map((words, i) => `<p>${words}</p><p class="strip-line"></p>${i ? '' : '<p class="strip-line"></p>'}`).join('') : `<p>In your own words: ${escapeHtml(question[0].toLowerCase() + question.slice(1))}</p><p class="strip-line"></p><p class="strip-line"></p><p>What would you ask next?</p><p class="strip-line"></p>`,
       straight: letter ? besidesHtml(letter) : '',
       also: letter ? '' : alsoHtml(also),
-      from: from.length ? `<p class="strip-from">${letter ? `As it was on ${dayWritten(letter.on)}` : 'See for yourself'}: ${from.map(({ name: who, url }) => `<a href="${escapeHtml(url)}">${escapeHtml(who)}</a>`).join('; ')}${endsItself(from.at(-1).name) ? '' : '.'}</p>` : '',
+      from: from.length ? (letter ? `<details class="strip-from"><summary>Checked on ${dayWritten(letter.on)}. <span>See the ${from.length} pages it is from</span></summary><p>${links}</p></details>` : `<p class="strip-from">See for yourself: ${links}</p>`) : '',
       nexttitle: letter ? letter.own?.next ?? 'Got a different letter?' : 'Somebody had to ask these too.',
       others: letter ? lettersHtml({ besides: name, here, lasts }) : moreAsked(question, { lasts })
     }

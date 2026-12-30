@@ -24,7 +24,7 @@ describe('a letter people search for', () => {
       for (const [over, words] of answered(letter)) assert.equal(said.split(`<summary><h3>${over}</h3></summary><p>${words}</p></details>`).length, 2, `${over}: once`);
       for (const { url } of letter.from) assert.ok(said.includes(`href="${url}"`) && /^https:\/\/(?:www\.gov\.uk|data\.parliament\.uk|www\.nidirect\.gov\.uk|nationaldebtline\.org|www\.carersuk\.org|taxaid\.org\.uk|www\.turn2us\.org\.uk|www\.nhs\.uk)\//.test(url), url);
       const day = new Date(`${letter.on}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-      assert.ok(said.includes(`<p class="strip-from">As it was on ${day}: `), day);
+      assert.ok(said.includes(`<details class="strip-from"><summary>Checked on ${day}. <span>See the ${letter.from.length} pages it is from</span></summary><p><a href="${letter.from[0].url}">`), day);
       assert.match(letter.on, /^20\d\d-\d\d-\d\d$/);
       assert.doesNotMatch(page, /\{\{/);
     });
