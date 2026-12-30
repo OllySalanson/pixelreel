@@ -4,18 +4,18 @@
  "transition": "dissolve",
  "scenes": [
   {
-   "title": "Use nothing on it",
-   "caption": "Use nothing on it. Don't even type it in.",
-   "say": "There is a real letter about a £100 payment, but a thief can copy every word of it. So use nothing on yours: no link, no web address, no phone number, no form. Already given your details? Ring your bank now.",
+   "title": "Don't use its link",
+   "caption": "Don't use its link, its number or its web address.",
+   "say": "There is a real letter about a £100 payment, but a thief can copy every word of it. So press nothing on yours, scan nothing, ring nothing, and don't type in its web address. Already given your details? Ring your bank now, even late at night.",
    "picture": {
     "type": "big",
     "text": "x"
    }
   },
   {
-   "title": "Check with your own council",
+   "title": "Find your council yourself",
    "caption": "Type this yourself: www.gov.uk/find-local-council",
-   "say": "To check, type GOV.UK where web addresses go. Search there for, find my council. Then put your postcode in. It shows you your council's own website. If it shows two, choose the one for council tax. See what it says about the Household Energy Payment.",
+   "say": "Find your council yourself. Type GOV.UK where web addresses go. Search there for, find my council, and put your postcode in. Two councils? Choose the one for council tax. Its website can't prove your letter is real, but it tells you what to do.",
    "picture": {
     "type": "big",
     "text": "x"
@@ -23,7 +23,7 @@
   },
   {
    "title": "If you pay by Direct Debit",
-   "caption": "You pay by Direct Debit? Usually there's nothing to do.",
+   "caption": "Direct Debit? Usually nothing to do. It says yours is wrong? Don't answer.",
    "say": "If you pay council tax by Direct Debit, there's usually nothing to do. If you can have the £100, it goes into your bank by itself. A letter says your details are wrong? Don't answer it. Ask your council.",
    "picture": {
     "type": "big",
@@ -32,17 +32,17 @@
   },
   {
    "title": "If you don't",
-   "caption": "Bank details? Only on the website GOV.UK sent you to.",
-   "say": "If you don't pay by Direct Debit, your council will ask for your bank details, to pay it into your bank. Give them only on the website GOV.UK sent you to. Never by text, and never to somebody who rings you.",
+   "caption": "Bank details? Start at www.gov.uk/find-local-council, never from a link.",
+   "say": "If you don't pay by Direct Debit, your council can ask for your bank details, to pay it into your bank. Start on the website you found through GOV.UK. Never use a link in a message, even one that says it's from GOV.UK. And never tell somebody who rings you.",
    "picture": {
     "type": "big",
     "text": "x"
    }
   },
   {
-   "title": "You can wait",
-   "caption": "Not sure? You can wait. Pay no council tax? Ask your council.",
-   "say": "Not sure, and you've told nobody anything? You can wait. If you pay council tax, and they haven't got your details by the first of March, the £100 should normally come off your bill. If you pay none, ask your council.",
+   "title": "If you wait",
+   "caption": "Told nobody? You can wait. Pay no council tax? Ask your council.",
+   "say": "Told nobody anything? Then you can wait. If you pay council tax, and your council hasn't got your details by the first of March, the £100 should normally come off your bill. You pay no council tax? Then don't wait. Ask your council.",
    "picture": {
     "type": "big",
     "text": "x"
@@ -50,7 +50,7 @@
   },
   {
    "title": "If somebody rings",
-   "caption": "Told somebody? Ring your bank now.",
+   "caption": "Somebody rings? Put the phone down. Already told them? Ring your bank now.",
    "say": "Somebody rings, and says they're your council, or your bank? Tell them nothing, and put the phone down. Told them something already? Ring your bank now, on the number on the back of your card.",
    "picture": {
     "type": "big",

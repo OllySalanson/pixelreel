@@ -2542,6 +2542,10 @@ comic, what else the letter may say, and the box to put their own in. It is laid
   suggestions for that payment are this one question, almost all of it asked in December and January (its five years of searches, 30 Dec 2026). **How many have been paid goes stale every week from
   13 January 2027**: DWP counts them each Wednesday until March (https://www.gov.uk/government/publications/cold-weather-payment-estimates-2026-to-2027), so put the newest in while it is cold. Each November
   the dates change too, and each April what Pension Credit tops up to.
+- **One is about a letter that thieves copy** ("Is the Household Energy Payment letter real?"), so it never says a letter is real, nor names a sign of one: whatever it named, a fake would have. It sends people only to
+  www.gov.uk/find-local-council, typed in by them, and its box does not ask for the letter. **It goes stale on four days of 2027**: 12 February (who can have the Discretionary Fund is out), 1 March (the last day for bank
+  details), 31 March (nearly all are paid) and 31 May (the scheme closes); from 1 June nobody is paid, so it then says that any new letter about it is a fake, once GOV.UK's own pages say it closed. A change of its
+  words is read again as somebody holding a fake.
 - **No number to ring stands on one**, and nobody is sent to the one on their letter, which may be a fake, but to GOV.UK's: those are only ever from `service/official.mjs` ("Who to ring").
 - **Few of them.** A page is for a letter many people ask about in the same words, and says what no list of links would. Google calls many thin pages made
   for a search spam, and so would whoever landed on one.
