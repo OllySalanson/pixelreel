@@ -9,7 +9,8 @@ import { letterOf, LETTERS } from './letter-pages.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { checkedOf, checkedParts } from '../site/js/checked.js';
-import { helpLines, OFFICIAL_SAYS, officialName, ringHref } from '../site/js/official.js';
+import { EMERGENCY, LINES } from './official.mjs';
+import { helpLines, OFFICIAL_SAYS, officialName, ringHref, ringParts } from '../site/js/official.js';
 import { COMPANIES, offerSays, PANEL_SAYS } from '../site/js/door.js';
 import { BOX_ASKS, DOCX_TYPE, MORE_SAYS, NOTE_MAX, TEXT_MAX } from '../site/js/given.js';
 import { leadsHere } from '../site/js/menu.js';
@@ -1741,6 +1742,22 @@ const saysOnly = (says) => says.replace(/ A short cartoon, read aloud(?:\.|, for
 /** The way to a question of somebody's own, on the first screen of a page they came to for another: where the box is (`here`), its words, and what they get there. A page about something else than a question says its own in `words` (turn, ownsays). */
 const ownWay = (here, door, words = {}) => ({ askhref: here ? '#mynotes-box' : '/#make', turn: 'Ask your own', ownsays: 'Any question, in a cartoon like this.', ownstart: signUpWhole(doorWords(door).nosignup), ...words });
 
+/**
+ * One key of an answer's (letter-pages.mjs): a line of official.mjs's by its name, whose number is a key with what it is for before it and its hours after, which the page itself puts "Shut now" in the
+ * place of (sayWhenShut, answer.js), as one page is kept for everybody; or [words, address], a way to go. 'emergency' is 999.
+ */
+function goKey(key) {
+  if (Array.isArray(key)) return `<a class="btn btn-paper" href="${escapeHtml(key[1])}">${escapeHtml(key[0])}</a>`;
+  if (key === 'emergency') return `<a class="btn btn-paper" href="${ringHref(EMERGENCY.GB)}">Ring ${EMERGENCY.GB}</a>`;
+  const { says, open, off, days, shut, hours } = LINES[key], { first, rings: [{ ring }], then } = ringParts(says);
+  return `<span class="go-ring">${escapeHtml(first)} <a class="btn btn-paper" href="${ringHref(ring)}">${ring}</a> <span${open ? ` data-hours="${escapeHtml(JSON.stringify({ open, off, days, shut }))}"` : ''}>${escapeHtml(hours ? `${hours}${off ? ', but not on bank holidays' : ''}.` : then)}</span></span>`;
+}
+/** Where an answer sends somebody, to press there and then, under its words: without it 18 answers of 18 said "on GOV.UK" and "tell them", and had no way to either (30 Dec 2026). */
+const keysHtml = (keys) => (keys?.length ? `<div class="go-keys">${keys.map(goKey).join(' ')}</div>` : '');
+/** The same on the first screen of a letter's page, over its film: what cannot wait (`first`), and the one page to go to (`go`). */
+const firstKeysHtml = ({ first = [], go = null }) => (first.length || go
+  ? `<div class="answer-go" data-quiet>${first.map(([says, keys]) => `<p><span>${escapeHtml(says)}</span> ${keys.map(goKey).join(' ')}</p>`).join('')}${go ? `<p>${goKey(go)}</p>` : ''}</div>` : '');
+
 /** What somebody in danger, or just robbed, must read without looking for it. */
 const AT_ONCE = /\b999\b|\bring your bank now\b/i;
 /**
@@ -1748,7 +1765,7 @@ const AT_ONCE = /\b999\b|\bring your bank now\b/i;
  * or your bank now, is open already (AT_ONCE). Two stacks side by side where there is room, so that one opened moves only what is under it. All of it is in the page, for a search, for paper (main.js) and for a link to one (answer.js).
  */
 function besidesHtml({ over, more }) {
-  const all = more.map(([asks, words], i) => `<details id="also-${i + 1}"${AT_ONCE.test(words) ? ' open' : ''}><summary>${escapeHtml(asks)}</summary><p>${escapeHtml(words)}</p></details>`), half = Math.ceil(all.length / 2);
+  const all = more.map(([asks, words, keys], i) => `<details id="also-${i + 1}"${AT_ONCE.test(words) ? ' open' : ''}><summary>${escapeHtml(asks)}</summary><p>${escapeHtml(words)}</p>${keysHtml(keys)}</details>`), half = Math.ceil(all.length / 2);
   return `<section class="section besides" aria-labelledby="besides-title">
   <link rel="stylesheet" href="/site/css/besides.css">
   <div class="wrap">
@@ -1802,6 +1819,7 @@ export function lastingPage(name, baseUrl, { listed = false, here = false, mic =
       ...ownWay(here, door, letter && !letter.own ? { turn: 'Put your letter in', ownsays: 'What yours says, in a cartoon like this.' } : {}), boxed: here ? ' strip-box' : '',
       reeltitle: escapeHtml(question), theplayer: player, answersays: escapeHtml(says),
       answerfrom: saysSo ? `<p class="answer-from" data-quiet>From <a href="${escapeHtml(saysSo.url)}">${escapeHtml(saysSo.name)}</a>${endsItself(saysSo.name) ? '' : '.'}</p>` : '',
+      answergo: letter ? firstKeysHtml(letter) : '',
       strip: scenes.map(({ caption, say }, i) => `<li${i ? '' : ' class="on-paper"'}><div class="strip-shows"><img src="/watch/${name}/${i + 1}.png" width="856" height="488"${i ? ' loading="lazy"' : ''} decoding="async" alt="${escapeHtml(caption)}">${overStill(pictures[i])}</div><p>${escapeHtml(say)}</p></li>`).join('\n      '),
       yoursasks: letter ? letter.own?.asks ?? YOUR_LETTER : YOURS_ASKS,
       onpaper: letter ? ['What I need to do:', 'By when:'].map((words, i) => `<p>${words}</p><p class="strip-line"></p>${i ? '' : '<p class="strip-line"></p>'}`).join('') : `<p>In your own words: ${escapeHtml(question[0].toLowerCase() + question.slice(1))}</p><p class="strip-line"></p><p class="strip-line"></p><p>What would you ask next?</p><p class="strip-line"></p>`,
