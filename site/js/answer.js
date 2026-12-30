@@ -1,6 +1,7 @@
 // The lasting page of one of the site's questions (service/lasting.mjs): its reel plays as the page opens where the question was just pressed on the
 // wall (examples.js), as a poster under Your reels does. Its player is the page's own (main.js).
 import { count } from './count.js';
+import { shutSays, untilSays } from './open.js';
 import { askedToPlay } from './reels.js';
 import { tabStorage } from './stored.js';
 
@@ -80,7 +81,15 @@ export function openNamed(doc = document, at = location) {
   named.open = true;
   named.scrollIntoView();
 }
+/** Beside each number in an answer that is shut as somebody reads it, when it opens; or that it shuts early today. One page is kept for everybody, so only the browser can say. */
+export function sayWhenShut(doc = document, now = Date.now()) {
+  for (const hours of doc.querySelectorAll('[data-hours]')) {
+    const line = JSON.parse(hours.dataset.hours), until = untilSays(line, now), says = shutSays(line, now) || (until && `${until[0].toUpperCase()}${until.slice(1)}.`);
+    if (says) hours.after(' ', Object.assign(doc.createElement('span'), { className: 'go-shut', textContent: says }));
+  }
+}
 if (globalThis.document?.querySelector('.besides')) {
+  sayWhenShut();
   openNamed();
   addEventListener('hashchange', () => openNamed());
   // the comic is a sheet of paper by itself, so what stands over it on a screen is printed after it

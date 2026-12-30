@@ -5,6 +5,7 @@ import { describe, it } from 'node:test';
 import { lettersHtml } from '../service/examples.mjs';
 import { LASTING } from '../service/lasting.mjs';
 import { letterOf, LETTERS, letterStill } from '../service/letter-pages.mjs';
+import { LINES } from '../service/official.mjs';
 import { createService } from '../service/server.mjs';
 import { addressMeant, lastingPage, sitemapXml, sitePage, WATCH } from '../service/site.mjs';
 
@@ -19,7 +20,7 @@ describe('a letter people search for', () => {
       const said = main(page);
       assert.ok(said.includes(`<h1 id="watch-title" data-quiet>${letter.question}</h1>`) && said.includes(`<p class="answer-says" data-quiet>${letter.scenes[0].say}</p>`));
       letter.scenes.forEach(({ say, caption }, i) => assert.ok(said.includes(`<p>${say}</p>`) && said.includes(`src="/watch/${name}/${i + 1}.png"`) && said.includes(`alt="${caption}"`), say));
-      for (const [asks, words] of letter.more) assert.ok(said.includes(`<summary>${asks}</summary><p>${words}</p></details>`), asks);
+      for (const [asks, words] of letter.more) assert.ok(said.includes(`<summary>${asks}</summary><p>${words}</p>`), asks);
       for (const { url } of letter.from) assert.ok(said.includes(`href="${url}"`) && /^https:\/\/(?:www\.gov\.uk|data\.parliament\.uk|www\.nidirect\.gov\.uk|nationaldebtline\.org|www\.carersuk\.org|taxaid\.org\.uk|www\.turn2us\.org\.uk|www\.nhs\.uk|stopthinkfraud\.campaign\.gov\.uk|bills\.parliament\.uk)\//.test(url), url);
       const day = new Date(`${letter.on}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
       assert.ok(said.includes(letter.from.length > 6 ? `<details class="strip-from"><summary>As it was on ${day}. See all ${letter.from.length} pages it is from</summary>` : `<p class="strip-from">As it was on ${day}: `), day);
@@ -36,8 +37,20 @@ describe('a letter people search for', () => {
       assert.equal(addressMeant(`/watch/${name.toUpperCase()}.`, () => false), `/watch/${name}`);
     });
     it(`${name}: no number to ring is on it but the one on the letter`, () => {
-      const all = [...letter.scenes.flatMap(({ say, caption, title }) => [say, caption, title]), ...letter.more.flat(), letter.says].join(' ');
+      const all = [...letter.scenes.flatMap(({ say, caption, title }) => [say, caption, title]), ...letter.more.flatMap(([asks, words]) => [asks, words]), letter.says].join(' ');
       assert.doesNotMatch(all, /\b0\d{2,4}[ -]?\d{3}/);
+    });
+    it(`${name}: where it sends somebody is a key to press there, to an official page or a number read off one`, () => {
+      const rings = new Set(Object.values(LINES).flatMap(({ says }) => [...says.matchAll(/\{([^}|]+)/g)].map(([, ring]) => ring))), asked = [...letter.more, ...(letter.first ?? []).map(([says, keys]) => [says, says, keys])];
+      for (const [asks, , keys = []] of asked) for (const key of keys) {
+        if (!Array.isArray(key)) { assert.ok(key === 'emergency' || LINES[key], `${asks}: ${key}`); continue; }
+        assert.match(key[1], /^(?:#also-\d+$|https:\/\/(?:www\.gov\.uk|(?:coldweatherpayments\.)dwp\.gov\.uk|www\.gov\.wales|www\.mygov\.scot|(?:www\.nidirect|www\.communities-ni)\.gov\.uk|bills\.parliament\.uk|www\.citizensadvice\.org\.uk|www\.trussell\.org\.uk)\/)/, asks);
+        assert.ok(key[0].length <= 45, key[0]);
+        if (key[1].startsWith('#')) assert.ok(page.includes(`id="${key[1].slice(1)}"`), key[1]);
+      }
+      const told = [...page.matchAll(/<a class="btn btn-paper" href="tel:(\d+)">([^<]+)<\/a>/g)];
+      for (const [, to, shown] of told) assert.ok(shown === 'Ring 999' ? to === '999' : rings.has(shown) && to === shown.replace(/\D/g, ''), shown);
+      for (const [asks, words, keys] of letter.more) if (/\bring HMRC\b|\btell HMRC\b/i.test(words) && letter.go !== undefined) assert.ok(keys?.length, asks);
     });
   }
 
@@ -85,6 +98,22 @@ describe('a letter people search for', () => {
     const one = line(), other = line(), title = { ...line(), matches: () => false }, all = { 'also-2': one, 'also-1': other, 'watch-title': title }, doc = { getElementById: (id) => all[id] ?? null };
     for (const hash of ['#also-2', '', '#', '#nothing', '#watch-title']) openNamed(doc, { hash });
     assert.deepEqual([one, other, title].map(({ open, came }) => [open, came]), [[true, 1], [false, 0], [false, 0]]);
+  });
+
+  it('says beside a number whether its line is shut, or shuts early today, by the clock of whoever reads', async () => {
+    const { sayWhenShut } = await import('../site/js/answer.js'), [, kept] = /data-hours="([^"]+)"/.exec(lastingPage('why-has-my-tax-code-gone-down', BASE));
+    const at = (now) => { const said = [], hours = { dataset: { hours: unescaped(kept) }, after: (_, { className, textContent }) => said.push(className, textContent) }; sayWhenShut({ querySelectorAll: () => [hours], createElement: () => ({}) }, Date.parse(now)); return said; };
+    assert.deepEqual(at('2026-12-30T10:00Z'), []);
+    assert.deepEqual(at('2026-12-31T10:00Z'), ['go-shut', 'Open until 4pm today.']);
+    assert.deepEqual(at('2026-12-31T16:30Z'), ['go-shut', 'Shut now. Opens 8am on Monday.']);
+    assert.deepEqual(at('2027-01-05T07:00Z'), ['go-shut', 'Shut now. Opens 8am today.']);
+  });
+
+  it('has help for somebody cold this minute over the film, before anything has to be pressed or scrolled to', () => {
+    const said = main(lastingPage('why-no-cold-weather-payment', BASE)), [go] = said.match(/<div class="answer-go"[\s\S]*?<\/div>/);
+    assert.ok(said.indexOf(go) < said.indexOf('data-asks'));
+    assert.ok(go.includes('href="tel:999"') && go.includes('href="#also-2"') && go.includes('href="https://coldweatherpayments.dwp.gov.uk/"'));
+    assert.ok(!main(lastingPage('what-is-a-p800-letter', BASE)).includes('answer-go'), 'and nothing where a letter has none');
   });
 
   it('has a name no other reel of the site has', () => assert.equal(new Set([...WATCH, ...LASTING, ...LETTERS]).size, WATCH.length + LASTING.length + LETTERS.length));

@@ -2532,6 +2532,9 @@ comic, what else the letter may say, and the box to put their own in. It is laid
 
 - **All of one is here.** Its words are `reels/<name>/reel.json`, its pictures `reels/<name>/draw.mjs` (which draws with `answers/letter-kit.mjs`:
   people, hands, paper, coins; `npm run drawn-reels`), and its voice is recorded and kept with them (`npm run voices`), so nobody waits for a line.
+- **Where an answer sends somebody is a key under it**, to press there and then (`keys`): `[words, address]`, or the name of a line in `LINES` (`service/official.mjs`), so that a number has one home, is
+  opened again by `npm run official`, and has its hours. The browser says beside it when it is shut (`sayWhenShut`), as one page is kept for everybody. No number goes in the words. `first` is what cannot wait, over the film, and
+  `go` the one page to go to. The £100 energy letter's page has no link to a council on purpose: somebody holding a fake letter is told to type the address in.
 - **Every line is held to the pages it names**, by somebody who did not write it, on the day it says (`on`), which the page says too. Money, dates and time
   limits change, each April above all: open every page in `from` again, mend the words, and only then move the day. A letter whose rules nobody
   official explains has no page: a TV licence letter is the most asked about of all, and has none, as nothing official was found on "do I have to reply?", and
