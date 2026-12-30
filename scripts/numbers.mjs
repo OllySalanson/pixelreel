@@ -7,7 +7,10 @@
 //
 //   { "what", "address", "read_at", "currency", "names": { "came": "People who came", ... },
 //     "days": [{ "day": "2026-12-24", "over": false, "counts": { "came": 12, ... }, "money": 0 }],
-//     "links": [{ "day": "2026-12-24", "link": "reddit_post_28_december", "counts": { "came": 3, "joined": 1, "paid": 0 } }] }
+//     "links": [{ "day": "2026-12-24", "link": "reddit_post_28_december", "counts": { "came": 3, "joined": 1, "paid": 0 } }],
+//     "pages": [{ "day": "2026-12-30", "page": "front", "counts": { "phone": 5, "computer": 2 } }] }
+//
+// `pages` is where people came in: each is counted once a day, on the page where they first moved, pressed or stayed.
 //
 // `over` is false for a day still going, and a day from before people were counted leaves out what is not known of it.
 import { execFileSync } from 'node:child_process';
@@ -21,7 +24,7 @@ import { liveSide as liveStore } from './ready.mjs';
 
 /** What each count is, in the order somebody does them. */
 export const NAMES = {
-  came: 'People who came', next: 'Pressed a question at the end of the front page\'s film', pressed: 'Pressed Make it', reels: 'Reels made', watched: 'Watched their reel', sent: 'Reels sent to somebody',
+  came: 'People who came', ours: 'Played one of the site\'s own reels', next: 'Pressed a question at the end of the front page\'s film', pressed: 'Pressed Make it', reels: 'Reels made', watched: 'Watched their reel', sent: 'Reels sent to somebody',
   joined: 'Made an account', prices: 'Looked at the prices', paid: 'Paid for the first time'
 };
 
@@ -43,15 +46,17 @@ export async function handed(numbers, { baseUrl, days = GAP_MOST, now = Date.now
   return {
     what: "The site's own count", address: `${baseUrl}/owner`, read_at: new Date(now).toISOString(), currency: 'GBP', names: NAMES,
     days: last.map(({ day, counts, pence }) => ({ day, over: day < today, counts, money: pence })),
-    links: last.flatMap(({ day, links }) => Object.entries(links).sort(([a], [b]) => a.localeCompare(b)).map(([link, counts]) => ({ day, link, counts })))
+    links: last.flatMap(({ day, links }) => Object.entries(links).sort(([a], [b]) => a.localeCompare(b)).map(([link, counts]) => ({ day, link, counts }))),
+    pages: last.flatMap(({ day, pages }) => Object.entries(pages).sort(([a, x], [b, y]) => y.phone + y.computer - x.phone - x.computer || a.localeCompare(b)).map(([page, counts]) => ({ day, page, counts })))
   };
 }
 
 /** The same in words: a line a day, the latest first, `-` for what was not counted yet, and then each link. */
-export function inWords({ days, links }) {
+export function inWords({ days, links, pages = [] }) {
   const names = Object.keys(NAMES), row = (first, cells) => [first.padEnd(12), ...cells.map((cell, i) => String(cell).padStart(Math.max(names[i].length, 5)))].join('  ');
   const lines = [row('day', names), ...days.toReversed().map(({ day, over, counts }) => row(over ? day : `${day} *`, names.map((name) => counts[name] ?? '-')))];
-  return [...lines, '', '* not over yet. Everybody is counted once a day, so days added up are not people.', ...links.map(({ day, link, counts }) => `${day}  ${link}: ${counts.came} came, ${counts.joined} joined, ${counts.paid} paid`)].join('\n');
+  return [...lines, '', '* not over yet. Everybody is counted once a day, so days added up are not people.', ...links.map(({ day, link, counts }) => `${day}  ${link}: ${counts.came} came, ${counts.joined} joined, ${counts.paid} paid`),
+    ...pages.map(({ day, page, counts }) => `${day}  came in on ${page}: ${counts.phone} on a phone, ${counts.computer} on a computer`)].join('\n');
 }
 
 /** Runs it with `argv`: the code to end with. `side` is for a test to stand in for the live service. */

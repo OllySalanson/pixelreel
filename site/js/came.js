@@ -98,8 +98,8 @@ export function brokeAt({ filename = '', lineno = 0, reason, error } = {}) {
   return script ? `${script.replaceAll('-', '_')}_${line}` : null;
 }
 
-/** The page at `path`, in a word: the front page, a reel's, or its own address. */
-const pageOf = (path) => (path === '/' ? 'front' : /^\/r\//.test(path) ? 'reel' : path.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 24) || 'front');
+/** The page at `path`, in a word of at most `most` letters: the front page, a reel's (never which), or its own address. */
+const pageOf = (path, most = 24) => (path === '/' ? 'front' : /^\/r\//.test(path) ? 'reel' : path.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, most) || 'front');
 
 /** The name of the link a page was opened by, as it is counted: its utm_campaign in small letters and numbers, "Reddit post, 28 December" as "reddit_post_28_december"; or null. */
 export function linkOf(href) {
@@ -122,6 +122,7 @@ export function startCame({ storage = mineStorage(), now = () => Date.now(), lin
   const send = tell ?? ((given) => fetch('/came', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify(given) }).catch(() => { /* not counted */ }));
   const from = fromOf({ referrer: document.referrer, href: location.href }), name = linkOf(location.href);
   // the reel of this page, where a visitor made it on the website: only then is whoever has no key to it somebody it was sent to (sitePage, site.mjs)
+  const on = deviceName(navigator) === 'computer' ? 'computer' : 'phone';
   const reel = document.documentElement.dataset.came === 'sent' ? /^\/r\/([^/]+)$/.exec(location.pathname)?.[1] ?? null : null;
   const madeHere = (id) => Boolean(madeOn(mineStorage(), id));
   const quiet = () => countedOff() || storage.getItem(OURS);
@@ -137,7 +138,7 @@ export function startCame({ storage = mineStorage(), now = () => Date.now(), lin
     if (gap === 0 || quiet()) return;
     const sent = Boolean(reel && !madeHere(reel)), first = step === 'came' && !kept.came && !link ? { from, ...(sent ? { sent } : {}) } : null;
     const out = step === 'used' ? { out: kept.out ?? kept.used ?? today } : {};   // the day their free reels first ran out: said again on every page after, it was always today, and nobody ever "came back another day" (25 Dec 2026)
-    say({ ...kept, ...out, [step]: today, ...(first ? { first } : {}) }, { step, gap, ...(step === 'came' && !link ? { from, ...(first?.sent ? { sent } : {}) } : {}) });
+    say({ ...kept, ...out, [step]: today, ...(first ? { first } : {}) }, { step, gap, ...(step === 'came' ? { on, page: pageOf(location.pathname, 40) } : {}), ...(step === 'came' && !link ? { from, ...(first?.sent ? { sent } : {}) } : {}) });
   };
   /** They came by a link with a name: told once for each, and the last is what brought them. */
   const byLink = () => {
@@ -162,7 +163,6 @@ export function startCame({ storage = mineStorage(), now = () => Date.now(), lin
   let facts = null;   // of this page's reel, once it is here
   let away = document.visibilityState === 'hidden';   // whether the page was ever left for another, as a phone put away stops it, and its wait is then not the reel's
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') away = true; });
-  const on = deviceName(navigator) === 'computer' ? 'computer' : 'phone';
   /** Reel `id` was watched as far as `far` (WATCHED): whatever of it their device has not told of yet. */
   const watching = (id, far, about) => {
     const kept = read(storage), seen = Array.isArray(kept.seen) ? kept.seen : [], told = seen.find(([one]) => one === id)?.[1] ?? 0, did = WATCHED.slice(told, WATCHED.indexOf(far) + 1);
@@ -251,7 +251,10 @@ export function startCame({ storage = mineStorage(), now = () => Date.now(), lin
       once('then_joined', usedUp);
     }
   });
-  document.addEventListener('reelplay', ({ detail }) => watching(detail.name, 'played', detail));
+  document.addEventListener('reelplay', ({ detail }) => {
+    watching(detail.name, 'played', detail);
+    if (detail.name && !isMade(detail.name)) { did('came'); did('ours'); }   // one of the site's own, on whichever page: what most press first
+  });
   document.addEventListener('reelquarter', ({ detail }) => watching(detail.name, WATCHED[detail.quarter], detail));
   document.addEventListener('reelend', ({ detail }) => { watching(detail.name, 'ended', detail); if (madeHere(detail.name)) { did('came'); did('watched'); } });
 }

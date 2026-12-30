@@ -399,11 +399,22 @@ describe('a visitor\'s own device', () => {
       press('pointermove', { screenX: 5, screenY: 5 }); press('pointermove', { screenX: 5, screenY: 5 }); press('pointerdown', { isTrusted: false });
       assert.equal(told.length, 1, 'a page opening under a pointer, and a script\'s press, are nobody');
       press('pointermove', { screenX: 6, screenY: 5 }); press('pointerdown');
-      assert.deepEqual(told.slice(1), [{ step: 'came', gap: GAP_MOST, from: 'straight' }]);
+      assert.deepEqual(told.slice(1), [{ step: 'came', gap: GAP_MOST, on: 'computer', page: 'front', from: 'straight' }]);
     }, { kept });
     assert.deepEqual(JSON.parse(kept[CAME]), { opened: '2027-02-14', came: '2027-02-14', first: { from: 'straight' } }, 'only the days are kept, and where they first came from');
     await there(({ told, press }) => { press('keydown'); assert.deepEqual(told, []); }, { kept });
-    await there(({ told, press }) => { press('keydown'); assert.deepEqual(told, [{ step: 'opened', gap: 4 }, { step: 'came', gap: 1, from: 'straight' }]); }, { kept: { [CAME]: JSON.stringify({ opened: '2027-02-10', came: '2027-02-13' }) } });
+    await there(({ told, press }) => { press('keydown'); assert.deepEqual(told, [{ step: 'opened', gap: 4 }, { step: 'came', gap: 1, on: 'computer', page: 'front', from: 'straight' }]); }, { kept: { [CAME]: JSON.stringify({ opened: '2027-02-10', came: '2027-02-13' }) } });
+  });
+
+  // twelve people came on 29 December 2026, and nothing said on which page, so nobody could be sure which had lost them
+  it('tells which page they came in on, and once a day that they played a reel of the site\'s own, never which', async () => {
+    const kept = {}, plays = (name) => globalThis.document.dispatchEvent(new CustomEvent('reelplay', { detail: { name } }));
+    await there(({ told }) => {
+      plays('square-poo'); plays('blue-sky');
+      assert.deepEqual(told.slice(1), [{ step: 'came', gap: GAP_MOST, on: 'computer', page: 'watch_what_does_the_tax_code_1257l_mean', from: 'straight' }, { step: 'ours', gap: GAP_MOST }]);
+    }, { kept, path: '/watch/what-does-the-tax-code-1257l-mean' });
+    await there(({ told }) => { plays('square-poo'); assert.deepEqual(told, []); }, { kept });
+    await there(({ told }) => { plays('a'.repeat(22)); assert.ok(!told.some(({ step }) => step === 'ours'), 'a reel somebody made is none of ours'); }, { reel: 'a'.repeat(22) });
   });
 
   it('tells of somebody who only reads, after ten seconds with the page in front of them', () => there(({ told, look, stay }) => {
@@ -422,14 +433,14 @@ describe('a visitor\'s own device', () => {
     const kept = {};
     await there(({ told, press }) => {
       press('pointerdown'); send('copy'); count('reel_made', {}); count('reel_made', {}); countJoined({ signedIn: true, joined: true });
-      assert.deepEqual(told.slice(1), [{ step: 'came', gap: GAP_MOST, from: 'reel', sent: true }, { step: 'guest', gap: GAP_MOST }, { step: 'sent' }, { step: 'made' }, { step: 'joined', from: 'reel', sent: true }]);
+      assert.deepEqual(told.slice(1), [{ step: 'came', gap: GAP_MOST, on: 'computer', page: 'reel', from: 'reel', sent: true }, { step: 'guest', gap: GAP_MOST }, { step: 'sent' }, { step: 'made' }, { step: 'joined', from: 'reel', sent: true }]);
     }, { reel, kept });
     assert.deepEqual(JSON.parse(kept[CAME]).sent, [reel]);
     await there(({ told, press }) => { press('pointerdown'); send('copy'); count('reel_made', {}); assert.deepEqual(steps(told), ['sent'], 'another reel, the same day'); }, { reel: other, kept });
     // somebody who was here before opens one: it brought nobody
     await there(({ told, press }) => {
       press('pointerdown'); count('reel_made', {}); countJoined({ signedIn: true, joined: true });
-      assert.deepEqual(told.slice(1), [{ step: 'came', gap: 4, from: 'reel' }, { step: 'guest', gap: GAP_MOST }]);
+      assert.deepEqual(told.slice(1), [{ step: 'came', gap: 4, on: 'computer', page: 'reel', from: 'reel' }, { step: 'guest', gap: GAP_MOST }]);
     }, { reel, kept: { [CAME]: JSON.stringify({ opened: '2027-02-10', came: '2027-02-10' }) } });
     // on a page of no visitor's reel, nothing is sent; and a link in an email to sign in says nothing of where they came from
     await there(({ told, press }) => { press('pointerdown'); send('copy'); countJoined({ signedIn: true, joined: true }); assert.deepEqual(steps(told), ['opened', 'came']); }, { link: true });
@@ -576,7 +587,7 @@ describe('a visitor\'s own device', () => {
   it('is told all of this on the privacy page, where it is done, and nothing where it is not', () => {
     const door = { sitekey: 'x', ways: [] };
     for (const counting of ['G-ABCD1234', null]) {
-      assert.match(quietOf(counting, { ...door, counts: true }).website, /a count of its own[^]*pressed\s+Make it, watched, sent or opened a reel, used their last free one, pressed a question at the end of our film, or pressed the button in an email of ours;[^]*nothing that says who you are\.[^]*where you first came from[^]*which link of ours you pressed\. If your device says it is in the EU,\s+Iceland, Liechtenstein, Norway or Switzerland, or will not say, you are left out of this count, and it keeps nothing for it\./);
+      assert.match(quietOf(counting, { ...door, counts: true }).website, /a count of its own[^]*on which of our pages, and\s+whether on a phone or a computer; how many pressed Make it, watched, sent or opened a reel, played one of ours, used their last free one, pressed a question at the end of our film, or pressed the button in an email of ours;[^]*nothing that says who you are\.[^]*where you first came from[^]*which link of ours you pressed\. If your device says it is in the EU,\s+Iceland, Liechtenstein, Norway or Switzerland, or will not say, you are left out of this count, and it keeps nothing for it\./);
       assert.equal(/Google is told of these too, and which website or link of ours you came from\./.test(quietOf(counting, { ...door, counts: true }).website), Boolean(counting), 'and that Google is told the same, where it is');
       assert.match(quietOf(counting, { ...door, counts: true }).website, /choose Off under Count my\s+visits/);
       assert.doesNotMatch(quietOf(counting, door).website, /count of its own/);

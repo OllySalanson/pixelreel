@@ -7,7 +7,7 @@ import { after, describe, it } from 'node:test';
 import { handed, inWords, main, NAMES, onlyReads } from '../scripts/numbers.mjs';
 import { Accounts, emailOf } from '../service/accounts.mjs';
 import { MemoryDb } from '../service/db.mjs';
-import { Numbers } from '../service/numbers.mjs';
+import { Numbers, PAGES_DAY } from '../service/numbers.mjs';
 
 const NOON = Date.parse('2027-02-14T12:00:00Z'), DAY = 24 * 3600_000, settle = () => new Promise((done) => setTimeout(done, 20));
 
@@ -45,7 +45,7 @@ describe('npm run numbers', () => {
     ]);
     assert.deepEqual(all.links, [{ day: '2027-02-12', link: 'reddit_post_28_december', counts: { came: 1, joined: 1, paid: 1 } }]);
     assert.deepEqual(said, [`4 days, to ${to}`]);
-    assert.match(inWords(all), /^2027-02-14 \* +1 +- +0 +1 [^]*^2027-02-11 +- +- +- +1 +- +- +0 +- +-$[^]*28_december: 1 came, 1 joined, 1 paid$/m);
+    assert.match(inWords(all), /^2027-02-14 \* +1 +- +- +0 +1 [^]*^2027-02-11 +- +- +- +- +1 +- +- +0 +- +-$[^]*28_december: 1 came, 1 joined, 1 paid$/m);
     assert.doesNotMatch(JSON.stringify(all), /jo@|shop\.example|words of somebody/, 'nobody, and nothing anybody wrote');
   });
 
@@ -60,7 +60,25 @@ describe('npm run numbers', () => {
     assert.equal(await main(['--days', '3', '--to', to], { side, now: NOON, out: () => {} }), 0);
     assert.deepEqual(JSON.parse(readFileSync(to, 'utf8')).days.map(({ counts }) => counts.next), [undefined, 3, 1]);
     assert.equal(await main(['--days', '3'], { side, now: NOON, out: (line) => said.push(line) }), 0);
-    assert.match(said[0], /^day +came +next +pressed[^]*^2027-02-14 \* +1 +1 +0 [^]*^2027-02-13 +0 +3 +0 [^]*^2027-02-12 +3 +- +0 /m);
+    assert.match(said[0], /^day +came +ours +next +pressed[^]*^2027-02-14 \* +1 +- +1 +0 [^]*^2027-02-13 +0 +- +3 +0 [^]*^2027-02-12 +3 +- +- +0 /m);
+  });
+
+  it('says which page people came in on, on a phone or a computer, and how many played a reel of the site\'s own', async () => {
+    const { db, side } = await live(), numbers = new Numbers({ db, store: null, now: () => NOON }), said = [], to = join(folder, 'pages.json');
+    for (const [on, page] of [['phone', 'front'], ['phone', 'front'], ['computer', 'front'], ['phone', 'watch_why_does_popcorn_pop']]) assert.equal(numbers.came({ step: 'came', gap: 30, on, page }), true);
+    // anybody can write to it: somebody came, but where is not counted
+    for (const [on, page] of [['fridge', 'front'], ['phone', '<b>hello</b>'], ['phone', 'a'.repeat(41)], ['__proto__', 'front'], ['phone', null]]) assert.equal(numbers.came({ step: 'came', gap: 30, on, page }), true);
+    numbers.came({ step: 'ours', gap: 30 });
+    await settle();
+    assert.equal(await main(['--days', '2', '--to', to], { side, now: NOON, out: () => {} }), 0);
+    const all = JSON.parse(readFileSync(to, 'utf8'));
+    assert.deepEqual(all.pages, [{ day: '2027-02-14', page: 'front', counts: { phone: 2, computer: 1 } }, { day: '2027-02-14', page: 'watch_why_does_popcorn_pop', counts: { phone: 1, computer: 0 } }]);
+    assert.deepEqual(all.days.map(({ counts }) => [counts.came, counts.ours]), [[0, undefined], [10, 1]]);
+    assert.equal(await main(['--days', '2'], { side, now: NOON, out: (line) => said.push(line) }), 0);
+    assert.match(said[0], /^2027-02-14 {2}came in on front: 2 on a phone, 1 on a computer$/m);
+    for (let i = 0; i < PAGES_DAY + 5; i++) numbers.came({ step: 'came', gap: 1, on: 'phone', page: `made_up_${i}` });
+    await settle();
+    assert.equal(Object.keys((await db.get('pages/2027-02-14')).data).filter((name) => name.startsWith('in_phone')).length, PAGES_DAY);
   });
 
   it('only looks: a day read for the first time is not even kept to save reading it again', async () => {
