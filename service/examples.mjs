@@ -117,7 +117,7 @@ export function moreAsked(words, { lasts = null } = {}) {
 }
 
 /** The questions on the wall that whoever opened a letter may well ask next. */
-const OF_LETTERS = ['How do you spot a fake email?', 'How does a small debt grow so big?'];
+const OF_LETTERS = ['How do you spot a fake email?'];
 
 /**
  * The letters people search for (letter-pages.mjs), as films on a wall of four. On the page of one of them (`besides`), for {{others}}: the others, and the questions next to them, which make two rows of four, or four letters where those questions have no page (reels are not made, `here`). Under the wall of

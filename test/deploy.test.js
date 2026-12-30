@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer as createWebServer } from 'node:http';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { askGitHub, changedSettings, notOver, servedCommit, settingsOf, wayBack } from '../scripts/deploy.mjs';
+import { askGitHub, beforeUpload, changedSettings, notOver, servedCommit, settingsOf, wayBack } from '../scripts/deploy.mjs';
 import { main as rollback, numberOf, tooOld } from '../scripts/rollback.mjs';
 import { keptNote, liveCheck, logErrors, openPage, steady, unreadNote, wwwFault } from '../scripts/live-check.mjs';
 import { createService, properHome } from '../service/server.mjs';
@@ -66,6 +66,35 @@ describe('asking GitHub whether main is green', () => {
       assert.equal(answer.stderr, no);
       assert.equal(asks, 1, no);
     }
+  });
+});
+
+describe('waiting until the line is free, before a release sends anything', () => {
+  // a release took the whole of a shared line at once, in the middle of somebody's game (30 Dec 2026)
+  const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-line-')), program = join(tmp, 'before-upload'), sent = join(tmp, 'said');
+  after(() => rmSync(tmp, { recursive: true, force: true }));
+  const says = (script) => { writeFileSync(program, `#!/bin/sh\n${script}\n`); chmodSync(program, 0o755); };
+
+  it('sends at once where a computer has no such program', () => {
+    assert.equal(beforeUpload({ program: join(tmp, 'none'), run: () => assert.fail('there is nothing to run') }), null);
+  });
+
+  it('runs it to its end first, and sends nothing where it could not say', () => {
+    says(`sleep 0.3; echo free > '${sent}'`);
+    assert.equal(beforeUpload({ program }), null);
+    assert.equal(readFileSync(sent, 'utf8'), 'free\n', 'it had ended by then');
+    says('exit 3');
+    assert.match(beforeUpload({ program }), /did not say that it may be sent now \(it ended with 3\), so nothing was$/);
+    says('kill -9 $$');
+    assert.match(beforeUpload({ program }), /\(SIGKILL\)/);
+    chmodSync(program, 0o644);
+    assert.match(beforeUpload({ program }), /EACCES/);
+  });
+
+  it('is asked just before each of the two times something is sent, not as the release begins', () => {
+    const deploy = readFileSync(new URL('../scripts/deploy.mjs', import.meta.url), 'utf8');
+    assert.match(deploy, /if \(!whole\) waits\(\);\n {2}const build = whole \? null : building\(commit\)/);
+    assert.match(deploy, /else waits\(\);[^]*'--source', '\.'/);
   });
 });
 
