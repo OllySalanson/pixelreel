@@ -85,8 +85,8 @@
             "at": 0.4
           },
           {
-            "do": "grow",
-            "who": "map",
+            "do": "glow",
+            "on": "map",
             "cue": "never runs out",
             "at": 4
           }
