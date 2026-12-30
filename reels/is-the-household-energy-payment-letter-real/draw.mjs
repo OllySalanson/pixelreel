@@ -51,7 +51,7 @@ export function draw(scene, t, px) {
       px.outlined(() => px.rect(61, 16, 28, 8, WHITE)); if (typed > 5) px.label('GOV.UK', 75, 20); else kit.lines(63, 20, [typed * 4], K);
       if (t > 0.33) px.label('find my council', 75, 31);
       if (t > 0.4) { px.outlined(() => px.rect(63, 37, 24, 8, PAPER[1])); for (let i = 0; i < code; i++) px.rect(65 + i * 3 + (i > 2 ? 2 : 0), 40, 2, 3, K); }
-    } else if (!pick) { hall(75, 19); hall(75, 39); px.label('one, or two', 75, 51.5); } else { hall(75, 21); px.label('council tax', 75, 34); if (t > 0.76) { px.outlined(() => kit.rr(62, 40, 26, 9, 2, GREEN[1])); px.label('£100 payment', 75, 44.5); } }
+    } else if (!pick) { hall(75, 18); hall(75, 37); px.label('one, or two', 75, 50); } else { hall(75, 21); px.label('council tax', 75, 34); if (t > 0.76) { px.outlined(() => kit.rr(62, 40, 26, 9, 2, GREEN[1])); px.label('£100', 75, 44.5); } }
     return;
   }
 
