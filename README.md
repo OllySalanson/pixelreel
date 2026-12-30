@@ -85,7 +85,7 @@ A reel is a list of scenes, each with a title, a caption, the words to say and a
 
 ```sh
 npm run new my-reel         # then open http://localhost:8000/?reel=my-reel
-scripts/setup-voices.sh     # once: fetches the voice, about 220 MB
+scripts/setup-voices.sh     # once: fetches the voice and what it runs on (needs Python 3.11 to 3.13)
 npm run voices my-reel      # records it, on your own computer
 ```
 
