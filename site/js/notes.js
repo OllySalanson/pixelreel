@@ -1057,8 +1057,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   let clipping = Promise.resolve();   // a photo or PDF that is still being looked at, or blacked out (rubOut): the reel waits for it
   let halts = 0;   // how many times what was given could not go in, or not all of it, and the box said so
   /** Once nothing is, whatever was begun meanwhile. */
-  let looking = 0;   // how many are
-  const looksAt = (next) => { looking++; clipping = clipping.then(next).finally(() => { looking--; }); return clipping; };
+  let beingRead = 0;   // how many there are
+  const looksAt = (next) => { beingRead++; clipping = clipping.then(next).finally(() => { beingRead--; }); return clipping; };
   const clippedOn = async () => { for (let last = null; last !== clipping;) { last = clipping; await last; } };
   let joining = false;   // while the reel being asked for is the one they signed in to make
   let letter = {};   // whose the letter in the box is, as its pages said so far (spotsOn): its next page may have only their name
@@ -1981,7 +1981,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     e.preventDefault();
     const how = pressedBy, before = halts;
     // in the press itself, as a phone lets a sound begin only there; by the keyboard the line has the cursor, and is where to go on
-    if (how === 'button' && !busy && !listening && !looking && !clipped && !link && !box.value && !lacksFile() && playsFilm()) return;
+    if (how === 'button' && !busy && !listening && !beingRead && !clipped && !link && !box.value && !lacksFile() && playsFilm()) return;
     await clippedOn();
     if (busy) return;   // pressed twice while it waited: one reel, not two
     if (halts !== before) return;   // the photo it waited for could not be read, or two of six pages were left out: what the box says of it stays, and the next press is theirs. It made a reel without them (25 Dec 2026)

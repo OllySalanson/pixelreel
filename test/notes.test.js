@@ -1026,8 +1026,8 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     ]) {
       const page = doorHome({ words }), make = page.parts['mynotes-make'];
       let played = 0, cursor = 0;
-      document.querySelector = (what) => (what === '#first-film .ff-press' ? { offsetWidth: film, click: () => { played += 1; } } : null);
-      document.documentElement.hasAttribute = (what) => what === 'data-ring' && ring;
+      globalThis.document.querySelector = (what) => (what === '#first-film .ff-press' ? { offsetWidth: film, click: () => { played += 1; } } : null);
+      globalThis.document.documentElement.hasAttribute = (what) => what === 'data-ring' && ring;
       Object.assign(page.parts['mynotes-box'], { focus: () => { cursor += 1; }, select() {} });
       let sent = null;
       make.click = () => { sent = page.press(); };
