@@ -197,7 +197,7 @@ async function handleReel(req, res, id, rest, context) {
     // is drawn with its name and its picture in the message where nothing says that it is anybody's trouble (mayName), and else as Pixel Reel's own
     const ours = await isOurOwn(reels, id, status, notes), named = ours || await nameable(reels, status, notes);
     const page = sitePage('reel', baseUrl, {
-      values: { reelid: id, reelstate: escapeHtml(status.state ?? ''), reelplayful: (await isPlayful(reels, id, status, notes) ? ' data-playful' : '') + (ours ? ' data-ours' : '') + (named ? ' data-named' : '') + (ownPaper(status) ? ' data-own-paper' : ''), ownpaper: ownPaper(status), reeltitle: escapeHtml(status.title), reellong: status.seconds ? lengthSaid(status.seconds * 1000) : null, reellongest: status.seconds && status.longest ? { name: status.longest, time: `${clockTime(status.seconds * 1000)} / ${clockTime(status.seconds * 1000)}`, says: status.state === 'ready' ? await reels.longestSaid(id, status) : null } : null, reelwho: status.narrator ? languageName(status.narrator) : '', reellang: LANG_CODES[status.language] && status.language !== 'english' ? ` lang="${LANG_CODES[status.language]}"` : '', here: context.writer ? 'on' : 'off', mic: context.hearing ? 'on' : 'off', reelchecked: checkedHtml(status.checked), reelhelp: helpHtml(help), reelofficial: officialHtml(help) }, title: ours ? `${status.title} - Pixel Reel` : 'Pixel Reel', shared: named ? `${status.title} - Pixel Reel` : 'Pixel Reel', path: `/r/${id}`, counting: context.counting, door: context.door?.page ?? null,
+      values: { reelid: id, reelstate: escapeHtml(status.state ?? ''), reelplayful: (await isPlayful(reels, id, status, notes) ? ' data-playful' : '') + (ours ? ' data-ours' : '') + (named ? ' data-named' : '') + (ownPaper(status) ? ' data-own-paper' : ''), ownpaper: ownPaper(status), reeltitle: escapeHtml(status.title), reellong: status.seconds ? lengthSaid(status.seconds * 1000) : null, reellongest: status.seconds && status.longest ? { name: status.longest, time: `${clockTime(status.seconds * 1000)} / ${clockTime(status.seconds * 1000)}`, says: status.state === 'ready' ? await reels.longestSaid(id, status) : null } : null, reelwho: whoSaid(reels, status) ?? '', reellang: LANG_CODES[status.language] && status.language !== 'english' ? ` lang="${LANG_CODES[status.language]}"` : '', here: context.writer ? 'on' : 'off', mic: context.hearing ? 'on' : 'off', reelchecked: checkedHtml(status.checked), reelhelp: helpHtml(help), reelofficial: officialHtml(help) }, title: ours ? `${status.title} - Pixel Reel` : 'Pixel Reel', shared: named ? `${status.title} - Pixel Reel` : 'Pixel Reel', path: `/r/${id}`, counting: context.counting, door: context.door?.page ?? null,
       // a visitor made it here, so somebody with no key to it was sent it (came.js). Whoever made one in Claude has none either, and the owner's own are not counted
       theirs: ['website', 'browser button'].includes(status.made?.way) && !status.made.ours,
       end: status.end ?? null,
@@ -231,8 +231,8 @@ async function handleReel(req, res, id, rest, context) {
       const instead = await context.saved?.nearest((await notes()).join(' '), { place: whereOf(req.headers).place });
       if (instead) play.instead = instead;
     }
-    // who reads it, when it is not Peter: promised of none that waits while only he can (Reels.voiceRests)
-    if (status.narrator && !(reels.voiceRests === true && ['writing', 'queued'].includes(status.state))) play.narrator = languageName(status.narrator);
+    const who = whoSaid(reels, status);
+    if (who) play.narrator = who;
     if (status.stoodFor) play.stoodFor = languageName(status.stoodFor);   // and whose voice could not be had, so that Peter reads it instead
     if (status.language) play.language = status.language;   // the language it is in, when it is not English: the player's own words follow it
     // once it is written, what it is about (one of TOPICS in daybook.mjs), how many scenes, and the drawings it was missing, for counting (site/js/count.js): never its words
@@ -1276,6 +1276,9 @@ const BESIDE_SAYS = 'That reel could not be made. Make it again.';
  */
 export const languageChoices = (languages = []) => (languages.length ? ['english', ...languages].map((language) =>
   `<label><input type="radio" name="language" value="${language}"${language === 'english' ? ' checked' : ''}><span lang="${LANG_CODES[language] ?? 'en'}">${escapeHtml(OWN_NAMES[language] ?? languageName(language))}</span></label>`).join('\n          ') : '');
+
+/** Who reads the reel of `status`, as its page says it, where that is not Peter, or null: nobody is promised of one that waits while only he can (Reels.voiceRests). */
+const whoSaid = (reels, { narrator, state }) => (narrator && !(reels.voiceRests === true && ['writing', 'queued'].includes(state)) ? languageName(narrator) : null);
 
 /** One of the site's own pages as HTML, for the service as it is set up, with any `values` and facts (`own`) of this one asking. "watch/<reel>" is the page of one of the site's own reels. */
 const pageHtml = (name, { baseUrl, listed, writer, hearing, reels, counting, door }, values = {}, own = {}) => (name.startsWith('watch/') && [...LASTING, ...LETTERS].includes(name.slice(6))
