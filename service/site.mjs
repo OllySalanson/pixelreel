@@ -1749,13 +1749,18 @@ function goKey(key) {
   if (Array.isArray(key)) return `<a class="btn btn-paper" href="${escapeHtml(key[1])}">${escapeHtml(key[0])}</a>`;
   if (key === 'emergency') return `<a class="btn btn-paper" href="${ringHref(EMERGENCY.GB)}">Ring ${EMERGENCY.GB}</a>`;
   const { says, open, off, days, shut, hours } = LINES[key], { first, rings: [{ ring }], then } = ringParts(says);
-  return `<span class="go-ring">${escapeHtml(first)} <a class="btn btn-paper" href="${ringHref(ring)}">${ring}</a> <span${open ? ` data-hours="${escapeHtml(JSON.stringify({ open, off, days, shut }))}"` : ''}>${escapeHtml(hours ? `${hours}.` : then)}</span></span>`;
+  return `<span class="go-ring">${escapeHtml(first)} <a class="btn btn-paper" href="${ringHref(ring)}">${ring}</a> <span${open ? ` data-hours="${escapeHtml(JSON.stringify({ open, off, days, shut }))}"` : ''}>${escapeHtml(hours ? `${hours}${off ? ', but not on bank holidays' : ''}.` : then)}</span></span>`;
 }
 /** Where an answer sends somebody, to press there and then, under its words: without it 18 answers of 18 said "on GOV.UK" and "tell them", and had no way to either (30 Dec 2026). */
 const keysHtml = (keys) => (keys?.length ? `<div class="go-keys">${keys.map(goKey).join(' ')}</div>` : '');
-/** The same on the first screen of a letter's page, over its film: what cannot wait (`first`), and the one page to go to (`go`). */
-const firstKeysHtml = ({ first = [], go = null }) => (first.length || go
-  ? `<div class="answer-go" data-quiet>${first.map(([says, keys]) => `<p><span>${escapeHtml(says)}</span> ${keys.map(goKey).join(' ')}</p>`).join('')}${go ? `<p>${goKey(go)}</p>` : ''}</div>` : '');
+const keyRow = ([says, keys]) => `<p><span>${escapeHtml(says)}</span> ${keys.map(goKey).join(' ')}</p>`;
+/** Of a letter's page, what is said over its answer: who must ring 999 (`first`, with that key). */
+const dangerHtml = ({ first = [] }) => first.filter(([, keys]) => keys.includes('emergency')).map((row) => `<div class="answer-danger" data-quiet>${keyRow(row)}</div>`).join('');
+/** And under its answer, over its film: what else cannot wait (the rest of `first`), and the one page to go to (`go`). */
+function firstKeysHtml({ first = [], go = null }) {
+  const rows = first.filter(([, keys]) => !keys.includes('emergency'));
+  return rows.length || go ? `<div class="answer-go" data-quiet>${rows.map(keyRow).join('')}${go ? `<p>${goKey(go)}</p>` : ''}</div>` : '';
+}
 
 /** What somebody in danger, or just robbed, must read without looking for it. */
 const AT_ONCE = /\b999\b|\bring your bank now\b/i;
@@ -1818,7 +1823,7 @@ export function lastingPage(name, baseUrl, { listed = false, here = false, mic =
       ...ownWay(here, door, letter && !letter.own ? { turn: 'Put your letter in', ownsays: 'What yours says, in a cartoon like this.' } : {}), boxed: here ? ' strip-box' : '',
       reeltitle: escapeHtml(question), theplayer: player, answersays: escapeHtml(says),
       answerfrom: saysSo ? `<p class="answer-from" data-quiet>From <a href="${escapeHtml(saysSo.url)}">${escapeHtml(saysSo.name)}</a>${endsItself(saysSo.name) ? '' : '.'}</p>` : '',
-      answergo: letter ? firstKeysHtml(letter) : '',
+      answerdanger: letter ? dangerHtml(letter) : '', answergo: letter ? firstKeysHtml(letter) : '',
       strip: scenes.map(({ caption, say }, i) => `<li${i ? '' : ' class="on-paper"'}><div class="strip-shows"><img src="/watch/${name}/${i + 1}.png" width="856" height="488"${i ? ' loading="lazy"' : ''} decoding="async" alt="${escapeHtml(caption)}">${overStill(pictures[i])}</div><p>${escapeHtml(say)}</p></li>`).join('\n      '),
       yoursasks: letter ? letter.own?.asks ?? YOUR_LETTER : YOURS_ASKS,
       onpaper: letter ? ['What I need to do:', 'By when:'].map((words, i) => `<p>${words}</p><p class="strip-line"></p>${i ? '' : '<p class="strip-line"></p>'}`).join('') : `<p>In your own words: ${escapeHtml(question[0].toLowerCase() + question.slice(1))}</p><p class="strip-line"></p><p class="strip-line"></p><p>What would you ask next?</p><p class="strip-line"></p>`,

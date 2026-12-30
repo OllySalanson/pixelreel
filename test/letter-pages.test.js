@@ -112,8 +112,10 @@ describe('a letter people search for', () => {
   it('has help for somebody cold this minute over the film, before anything has to be pressed or scrolled to', () => {
     const said = main(lastingPage('why-no-cold-weather-payment', BASE)), [go] = said.match(/<div class="answer-go"[\s\S]*?<\/div>/);
     assert.ok(said.indexOf(go) < said.indexOf('data-asks'));
-    assert.ok(go.includes('href="tel:999"') && go.includes('href="#also-2"') && go.includes('href="https://coldweatherpayments.dwp.gov.uk/"'));
-    assert.ok(!main(lastingPage('what-is-a-p800-letter', BASE)).includes('answer-go'), 'and nothing where a letter has none');
+    const [danger] = said.match(/<div class="answer-danger"[\s\S]*?<\/div>/);
+    assert.ok(danger.includes('href="tel:999"') && said.indexOf(danger) < said.indexOf('class="answer-says"'), '999 over the answer: under it, a phone held on its side did not show it');
+    assert.ok(!go.includes('tel:999') && go.includes('href="#also-2"') && go.includes('href="https://coldweatherpayments.dwp.gov.uk/"'));
+    assert.ok(!main(lastingPage('what-is-a-p800-letter', BASE)).match(/answer-(?:go|danger)/), 'and nothing where a letter has none');
   });
 
   it('has a name no other reel of the site has', () => assert.equal(new Set([...WATCH, ...LASTING, ...LETTERS]).size, WATCH.length + LASTING.length + LETTERS.length));
