@@ -833,7 +833,7 @@ const joinedSaid = ({ till }) => `- It counts that an account was made${till ? `
 
 /** And of the site's own count (site/js/came.js, service/numbers.mjs). */
 const ownCount = ({ till }, google = false) => `- It keeps a count of its own too: how many people came, from which website, such as Google, on which of our pages, and
-  whether on a phone or tablet, or a computer; how many pressed Make it, watched, sent or opened a reel, played one of ours, used their last free one, pressed a question at the end of our film, or pressed the button in an email of ours${till ? `; how many looked at the prices and
+  whether on a phone or tablet, or a computer; how many pressed Make it, watched, sent or opened a reel, played one of ours, used their last free one, pressed the question ready in our box or one at the end of our film, or pressed the button in an email of ours${till ? `; how many looked at the prices and
   went to pay, and why people say they stopped paying` : ''}; how far into reels people watch, by what they are about; how long people
   wait, and where a page of ours broke. Never which reel somebody made, and nothing that says who you are.${google ? ' Google is told of these too, and which website or link of ours you came from.' : ''} Your device
   keeps the last day it did each, which reels it played, sent and made again, where you first came from, when
