@@ -22,7 +22,8 @@
 //    about 3 minutes): Play plays, and the keys that matter can be pressed. Where any of it needs a look, or a check could
 //    not be made at all, its last line names the revision that served before, for npm run rollback (scripts/rollback.mjs), which refuses one too old
 //    for the store;
-// 8. where all is well, tells search engines which pages changed (scripts/tell-search.mjs), if that is on.
+// 8. tells search engines which pages changed (scripts/tell-search.mjs), if that is on: also where a check above needs a look, as they are told of what the
+//    live site really says, whatever version that is, and one line in the log once left 103 changed pages untold (29 Dec 2026).
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { closeSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -220,6 +221,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     out(wayBack(serving?.revisionName, revision, Boolean(serving && !serving.latestRevision), deployed.status === 0));
     process.exit(1);
   };
+  // 8. search engines hear which pages changed, where that is on: no part of whether the release is well, so it is done where a check needs a look, too
+  const tell = () => tellSearch({ go: true, out }).catch((err) => out(`Search engines were not told: ${err.message}. The next release tells them, or: npm run tell-search -- --go`));
   try {
     // 5. the notes again: the new version may take a moment to answer for itself
     let after = null, why = '';
@@ -255,12 +258,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const seen = mkdtempSync(join(tmpdir(), 'pixelreel-older-iphones-'));
     if (spawnSync('node', ['scripts/visit.mjs', 'scripts/visit-older-iphones.sh', seen, '--on=main', `--at=${commit}`], { cwd: ROOT, stdio: 'inherit' }).status === 0) out('It plays, and can be used, on older iPhones.');
     else { ok = false; out(`WRONG  older iPhones: the visit above failed, or could not be made. Its pictures are in ${seen}. To visit again: node scripts/visit.mjs scripts/visit-older-iphones.sh <an empty folder> --on=main --at=${commit}`); }
-    // 8. and search engines hear which pages changed, where that is on: no part of whether the release is well
-    if (ok) await tellSearch({ go: true, out }).catch((err) => out(`Search engines were not told: ${err.message}. The next release tells them.`));
+    await tell();
     out(ok ? `DEPLOYED ${commit} (${revision})` : `DEPLOY OF ${commit} NEEDS A LOOK: see above.`);
     end(ok);
   } catch (err) {
     out(`DEPLOY OF ${commit} NEEDS A LOOK: a check could not be made (${err.message}${err.cause ? `: ${err.cause.message}` : ''}). It may be live and well: npm run live-check -- --commit ${commit} --since ${since}`);
+    await tell();
     end(false);
   }
 }

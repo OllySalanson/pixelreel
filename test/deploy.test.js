@@ -113,14 +113,23 @@ describe('the live check', () => {
 
   it('makes a reel end to end, plays it and deletes it, and reads the log', async () => {
     const said = [], asked = [];
-    const ok = await liveCheck({ site, out: (line) => said.push(line), logs: ({ since }) => { asked.push(since); return []; }, since: '2026-12-11T00:00:00Z' });
+    const ok = await liveCheck({ site, out: (line) => said.push(line), logs: ({ since }) => { asked.push(since); return []; }, since: '2026-12-11T00:00:00Z', late: 0 });
     assert.equal(ok, true, said.join('\n'));
     assert.match(said.join('\n'), /its first recording plays/);
-    assert.match(said.join('\n'), /the reel was deleted/);
+    assert.match(said.join('\n'), /the reel was deleted\nok: and it stays deleted, its video too/);
     assert.equal(said.at(-1), 'LIVE CHECK PASSED');
     assert.deepEqual(asked, ['2026-12-11T00:00:00Z']);
     const made = /made reel ([A-Za-z0-9_-]+)/.exec(said.join('\n'))[1];
     assert.equal(await reels.status(made), null, 'the check leaves no reel behind');
+  });
+
+  it('fails where a reel it deleted is there again a moment later, as four of its own were until 13 Dec 2026', async () => {
+    const said = [];
+    let back = 0;
+    // its page is not there as it is deleted, and answers again once its video is made
+    const fetch = async (url, options) => (/\/r\/[\w-]{22}$/.test(String(url)) && said.includes('ok: the reel was deleted') && ++back === 2 ? new Response('back', { status: 200 }) : globalThis.fetch(url, options));
+    assert.equal(await liveCheck({ site, fetch, out: (line) => said.push(line), logs: () => [], late: 0 }), false);
+    assert.ok(said.includes('FAIL: the deleted reel still answers: its page and video said 404 and 404, then 200 and 404'), said.join('\n'));
   });
 
   it('names the films on the wall with a line nobody has read, and only asks', async () => {
@@ -165,7 +174,7 @@ describe('the live check', () => {
 
   it('fails when the commit served is not the one deployed, or the log has errors', async () => {
     const said = [];
-    const ok = await liveCheck({ site, commit: 'abc123', wait: 0, out: (line) => said.push(line), logs: () => ['2026-12-11T00:01:00Z ERROR pixelreel-00085: boom'] });
+    const ok = await liveCheck({ site, commit: 'abc123', wait: 0, late: 0, out: (line) => said.push(line), logs: () => ['2026-12-11T00:01:00Z ERROR pixelreel-00085: boom'] });
     assert.equal(ok, false);
     assert.ok(said.includes('FAIL: serves commit unknown, not abc123'), said.join('\n'));
     assert.ok(said.some((line) => line.includes('boom')));

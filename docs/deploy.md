@@ -62,7 +62,8 @@ docker run -p 8787:8787 -e PIXELREEL_URL=https://reels.example -v pixelreel-data
   no secret) has every release tell Bing, whose list DuckDuckGo uses too, and the other engines that take
   [IndexNow](https://www.indexnow.org/documentation) which pages are new, changed or gone, the one
   that sets it first. It needs `PIXELREEL_LISTED=1`, and no account. Google does not take it: give Google the site map in Search
-  Console. `npm run tell-search` says what would be told, and `-- --go` tells it.
+  Console. `npm run tell-search` says what would be told, `-- --go` tells it, and `-- --log` says when they were told, of which pages, and what was
+  answered. A release tells them where one of its checks needs a look, too.
 
 ## What the host needs
 
@@ -170,7 +171,7 @@ wrong:
    secret, by name and value, never printed) before and after, and fails if any changed when
    none were given; then runs the live check (`scripts/live-check.mjs`): `/health`, the home
    page and How it works, `/version` naming the commit deployed, a one-scene reel made through `/mcp`,
-   recorded, played and deleted, and no error in the service's log since the deploy began. A request
+   recorded, played and deleted, its page and video still gone twenty seconds on, and no error in the service's log since the deploy began. A request
    that does not get through at all is asked again twice, ten seconds apart, as a revision that
    has just taken the traffic can drop a connection. It also notes how many of the make
    page's things to try are kept ready (`/version`): after a deploy that changes the reel

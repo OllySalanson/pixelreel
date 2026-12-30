@@ -2515,7 +2515,7 @@ sitemap, called by its question, described by its first line, and shown by its o
 ### Letters people search for
 
 Somebody with a letter they cannot face types what is written on it: "my tax code is 1257l what does this mean", "what is a p800 letter from hmrc",
-"why have i got a letter from dwp saying i owe them money" (what Google and Bing offered on 26 Dec 2026; three more were chosen so on 29 Dec). Each such letter has a page at
+"why have i got a letter from dwp saying i owe them money" (what Google and Bing offered on 26 Dec 2026; three more were chosen so on 29 Dec, and "why has my tax code gone down" on 30 Dec). Each such letter has a page at
 `/watch/<name>`, in the sitemap (`service/letter-pages.mjs`): its question, answered in a sentence with who says so, its cartoon, every word of it as a
 comic, what else the letter may say, and the box to put their own in. It is laid out by `lastingPage`, as an answer's page is.
 
@@ -2534,6 +2534,9 @@ comic, what else the letter may say, and the box to put their own in. It is laid
 - **The payment on account one names HMRC's interest** (8% a year, December 2026), which moves with the Bank of England's: look at it whenever that does.
 - **Two of them name years, and go stale by themselves**: the Simple Assessment page (which letters are due by 31 January 2027), and the payment on account
   one (31 January 2027 and 2028; in 2027 the day is a Sunday, and who the penalties of Making Tax Digital are for). Put the next years in as each January goes by.
+- **The one on a tax code that went down names the winter fuel payment's own days** (January and April 2027, when HMRC starts on the next payment, and 19 September 2027, the last day to
+  opt out of winter 2027's): each autumn GOV.UK moves them on a year. What HMRC takes back is on https://www.gov.uk/winter-fuel-payment/if-your-income-is-over-35000: read the
+  page itself, as GOV.UK's content API still had older words on 30 Dec 2026.
 - **No number to ring stands on one**, and nobody is sent to the one on their letter, which may be a fake, but to GOV.UK's: those are only ever from `service/official.mjs` ("Who to ring").
 - **Few of them.** A page is for a letter many people ask about in the same words, and says what no list of links would. Google calls many thin pages made
   for a search spam, and so would whoever landed on one.
@@ -3491,10 +3494,10 @@ So a reel stays short enough to watch, and nobody (or no runaway agent) can use 
   takes anyway, mostly to a small table of the two sides, as few such pairs have an icon each. Told, it mended 12 of 12; not
   told, 0 of 6. The skill's `make-page.mjs` sends it back too.
 - Each caller (by connection: an IPv4 address, or an IPv6 address's /64, which a home or a
-  phone is given whole) can make 10 reels and 10 videos an hour, and the service 300 reels
-  a day in all. Every hourly limit counts a caller so (`RateLimit` in `service/limits.mjs`,
+  phone is given whole) can make 10 reels and 10 videos an hour, 30 reels a day (`eachDay`, 30 Dec 2026: at ten an hour all day,
+  one script had 240 of everybody's, and their voice is paid for), and the service 300 reels a day in all. Every hourly limit counts a caller so (`RateLimit` in `service/limits.mjs`,
   Message in a Bottle's too), and can change 60 lines of their own reels ([A line changed](#a-line-changed)). Set them with `PIXELREEL_REELS_PER_HOUR`, `PIXELREEL_VIDEOS_PER_HOUR`, `PIXELREEL_LINES_PER_HOUR` and
-  `PIXELREEL_REELS_PER_DAY`; `0` is none. (The videos are those asked for: each reel's own, made once its voice is, counts
+  `PIXELREEL_REELS_PER_DAY`, and one caller's day with `PIXELREEL_REELS_EACH_PER_DAY`; `0` is none. (The videos are those asked for: each reel's own, made once its voice is, counts
   against neither.) Only a reel that is made counts: one sent back to Claude to be
   fixed does not. It is counted before anything is waited for, and taken back if none is made: thirty asked for
   at one moment were all made (24 Dec 2026).
@@ -3504,7 +3507,8 @@ So a reel stays short enough to watch, and nobody (or no runaway agent) can use 
   from [Anthropic's published addresses](https://platform.claude.com/docs/en/api/ip-addresses)
   are counted together instead, and may make 60 reels and 60 videos an hour between them
   (`PIXELREEL_CLAUDE_PER_HOUR`; the addresses are `PIXELREEL_CLAUDE_ADDRESSES`, a list like
-  `160.79.104.0/21,153.61.208.0/20`). The day's limit still caps what it can all cost.
+  `160.79.104.0/21,153.61.208.0/20`). No one caller's day holds them,
+  as it would be everybody's; the day's limit still caps what it can all cost.
 - Behind a proxy that sets `X-Forwarded-For` (most hosts), set `PIXELREEL_TRUST_PROXY=1` so
   callers are told apart, or to how many proxies there are if more than one. The caller is
   taken to be the address the outermost proxy saw, never one the caller wrote in the header

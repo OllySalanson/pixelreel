@@ -133,7 +133,7 @@ export async function wwwFault(site, open = openPage) {
 }
 
 /** Runs every check; gives back whether all passed. `commit` null skips the version check. */
-export async function liveCheck({ site = SITE, commit = null, since = new Date(Date.now() - 600_000).toISOString(), out = (line) => console.log(line), fetch: plain = globalThis.fetch, logs = logErrors, wait = 300_000, gap = 10_000 } = {}) {
+export async function liveCheck({ site = SITE, commit = null, since = new Date(Date.now() - 600_000).toISOString(), out = (line) => console.log(line), fetch: plain = globalThis.fetch, logs = logErrors, wait = 300_000, gap = 10_000, late = 20_000 } = {}) {
   const fetch = steady(plain, { gap, out });
   let ok = true;
   const fail = (line) => { ok = false; out(`FAIL: ${line}`); };
@@ -200,6 +200,12 @@ export async function liveCheck({ site = SITE, commit = null, since = new Date(D
     }
     const gone = await callTool(site, 'delete_reel', { id: made.id, key: made.key }, { fetch });
     if (gone.content?.[0]?.text?.startsWith('Deleted')) pass('the reel was deleted'); else fail(`the reel was not deleted: ${gone.content?.[0]?.text}`);
+    // its video is being made as it is deleted, and four of this check's own came back whole with theirs, about ten seconds on (11 and 12 Dec 2026): asked at once, and again once a video has had time to be made
+    const answers = async () => (await Promise.all(['', '/video.mp4'].map((part) => fetch(`${site}/r/${made.id}${part}`)))).map(({ status }) => status);
+    const said = [await answers()];
+    await pause(late);
+    said.push(await answers());
+    if (said.flat().every((code) => code === 404)) pass('and it stays deleted, its video too'); else fail(`the deleted reel still answers: its page and video said ${said.map((each) => each.join(' and ')).join(', then ')}`);
   } catch (err) { fail(`making a reel: ${err.message}`); }
 
   // 4. the log
