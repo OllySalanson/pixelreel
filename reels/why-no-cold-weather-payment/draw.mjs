@@ -33,30 +33,32 @@ export function draw(scene, t, px) {
   if (scene === 0) {
     kit.room(WALL, UNDER);
     window(43, 7, 17, 17);
-    const days = Math.floor(E(0.44, 0.62) * 7.99), wob = Math.sin(S * 1.3) * 0.8;
-    him(20, 31, { lx: 1, ly: t > 0.6 ? 0 : -1, mood: 'worry' });
+    const days = Math.floor(E(0.37, 0.5) * 7.99), wob = Math.sin(S * 1.3) * 0.8;
+    him(20, 31, { lx: 1, ly: t > 0.36 ? 0 : -1, mood: 'worry' });
     kit.table();
     thermometer(93, 6, 34, 28, 22 + wob);
     px.label('zero', 78, 28.5);
-    if (t < 0.42) px.label('not cold enough', 72, 49);
+    if (t < 0.34) px.label('not cold enough', 66, 49);
+    const north = t > 0.81;
     // the seven days, one at a time
-    for (let i = 0; i < days; i++) { const x = 41 + i * 6; px.outlined(() => px.rect(x, 45, 5, 6, i % 3 === 1 ? ORANGE[2] : BLUE[2])); px.rect(x, 45, 5, 2, i % 3 === 1 ? ORANGE[1] : BLUE[1]); }
-    if (t > 0.62) px.label('7 days', 62, 37);
+    if (!north) for (let i = 0; i < days; i++) { const x = 41 + i * 6; px.outlined(() => px.rect(x, 45, 5, 6, i % 3 === 1 ? ORANGE[2] : BLUE[2])); px.rect(x, 45, 5, 2, i % 3 === 1 ? ORANGE[1] : BLUE[1]); }
+    if (t > 0.45 && !north) px.label('7 days', 62, 37);
+    if (north) { px.outlined(() => px.rect(47, 32, 23, 13, BLUE[0])); px.line(47, 32, 69, 44, WHITE, 2); px.line(69, 32, 47, 44, WHITE, 2); px.label('a different one', 62, 50); }
     return;
   }
 
   // ================= 1: each day's average over or under the zero line; then the whole week as one =================
   if (scene === 1) {
     kit.room(NIGHT, '#1c2942', 31);
-    const line = 31, mild = [6, -9, 8, -4, 10, 5, -6], cold = [-6, -9, 4, -8, -12, 3, -10], turn = E(0.72, 0.84);
+    const line = 31, mild = [6, -9, 8, -4, 10, 5, -6], cold = [-6, -9, 4, -8, -12, 3, -10], turn = E(0.82, 0.91);
     px.rect(0, line, 107, 1, WHITE); px.label('zero', 92, line - 5);
-    const show = E(0.04, 0.44) * 7, together = E(0.5, 0.62);
+    const together = E(0.66, 0.76);
     for (let i = 0; i < 7; i++) {
-      const up = Math.min(1, Math.max(0, show - i)); if (up <= 0) continue;
+      const from = i === 1 ? 0.03 : 0.43 + i * 0.03, up = E(from, from + 0.05); if (up <= 0) continue;   // the icy one first, by itself
       const v = (mild[i] + (cold[i] - mild[i]) * turn) * 1.6, h = R(Math.abs(v) * up), x = 4 + i * 11, c = v > 0 ? ORANGE : BLUE;
       if (h > 0) { px.outlined(() => px.rect(x, v > 0 ? line - h : line + 1, 8, h, c[1])); px.rect(x, v > 0 ? line - h : line + 1, 2, h, c[2]); }
     }
-    if (t > 0.1 && t < 0.3) px.label('one icy night', 26, 53);
+    if (t > 0.04 && t < 0.4) { px.label('one icy night', 26, 53); if (t > 0.11) kit.cross(92, 45, 4); }
     // the week's own average: a bar across all seven of them
     if (together > 0) {
       const a = 2.4 - 8 * turn, y = R(line - a * 1.6), w = R(76 * together);
@@ -74,20 +76,20 @@ export function draw(scene, t, px) {
     px.ellipse(18, 36, 26, 8, SNOW); px.ellipse(92, 37, 28, 10, SNOW);
     const station = (x, y, c, k) => { px.outlined(() => { px.rect(x - 6, y + 9, 2, 10, STEEL[1]); px.rect(x + 5, y + 9, 2, 10, STEEL[1]); px.rect(x - 8, y, 17, 10, WHITE); px.poly([[x - 10, y], [x + 10, y], [x, y - 5]], GREY[2]); }); for (let v = y + 2; v < y + 9; v += 2) px.rect(x - 7, v, 15, 1, GREY[1]); if (k > 0) { px.outlined(() => px.rect(x - 2, y + 1, 4, 8, c[1])); px.rect(x - 2, y + 1, 1, 8, c[2]); } };
     const home = (x, y, c) => { px.outlined(() => { px.rect(x - 8, y - 9, 17, 14, c[1]); px.poly([[x - 11, y - 9], [x + 11, y - 9], [x, y - 18]], RED[0]); }); px.poly([[x - 7, y - 12], [x + 7, y - 12], [x, y - 18]], SNOW); px.rect(x - 5, y - 6, 4, 4, GOLD[2]); px.rect(x + 2, y - 4, 4, 9, K); px.rect(x - 8, y - 9, 2, 14, c[2]); };
-    const a = E(0.08, 0.2), b = E(0.26, 0.38);
+    const a = E(0.08, 0.17), b = E(0.27, 0.35);
     station(15, 13, ORANGE, a); station(92, 13, BLUE, b);
     // the way from each home to its own station
     for (let i = 0; i < 9 * a; i++) px.rect(R(39 - i * 2.2), R(43 - i * 1.6), 2, 1, ORANGE[0]);
     for (let i = 0; i < 9 * b; i++) px.rect(R(67 + i * 2.2), R(43 - i * 1.6), 2, 1, BLUE[0]);
     home(43, 50, CREAM); home(64, 50, BRICK);
     if (b >= 1) { kit.coin(R(64), R(26 - 2 * Math.abs(Math.sin(S * 2))), 4.4); }
-    if (a >= 1 && t < 0.56) px.label('you', 43, 26);
-    if (t >= 0.56) {
-      const up = R(62 * (1 - E(0.56, 0.66)));
+    if (a >= 1 && t < 0.48) px.label('you', 43, 26);
+    if (t >= 0.48) {
+      const up = R(62 * (1 - E(0.48, 0.55)));
       kit.phone(40, 3 + up, 28, 54, WHITE); px.rect(42, 7 + up, 24, 6, BLUE[1]); px.outlined(() => px.rect(44, 25 + up, 20, 8, PAPER[1]));
-      const typed = Math.floor(E(0.68, 0.76) * 5.99); for (let i = 0; i < typed; i++) px.rect(46 + i * 4 - (i > 2 ? 0 : 1), 28 + up, 3, 3, K);
+      const typed = Math.floor(E(0.56, 0.63) * 5.99); for (let i = 0; i < typed; i++) px.rect(46 + i * 4 - (i > 2 ? 0 : 1), 28 + up, 3, 3, K);
       if (up === 0) { px.label('GOV.UK', 54, 10.5); px.label('postcode', 54, 20); }
-      if (t > 0.8) { kit.cross(54, 42, 4); }
+      if (t > 0.78) kit.cross(54, 42, 4);
     }
     return;
   }
@@ -95,12 +97,12 @@ export function draw(scene, t, px) {
   // ================= 3: Pension Credit does it; the other three alone do not =================
   if (scene === 3) {
     kit.room(WALL, UNDER);
-    him(17, 33, { lx: 1, ly: 0, mood: t > 0.36 && t < 0.54 ? 'smile' : 'worry' }, false);
+    him(17, 33, { lx: 1, ly: 0, mood: t > 0.42 && t < 0.63 ? 'smile' : 'worry' }, false);
     kit.table();
     // it was cold enough, and still nothing: before any of the four
-    if (t < 0.34) { thermometer(52, 5, 32, 17, 25); kit.tick(66, 22, 5); px.label('cold enough', 80, 38); }
-    if (t > 0.12 && t < 0.34) { px.label('£0', 92, 20); }
-    [['Pension Credit', 0.36, true], ['State Pension', 0.56, false], ['PIP', 0.68, false], ['Attendance', 0.76, false]].forEach(([words, from, yes], i) => {
+    if (t < 0.39) { thermometer(52, 5, 32, 17, 25); kit.tick(66, 22, 5); px.label('cold enough', 80, 38); }
+    if (t > 0.17 && t < 0.39) px.label('£0', 92, 20);
+    [['Pension Credit', 0.4, true], ['State Pension', 0.62, false], ['PIP', 0.71, false], ['Attendance', 0.76, false]].forEach(([words, from, yes], i) => {
       const k = E(from, from + 0.06); if (k <= 0) return;
       const x = R(42 + 66 * (1 - k)), y = 3 + i * 12.5;
       px.outlined(() => px.rect(x, R(y), 62, 10, yes ? '#d3f2dc' : PAPER[2])); px.rect(x, R(y) + 9, 62, 1, yes ? GREEN[2] : PAPER[0]);
@@ -112,9 +114,9 @@ export function draw(scene, t, px) {
   // ================= 4: a job rules it out; with none, a child under five or a decision of DWP's does it; and the extra for a disabled child lets a job be =================
   if (scene === 4) {
     kit.room('#5a4a6e', '#4d3f60');
-    const job = t < 0.42, child = E(0.45, 0.5), ill = E(0.58, 0.63), extra = t > 0.8;
+    const job = t < 0.36, child = E(0.43, 0.48), ill = E(0.56, 0.62), extra = t > 0.81;
     if (job) {
-      const k = E(0.08, 0.14), both = E(0.24, 0.3);
+      const k = E(0.08, 0.13), both = E(0.18, 0.23);
       worker(px, kit, 28, 25, SKIN.light, HAIR.brown[1], ORANGE); if (both > 0) worker(px, kit, R(78 + 40 * (1 - both)), 25, SKIN.dark, HAIR.black[1], TEAL);
       if (k >= 1) { px.label(both >= 1 ? 'a job, yours or theirs' : 'a job', 53, 53); kit.cross(58, 24, 5, 3); }
       return;
@@ -122,20 +124,21 @@ export function draw(scene, t, px) {
     px.rect(53, 4, 1, 42, '#8a7aa0');
     if (child > 0) { small(kit, px, 26, R(24 + 40 * (1 - child)), S); if (child >= 1) { px.label('under 5', 26, 47); if (!extra) kit.tick(44, 12, 5); } }
     if (ill > 0) { bed(px, kit, R(80 + 50 * (1 - ill)), 26); if (ill >= 1) { px.label('or limited capability', 78, 40); px.label('for work', 78, 47); if (!extra) kit.tick(96, 12, 5); } }
-    if (extra) { px.outlined(() => px.rect(4, 51, 99, 9, '#d3f2dc')); px.label('disabled child extra: a job is fine', 53, 55.5); }
+    if (extra) { px.outlined(() => px.rect(4, 51, 99, 9, '#d3f2dc')); px.label('disabled child: a job is fine', 53, 55.5); }
     else px.label('no job', 53, 56);
     return;
   }
 
   // ================= 5: the money by itself; and where it has not come, a line in the journal =================
   kit.room(WALL, UNDER);
-  const come = E(0.2, 0.32), late = t > 0.58, wrote = E(0.68, 0.8);
+  const baby = t > 0.11 && t < 0.235, come = E(0.24, 0.29), late = t > 0.58, wrote = E(0.68, 0.79);
   him(20, 33, { lx: 1, ly: late ? 1 : 0, mood: late && wrote < 1 ? 'worry' : 'smile' }, false);
   kit.table();
-  if (!late) {
-    const days = Math.floor(E(0.36, 0.54) * 14.99);
-    if (come > 0) { kit.stack(56, R(51 - 44 * (1 - come)), 3, 19); if (come >= 1) px.label('£25', 56, 36); }
-    kit.calendar(72, 7, 31, 27, days); if (days > 13) px.label('14 working days', 82, 45);
+  if (baby) { cradle(px, kit, 72, 30, S); px.label('new baby? tell them', 70, 49); }
+  else if (!late) {
+    const days = Math.floor(E(0.44, 0.54) * 14.99);
+    if (come > 0) { kit.stack(50, R(51 - 44 * (1 - come)), 3, 19); if (come >= 1) px.label('£25', 50, 36); }
+    kit.calendar(72, 7, 31, 27, days); if (days > 13) px.label('14 working days', 85, 42);
   } else {
     kit.phone(58, 2, 34, 50, WHITE); px.rect(60, 6, 30, 7, GREEN[0]);
     kit.lines(63, 17, [22, 16, 0, 24].slice(0, Math.ceil(wrote * 4)), GREY[0]);
@@ -151,6 +154,15 @@ function small(kit, px, x, y, S) {
   const [shade, base, , cheek] = SKIN.brown;
   px.outlined(() => { px.rect(x - 5, y + 6, 11, 9, GOLD[1]); px.rect(x - 9, y + 7 - Math.round(Math.abs(Math.sin(S * 3)) * 3), 4, 3, GOLD[1]); kit.rr(x - 6, y - 5, 13, 12, 4, base); kit.rr(x - 7, y - 9, 15, 6, 3, RED[1]); kit.disc(x, y - 11, 2, WHITE); });
   px.rect(x - 7, y - 4, 15, 1, RED[2]); px.rect(x - 4, y, 2, 2, K); px.rect(x + 3, y, 2, 2, K); px.rect(x - 5, y + 3, 2, 1, cheek); px.rect(x + 4, y + 3, 2, 1, cheek); px.rect(x - 1, y + 4, 3, 1, K); px.rect(x + 5, y - 1, 1, 6, shade);
+}
+
+/** A baby asleep in a Moses basket. */
+function cradle(px, kit, x, y, S) {
+  const [, base, , cheek] = SKIN.brown, up = Math.sin(S * 2) > 0 ? 0 : 1;
+  px.outlined(() => { kit.rr(x - 20, y + 2, 41, 12, 4, '#cf9a5e'); px.ellipse(x - 12, y - 2, 8, 8, '#e8bd86'); });
+  for (let u = x - 17; u < x + 18; u += 5) px.rect(u, y + 5, 3, 2, '#a37440');
+  px.outlined(() => kit.rr(x - 15, y - 6, 9, 9, 4, base)); px.rect(x - 13, y - 2, 2, 1, K); px.rect(x - 9, y - 2, 2, 1, K); px.set(x - 14, y, cheek); px.set(x - 7, y, cheek); px.rect(x - 11, y + 1, 2, 1, K);
+  px.outlined(() => kit.rr(x - 6, y - 3 + up, 24, 8 - up, 3, GOLD[1])); px.rect(x - 4, y - 2 + up, 20, 1, GOLD[2]);
 }
 
 /** Somebody at work, with a mop. */
