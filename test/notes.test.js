@@ -1016,12 +1016,13 @@ describe('the box with the front door on, on a phone\'s signal', () => {
   // Its big gold key stands under a film asking "Why is wombat poo square?", and with nothing in the line a press of it did nothing anybody could see (30 Dec 2026)
   it('plays the film beside it where Watch the answer is pressed with nothing typed, and says what to do where there is none in sight', async () => {
     const { startNotes } = await import('../site/js/notes.js'), { NOTHING_SAYS } = await import('../site/js/given.js');
-    for (const [name, { words = '', film = 300, ring = false, enter = false, said = '' }, plays, says] of [
+    for (const [name, { words = '', film = 300, ring = false, enter = false, said = '', early = false }, plays, says] of [
       ['a press', {}, 1, ''],
       ['a press where the film is not shown', { film: 0 }, 0, NOTHING_SAYS],
       ['a press beside who to ring', { ring: true }, 0, NOTHING_SAYS],
       ['Enter in the line', { enter: true }, 0, NOTHING_SAYS],
       ['a press under why a photo was taken out', { said: 'Your photo was taken out, and not sent.' }, 0, 'Your photo was taken out, and not sent.'],
+      ['one kept from before the page was awake, and what they wrote taken out since', { early: true }, 0, NOTHING_SAYS],
       ['only marks in it', { words: '???' }, 0, NOTHING_SAYS]
     ]) {
       const page = doorHome({ words }), make = page.parts['mynotes-make'];
@@ -1033,10 +1034,12 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       make.click = () => { sent = page.press(); };
       try {
         make.setAttribute = (what, on) => { if (what === 'aria-disabled') off = on; };
+        if (early) make.pixelreelPressed = () => { delete make.pixelreelPressed; };
         startNotes('make', { first: true }).ready();
         if (!words && !said) assert.equal(off, String(!film || ring), `${name}: a screen reader says it is unavailable only where it does nothing`);
         if (said) page.parts['mynotes-says'].textContent = said;
         if (enter) for (const fn of page.heard['mynotes-box:keydown']) fn({ key: 'Enter', preventDefault() {}, target: page.parts['mynotes-box'] });
+        else if (early) await new Promise((done) => { setTimeout(done, 0); });   // onepress.js presses it
         else make.click();
         assert.equal(played, plays, `${name}: in the press itself, or a phone would keep it silent`);
         await sent;

@@ -7,7 +7,7 @@
 - **Where that film is not on the page** (signed in, or a small phone in the biggest letters), it says "Say what you want explained." So does Enter in an empty box.
 - **It never plays over anything that matters more**: who to ring, a photo still being looked at, or why a photo was taken out.
 - **A screen reader said the key was unavailable** while the box was empty. Beside the film it no longer does.
-- Pressed before the page is awake, on a slow phone, it does the same.
+- Pressed on a slow phone before the page is awake, it puts the cursor in the box, as it did.
 
 | The gold key pressed with nothing typed, on a phone: before, then now |
 | --- |

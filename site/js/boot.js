@@ -424,43 +424,35 @@
   // what was chosen as it wakes (notes.js). Speak is left as it is: nobody is listened to ten seconds after they pressed.
   // Where the page says it may not be working, with Load it again (saySo), the key says One moment. no longer, as it went on doing for ever: that link is
   // where to go, and has the keyboard. The press is still made if the page wakes after all, but not where its script is known to be lost.
-  // Watch the answer pressed with nothing to make a reel of plays the front page's film (playsFilm, notes.js), so it is the film's own key that is kept and pressed,
-  // and this one only says so: no reel can come of it, whatever is in the box by then. It is let go of once they write, or go for a photo.
-  let kept = null, rests = null, forFilm = false;
-  const empty = () => !document.getElementById('mynotes-box').value.trim() && !document.getElementById('mynotes-files').files?.length;
+  let kept = null, rests = null;
   const loadsAgain = () => document.querySelector('.reload a')?.focus();
   addEventListener('click', (e) => {
-    const face = e.target?.closest?.('button[data-choose], button[data-open], button[data-reel], button[data-reels], button[data-starter], #mynotes-file, #mynotes-turn, .mynotes-try-one, #mynotes-make, .today-who, .first-who, button[data-hear], button[data-accent]');
-    if (!face || face.pixelreel) return;
-    const film = face.id === 'mynotes-make' && empty() ? document.querySelector('#first-film .ff-press') : null, plays = Boolean(film?.offsetWidth) && !root.hasAttribute('data-ring'), key = plays ? film : face;
-    if (key.pixelreel) { key.click(); return; }   // awake a moment before the box is
+    const key = e.target?.closest?.('button[data-choose], button[data-open], button[data-reel], button[data-reels], button[data-starter], #mynotes-file, #mynotes-turn, .mynotes-try-one, #mynotes-make, .today-who, .first-who, button[data-hear], button[data-accent]');
+    if (!key || key.pixelreel) return;
     if (lost || (key === kept && root.dataset.lost)) { loadsAgain(); return; }
     if (key === kept) return;
-    if (key.id === 'mynotes-make' && empty()) { document.getElementById('mynotes-box').focus(); return; }   // no film in sight: here is where to write one
-    if (key.id === 'mynotes-file') { if (forFilm) kept?.pixelreelPressed(); document.getElementById('mynotes-files').click(); return; }
+    if (key.id === 'mynotes-make' && !document.getElementById('mynotes-box').value.trim() && !document.getElementById('mynotes-files').files?.length) { document.getElementById('mynotes-box').focus(); return; }   // nothing to make a reel of yet: here is where to write it
+    if (key.id === 'mynotes-file') { document.getElementById('mynotes-files').click(); return; }
     kept?.pixelreelPressed();   // another one, pressed before: only one of them is meant
     kept = key;
-    forFilm = plays;
     const says = document.getElementById(key.dataset.choose !== undefined ? 'plans-says' : key.dataset.open === 'account' ? 'you-out-says' : 'mynotes-try-says');
-    const own = [...face.childNodes], seen = !says?.classList.contains('sr-only');
-    key.pixelreelPressed = () => { kept = null; forFilm = false; delete key.pixelreelPressed; rests?.(); };
+    const own = [...key.childNodes], seen = !says?.classList.contains('sr-only');
+    key.pixelreelPressed = () => { kept = null; delete key.pixelreelPressed; rests?.(); };
     if (root.dataset.lost) { loadsAgain(); return; }
-    if (face.matches('.btn:not([data-accent])')) {   // one that is a word or two among others blinks instead (site.css): there is no room for more
-      Object.assign(face.style, { width: `${face.offsetWidth}px`, height: `${face.offsetHeight}px` });
-      face.replaceChildren('One moment.');
+    if (key.matches('.btn:not([data-accent])')) {   // one that is a word or two among others blinks instead (site.css): there is no room for more
+      Object.assign(key.style, { width: `${key.offsetWidth}px`, height: `${key.offsetHeight}px` });
+      key.replaceChildren('One moment.');
     }
-    face.classList.add('is-pressed');
+    key.classList.add('is-pressed');
     if (says) { says.classList.add('sr-only'); says.textContent = 'One moment.'; }
     rests = () => {
       rests = null;
-      face.replaceChildren(...own);
-      face.classList.remove('is-pressed');
-      Object.assign(face.style, { width: '', height: '' });
+      key.replaceChildren(...own);
+      key.classList.remove('is-pressed');
+      Object.assign(key.style, { width: '', height: '' });
       if (says) { says.classList.toggle('sr-only', !seen); says.textContent = ''; }
     };
   });
-
-  for (const given of ['input', 'change']) addEventListener(given, (e) => { if (forFilm && /^mynotes-(?:box|files)$/.test(e.target?.id)) kept?.pixelreelPressed(); });
 
   // Play pressed before the player's script has come. On a slow phone line it is drawn seconds before, and the press did
   // nothing and said nothing (23 Dec 2026). It is kept on its player, which plays as soon as its reel has come (playPressed,
@@ -535,7 +527,7 @@
     if (!make || make.pixelreel || make.disabled || e.shiftKey || e.altKey || e.isComposing) return;
     if (!e.ctrlKey && !e.metaKey && /[:,]\s*$/.test(box.value.slice(0, box.selectionStart))) return;   // a new line, as goesOn has it (notes.js)
     e.preventDefault();
-    if (!e.repeat && !empty()) make.click();   // with nothing in it, the cursor is where to write already
+    if (!e.repeat) make.click();
   });
 
   // Things to try on the home page (Try one, with the box) that this device has made a reel of

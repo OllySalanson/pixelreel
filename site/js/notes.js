@@ -1517,7 +1517,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
 
   // Enter makes the reel, as it sends in every chat box; Shift and Enter starts a new line, and so does Enter after a colon or a comma
   let offWall = false;   // the question was pressed on the examples' wall (examples.js): this page was only on the way, so Back from the reel goes to the wall
-  let aloud = false;   // whether it is pressed for somebody who pressed it as they spoke: where nothing was heard they wanted to be, not to watch the film (playsFilm)
+  let forThem = false;   // whether it is pressed for somebody, now, who pressed it as they spoke or before this had come: where nothing is in the box they wanted there to be, not to watch the film (playsFilm)
   let pressedBy = 'button';   // how Make it was pressed, counted: the button, Enter, or a thing to try whose reel is ready (tried)
   const pressWithKeys = () => { pressedBy = 'enter'; make.click(); pressedBy = 'button'; };   // the press is taken at once, so it is told how
   box.addEventListener('keydown', (e) => {
@@ -1615,7 +1615,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     clearTimeout(givingUp);
     clearTimeout(quiet);
     looks();
-    if (makeAfter) { makeAfter = false; aloud = true; make.click(); aloud = false; }
+    if (makeAfter) { makeAfter = false; forThem = true; make.click(); forThem = false; }
   }
   function on(listener) {
     listening = listener;
@@ -1986,9 +1986,10 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   }
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const how = pressedBy, before = halts;
+    const how = pressedBy, before = halts, theirs = !forThem;
+    forThem = false;
     // in the press itself, as a phone lets a sound begin only there; by the keyboard the line has the cursor, and is where to go on
-    if (how === 'button' && !aloud && !busy && !listening && !beingRead && !lacksFile() && playsFilm()) return;
+    if (how === 'button' && theirs && !busy && !listening && !beingRead && !lacksFile() && playsFilm()) return;
     await clippedOn();
     if (busy) return;   // pressed twice while it waited: one reel, not two
     if (halts !== before) return;   // the photo it waited for could not be read, or two of six pages were left out: what the box says of it stays, and the next press is theirs. It made a reel without them (25 Dec 2026)
@@ -2119,6 +2120,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   };
   files.addEventListener('change', chose);
   if (files.files?.length) queueMicrotask(chose);   // chosen before this had come, on a slow line (boot.js)
+  forThem = Boolean(make.pixelreelPressed);
   wakes(make);   // after it, so that one pressed before too waits for the photo
   // anything dropped on the page: a photo or a PDF is clipped on, a link or some words go in the box
   const page = panel.closest('.strip-box, section');   // in the last square of a comic, that square: a picture of the comic dragged a little went in the box
