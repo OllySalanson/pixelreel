@@ -5233,6 +5233,7 @@ describe('the foot of every page', () => {
     assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.foot-nav \{ display: grid; grid-template-columns: repeat\(auto-fill, minmax\(max\(13rem, \(100% - 3rem\) \/ 3 - 1px\), 1fr\)\);/, 'never four');
     // "How it works and questions" stood on two lines on a laptop at 1280, in three columns of one width (25 Dec 2026)
     assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n@media \(min-width: 37\.5rem\) \{\n {2}html:not\(\[data-size="2"\], \[data-size="3"\], \[data-space="2"\], \[data-space="3"\], \[data-font="opendyslexic"\]\) \.foot-nav \{ grid-template-columns: repeat\(3, auto\); justify-content: space-between; \}\n\}/, 'each as wide as its longest name');
+    assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n@media \(min-width: 22\.5rem\) and \(max-width: 37\.49rem\) \{\n {2}html:not\([^)]+\) \.foot-nav \{ grid-template-columns: repeat\(2, auto\); grid-auto-flow: row dense;/, 'and two on a phone');
   });
 });
 

@@ -1446,6 +1446,11 @@ html:not([data-made], [data-asked], [data-low]) .watch .reel.big-shown:not(.is-f
 @media (min-width: 37.5rem) {
   html:not([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .foot-nav { grid-template-columns: repeat(3, auto); justify-content: space-between; }
 }
+/* and two across on a phone, the long one a row of its own: one under another they were 550 pixels of every page (30 Dec 2026). Not on the narrowest, nor in bigger or wider letters, where two do not fit */
+@media (min-width: 22.5rem) and (max-width: 37.49rem) {
+  html:not([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .foot-nav { grid-template-columns: repeat(2, auto); grid-auto-flow: row dense; justify-content: space-between; }
+  html:not([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .foot-nav > a[href="/how"] { grid-column: span 2; }
+}
 .foot-small { grid-column: 1 / -1; font-size: 1.0625rem; color: var(--mist); max-width: none; }
 
 /* ---------------------------------------------------------------- plain pages: privacy, terms, credits */
