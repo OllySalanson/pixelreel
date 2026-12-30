@@ -10,7 +10,7 @@ import { DiskStore } from '../service/store.mjs';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-voice-rests-'));
 after(() => rmSync(tmp, { recursive: true, force: true }));
-const tea = { title: 'Tea', scenes: [{ title: 'Leaves', caption: 'Tea is a leaf.', say: 'Tea is a leaf.', picture: { type: 'big', text: 'TEA' } }] };
+const tea = { format: 'pixelreel/1', title: 'Tea', scenes: [{ title: 'Leaves', caption: 'Tea is a leaf.', say: 'Tea is a leaf.', picture: { type: 'big', text: 'TEA' } }] };
 
 // On 30 Dec 2026 the month's letters were used up. Each reel still asked Speechify first, and the pages went on saying that Imogen reads
 describe('once Speechify says the month\'s letters are used up', () => {
