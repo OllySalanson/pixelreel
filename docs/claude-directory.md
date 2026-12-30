@@ -146,7 +146,7 @@ The policy's sections, and the portal's own checks. "Done" means Pixel Reel meet
 | MCP App | The player in the chat: style, both light and dark, keyboard, contrast ([Design guidelines](https://claude.com/docs/connectors/building/mcp-apps/design-guidelines)) | The player keeps its own night-sky look in both, rather than Claude's colours. It tells a screen reader what it is doing | Watch: a reviewer may ask |
 | App icon | A PNG of 64 to 128 pixels, under 10 KB, inside the connector's own answer | `site/art/icon-128.png` (1 KB), now carried in the server's `icons` (this change) | Done |
 | 1F, Terms | No one else's trademarks or IP; never suggest Anthropic endorses it | Pixel art and voices are credited ([pixelreel.pro/credits](https://pixelreel.pro/credits)) | Done |
-| Limits | Not set by Anthropic | Each caller 10 reels and 10 videos an hour; everyone on Claude 60 reels an hour between them; 300 reels a day in all ([service.md, Limits](service.md#limits)) | Needs the owner: see below |
+| Limits | Not set by Anthropic | Each caller 10 reels and 10 videos an hour, and 30 reels a day; everyone on Claude 60 reels an hour between them; 300 reels a day in all ([service.md, Limits](service.md#limits)) | Needs the owner: see below |
 
 **The limits.** Claude calls a connector from Anthropic's own addresses, so Pixel Reel counts
 everyone on Claude together: 60 reels an hour between them, and 300 a day for the whole

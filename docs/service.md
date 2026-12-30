@@ -3494,10 +3494,10 @@ So a reel stays short enough to watch, and nobody (or no runaway agent) can use 
   takes anyway, mostly to a small table of the two sides, as few such pairs have an icon each. Told, it mended 12 of 12; not
   told, 0 of 6. The skill's `make-page.mjs` sends it back too.
 - Each caller (by connection: an IPv4 address, or an IPv6 address's /64, which a home or a
-  phone is given whole) can make 10 reels and 10 videos an hour, and the service 300 reels
-  a day in all. Every hourly limit counts a caller so (`RateLimit` in `service/limits.mjs`,
+  phone is given whole) can make 10 reels and 10 videos an hour, 30 reels a day (`eachDay`, 30 Dec 2026: at ten an hour all day,
+  one script had 240 of everybody's, and their voice is paid for), and the service 300 reels a day in all. Every hourly limit counts a caller so (`RateLimit` in `service/limits.mjs`,
   Message in a Bottle's too), and can change 60 lines of their own reels ([A line changed](#a-line-changed)). Set them with `PIXELREEL_REELS_PER_HOUR`, `PIXELREEL_VIDEOS_PER_HOUR`, `PIXELREEL_LINES_PER_HOUR` and
-  `PIXELREEL_REELS_PER_DAY`; `0` is none. (The videos are those asked for: each reel's own, made once its voice is, counts
+  `PIXELREEL_REELS_PER_DAY`, and one caller's day with `PIXELREEL_REELS_EACH_PER_DAY`; `0` is none. (The videos are those asked for: each reel's own, made once its voice is, counts
   against neither.) Only a reel that is made counts: one sent back to Claude to be
   fixed does not. It is counted before anything is waited for, and taken back if none is made: thirty asked for
   at one moment were all made (24 Dec 2026).
@@ -3507,7 +3507,8 @@ So a reel stays short enough to watch, and nobody (or no runaway agent) can use 
   from [Anthropic's published addresses](https://platform.claude.com/docs/en/api/ip-addresses)
   are counted together instead, and may make 60 reels and 60 videos an hour between them
   (`PIXELREEL_CLAUDE_PER_HOUR`; the addresses are `PIXELREEL_CLAUDE_ADDRESSES`, a list like
-  `160.79.104.0/21,153.61.208.0/20`). The day's limit still caps what it can all cost.
+  `160.79.104.0/21,153.61.208.0/20`). No one caller's day holds them,
+  as it would be everybody's; the day's limit still caps what it can all cost.
 - Behind a proxy that sets `X-Forwarded-For` (most hosts), set `PIXELREEL_TRUST_PROXY=1` so
   callers are told apart, or to how many proxies there are if more than one. The caller is
   taken to be the address the outermost proxy saw, never one the caller wrote in the header

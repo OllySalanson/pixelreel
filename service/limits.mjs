@@ -377,11 +377,20 @@ export class Pause {
  * What Claude's connector is told when the day's reels are all made, at `at`: when they come back, in hours from now, as
  * a chat knows nothing of the visitor's clock, and the UTC midnight that is (dayEnds in site/js/given.js).
  */
-export function dayFullSays(at) {
+export const dayFullSays = (at) => `Pixel Reel has made as many reels as it can today. ${tomorrowSays(at)}`;
+
+/** When a new day begins, to whoever asks at `at`: "Try again in 5 hours, after midnight UTC." */
+function tomorrowSays(at) {
   const minutes = Math.max(1, Math.ceil((dayEnds(at) - at) / 60_000));
   const wait = minutes < 60 ? (minutes === 1 ? 'a minute' : `${minutes} minutes`) : Math.round(minutes / 60) === 1 ? 'an hour' : `${Math.round(minutes / 60)} hours`;
-  return `Pixel Reel has made as many reels as it can today. Try again in ${wait}, after midnight UTC.`;
+  return `Try again in ${wait}, after midnight UTC.`;
 }
+
+/**
+ * How many reels one connection may have made through /mcp in a UTC day: a few people's work, and a tenth of everybody's day. By the hour alone it might
+ * have ten an hour all day, 240 of the day's 300, each with a voice that is paid for, and one script left nothing for anybody else (30 Dec 2026).
+ */
+export const REELS_EACH_PER_DAY = 30;
 
 /**
  * Counts what each caller does in a sliding hour, and what everyone does in a day. check()
@@ -392,14 +401,16 @@ export function dayFullSays(at) {
  * nothing (a reel kept ready, saved.mjs). With `hourly: false` the caller's hour refuses nothing:
  * for a paying member, whose plan says how many they may have (door.mjs). On a `campaign` day (campaignDays) the day's number
  * is the campaign's; what was made on a campaign day never counts against a day that is not
- * one, nor the other way about, so the day after an advert starts afresh. Counted in `tally`'s
- * counters `<name>-hour` and `<name>-day` (tally.mjs), which outlast a restart, or in memory.
+ * one, nor the other way about, so the day after an advert starts afresh. With `eachDay`, a caller has no more than that of
+ * the day's number for themselves; those in `shared.ranges` have the day between them, as they cannot be told apart. Counted in `tally`'s
+ * counters `<name>-hour`, `<name>-day` and `<name>-each` (tally.mjs), which outlast a restart, or in memory.
  */
 export class RateLimit {
-  constructor({ perHour, perDay, campaign = null, shared = null, now = () => Date.now(), tally = null, name = 'limit', db = null, log = () => {} }) {
-    Object.assign(this, { perHour, perDay, campaign, shared, now, name, db, log });
+  constructor({ perHour, perDay, eachDay = Infinity, campaign = null, shared = null, now = () => Date.now(), tally = null, name = 'limit', db = null, log = () => {} }) {
+    Object.assign(this, { perHour, perDay, eachDay, campaign, shared, now, name, db, log });
     this.hours = counterOf(tally, `${name}-hour`, HOUR, now);
     this.days = counterOf(tally, `${name}-day`, DAY, now);
+    this.each = Number.isFinite(eachDay) ? counterOf(tally, `${name}-each`, DAY, now) : null;
     this.claims = null;      // this copy's claims, decided in rounds (claim)
   }
 
@@ -470,13 +481,17 @@ export class RateLimit {
         : `That is ${most} in the last hour from here. ${wait}`;
     }
     if (daily && this.full()) return dayFullSays(at);
+    if (daily && this.each && !together) {
+      const had = this.each.since(dayStart(at) - 1, key);
+      if (had >= allowed(this.eachDay, this.each)) return had ? `That is ${had} today from here. ${tomorrowSays(at)}` : dayFullSays(at);
+    }
     return null;
   }
 
   /** Counts one for the caller: what to give claim() and undo(). */
   count(caller, { daily = true } = {}) {
-    const at = this.now(), { key } = this.bucket(caller);
-    return { hour: this.hours.add(key, at), day: daily ? this.days.add('', at) : null, claimed: null };
+    const at = this.now(), { key, together } = this.bucket(caller);
+    return { hour: this.hours.add(key, at), day: daily ? this.days.add('', at) : null, each: daily && !together ? this.each?.add(key, at) : null, claimed: null };
   }
 
   hit(caller, how) {
@@ -498,6 +513,8 @@ export class RateLimit {
     if (!daily || !counted.day) return;
     this.days.remove(counted.day);
     counted.day = null;
+    this.each?.remove(counted.each);
+    counted.each = null;
     if (counted.claimed) this.#giveBack(counted.claimed, 1);
     counted.claimed = null;
   }

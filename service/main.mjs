@@ -6,7 +6,8 @@
 // them in instead (with PIXELREEL_S3_ENDPOINT, _REGION, _KEY_ID and _SECRET; see
 // docs/deploy.md). PIXELREEL_TRUST_PROXY=1 behind a proxy that sets X-Forwarded-For (or how
 // many proxies, if more than one); PIXELREEL_REELS_PER_HOUR (each caller, default 10),
-// PIXELREEL_REELS_PER_DAY (everyone, default 300) and PIXELREEL_VIDEOS_PER_HOUR (default 10) set
+// PIXELREEL_REELS_EACH_PER_DAY (each caller, default 30), PIXELREEL_REELS_PER_DAY (everyone,
+// default 300) and PIXELREEL_VIDEOS_PER_HOUR (default 10) set
 // the rate limits, and PIXELREEL_CLAUDE_PER_HOUR (default 60) what everyone using Claude may
 // make between them, as they all call from the few addresses in PIXELREEL_CLAUDE_ADDRESSES
 // (default Anthropic's published ones).
@@ -64,7 +65,7 @@ import { KeepAwake } from './keep-awake.mjs';
 import { leaving } from './leaving.mjs';
 import { netUnder } from './net-under.mjs';
 import { loadLibraries } from './libraries.mjs';
-import { campaignDays, CLAUDE_ADDRESSES, EachDay, KEPT_PER_HOUR, limitSet, LOOKS_PER_DAY, LOOKS_PER_HOUR, RateLimit, REFUSED_CHECKS, Sent, SENT_PER_DAY, triesPerDay, UNHEARD_PER_HOUR } from './limits.mjs';
+import { campaignDays, CLAUDE_ADDRESSES, EachDay, KEPT_PER_HOUR, limitSet, LOOKS_PER_DAY, LOOKS_PER_HOUR, RateLimit, REELS_EACH_PER_DAY, REFUSED_CHECKS, Sent, SENT_PER_DAY, triesPerDay, UNHEARD_PER_HOUR } from './limits.mjs';
 import { DAY, Tally } from './tally.mjs';
 import { reelMakers } from './makers.mjs';
 import { practise } from './practise.mjs';
@@ -183,7 +184,7 @@ if (!triesADay && campaign) {
   campaign = null;
 }
 const limits = {
-  reels: new RateLimit({ perHour: setting('PIXELREEL_REELS_PER_HOUR', 10), perDay: setting('PIXELREEL_REELS_PER_DAY', 300), shared, tally, name: 'reels' }),
+  reels: new RateLimit({ perHour: setting('PIXELREEL_REELS_PER_HOUR', 10), perDay: setting('PIXELREEL_REELS_PER_DAY', 300), eachDay: setting('PIXELREEL_REELS_EACH_PER_DAY', REELS_EACH_PER_DAY), shared, tally, name: 'reels' }),
   looks: new RateLimit({ perHour: LOOKS_PER_HOUR, perDay: LOOKS_PER_DAY, shared, tally, name: 'looks' }),
   videos: new RateLimit({ perHour: setting('PIXELREEL_VIDEOS_PER_HOUR', 10), perDay: setting('PIXELREEL_REELS_PER_DAY', 300), shared, tally, name: 'videos' }),
   // the day's tries are counted in the front door's database too, where it is on: the day's record every copy shares (claim)

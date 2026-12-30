@@ -170,7 +170,7 @@ wrong:
    secret, by name and value, never printed) before and after, and fails if any changed when
    none were given; then runs the live check (`scripts/live-check.mjs`): `/health`, the home
    page and How it works, `/version` naming the commit deployed, a one-scene reel made through `/mcp`,
-   recorded, played and deleted, and no error in the service's log since the deploy began. A request
+   recorded, played and deleted, its page and video still gone twenty seconds on, and no error in the service's log since the deploy began. A request
    that does not get through at all is asked again twice, ten seconds apart, as a revision that
    has just taken the traffic can drop a connection. It also notes how many of the make
    page's things to try are kept ready (`/version`): after a deploy that changes the reel

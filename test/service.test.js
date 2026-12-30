@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { Linter } from 'eslint';
 import { bankOnceAsked, createBank, fill, keptBank, shrunk, STAND_IN } from '../service/bank.mjs';
-import { campaignDays, CLAUDE_ADDRESSES, dayFullSays, inRanges, LIMITS, limitProblems, limitSet, peterMs, RateLimit, reelMs, SearchAllowance, slipProblems } from '../service/limits.mjs';
+import { campaignDays, CLAUDE_ADDRESSES, dayFullSays, inRanges, LIMITS, limitProblems, limitSet, peterMs, RateLimit, reelMs, REELS_EACH_PER_DAY, SearchAllowance, slipProblems } from '../service/limits.mjs';
 import { ONLY } from '../src/library.js';
 import { lastingOf } from '../service/lasting.mjs';
 import { createMcpServer, EXAMPLE_REEL, EXAMPLE_STAGE_REEL, formatGuide, playerHtml, reelId, toolList } from '../service/mcp.mjs';
@@ -1104,6 +1104,23 @@ describe('the reels service', () => {
     assert.equal(await reels.remove(id), false);
   });
 
+  it('deletes a reel for good at any moment of its video being made, which once came back with its page', async () => {
+    // four of the live check's own, deleted on 11 and 12 Dec 2026 as their video was drawn, were there again as it was kept, with that and a status and nothing else
+    for (const when of ['drawn', 'video.mp4', 'status.json']) {
+      const store = freshStore(), put = store.put.bind(store), seen = [];
+      let id = null, filming = false;
+      const gone = async (at) => { if (at === when && filming && !seen.length) { seen.push(at); assert.equal(await reels.remove(id), true); } };
+      const video = async (...given) => { filming = true; await fakeVideo(...given); await gone('drawn'); };
+      const reels = new Reels({ store, record: fakeRecord, video, log: () => {} });
+      store.put = async (key, bytes) => { await gone(key.split('/').at(-1)); return put(key, bytes); };
+      ({ id } = await reels.create(tea));
+      await reels.idle();
+      assert.deepEqual([seen, await reels.status(id), await store.list(`reels/${id}`)], [[when], null, []], when);
+      // and through a copy of the service that never heard of the delete, as the next one is
+      assert.equal(await new Reels({ store, record: fakeRecord, video: fakeVideo }).status(id), null, when);
+    }
+  });
+
   it('deletes a reel for good even when the delete lands as its job is writing to it, and never brings it back failed', async () => {
     // the job reads the reel's status to say it is recording, and the delete comes in just then, before it writes it back:
     // on a busy machine this happened by itself (main's CI, 13 Dec 2026), leaving a reel nobody could delete, failed
@@ -2121,6 +2138,30 @@ describe('the service limits', () => {
     assert.equal(limit.check('a'), 'That is 2 in the last hour from here. Try again in 50 minutes.');
     clock += 50 * 60_000;
     assert.equal(limit.check('a'), null);
+  });
+
+  it('gives one address its share of a day and no more, however long it goes on asking, and leaves the rest for others', () => {
+    // ten an hour all day was 240 of everybody's 300, each with a voice that is paid for (30 Dec 2026)
+    let clock = 0;
+    const HOUR = 3_600_000, limit = new RateLimit({ perHour: 10, perDay: 300, eachDay: REELS_EACH_PER_DAY, shared: { ranges: CLAUDE_ADDRESSES, perHour: 60 }, now: () => clock });
+    let made = 0, first = null;
+    for (clock = 0; clock < 24 * HOUR; clock += 5 * 60_000) {
+      const no = limit.hit('2001:db8:1:2::1');
+      if (!no) made++; else if (made === 30) first ??= [clock / HOUR, no];
+    }
+    assert.deepEqual([REELS_EACH_PER_DAY, made], [30, 30]);
+    assert.match(first[1], /^That is (30 today|10 in the last hour) from here\. Try again in /);
+    clock = 23.5 * HOUR;
+    assert.equal(limit.check('2001:db8:1:2:ffff::9'), 'That is 30 today from here. Try again in 30 minutes, after midnight UTC.', 'another address of the same connection is no way round it');
+    assert.equal(limit.check('203.0.113.7'), null, 'somebody else has their own');
+    for (let i = 0; i < 50; i++) assert.equal(limit.hit('160.79.104.5'), null, 'everybody using Claude has one address, and is not held to one person\'s');
+    clock = 24 * HOUR;
+    const begun = limit.count('2001:db8:1:2::1');
+    limit.undo(begun);
+    limit.undo(begun);
+    for (let i = 0; i < 30; i++) { assert.equal(limit.hit('2001:db8:1:2::1'), null, 'a new day, and one that made no reel does not count'); clock += 10 * 60_000; }
+    assert.match(limit.check('2001:db8:1:2::1'), /^That is 30 today from here/);
+    assert.equal(new RateLimit({ perHour: 10, perDay: 300, eachDay: 0, now: () => 0 }).hit('a'), 'Pixel Reel has made as many reels as it can today. Try again in 24 hours, after midnight UTC.', 'set to none');
   });
 
   it('reads a limit set to 0 as none, and gives nobody any, by the hour or by the day', () => {

@@ -64,6 +64,8 @@ describe('counts that outlast the service', () => {
     searches.spent(searches.take(2), 2);
     const critic = new DayCap({ perDay: 2, counter: first.tally.counter('critic', DAY), now: () => now.at });
     assert.ok(critic.take());
+    const reels = (tally) => new RateLimit({ perHour: 10, perDay: 300, eachDay: 2, tally, name: 'reels', now: () => now.at });
+    assert.deepEqual([reels(first.tally).hit('203.0.113.7'), reels(first.tally).hit('203.0.113.7')], [null, null]);
     await first.tally.stop();
 
     now.at += 10 * 60_000;   // the service starts again ten minutes later
@@ -71,6 +73,7 @@ describe('counts that outlast the service', () => {
     const again = new RateLimit({ perHour: 2, perDay: 3, tally: second.tally, name: 'tries', now: () => now.at });
     assert.equal(again.made(), 2, 'the day\'s two reels, not nought');
     assert.match(again.check('203.0.113.7'), /^That is 2 in the last hour from here\. Try again in 50 minutes\./, 'and the visitor\'s hour');
+    assert.match(reels(second.tally).hit('203.0.113.7'), /^That is 2 today from here/, 'and one address\'s share of the day');
     assert.equal(again.hit('198.51.100.4'), null);
     assert.equal(again.hit('198.51.100.5'), dayFullSays(now.at), 'the day\'s three, across the restart');
     assert.equal(new SearchAllowance({ perDay: 5, counter: second.tally.counter('searches', DAY), now: () => now.at }).left(), 3);
