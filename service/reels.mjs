@@ -2769,6 +2769,7 @@ export class Reels {
       if (letters > 0) this.spend(letters * SPEECHIFY_CENTS);
       this.readAway();
     } catch (err) {
+      if (err.billed) this.spend(err.billed * SPEECHIFY_CENTS);
       this.log(`Speechify was asked whether it has letters again: ${err.message}`);
       if (err.status === 402) this.cannotAway({ account: true, empty: true });
     }

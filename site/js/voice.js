@@ -65,8 +65,8 @@ let unchosen = null;   // who reads where nobody is chosen, where this page offe
 /** The narrator chosen on this device, as a name to write ("Anna"), or null where nobody is: only ever one this page offers. */
 export const chosenNarrator = () => (chosen ? narratorName(chosen) : null);
 
-/** What the box says to somebody who chose `narrator` while only Peter can read, before they press: they heard him with nothing said (30 Dec 2026). '' where they chose nobody, or him. */
-export const awaySaid = (narrator) => (narrator && narrator !== 'peter' ? `${narratorName(narrator)} can't read just now, so Peter will.` : '');
+/** What the box says to somebody who chose `narrator` while only Peter can read, before they press: they heard him with nothing said (30 Dec 2026). New reels, as a kept one may have their voice already. '' where they chose nobody, or him. */
+export const awaySaid = (narrator) => (narrator && narrator !== 'peter' ? `${narratorName(narrator)} is away, so Peter reads new reels.` : '');
 
 /** Who reads the reels made here now, by first name, chosen or not, or null where the page offers nobody to choose. */
 export const readerHere = () => chosen ?? unchosen;

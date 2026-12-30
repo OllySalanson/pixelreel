@@ -21,7 +21,7 @@ export const penceOf = (cents) => cents * POUND_PER_DOLLAR;
 const UNIT = 100;
 const units = (pence) => Math.ceil(pence * UNIT);
 
-/** What Speechify bills a letter, in US cents: $15 for a million on its paid plans (simba-3.5; its free 333,000 a month are not counted). */
+/** What Speechify bills a letter, in US cents: $15 for a million on its paid plans (simba-3.5; a plan's free letters are not counted). */
 export const SPEECHIFY_CENTS = 15 / 1_000_000 * 100;
 
 /**

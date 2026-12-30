@@ -481,7 +481,7 @@ Peter's.
   reader is one of Speechify's; a reel with every line read already keeps its voice. The next reel after that asks once: another 402 is another hour.
   The pages go by something longer, `Reels.voiceEmpty`, true until Speechify has read a line again: the home page and How it works say that only Peter
   can read just now (`rests` in `service/site.mjs`), and whoever is chosen stays chosen. Where nobody has made a reel for a day,
-  the service asks for itself as it wakes and each hour it is awake, with one short line nobody hears (`Reels.askAgain`), as the month may have begun again. Both are in the store (`voice/rests.json`), as the service sleeps
+  the service asks for itself as it wakes and each hour it is awake, with one short line nobody hears (`Reels.askAgain`), as the month may have begun again: told no, not for another day; with no answer, at the next hour. Both are in the store (`voice/rests.json`), as the service sleeps
   when nobody is on it and would forget. On live that day each reel had asked first, at half a second a time, and none was lost.
 - **Those letters are for visitors.** Speechify's account is shared, and a lot read from a computer used up December's. So `scripts/voices.mjs`
   reads nothing with Speechify outside the service unless `PIXELREEL_SPEECHIFY_LEFT` says how many the account's own page shows as left, of how many a
