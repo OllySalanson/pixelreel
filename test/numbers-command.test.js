@@ -75,7 +75,7 @@ describe('npm run numbers', () => {
     assert.deepEqual(all.pages, [{ day: '2027-02-14', page: 'front', counts: { phone: 2, computer: 1 } }, { day: '2027-02-14', page: 'watch_why_does_popcorn_pop', counts: { phone: 1, computer: 0 } }]);
     assert.deepEqual(all.days.map(({ counts }) => [counts.came, counts.ours]), [[0, undefined], [10, 1]]);
     assert.equal(await main(['--days', '2'], { side, now: NOON, out: (line) => said.push(line) }), 0);
-    assert.match(said[0], /^2027-02-14 {2}came in on front: 2 on a phone, 1 on a computer$/m);
+    assert.match(said[0], /^2027-02-14 {2}came in on front: 2 on a phone or tablet, 1 on a computer$/m);
     for (let i = 0; i < PAGES_DAY + 5; i++) numbers.came({ step: 'came', gap: 1, on: 'phone', page: `made_up_${i}` });
     await settle();
     assert.equal(Object.keys((await db.get('pages/2027-02-14')).data).filter((name) => name.startsWith('in_phone')).length, PAGES_DAY);

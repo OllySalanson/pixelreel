@@ -360,14 +360,14 @@ describe('what they made and paid', () => {
 
 describe('a visitor\'s own device', () => {
   /** startCame on a page, with what the device keeps (`kept`), and what it told: press('pointerdown') is somebody's own, look(false) the page left for another. */
-  async function there(work, { kept = {}, nothing = null, reel = null, link = false, by = '', path = '/', day = NOON, zone = 'Europe/London' } = {}) {
+  async function there(work, { kept = {}, nothing = null, reel = null, link = false, by = '', path = '/', day = NOON, zone = 'Europe/London', body = '' } = {}) {
     const told = [], heard = new Map(), world = { now: day };
     kept['pixelreel-place'] ??= 'GB';
     const here = process.env.TZ;
     process.env.TZ = zone;   // wherever the tests are run
     mock.timers.enable({ apis: ['setTimeout'] });
     try {
-      await onPage(`<html data-came${reel ? '="sent"' : ''}><body></body></html>`, { address: '/', stored: kept }, async ({ document }) => {
+      await onPage(`<html data-came${reel ? '="sent"' : ''}><body>${body}</body></html>`, { address: '/', stored: kept }, async ({ document }) => {
         Object.assign(globalThis.location, { href: `https://reels.example${reel ? `/r/${reel}` : path}${by}`, pathname: reel ? `/r/${reel}` : path });
         Object.assign(document, { visibilityState: 'visible', removeEventListener() {} });
         globalThis.addEventListener = (type, handler) => { heard.set(type, handler); };
@@ -415,6 +415,9 @@ describe('a visitor\'s own device', () => {
     }, { kept, path: '/watch/what-does-the-tax-code-1257l-mean' });
     await there(({ told }) => { plays('square-poo'); assert.deepEqual(told, []); }, { kept });
     await there(({ told }) => { plays('a'.repeat(22)); assert.ok(!told.some(({ step }) => step === 'ours'), 'a reel somebody made is none of ours'); }, { reel: 'a'.repeat(22) });
+    await there(({ told }) => { plays('how-do-bees-make-honey'); assert.deepEqual(told.map(({ step }) => step), ['opened', 'came', 'ours'], 'a name of ours as long as an id'); });
+    await there(({ told }) => assert.deepEqual(told.map(({ step }) => step), ['opened', 'came', 'ours'], 'one begun before this had come'), { body: '<div class="reel is-playing" data-reel="square-poo"></div>' });
+    await there(({ told, press }) => { press('keydown'); assert.equal(told[1].page, 'lost', 'never the address of one that is not there: it may be a reel\'s, broken'); }, { path: '/kX3f9aLq0ZbT7wYc2mNe_A', body: '<div id="lost"></div>' });
   });
 
   it('tells of somebody who only reads, after ten seconds with the page in front of them', () => there(({ told, look, stay }) => {
@@ -587,7 +590,7 @@ describe('a visitor\'s own device', () => {
   it('is told all of this on the privacy page, where it is done, and nothing where it is not', () => {
     const door = { sitekey: 'x', ways: [] };
     for (const counting of ['G-ABCD1234', null]) {
-      assert.match(quietOf(counting, { ...door, counts: true }).website, /a count of its own[^]*on which of our pages, and\s+whether on a phone or a computer; how many pressed Make it, watched, sent or opened a reel, played one of ours, used their last free one, pressed a question at the end of our film, or pressed the button in an email of ours;[^]*nothing that says who you are\.[^]*where you first came from[^]*which link of ours you pressed\. If your device says it is in the EU,\s+Iceland, Liechtenstein, Norway or Switzerland, or will not say, you are left out of this count, and it keeps nothing for it\./);
+      assert.match(quietOf(counting, { ...door, counts: true }).website, /a count of its own[^]*on which of our pages, and\s+whether on a phone or tablet, or a computer; how many pressed Make it, watched, sent or opened a reel, played one of ours, used their last free one, pressed a question at the end of our film, or pressed the button in an email of ours;[^]*nothing that says who you are\.[^]*where you first came from[^]*which link of ours you pressed\. If your device says it is in the EU,\s+Iceland, Liechtenstein, Norway or Switzerland, or will not say, you are left out of this count, and it keeps nothing for it\./);
       assert.equal(/Google is told of these too, and which website or link of ours you came from\./.test(quietOf(counting, { ...door, counts: true }).website), Boolean(counting), 'and that Google is told the same, where it is');
       assert.match(quietOf(counting, { ...door, counts: true }).website, /choose Off under Count my\s+visits/);
       assert.doesNotMatch(quietOf(counting, door).website, /count of its own/);

@@ -56,7 +56,7 @@ export function inWords({ days, links, pages = [] }) {
   const names = Object.keys(NAMES), row = (first, cells) => [first.padEnd(12), ...cells.map((cell, i) => String(cell).padStart(Math.max(names[i].length, 5)))].join('  ');
   const lines = [row('day', names), ...days.toReversed().map(({ day, over, counts }) => row(over ? day : `${day} *`, names.map((name) => counts[name] ?? '-')))];
   return [...lines, '', '* not over yet. Everybody is counted once a day, so days added up are not people.', ...links.map(({ day, link, counts }) => `${day}  ${link}: ${counts.came} came, ${counts.joined} joined, ${counts.paid} paid`),
-    ...pages.map(({ day, page, counts }) => `${day}  came in on ${page}: ${counts.phone} on a phone, ${counts.computer} on a computer`)].join('\n');
+    ...pages.map(({ day, page, counts }) => `${day}  came in on ${page}: ${counts.phone} on a phone or tablet, ${counts.computer} on a computer`)].join('\n');
 }
 
 /** Runs it with `argv`: the code to end with. `side` is for a test to stand in for the live service. */

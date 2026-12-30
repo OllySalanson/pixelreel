@@ -82,8 +82,8 @@ export const WATCHED = ['played', 'quarter', 'half', 'three', 'ended'];
 /** What is told of a reel (Player.facts, player.js), each in one word: its topic, whether it is as long as reels are (45 to 75 seconds), and who reads it. Never which reel it is, nor its name. */
 export const factsOf = ({ topic, seconds, narrator } = {}) => ({ topic: topic || 'other', length: seconds < 45 ? 'short' : seconds > 75 ? 'long' : 'usual', voice: String(narrator || 'Peter').toLowerCase() });
 
-/** A reel somebody made, by its id (service/reels.mjs): the site's own go by a name. */
-const isMade = (name) => /^[A-Za-z0-9_-]{22}$/.test(name ?? '');
+/** A reel somebody made, by its id (service/reels.mjs): the site's own go by a name, in small letters with a dash between its words, and three of those are as long as an id. */
+const isMade = (name) => /^[A-Za-z0-9_-]{22}$/.test(name ?? '') && !/^[a-z]+(?:-[a-z]+)+$/.test(name);
 
 /** The link the owner puts in a post, an advert or an email they call `name`, to the front page of `origin`: { link, href }, its name as it is counted and its address; or null, where nothing in the name can be counted. A place in the name that we know (SITES) is said too, as many an app says nothing of where it was pressed. */
 export function linkFor(name, origin) {
@@ -98,8 +98,8 @@ export function brokeAt({ filename = '', lineno = 0, reason, error } = {}) {
   return script ? `${script.replaceAll('-', '_')}_${line}` : null;
 }
 
-/** The page at `path`, in a word of at most `most` letters: the front page, a reel's (never which), or its own address. */
-const pageOf = (path, most = 24) => (path === '/' ? 'front' : /^\/r\//.test(path) ? 'reel' : path.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, most) || 'front');
+/** The page at `path`, in a word of at most `most` letters: the front page, a reel's (never which), `lost` for one that is not there (its address may be a reel's, broken), or its own address. */
+const pageOf = (path, most = 24) => (document.getElementById?.('lost') ? 'lost' : path === '/' ? 'front' : /^\/r\//.test(path) ? 'reel' : path.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, most) || 'front');
 
 /** The name of the link a page was opened by, as it is counted: its utm_campaign in small letters and numbers, "Reddit post, 28 December" as "reddit_post_28_december"; or null. */
 export function linkOf(href) {
@@ -251,9 +251,12 @@ export function startCame({ storage = mineStorage(), now = () => Date.now(), lin
       once('then_joined', usedUp);
     }
   });
+  /** One of the site's own is played, on whichever page: what most press first. */
+  const playsOurs = (name) => { if (name && !isMade(name)) { did('came'); did('ours'); } };
+  for (const reel of document.querySelectorAll?.('.reel.is-playing') ?? []) playsOurs(reel.dataset.reel);   // begun before this had come, on a slow phone
   document.addEventListener('reelplay', ({ detail }) => {
     watching(detail.name, 'played', detail);
-    if (detail.name && !isMade(detail.name)) { did('came'); did('ours'); }   // one of the site's own, on whichever page: what most press first
+    playsOurs(detail.name);
   });
   document.addEventListener('reelquarter', ({ detail }) => watching(detail.name, WATCHED[detail.quarter], detail));
   document.addEventListener('reelend', ({ detail }) => { watching(detail.name, 'ended', detail); if (madeHere(detail.name)) { did('came'); did('watched'); } });
