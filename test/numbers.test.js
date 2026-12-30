@@ -566,6 +566,13 @@ describe('a visitor\'s own device', () => {
     await there(({ told }) => { end('film'); assert.deepEqual(told, []); }, { kept: { 'pixelreel-count': 'off' } });
   });
 
+  it('tells of the question ready in the box on a phone by itself, once a day, and never which', async () => {
+    const kept = {}, idea = () => mention('make_step', { step: 'next_pressed', how: 'idea' });
+    await there(({ told }) => { idea(); idea(); assert.deepEqual(told.map(({ step }) => step), ['opened', 'came', 'idea']); assert.deepEqual(told[2], { step: 'idea', gap: GAP_MOST }); }, { kept });
+    await there(({ told }) => { idea(); assert.deepEqual(told.at(-1), { step: 'idea', gap: 1 }); }, { kept, day: NOON + DAY });
+    assert.ok(new Numbers({ db: null, store: null, now: () => NOON }).came({ step: 'idea', gap: GAP_MOST }), 'and the service knows it');
+  });
+
   it('tells of nobody who said no, where the law wants them asked first, nor on the owner\'s own', async () => {
     const quiet = ({ told, press, stay }) => { press('keydown'); stay(20_000); assert.deepEqual(told, []); };
     for (const kept of [{ 'pixelreel-count': 'off' }, { [OURS]: 'yes' }, { 'pixelreel-place': 'FR' }]) await there(quiet, { kept });
