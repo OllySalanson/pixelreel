@@ -641,14 +641,14 @@ function lackSays({ cards, standIns, places }) {
   ].filter(Boolean).join(' ');
 }
 
-/** A reel's status in plain words, with its links, as a tool result; and, as it is made, the `earlier` one it is a change to, and whatever `also` was asked and is not so. */
-function describe(status, baseUrl, { earlier = null, also = [] } = {}) {
+/** A reel's status in plain words, with its links, as a tool result; and, as it is made, the `earlier` one it is a change to, and whatever `also` was asked and is not so. While only Peter can read (`rests`, Reels.voiceEmpty) nobody else's voice is promised. */
+function describe(status, baseUrl, { earlier = null, also = [], rests = false } = {}) {
   const { watch, video } = links(baseUrl, status.id);
   const about = `${scenesOf(status.scenes)}, about ${clockTime(status.seconds * 1000)}${status.language ? `, in ${languageName(status.language)}` : ''}`;
   // what is being done, which Claude passes on to the person, as their reel's page says it: its voice added, a narrator's
   // they chose by name; "Peter is recording" named someone they never met, and a storyteller recording was a real person
   // reading their text to a fresh marker (16 Dec 2026)
-  const voice = status.narrator ? `${languageName(status.narrator)}'s voice` : 'its voice';
+  const voice = status.narrator && !rests ? `${languageName(status.narrator)}'s voice` : 'its voice';
   // no sooner than is so: in another language its first lines are half a minute's work, and with others before it nobody can say, where all were told "within seconds" (25 Dec 2026)
   const where = `in the chat where the player shows or at ${watch}`;
   const plays = `It can be played ${status.language && !(status.recorded > 0) ? 'in about half a minute' : 'within seconds'}, ${where}, while the rest is recorded.`;
@@ -782,7 +782,7 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
             from && !made.earlier && `The reel it was to change, ${from}, is not there, so this is a new one.`,
             made.lacks && lackSays(made.lacks)
           ].filter(Boolean);
-          return describe(made, baseUrl, { earlier, also });
+          return describe(made, baseUrl, { earlier, also, rests: reels.voiceEmpty === true });
         } catch (err) {
           back();   // only a reel that is made counts: one sent back to be fixed does not
           if (held) money.end(held.ticket);
@@ -805,7 +805,7 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
         }
         const status = await reels.status(id);
         if (!status) return failure(`There is no reel with the id "${id}". It may have been deleted.`);
-        const result = describe(status, baseUrl), raw = status.scenes ? await reels.written(id) : null;
+        const result = describe(status, baseUrl, { rests: reels.voiceEmpty === true }), raw = status.scenes ? await reels.written(id) : null;
         if (!raw) return result;
         // but not the last line the service puts on one of the website's ("Checked on 24 December 2026. From: GOV.UK."), which nothing sent back here has been
         // its scenes too, so a reel from another chat can be changed: Claude has only its link to go on there

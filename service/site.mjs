@@ -339,14 +339,17 @@ ${groups.map(([accent], i) => `        <button class="btn btn-paper btn-small" t
 /** How the list of an accent's voices starts: named after its accent, and out of sight but the first (accentsHtml). */
 const listHtml = (kind, accent, i, groups) => `      <ul class="${kind}"${groups.length < 2 ? '' : ` id="${accentId(accent)}" aria-label="${accent}"${i === 0 ? '' : ' hidden'}`}>`;
 
+/** What the voices say of themselves while only Peter can read, the month's letters being used up (Reels.voiceEmpty). */
+const RESTS = 'Only Peter can read new reels just now.';
+
 /**
  * The part of How it works where someone chooses who reads to them: a card for each of
  * `narrators` (first names, as the service offers them) and Peter, the `usual` one first and
  * chosen, each with a button to hear them say hello. Nothing at all where the service offers
  * nobody but Peter. Where they have more than one accent, one accent's cards show at a time, under a button for each, as in
- * the home page's panel (voicePanelHtml). site/js/voice.js remembers the choice.
+ * the home page's panel (voicePanelHtml). site/js/voice.js remembers the choice. While it `rests` (Reels.voiceEmpty), only Peter can read, and it says so.
  */
-export function narratorsHtml(narrators = [], usual = 'peter') {
+export function narratorsHtml(narrators = [], usual = 'peter', rests = false) {
   const all = readers(narrators, usual);
   if (!all.length) return '';
   const first = all[0], groups = byAccent(all);
@@ -361,23 +364,23 @@ export function narratorsHtml(narrators = [], usual = 'peter') {
         <label class="voice-pick">${pickHtml(narrator, accent, first)}<span><span class="voice-off">Choose<span class="sr-only"> ${name}</span></span><span class="voice-on">Chosen<span class="sr-only">: ${name}</span></span></span></label>
       </li>`;
   };
-  return `  <fieldset class="wrap voices" id="voices" data-usual="${first}">
+  return `  <fieldset class="wrap voices" id="voices" data-usual="${first}"${rests ? ' data-rests' : ''}>
     <legend>Who reads to you?</legend>
     <p class="voices-lead">Press Hear to listen to each of them. Then choose the one you like best. Your choice is kept on this device.</p>
-${accentsHtml(groups)}${groups.map(([accent, names], i) => `${listHtml('voices-list', accent, i, groups)}
+${rests ? `    <p class="voices-lead">${RESTS}</p>\n` : ''}${accentsHtml(groups)}${groups.map(([accent, names], i) => `${listHtml('voices-list', accent, i, groups)}
 ${names.map((narrator) => card(narrator, accent)).join('\n')}
     </ul>`).join('\n')}
-    <p class="said" id="voices-said" role="status">${named(first)} will read the reels you make.</p>
+    <p class="said" id="voices-said" role="status">${named(rests ? 'peter' : first)} will read the reels you make.</p>
   </fieldset>`;
 }
 
 /**
  * Who reads, in the home page's box: a key with their name, the `usual` one's until voice.js puts in who was chosen on
- * this device, which opens the panel to hear and choose another (voicePanelHtml). Nothing where only Peter reads.
+ * this device, which opens the panel to hear and choose another (voicePanelHtml). Peter's while it `rests`. Nothing where only Peter reads.
  */
-export function voiceKeyHtml(narrators = [], usual = 'peter') {
+export function voiceKeyHtml(narrators = [], usual = 'peter', rests = false) {
   const [first] = readers(narrators, usual);
-  return first ? `<button class="mynotes-key mynotes-voice" id="mynotes-voice" type="button" data-open="voicing" aria-haspopup="dialog" title="Choose the voice">${keyIcon(NOTE_KEYS.voice)}<span class="sr-only">Read by </span><span data-reader>${named(first)}</span></button>` : '';
+  return first ? `<button class="mynotes-key mynotes-voice" id="mynotes-voice" type="button" data-open="voicing" aria-haspopup="dialog" title="Choose the voice">${keyIcon(NOTE_KEYS.voice)}<span class="sr-only">Read by </span><span data-reader>${named(rests ? 'peter' : first)}</span></button>` : '';
 }
 
 /**
@@ -387,7 +390,7 @@ export function voiceKeyHtml(narrators = [], usual = 'peter') {
  * (site.css), and only the pressed one's voices are under them, so however many there are, a phone shows accents and
  * somebody's voices in a screen.
  */
-export function voicePanelHtml(narrators = [], usual = 'peter') {
+export function voicePanelHtml(narrators = [], usual = 'peter', rests = false) {
   const all = readers(narrators, usual);
   if (!all.length) return '';
   const groups = byAccent(all), row = (narrator, accent) => `      <li class="voicing-one">
@@ -401,7 +404,7 @@ export function voicePanelHtml(narrators = [], usual = 'peter') {
       <button class="btn btn-paper btn-small" value="close">Done</button>
     </div>
     <button class="place-key" type="button" data-open="place" aria-haspopup="dialog">${spriteSvg(ICONS.world, { scale: 2 })}<span>Your country<span data-place-name></span></span></button>
-    <div id="voices" data-usual="${all[0]}" role="group" aria-labelledby="voicing-title">
+${rests ? `    <p class="voicing-rests">${RESTS}</p>\n` : ''}    <div id="voices" data-usual="${all[0]}"${rests ? ' data-rests' : ''} role="group" aria-labelledby="voicing-title">
 ${accentsHtml(groups)}${groups.map(([accent, names], i) => `${listHtml('voicing-list', accent, i, groups)}
 ${names.map((narrator) => row(narrator, accent)).join('\n')}
       </ul>`).join('\n')}
@@ -1418,8 +1421,8 @@ export const shredSays = ({ door = null, other = null } = {}) => ({
  * What the rooms of How it works say (site/pages/how.html) that is not the same on every service: whether it makes reels itself (`here`), the
  * front door and its till (`door`, Door.page or null) and who reads (`narrators`, `usual`). An answer of a few words is said big in its room and on the board over them all, so it is never a sentence.
  */
-export function houseSays({ here = false, door = null, narrators = [], usual = 'peter', tongues = [] } = {}) {
-  const { free, till } = door ?? {}, said = doorWords(door), costs = tillWords(till ?? null), voices = narratorsHtml(narrators, usual), asked = till?.from && door.signUp;
+export function houseSays({ here = false, door = null, narrators = [], usual = 'peter', rests = false, tongues = [] } = {}) {
+  const { free, till } = door ?? {}, said = doorWords(door), costs = tillWords(till ?? null), voices = narratorsHtml(narrators, usual, rests), asked = till?.from && door.signUp;
   return {
     // the number that are free, wherever there is one and more can be paid for, as "Free to try" left people asking how many
     costs: asked && offerSays(free) ? `${free.most} free every ${free.period}.` : `${costs.freefact}.`,
@@ -1430,11 +1433,11 @@ export function houseSays({ here = false, door = null, narrators = [], usual = '
     checks: here ? 'An AI writes it.' : 'Claude, an AI, writes it.',
     // what the wait itself says (reels.js), as new reels on the live site played 10 to 14 seconds after the press (23 Dec 2026)
     waits: here ? 'About half a minute.' : 'A minute or two.',
-    reader: voices ? 'You choose.' : 'Peter.', whoreads: whoReads(narrators, usual),
+    reader: voices && !rests ? 'You choose.' : 'Peter.', whoreads: voices && rests ? RESTS : whoReads(narrators, usual),
     // the box has nothing to choose a language with, and nothing on the site said it could be typed (wishes.mjs)
     intongues: here && tongues.length ? ` Want it all in ${languageName(tongues[0])}? Type "in ${languageName(tongues[0])} please" after your question.${tongues.length > 1 ? ` ${allOf(tongues.slice(1).map(languageName))} ${tongues.length > 2 ? 'work' : 'works'} too. Peter reads them all.` : ' Peter reads it.'}` : '',
     // whoever will read theirs says hello, and voice.js keeps the key to whoever they choose: it said "Hear the first line", and that was always Peter's (25 Dec 2026)
-    hearone: voices ? ((first) => `<button class="btn btn-teal" type="button" data-hear="${NARRATORS[first].hello}" data-hear-mine><span>Hear <span data-reader>${named(first)}</span></span></button>`)(readers(narrators, usual)[0]) : '<button class="btn btn-teal" type="button" data-hear="pension-letter">Hear the first line</button>',
+    hearone: voices ? ((first) => `<button class="btn btn-teal" type="button" data-hear="${NARRATORS[first].hello}" data-hear-mine><span>Hear <span data-reader>${named(first)}</span></span></button>`)(rests ? 'peter' : readers(narrators, usual)[0]) : '<button class="btn btn-teal" type="button" data-hear="pension-letter">Hear the first line</button>',
     readers: voices ? `\n    <details class="floor-voices">\n      <summary>Choose who reads yours</summary>\n${voices}\n    </details>` : '',
     sees: here ? 'The AI that reads it.' : 'Claude does.',
     // a letter's pasted words are kept beside its reel (cutNote, reels.mjs), so "never" is a photo's and a file's alone
@@ -1461,7 +1464,7 @@ export const namedLong = (title = '') => (String(title).replace(/&#?\w+;/g, "'")
  * for a page that stands for many, such as a reel's. `shared` is what a link to it is called in a message, where that is not its `title`. `video` ({ url, width, height }) names
  * a made reel's MP4 for a link's preview, where a message app plays one (ogVideo). `told` is what a search engine is told of it in its own form (found.mjs).
  */
-export function sitePage(name, baseUrl, { listed = false, values = {}, title = null, shared = null, description = null, path = null, image = null, imagealt = null, link = null, video = null, end = null, fetch = null, narrators = [], usual = 'peter', tongues = [], counting = null, other = null, looks = false, theirs = false, door = null, told = name === 'home' ? siteFacts(baseUrl) : null } = {}) {
+export function sitePage(name, baseUrl, { listed = false, values = {}, title = null, shared = null, description = null, path = null, image = null, imagealt = null, link = null, video = null, end = null, fetch = null, narrators = [], usual = 'peter', rests = false, tongues = [], counting = null, other = null, looks = false, theirs = false, door = null, told = name === 'home' ? siteFacts(baseUrl) : null } = {}) {
   // the front door (door.mjs) where it is on: its robot check's key on <html>, the account panel and the bar's way to it;
   // off, none of it is there, and every page is as it was to the letter
   const doorOn = door && values.here === 'on' ? door : null;
@@ -1475,7 +1478,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   const doorValues = doorOn
     ? { door: ` data-door="${escapeHtml(door.sitekey)}"`, doorsignup: door.signUp ? 'on' : 'off', doorpanel: `${accountPanelHtml(door)}\n`, doorbar: personHtml(path), herotitle: frontTitleHtml(HERO_TITLE, { till: Boolean(door.till) }), heropaid: door.till ? `\n    ${justPaidHtml()}` : '', herosignedin: `\n    ${frontSideHtml(WATCH_WHILE.map((name) => ({ ...EXAMPLES.find((reel) => reel.name === name), title: escapeHtml(reelTitle(name)) })), { till: Boolean(door.till), picture })}`, justjoined: `\n    ${justJoinedHtml({ picture })}`, doorask: door.signUp ? askHtml(door) : '', doorcost: costSays(door), doorreels: REELS_WITH_ACCOUNT, doorstayed: REELS_STAYED, ...(name === 'you' ? { youcards: youHtml(door, { reelie: spriteSvg(SPRITES.reelie.rows, { colours: SPRITES.reelie.colours, scale: 1 }) }) } : {}), ...(name === 'plans' ? { plans: plansHtml(door, { escape: escapeHtml }) } : {}) }
     : { door: '', doorsignup: 'off', doorpanel: '', doorbar: '', herotitle: HERO_TITLE, heropaid: '', herosignedin: '', justjoined: '', doorask: '', doorcost: '', doorreels: '', doorstayed: '' };
-  const links = { ...doorValues, ...(name === 'app' ? { homescreen: homeScreen(spriteSvg, banked), homefirst: APPS[FIRST][1], homesends: APPS[FIRST][2] } : {}), more: name === 'home' ? moreHtml(values) : '', onwall: onWall(), today: '', letters: name === 'examples' ? lettersHtml() : '', wall: name === 'examples' ? wallHtml({ lasts: values.lasts, besides: values.besides, free: doorOn?.signUp ? `<span class="asked-free promise-start">${NO_SIGN_UP_YET}</span>` : '<span class="asked-free">No sign-up</span>' }) : '', examples: '/#examples', url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelplayful: '', reelchecked: '', reelhelp: '', reelofficial: '', reelby: reelBy(end, values.reelid), posters: postersHtml(), firstfilm: name === 'home' ? firstFilmHtml() : '', ownletter: ownLetterHtml, voicekey: voiceKeyHtml(narrators, usual), voicepanel: values.here === 'on' ? voicePanelHtml(narrators, usual) : '', who: whoChoices(narrators), pressframe: escapeHtml(embedCode(baseUrl, 'pixel-reel', 'What is Pixel Reel?', '/watch/pixel-reel')), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), daft: body.includes('{{daft}}') ? daftHtml(values.cartoon ?? undefined) : '', ...lostValues(body), ...quiet, ...values };
+  const links = { ...doorValues, ...(name === 'app' ? { homescreen: homeScreen(spriteSvg, banked), homefirst: APPS[FIRST][1], homesends: APPS[FIRST][2] } : {}), more: name === 'home' ? moreHtml(values) : '', onwall: onWall(), today: '', letters: name === 'examples' ? lettersHtml() : '', wall: name === 'examples' ? wallHtml({ lasts: values.lasts, besides: values.besides, free: doorOn?.signUp ? `<span class="asked-free promise-start">${NO_SIGN_UP_YET}</span>` : '<span class="asked-free">No sign-up</span>' }) : '', examples: '/#examples', url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelplayful: '', reelchecked: '', reelhelp: '', reelofficial: '', reelby: reelBy(end, values.reelid), posters: postersHtml(), firstfilm: name === 'home' ? firstFilmHtml() : '', ownletter: ownLetterHtml, voicekey: voiceKeyHtml(narrators, usual, rests), voicepanel: values.here === 'on' ? voicePanelHtml(narrators, usual, rests) : '', who: whoChoices(narrators), pressframe: escapeHtml(embedCode(baseUrl, 'pixel-reel', 'What is Pixel Reel?', '/watch/pixel-reel')), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), daft: body.includes('{{daft}}') ? daftHtml(values.cartoon ?? undefined) : '', ...lostValues(body), ...quiet, ...values };
   // "Want one of your own?" (under a reel, and in the theatre) leads to the form where the service makes reels itself,
   // which needs no Claude and no account. Where it does not, it leads to adding Pixel Reel to Claude, the only way to make one.
   // (ownnow is its words under Play again as the theatre's reel ends: 11 Dec 2026)
@@ -1490,7 +1493,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   Object.assign(links, links.here === 'on'
     ? { pressabout: `${costs.freeabout} Give it a letter, an article or a plan, on its website or by asking Claude, and ${reelIs}` }
     : { pressabout: `Pixel Reel is a free add-on for Claude. Ask Claude to explain something, such as a letter, an article or a plan, and ${reelIs}` });
-  if (name === 'how') Object.assign(links, houseSays({ here: links.here === 'on', door: doorOn, narrators, usual, tongues }));
+  if (name === 'how') Object.assign(links, houseSays({ here: links.here === 'on', door: doorOn, narrators, usual, rests, tongues }));
   if (name === 'offline') Object.assign(links, { offlinetitle: escapeHtml(reelTitle('site-offline')), offlineposter: escapeHtml(posterName(reelTitle('site-offline'), '', 'Under a minute')) });
   if (name === 'claude') Object.assign(links, {
     long: longHtml(escapeHtml), shown: shownHtml(reelTitle, escapeHtml), watched: `${ASKED.seconds} seconds`, longread: `${LONG_MINUTES} minutes`,

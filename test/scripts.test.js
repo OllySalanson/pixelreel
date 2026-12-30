@@ -690,7 +690,7 @@ describe('npm run voices with Speechify', { skip: !ffmpeg && 'needs ffmpeg' }, (
       if (key === undefined) delete process.env.PIXELREEL_SPEECHIFY_KEY; else process.env.PIXELREEL_SPEECHIFY_KEY = key;
     }
     assert.deepEqual(recorded, { peter: true });
-    assert.deepEqual(away, [[{ account: true }, 0]], 'told that the account was turned away before Peter reads a line');
+    assert.deepEqual(away, [[{ account: true, empty: true }, 0]], 'told that the account was turned away before Peter reads a line');
     assert.ok(said.includes('Speechify could not read it (Speechify said 402 (quota_exceeded)), so Peter reads it'), said.join('\n'));
     assert.deepEqual(peter, [['peter_yearsley', 'Twenty characters!!!'], ['peter_yearsley', 'Hello there.']], 'every line, the one Speechify read too, but that one last: whoever is listening has heard it, and waits for the other');
     const m = manifest(reel);
