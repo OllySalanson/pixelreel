@@ -106,6 +106,8 @@ reel, or when you play a reel someone else sent you.
 
 ## Ready-made pictures
 
+![A telly flicking through ready-made pictures: a ticked list, a terminal, a chat and a title.](readme/pictures.svg)
+
 No drawing needed: give a scene a `picture` and it animates in time by itself. They are
 plain data, so a script or an AI agent can write a whole reel of them. A kit helper,
 `px.picture(spec, t)`, draws one inside your own `draw` too.
@@ -497,6 +499,8 @@ picture: { type: 'stage', place: 'street',
 
 ## Transitions
 
+![Five little screens looping a fade, a wipe, a dissolve, a slide and an iris between day and night.](readme/transitions.svg)
+
 How one scene gives way to the next: set `transition` on the reel for every scene, or on a
 scene for just that one.
 
@@ -529,6 +533,8 @@ export default { title: 'Tea', captions: 'typewriter', scenes: [ /* ... */ ] };
 ```
 
 ## The pixel kit
+
+![A film reel mascot walking through a parallax sunset as the layers separate, then a huge burst of confetti.](readme/kit.svg)
 
 Pictures are drawn on a grid of 320 x 180 logical pixels (`px.W` x `px.H`), scaled up
 crisply, about 20 times a second. `t` is the seconds since the scene started, so anything
