@@ -1393,7 +1393,10 @@ describe('waiting for a reel that is being made', () => {
     // a page opened once it is made has nothing to wait for, but keeps room for words as long as a scene's longest, as the player
     // keeps it (held), holding none of the reel's own: drawn with its first line alone, it grew a line as its script put them in (round 108)
     assert.equal(words(page('ready', 'Anna')), `<p class="on" data-loud>Sound will start.</p><p data-held>${ROOM}</p><p data-hush>The sound is off.</p>`);
-    assert.match(readFileSync(root('service/server.mjs'), 'utf8'), /reelwho: status\.narrator \? languageName\(status\.narrator\) : '',/);
+    // the page as it is first drawn and what it is told after name the same reader, or neither does (whoSaid)
+    const server = readFileSync(root('service/server.mjs'), 'utf8');
+    assert.match(server, /reelwho: whoSaid\(reels, status\) \?\? '',/);
+    assert.match(server, /const who = whoSaid\(reels, status\);\n {4}if \(who\) play\.narrator = who;/);
     assert.match(words(page('recording', '')), /^<p class="on"><span class="whole">Pixel\u00a0Reel is adding the\u00a0voice\.<\/span> <span class="whole">Not long now\.<\/span><\/p>/, 'nobody named, the voice');
   });
 
