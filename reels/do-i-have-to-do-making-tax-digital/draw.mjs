@@ -21,11 +21,14 @@ export function draw(scene, t, px) {
   if (scene === 0) {
     kit.room(NIGHT, DEEP, 52);
     if (t < 0.4) { bucket(22, 47); px.label('your own work', 30, 56); if (t > 0.08) { house(66, 47); px.label('rent', 76, 56); } px.label(t > 0.2 ? 'what came in?' : 'only for these', 53, 8); return; }
-    px.label('year to April 2026', 53, 6);
-    card('over £30,000', 28, 16, 44); if (t > 0.5) card('6 April 2027', 80, 16, 44, GOLD[1]);
-    if (t > 0.6) card('£30,000 or less', 28, 28, 44); if (t > 0.73) card('not then', 80, 28, 44, GREEN[1]);
-    if (t > 0.78) { px.label('the year before', 53, 40); card('over £50,000', 28, 50, 44); }
-    if (t > 0.93) card('started already', 80, 50, 44, RED[1]);
+    // three piles of money, the last of the year before: said without a word, as Examples shows it, by how tall each is and the colour under it
+    const pile = (at, n) => { for (let i = 0; i < n; i++) { const y = 46 - i * 3; px.outlined(() => px.rect(at - 8 + (i % 2), y - 3, 16, 3, GREEN[1])); px.rect(at - 8 + (i % 2), y - 3, 16, 1, GREEN[2]); } };
+    const means = (text, at, c) => { px.outlined(() => px.rect(at - 16, 49, 33, 9, c)); px.label(text, at, 53.5); };
+    px.label('year to April 2026', 35, 5);
+    pile(52, 5); px.label('over', 52, 14); px.label('£30,000', 52, 21.5); if (t > 0.5) means('6 April 2027', 52, GOLD[1]);
+    if (t > 0.6) { pile(17, 3); px.label('£30,000', 17, 20.5); px.label('or less', 17, 28); } if (t > 0.73) means('not then', 17, GREEN[1]);
+    if (t > 0.78) { px.rect(71, 0, 1, 61, K); px.label('year before', 89, 5); }
+    if (t > 0.81) { pile(89, 7); px.label('over £50,000', 89, 15); } if (t > 0.93) means('6 April 2026', 89, RED[1]);
     return;
   }
 

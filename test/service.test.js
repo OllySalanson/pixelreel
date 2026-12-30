@@ -2094,6 +2094,7 @@ describe('the service limits', () => {
 
   it("guesses how long Peter takes over a line from how long he took over the site's own", () => {
     let lines = 0, off = 0, over = 0;
+    const figures = [];
     for (const name of readdirSync(new URL('../reels', import.meta.url))) {
       let manifest;
       try { manifest = JSON.parse(readFileSync(new URL(`../reels/${name}/audio/manifest.json`, import.meta.url), 'utf8')); } catch { continue; }
@@ -2102,6 +2103,7 @@ describe('the service limits', () => {
         const guess = peterMs(clip.text) / 1000;
         off += Math.abs(guess - clip.seconds);
         over += guess - clip.seconds;
+        if (/\d/.test(clip.text)) figures.push(guess - clip.seconds);
         lines++;
       }
     }
@@ -2109,7 +2111,10 @@ describe('the service limits', () => {
     assert.ok(lines >= 75, `${lines} lines of his to go by`);
     assert.ok(off / lines < 0.75, `on average ${(off / lines).toFixed(2)} seconds out a line`);
     assert.ok(Math.abs(over / lines) < 0.25, `and neither long nor short overall: ${(over / lines).toFixed(2)} seconds a line`);
+    const short = figures.reduce((sum, one) => sum + one, 0) / figures.length;
+    assert.ok(figures.length > 20 && Math.abs(short) < 0.5, `nor of the ${figures.length} with a figure in them: ${short.toFixed(2)} seconds a line`);
     assert.equal(peterMs('  Boil the kettle.  '), 850 + 67 * 16, 'spaces round a line are not said');
+    assert.equal(peterMs('It is £30,000, or 5%.'), peterMs('It is thirty thousand pounds, or five per cent.'));
     // a reel of six ordinary lines is told to Claude as about what it will really run
     const six = reelFromData({ ...tea, scenes: Array.from({ length: 6 }, () => scene({ say: 'First, find it. Gas meters often live in a box outside, in the hall, or under the stairs.' })) });
     assert.equal(Math.round(reelMs(six) / 1000), 48);
