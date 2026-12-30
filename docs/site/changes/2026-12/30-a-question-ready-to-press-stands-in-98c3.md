@@ -8,11 +8,12 @@
 - **Another each day**, of twelve to smile at or to want, and never a worry. It is never the day's own question, which stands just under the box.
 - **It goes as somebody types**, and nothing moves: it stands in the room that the big words keep. It gives way to a photo or a link, to who to ring, to bigger or wider letters, and on the narrowest phones (320 wide), where it pushed the gold key down.
 - A screen reader still says what may go in the box, and says the question as a link after it.
-- On a tablet or a computer nothing is changed.
+- On a tablet or a computer the box is as it was. On three days in twelve the day's ready question was also a film further down the page: another of the wall's stands in its place then, on every screen.
+- **Pressed on a slow phone before the page is awake**, it plays as well, and is counted: the first script of the page hears the press.
 
 | The box on a phone: before, then now |
 | --- |
-| ![Two pictures of the box on a phone. Before: Ask anything, and under it in grey Type it, paste a link, or attach a photo or file. Now: Ask anything, and under it a strip with a picture of a knotted cable that says Or try: Why do cables tangle themselves?](../../log/2026-12-30-a-question-ready-to-press-stands-in-98c3.jpg) |
+| ![Two pictures of the front page on a phone. Before: Ask anything, and under it in grey Type it, paste a link, or attach a photo or file. Now: Ask anything, and under it a strip with a picture of a knotted cable that says Or try: Why do cables tangle themselves?](../../log/2026-12-30-a-question-ready-to-press-stands-in-98c3.jpg) |
 
 ## Walked
 
