@@ -21,7 +21,7 @@ async function watch(browser, kind, look, [name, at]) {
   if (name === 'site-offline') await page.locator('.poster[data-reel="site-offline"]').click();
   const reel = name === 'site-offline' ? page.locator('.reel:visible').first() : page.locator(`.reel[data-reel="${name}"]`);
   await page.waitForTimeout(1500);
-  const big = reel.locator('.reel-big');
+  const big = reel.locator('.reel-big:visible, .reel-play:visible').first();   // where the page has its one Play in the panel, that one
   const heard = () => page.evaluate(() => Boolean(window.heard));
   if (!(await heard())) {
     const there = await big.waitFor({ state: 'visible', timeout: 15_000 }).then(() => true, () => false);
