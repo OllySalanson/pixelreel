@@ -1733,12 +1733,11 @@ const saysOnly = (says) => says.replace(/ A short cartoon, read aloud(?:\.|, for
 const ownWay = (here, door, words = {}) => ({ askhref: here ? '#mynotes-box' : '/#make', turn: 'Ask your own', ownsays: 'Any question, in a cartoon like this.', ownstart: signUpWhole(doorWords(door).nosignup), ...words });
 
 /**
- * What else a letter may say, or people ask of it (`over`, `more`: letter-pages.mjs), straight under its film: a line for each, and its answer under the line that is pressed. One that holds several of a
- * kind opens on theirs, and one that says when to ring 999 is open already. Two stacks side by side where there is room, so that one opened moves only what is under it. All of it is in the page, for a search, for paper (main.js) and for a link to one (answer.js).
+ * What else a letter may say, or people ask of it (`over`, `more`: letter-pages.mjs), straight under its film: a line for each, whose answer opens under it as it is pressed. One that says when to ring 999
+ * is open already. Two stacks side by side where there is room, so that one opened moves only what is under it. All of it is in the page, for a search, for paper (main.js) and for a link to one (answer.js).
  */
 function besidesHtml({ over, more }) {
-  const one = ([asks, words], id) => `<details id="${id}"${/\b999\b/.test(words) ? ' open' : ''}><summary>${escapeHtml(asks)}</summary>${Array.isArray(words) ? `<div class="besides-several">${words.map((each, i) => one(each, `${id}-${i + 1}`)).join('')}</div>` : `<p>${escapeHtml(words)}</p>`}</details>`;
-  const all = more.map((each, i) => one(each, `also-${i + 1}`)), half = Math.ceil(all.length / 2);
+  const all = more.map(([asks, words], i) => `<details id="also-${i + 1}"${/\b999\b/.test(words) ? ' open' : ''}><summary>${escapeHtml(asks)}</summary><p>${escapeHtml(words)}</p></details>`), half = Math.ceil(all.length / 2);
   return `<section class="section besides" aria-labelledby="besides-title">
   <link rel="stylesheet" href="/site/css/besides.css">
   <div class="wrap">

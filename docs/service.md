@@ -2531,11 +2531,10 @@ comic, what else the letter may say, and the box to put their own in. It is laid
 - **Straight under its film is a line for each thing it answers, and the answer opens under the line** (`besidesHtml`, 30 Dec 2026). Without a list there, readers with that very letter
   in hand stopped at the box in the comic's last square and went back to the search, with their answer printed below (29 Dec 2026). With the list there and every answer open under the
   comic, the whole list stood twice, and somebody with one worry had seventeen other answers in the way.
-  - **Twelve lines at the most** (a test holds it). What is asked about one thing goes behind one line, `[line, [[heading, words], ...]]` in `more`, and **that line has the words of whoever
-    looks for what is behind it**: "What does the letter in it mean?" was pressed by nobody sure of it with a K or an M1 in their code, and "It has K, N, BR, 0T, M1, W1 or X in it" names them. The first line is what a
-    frightened reader asks first, such as whether the letter is real.
+  - **One press, and never a line that opens on more lines.** Eleven lines, some of them holding several questions of a kind, looked tidier and lost: five readers of the six whose question was
+    behind one went back to the old page, whatever its line was called. What a frightened reader asks first, such as whether the letter is real, stands first in `more`.
   - **An answer that says 999 is open already**: what to do in danger is never behind a press.
-  - A link to one (`#also-5-2`) opens it and the line it is behind, all of them are open on paper, after the comic, and they open with no scripts.
+  - A link to one (`#also-3`) opens it, all of them are open on paper, after the comic, and they open with no scripts.
   - More than six pages under a comic are folded behind how many they are.
 - **A page answers and lets them go**: five other offers over the cartoon, one of them saying who runs the site, got no more readers to put their letter in (29 Dec 2026).
 - **The DWP one names what a carer may earn** (£204 a week, from April 2026): put the new figure in each April, with the tax ones.

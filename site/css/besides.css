@@ -11,9 +11,6 @@
 .besides summary::after { content: '+'; content: '+' / ''; flex: none; width: 1.5rem; padding-bottom: 0.2em; font: 2.25rem/0.5 var(--pixel); text-align: center; }
 .besides details[open] > summary::after { content: '\2212'; content: '\2212' / ''; }
 .besides p { max-width: 38rem; margin: 0; padding-bottom: 1rem; font-size: 1.125rem; }
-.besides-several { margin-bottom: 0.75rem; padding-left: 1rem; border-left: calc(var(--u) * 2) solid var(--gold); }
-.besides-several > details:first-child { border-top: 0; }
-.besides-several summary { font-size: 1.125rem; }
 @media (min-width: 48rem) { .besides-all { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* the last line of a stack has a rule under it too, but where the other stack goes on straight after it */
 @media (max-width: 47.99rem) { .besides-all > div:last-child { border-bottom: var(--u) solid var(--line); } }
@@ -23,6 +20,6 @@
   .page-answer main > .besides { display: block !important; }
   .besides-all { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .besides summary { min-height: 0; padding-block: 0.4rem 0.1rem; font-size: 1.0625rem; }
-  .besides details > summary::after, .besides details[open] > summary::after { content: none; }
+  .besides summary::after, .besides details[open] > summary::after { content: none; }
   .besides p { padding-bottom: 0.4rem; font-size: 1rem; }
 }

@@ -83,15 +83,13 @@ export function sentenceSpans(words) {
  * is the question with its answer: both are read by the press that opens it, and the press
  * that closes it has no words. A question whose answer stands under it, always there, is marked (data-read-together), and pressed
  * is read with it too: "Who sees my letter?" was said, and nothing after (25 Dec 2026).
- * One that opens on several more is read with what each of those asks, and an answer when it is pressed.
  */
 export function pressed(target) {
   if (!target?.closest || target.closest(NOT_READ)) return null;
   const block = target.closest(READABLE);
   if (!block || block.closest(NOT_READ)) return null;
   const details = block.matches('summary') ? block.parentElement : null, all = details ?? (block.matches('h2') ? block.closest('[data-read-together]') : null) ?? block;
-  const asked = [...details?.querySelectorAll?.('summary') ?? []];
-  return { block: all, words: details?.open ? '' : asked.length > 1 ? asked.map(wordsOf).join(' ') : wordsOf(all) };
+  return { block: all, words: details?.open ? '' : wordsOf(all) };
 }
 
 /**
@@ -104,7 +102,7 @@ export function partsOf(scope) {
   for (const block of scope.querySelectorAll(READABLE)) {
     const question = block.matches('summary');
     if (block.closest(NOT_READ) || block.closest('[hidden]:not([data-styled])') || block.offsetParent === null) continue;   // not for reading, or not on show
-    if (question ? block.parentElement.parentElement?.closest('details') : block.closest('details') || block.querySelector(READABLE)) continue;   // read with its question, or part by part
+    if (!question && (block.closest('details') || block.querySelector(READABLE))) continue;   // read with its question, or part by part
     const part = question ? block.parentElement : block, words = wordsOf(part);
     if (words) parts.push({ words, about: part });
   }

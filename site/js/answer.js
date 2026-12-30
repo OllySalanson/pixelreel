@@ -71,12 +71,12 @@ const root = globalThis.document?.querySelector('main .answer .reel');
 if (root?.pixelreel) startAnswer(root, location.pathname.split('/').pop());
 globalThis.document?.getElementById('strip-print')?.addEventListener('click', () => print());
 
-/** Opens the answer the address names (`#also-3`), and the line it is kept behind, for whoever was sent to that one or came from a search for it. */
+/** Opens the answer the address names (`#also-3`), for whoever was sent to that one or came from a search for it. */
 export function openNamed(doc = document, at = location) {
   const named = at.hash.length > 1 ? doc.getElementById(at.hash.slice(1)) : null;
   if (!named?.matches('.besides details')) return;
-  for (let one = named; one; one = one.parentElement?.closest('details')) one.open = true;
-  named.scrollIntoView();   // where it stands now that what is round it is open
+  named.open = true;
+  named.scrollIntoView();
 }
 if (globalThis.document?.querySelector('.besides')) {
   openNamed();
