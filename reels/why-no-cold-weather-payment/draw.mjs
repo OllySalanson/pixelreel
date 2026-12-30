@@ -118,13 +118,13 @@ export function draw(scene, t, px) {
     if (job) {
       const k = E(0.08, 0.13), both = E(0.18, 0.23);
       worker(px, kit, 28, 25, SKIN.light, HAIR.brown[1], ORANGE); if (both > 0) worker(px, kit, R(78 + 40 * (1 - both)), 25, SKIN.dark, HAIR.black[1], TEAL);
-      if (k >= 1) { px.label(both >= 1 ? 'a job, yours or theirs' : 'a job', 53, 53); kit.cross(58, 24, 5, 3); }
+      if (k >= 1) { px.label(both >= 1 ? 'a job, either of you' : 'a job', 53, 53); kit.cross(58, 24, 5, 3); }
       return;
     }
     px.rect(53, 4, 1, 42, '#8a7aa0');
     if (child > 0) { small(kit, px, 26, R(24 + 40 * (1 - child)), S); if (child >= 1) { px.label('under 5', 26, 47); if (!extra) kit.tick(44, 12, 5); } }
-    if (ill > 0) { bed(px, kit, R(80 + 50 * (1 - ill)), 26); if (ill >= 1) { px.label('or limited capability', 78, 40); px.label('for work', 78, 47); if (!extra) kit.tick(96, 12, 5); } }
-    if (extra) { px.outlined(() => px.rect(4, 51, 99, 9, '#d3f2dc')); px.label('disabled child: a job is fine', 53, 55.5); }
+    if (ill > 0) { bed(px, kit, R(80 + 50 * (1 - ill)), 26); if (ill >= 1) { px.label('or limited', 78, 40); px.label('capability for work', 80, 47); if (!extra) kit.tick(96, 12, 5); } }
+    if (extra) { px.outlined(() => px.rect(4, 51, 99, 9, '#d3f2dc')); px.label('disabled child:', 32, 55.5); px.label('a job is fine', 75, 55.5); }
     else px.label('no job', 53, 56);
     return;
   }
