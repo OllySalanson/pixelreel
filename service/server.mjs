@@ -231,7 +231,8 @@ async function handleReel(req, res, id, rest, context) {
       const instead = await context.saved?.nearest((await notes()).join(' '), { place: whereOf(req.headers).place });
       if (instead) play.instead = instead;
     }
-    if (status.narrator) play.narrator = languageName(status.narrator);   // who reads it, when it is not Peter
+    // who reads it, when it is not Peter: promised of none that waits while only he can (Reels.voiceRests)
+    if (status.narrator && !(reels.voiceRests === true && ['writing', 'queued'].includes(status.state))) play.narrator = languageName(status.narrator);
     if (status.stoodFor) play.stoodFor = languageName(status.stoodFor);   // and whose voice could not be had, so that Peter reads it instead
     if (status.language) play.language = status.language;   // the language it is in, when it is not English: the player's own words follow it
     // once it is written, what it is about (one of TOPICS in daybook.mjs), how many scenes, and the drawings it was missing, for counting (site/js/count.js): never its words
@@ -1166,7 +1167,7 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
   // what a search cost is counted once: Claude's at a cent each, as its reply's cost leaves them out; those looked up here are in the cost told already (`billed`)
   const onSearch = (searched) => { searches += searched.searches; dated ||= searched.searches > 0 || searched.spent; if (!searched.billed) money?.spend(searched.searches * SEARCH_CENTS, { reel: id }); };
   // whoever reads it, the usual narrator unless another was chosen (Reels.reader): Claude is told who, so the narrator never says they are someone else
-  const reader = (reels.voiceEmpty !== true && reels.reader?.(source.narrator ?? null, source.language ?? null)) || 'peter';   // Peter, while only he can
+  const reader = (reels.voiceRests !== true && reels.reader?.(source.narrator ?? null, source.language ?? null)) || 'peter';   // Peter, while nobody else is asked (once they are again, whoever may read: told of Imogen a writer never says Peter, but told of him it may have her say she is he)
   const told = { ...source, narrator: reader === 'peter' ? null : reader };
   // a Word document's words are to hand; a PDF's once they are read for whoever writes it
   const heardIn = (words, how) => context.during('what a document says of whoever sent it', reels.hearPaper(id, words, { ...how, free: Boolean(admitted && !admitted.account) })), paper = source.file?.text ?? (source.word ? source.text : null);

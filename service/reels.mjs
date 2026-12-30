@@ -382,6 +382,14 @@ const PRESS_MOST = 20;
 /** True for something shaped like a reel id. */
 export const isId = (id) => typeof id === 'string' && ID.test(id);
 
+/** Whether the reel in the folder `dir` has a line that `voice` (one of NARRATORS) has not read yet, as the recorder itself sees it. */
+async function hasUnread(dir, voice) {
+  const { narrator, planClips } = await import('../scripts/voices.mjs'), audio = join(dir, 'audio');
+  const existing = await readdir(audio).catch(() => []), manifest = existing.includes('manifest.json') ? JSON.parse(await readFile(join(audio, 'manifest.json'), 'utf8')) : null;
+  const { scenes } = reelFromData(JSON.parse(await readFile(join(dir, 'reel.json'), 'utf8')));
+  return planClips(scenes, narrator({ engine: voice.engine, voice: voice.voice }, manifest), { manifest, existing }).todo.length > 0;
+}
+
 /**
  * A recorder: records the voice for the reel in folder `dir`, with npm run voices (Pocket TTS,
  * voice peter_yearsley), telling `onLine(done, of, clip, characters)` as each line is recorded: how
@@ -2242,10 +2250,11 @@ export class Reels {
     const as = kept.find((one) => one.made)?.made.says;   // each line that is not as it was made is its maker's own, this one and those before it
     const lines = raw.scenes.map((scene, i) => (i === at ? say : lineIn(scene))), theirs = lines.flatMap((line, i) => ((as ? line !== as[i] : i === at && !back) ? [i + 1] : []));
     await this.judging.get(`${id} made`);   // what is being asked of it as it was made, first
+    const again = back && Boolean(await this.file(id, `audio/${back.clip.file}`, status));   // its recording is there
+    if (!again && (await this.voiceRest(status.narrator ?? null))) throw new LineError(noNewLines(status.narrator), { status: 503 });   // before Claude is asked of its words, which costs
     const heard = this.#heardAfresh(status, raw, lines, { theirs, now: number });   // while the line is read aloud, so that nobody waits for it
-    if (back && (await this.file(id, `audio/${back.clip.file}`, status))) ({ was: after, clip } = back);
+    if (again) ({ was: after, clip } = back);
     else {
-      if (await this.voiceRest(status.narrator ?? null)) throw new LineError(noNewLines(status.narrator), { status: 503 });   // before its words are read, which costs
       after = await this.#checkedLine(id, raw, at, { said, say });
       clip = await this.#readLine(id, status, raw, after);
       after = after.picture ? { ...after, picture: pacePicture(unpacedPicture(after.picture), say, clip.seconds, clip.said) } : after;
@@ -3140,7 +3149,6 @@ export class Reels {
             await this.update(id, { recorded: done, lines: of, since, spoken, spokenAt: this.now() });
           }, `note line ${done}`);
         };
-        const hasRead = (line) => sofar.some(({ text }) => text === line);
         /** Reads the lines of the folder's reel that have no recording in it yet: `heard` is told of each as onLine is. */
         const read = async (heard, part = false) => {
           let letters = 0;   // what Speechify billed: as each line is read, so that it is counted however the reading ends
@@ -3150,8 +3158,8 @@ export class Reels {
             if (!now) return;
             let reader = now.narrator ?? null;   // Peter, once Speechify could not read a line of it
             await progress;
-            // one with every line read already asks nobody, and keeps its voice
-            const rests = (await this.voiceRest(reader)) && !reelFromData(JSON.parse(await readFile(join(dir, 'reel.json'), 'utf8'))).scenes.every(({ say }) => hasRead(say));
+            // one with every line read by them already asks nobody, and keeps its voice
+            const rests = (await this.voiceRest(reader)) && (await hasUnread(dir, NARRATORS[reader]));
             if (rests && !status.spare) {   // the month's letters are used up: Peter from the first line, with nobody asked and nothing waited for
               this.log(`${id}: Speechify's letters are used up, so Peter reads it`);
               stoodIn = true;
@@ -3193,6 +3201,7 @@ export class Reels {
             await progress;
           }
         };
+        const hasRead = (line) => sofar.some(({ text }) => text === line);
         /** Notes a line read once every line had been: its recording, and that it is there. */
         let shut = false;   // once the reel is ready, a line read again that comes late is let go
         const noteAgain = (_done, _of, clip = null) => {
@@ -3214,7 +3223,7 @@ export class Reels {
             const now = await this.status(id);
             if (!now || (await this.voiceRest(now.narrator ?? null))) return;
             await writeFile(join(dir, 'reel.json'), JSON.stringify(told));
-            const ask = () => this.record(dir, (line) => this.log(`${id}: ${line}`), (done, of, clip, billed = 0) => { if (billed) this.spend(billed * SPEECHIFY_CENTS, { reel: id }); return noteAgain(done, of, clip); }, { language: status.language ?? null, voice: NARRATORS[now.narrator] ?? null, spare: true });
+            const ask = () => this.record(dir, (line) => this.log(`${id}: ${line}`), (done, of, clip, billed = 0) => { if (billed) this.spend(billed * SPEECHIFY_CENTS, { reel: id }); return noteAgain(done, of, clip); }, { language: status.language ?? null, voice: NARRATORS[now.narrator] ?? null, spare: true, onAway: (why) => { if (why?.empty) this.cannotAway(why); } });
             if ((await ask())?.unread && !shut) { await this.wait(2000); if (!shut && !this.voiceRests) await ask(); }   // turned away for a moment: once more
             await progress;
             if (!shut && (await this.status(id))) await this.put(id, 'audio/manifest.json', await readFile(join(dir, 'audio', 'manifest.json')));

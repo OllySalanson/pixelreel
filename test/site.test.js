@@ -7456,7 +7456,7 @@ describe('what a screen reader says on the site', () => {
 
   it('announces who reads the reels only when someone else is chosen', () => {
     const voice = readFileSync(root('site/js/voice.js'), 'utf8');
-    assert.match(voice, /const name = narratorName\(readerHere\(\)\), words = `\$\{name\} will read the reels you make\.`;\n {4}if \(says && says\.textContent !== words\) says\.textContent = words;/);
+    assert.match(voice, /const reads = rests \? 'peter' : readerHere\(\), name = narratorName\(reads\), words = `\$\{name\} will read the reels you make\.`;\n {4}if \(says && says\.textContent !== words\) says\.textContent = words;/);
     assert.match(narratorsHtml(['peter', 'anna']), /<p class="said" id="voices-said" role="status">Peter will read the reels you make\.<\/p>/, 'the page comes with Peter\'s');
     assert.match(narratorsHtml(['imogen', 'benjamin'], 'imogen'), /<p class="said" id="voices-said" role="status">Imogen will read the reels you make\.<\/p>/, 'or the usual narrator\'s');
   });

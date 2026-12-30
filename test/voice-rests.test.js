@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
-import { keptForVisitors, SPEECHIFY_MONTH } from '../scripts/voices.mjs';
+import { clipFile, keptForVisitors, narrator, SPEECHIFY_MONTH } from '../scripts/voices.mjs';
 import { EMPTY_AWAY_MS, Reels } from '../service/reels.mjs';
 import { houseSays, sitePage } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
@@ -21,10 +21,11 @@ describe('once Speechify says the month\'s letters are used up', () => {
       asked.push(voice?.voice ?? 'peter');
       const fails = voice?.engine === 'speechify' && says.status !== 200;
       if (fails) onAway({ account: [401, 402, 403].includes(says.status), ...(says.status === 402 ? { empty: true } : {}) });
-      const raw = JSON.parse(readFileSync(join(dir, 'reel.json'), 'utf8')), clips = raw.scenes.map(({ say }, i) => ({ text: say, file: `${i}.mp3`, seconds: 2 }));
+      const raw = JSON.parse(readFileSync(join(dir, 'reel.json'), 'utf8')), as = narrator(voice && !fails ? { engine: voice.engine, voice: voice.voice } : { engine: 'pocket' });
+      const clips = raw.scenes.map(({ say }) => ({ text: say, file: clipFile(say, as), seconds: 2 }));
       mkdirSync(join(dir, 'audio'), { recursive: true });
       for (const { file } of clips) writeFileSync(join(dir, 'audio', file), 'ID3');
-      writeFileSync(join(dir, 'audio', 'manifest.json'), JSON.stringify({ engine: 'pocket', voice: 'peter_yearsley', clips }));
+      writeFileSync(join(dir, 'audio', 'manifest.json'), JSON.stringify({ ...as, clips }));
       clips.forEach((clip, i) => onLine(i + 1, clips.length, clip, voice?.engine === 'speechify' && !fails ? clip.text.length : 0));
       return fails ? { peter: true } : {};
     };
@@ -84,6 +85,23 @@ describe('once Speechify says the month\'s letters are used up', () => {
     const next = await reels.status(id);
     assert.deepEqual([next.state, next.narrator, next.stoodFor], ['ready', 'imogen', undefined]);
     assert.deepEqual(asked, ['imogen_32', 'imogen_32'], 'and nobody is asked for a line, as none is unread');
+    // but Peter's reading of the same words is not hers, and she is not asked for one now
+    const his = await reels.create(tea, { narrator: 'peter' });
+    await reels.idle();
+    const changed = await reels.create(picture, { improves: his.id, narrator: 'imogen' });
+    await reels.idle();
+    const { state, narrator: by, stoodFor } = await reels.status(changed.id);
+    assert.deepEqual([state, by, stoodFor, asked.at(-1)], ['ready', undefined, 'imogen', 'peter']);
+  });
+
+  it('lets no line of a made reel be changed by whoever cannot read it, and says so before anybody is asked of its words', async () => {
+    const clock = { at: Date.UTC(2026, 11, 30, 19, 30) }, { reels, asked } = service(new DiskStore(join(tmp, 'line')), clock, { status: 200 });
+    const read = [];
+    reels.lines = async (_raw, { was }) => { read.push(was); return { ok: true, mend: {} }; };
+    const { id } = await made(reels);
+    reels.cannotAway({ account: true, empty: true });
+    await assert.rejects(reels.change(id, { scene: 1, say: 'Tea is a drink.' }), { name: 'LineError', message: 'Imogen cannot read new lines just now, so this one stays as it is.', status: 503 });
+    assert.deepEqual([read, asked], [[], ['imogen_32']]);
   });
 
   it('is remembered by the next start of the service, which sleeps when nobody is on it', async () => {
