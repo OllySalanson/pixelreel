@@ -1,6 +1,6 @@
 // "Why has my tax code gone down?", each scene one big picture of its line. What it draws with is answers/letter-kit.mjs, on answers/grid.mjs; the words are in reel.json.
 // Green is pay with no tax on it, and orange is pay that is taxed, all through it. After a change here: npm run drawn-reels -- why-has-my-tax-code-gone-down.
-import { BLUE, BROWN, GOLD, GREEN, GREY, HAIR, K, letterKit, ORANGE, PAPER, PURPLE, RED, SKIN, STEEL, TEAL, WHITE } from '../../answers/letter-kit.mjs';
+import { BLUE, GOLD, GREEN, GREY, HAIR, K, letterKit, ORANGE, PAPER, PURPLE, RED, SKIN, STEEL, TEAL, WHITE } from '../../answers/letter-kit.mjs';
 
 export const title = null; // the picture has words of its own there
 
@@ -121,17 +121,17 @@ export function draw(scene, t, px) {
 
   // ================= 5: what was taken off, line by line; and the one that is wrong is put right =================
   kit.room(WALL, UNDER);
-  const wrong = t > 0.62, told = E(0.76, 0.84), good = t > 0.42 && !wrong;
-  her(87, 33, { lx: -1, ly: 0, mood: good || t > 0.9 ? 'smile' : wrong && t < 0.76 ? 'worry' : 'flat' });
+  const wrong = t > 0.59, told = E(0.78, 0.87), good = t > 0.47 && !wrong;
+  her(87, 33, { lx: -1, ly: 0, mood: good || t > 0.9 ? 'smile' : wrong && t < 0.78 ? 'worry' : 'flat' });
   kit.table();
   px.outlined(() => { kit.rr(5, 4, 58, 42, 2, '#30384c'); px.poly([[1, 53], [67, 53], [63, 46], [5, 46]], STEEL[1]); }); px.rect(7, 6, 54, 37, PAPER[2]); px.rect(7, 6, 54, 5, BLUE[1]); px.rect(9, 8, 14, 1, WHITE); px.rect(26, 49, 16, 2, STEEL[0]);
   for (let i = 0; i < 3; i++) {
-    const v = 13 + i * 10, bad = wrong && i === 1, k = E(0.24 + i * 0.06, 0.3 + i * 0.06), fixed = bad && told >= 1;
+    const v = 13 + i * 10, bad = wrong && i === 1, k = E(0.29 + i * 0.06, 0.35 + i * 0.06), fixed = bad && told >= 1;
     px.outlined(() => px.rect(10, v, 47, 8, bad && !fixed ? '#ffd0c8' : i === 1 && fixed ? '#d3f2dc' : PAPER[1]), PAPER[0]); px.rect(13, v + 2, [18, 22, 14][i], 1, GREY[0]); px.rect(13, v + 5, [11, 14, 17][i], 1, GREY[1]);
     if (bad && !fixed) kit.cross(49, v + 4, 3, 2); else if (k > 0) kit.tick(50, v + 3, 4, k);
   }
-  if (t < 0.24) px.label('GOV.UK', 34, 57.5);
+  if (t > 0.14 && t < 0.29) px.label('GOV.UK', 34, 57.5);
   if (good) px.label('nothing to do', 34, 57.5);
-  if (wrong && told < 1) px.label('tell HMRC', 34, 57.5);
+  if (t > 0.62 && told < 1) px.label('tell HMRC', 34, 57.5);
   if (told >= 1) { px.label('15 working days', 34, 57.5); }
 }
