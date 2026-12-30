@@ -298,6 +298,8 @@ const kind = (narrator) => [named(NARRATORS[narrator].who), NARRATORS[narrator].
 
 /** Names as a sentence lists them: "Anna", "Anna or Vera", "Anna, Vera or Stuart". */
 const oneOf = (names) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} or ${names.at(-1)}`);
+/** All of them: "German", "German and Dutch". */
+const allOf = (names) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
 
 /**
  * Who reads a reel, as the choices of the old make-one form: Peter and each of
@@ -1430,7 +1432,7 @@ export function houseSays({ here = false, door = null, narrators = [], usual = '
     waits: here ? 'About half a minute.' : 'A minute or two.',
     reader: voices ? 'You choose.' : 'Peter.', whoreads: whoReads(narrators, usual),
     // the box has nothing to choose a language with, and nothing on the site said it could be typed (wishes.mjs)
-    intongues: here && tongues.length ? ` Or in ${oneOf(tongues.map(languageName))}: add "in ${languageName(tongues[0])} please".` : '',
+    intongues: here && tongues.length ? ` Want it all in ${languageName(tongues[0])}? Type "in ${languageName(tongues[0])} please" after your question.${tongues.length > 1 ? ` ${allOf(tongues.slice(1).map(languageName))} ${tongues.length > 2 ? 'work' : 'works'} too. Peter reads them all.` : ' Peter reads it.'}` : '',
     // whoever will read theirs says hello, and voice.js keeps the key to whoever they choose: it said "Hear the first line", and that was always Peter's (25 Dec 2026)
     hearone: voices ? ((first) => `<button class="btn btn-teal" type="button" data-hear="${NARRATORS[first].hello}" data-hear-mine><span>Hear <span data-reader>${named(first)}</span></span></button>`)(readers(narrators, usual)[0]) : '<button class="btn btn-teal" type="button" data-hear="pension-letter">Hear the first line</button>',
     readers: voices ? `\n    <details class="floor-voices">\n      <summary>Choose who reads yours</summary>\n${voices}\n    </details>` : '',

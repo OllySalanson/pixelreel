@@ -3460,7 +3460,7 @@ describe('who reads', () => {
 
   it('says on How it works which other languages it reads, and what to type for one, only where they are on and typed in a box', () => {
     const tongues = ['french', 'german', 'dutch'], how = (own) => sitePage('how', 'https://reels.example', own);
-    assert.match(how({ tongues, values: { here: 'on' } }), /computer voice\. Or in French, German or Dutch: add "in French please"\.<\/p>/);
+    assert.match(how({ tongues, values: { here: 'on' } }), /computer voice\. Want it all in French\? Type "in French please" after your question\. German and Dutch work too\. Peter reads them all\.<\/p>/);
     for (const own of [{ values: { here: 'on' } }, { tongues }]) assert.doesNotMatch(how(own), /in French/);
     for (const tongue of tongues) assert.equal(wishIn({ kind: 'notes', notes: [`why is the sky blue, in ${languageName(tongue)} please`] }, { languages: tongues, narrators: [] }).language, tongue, 'and typed so, it is heard');
   });

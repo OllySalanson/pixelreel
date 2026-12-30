@@ -27,10 +27,16 @@ const WHY = re`(?:,\s*|\s(?:as|because|cos|so(?:\s+that)?|please|pls|plz)\s+)${W
 
 /** Set apart from the question, it can only be about the reel: after a comma, a dash or a bracket, with "please", or before a colon. */
 const APART = [
-  re`${SEP}${IN}(?:,?\s+(?:please|pls|plz)\b)?${END}`,
+  re`${SEP}(?:all\s+|spoken\s+)?${IN}(?:,?\s+(?:please|pls|plz)\b)?${END}`,
+  re`\b(?:please|pls|plz),?\s+${IN}${END}`,
   re`\b${IN},?\s+(?:please|pls|plz)\b(?:${END}|${FOR})`,
   re`^(?:please\s+)?(?:all\s+)?${IN}(?:\s+please\b(?!\s+help)|\s*(?:[:,.!)]|$))`,
   re`(?:^|${SEP})${LANGUAGE}(?:\s+version)?,?\s+please\b${END}`,
+  // before the question, with no comma to say where it stops: "in French how does a volcano work", "French please, how does a volcano work"
+  re`^(?:please\s+)?${IN}\s+(?=(?:how|why|what|when|where|who|explain|tell|show)\b)`,
+  re`^${LANGUAGE},?\s+(?:please|pls|plz)\b[\s,:-]+(?=(?:how|why|what|when|where|who|explain|tell|show)\b)`,
+  re`^\W*(?:i|we)(?:\W+(?:would|d))?\s+(?:like|want|need)\s+(?:it|this|(?:the|a|my)\s+(?:reel|video|film|cartoon))\s+${IN}\s*[,:]`,
+  re`\bwith\s+${LANGUAGE}\s+(?:audio|narration|commentary|subtitles)\b${END}`,
   re`^\W*(?:(?:please|can|could|would|will|you|i|we|want|need|like|d|to|have|get|make|do|me|us)\W+)*(?:an?\s+)?(?:[\w-]+\s+)?(?:reel|video|cartoon)\s+${IN}`
 ];
 /** The same in the language itself, as whoever speaks it says it. */
@@ -39,9 +45,9 @@ const OWN = Object.entries({ french: 'en\\s+fran[cç]ais', german: 'auf\\s+deuts
   .map(([language, words]) => [language, re`(?:^|[\s,(])${words}${PLEASE}`]);
 
 /** Said straight on, it is where somebody asks for a thing to be done, and not about the language: "explain mortgages in French", never "explain the subjunctive in Spanish". */
-const STRAIGHT = re`\b${IN}(?:${END}|${FOR})`;
+const STRAIGHT = re`\b${IN}(?:${END}|${FOR}|\s+(?=(?:how|why|what|about)\b))`;
 const ASKS = /^\W*(?:(?:please|can|could|would|will|you|i|want|need|like|d|to|have|us|we)\W+)*(?:explain|tell|make|give|show|describe|create|the same|a\s+(?:[\w-]+\s+){0,2}(?:reel|video|film|cartoon|story))\b/i;
-const OF_IT = /\b(?:words?|phrases?|order|ask for|greet\w*|introduce|write|writing|written|sing|sung|songs?|names?|letters?|articles?|cases?|accents?|perfect|sentences?|months|difference between|thank you)\b/i;
+const OF_IT = /\b(?:words?|phrases?|order|ask for|greet\w*|introduce|write|writing|written|printed|published|sing|sung|songs?|names?|letters?|articles?|cases?|accents?|perfect|sentences?|months|difference between|thank you)\b/i;
 /** Grammar, and what is learnt first, is about the language even with a comma before it: "the perfect tense in French please". */
 const GRAMMAR = /\b(?:verbs?|(?:pro)?nouns?|adjectiv\w*|adverbs?|prepositions?|tenses?|subjunctive|conditional|imperfect|conjugat\w*|plurals?|genders?|masculine|feminine|dative|accusative|genitive|nominative|grammar|vocabulary|negati(?:on|ves?)|idioms?|proverbs?|slang|swear\w*|alphabet|counting|count|numbers? (?:to|from|up to|one)|days of the week|hello|goodbye)\b/i;
 /** "Say it in French", "can you do this one in German for my nan", "I need it in French": it is the reel. */
@@ -57,6 +63,12 @@ const SAYING = /\b(?:say|says|saying|call|called|means?|meaning|translat\w*|spel
  * the one person who could not follow it. So where a note speaks of school or of doing badly, a language is its subject.
  */
 const SCHOOL = /\b(?:marks?|grades?|gcses?|a-?levels?|nat(?:ional)?\s?5s?|highers?|revis\w*|homework|exams?|tests?|mocks?|lessons?|teachers?|tutor\w*|class|classes|pupils?|essays?|vocab\w*|coursework|oral|year\s?\d+|topics?|study\w*|studies|learn\w*|help(?:\s+[\w'’]+){0,4}\s+(?:in|with)|please\s+help|rubbish|useless|stuck|struggl\w*|fail\w*|pass|passed|passing|better|worse|good at|bad at|\d+\s+out\s+of)\b/i;
+/**
+ * But whoever teaches wants the film in that language, whether they teach volcanoes or French: "how does a volcano work, for my class, in French
+ * please" came in English, with no word of why (30 Dec 2026).
+ */
+const CLASS = re`,?\s*\b(?:(?:for|to|with|tell|show|teach)\s+(?:my|our|the|a)\s+(?:(?!(?:${NAMES})\b)[\w'’-]+\s+){0,2}(?:class|classes|pupils|students|year\s?\d+s?)|for\s+year\s?\d+s?)\b(?!\s+(?:tests?|exams?|mocks?|homework|assessment|project|coursework|(?:is|are|has|have|was)\b))`;
+const TEACHER = /\b(?:(?:i\s+am|i['’]?m|as)\s+an?\s+(?:[\w-]+\s+){0,2}(?:teacher|tutor|teaching assistant)|i\s+teach)\b/i;
 /**
  * What they were sent is in that language, and they may not know it: "my letter is in French, please explain it", "explain this letter in
  * German". Explained in that very language is worse than in none that was asked for, so the first is left alone, and the second, which may
@@ -96,6 +108,13 @@ const THING = re`\bwhat(?:['’]s| is| are)\s+(?:an?|the)\s+(?:(?!in\b)[\w'’-]
 /** Asked straight on of something else than the language, a question may be about it or for it: "how do planes fly in French", "tides (French)". */
 const MAYBE = re`(?:\b${IN}|\(\s*(?:in\s+)?${LANGUAGE}\s*\))[\s.!?)]*$`;
 
+/** A language's name and no more, after a question about something else: "How does a volcano work? French". After "What do they speak in Belgium?" it is an answer. */
+const ALONE = re`^${LANGUAGE}[\s.!]*$`, ABOUT_TONGUES = re`\b(?:languages?|${NAMES})\b`;
+const aloneAfter = (before, words) => (before?.endsWith('?') && !SAYING.test(before) && !OF_IT.test(before) && !ABOUT_TONGUES.test(before) ? ALONE.exec(words)[1].toLowerCase() : null);
+
+/** With no comma, as it is typed on a phone: "how do boilers work French please". Not "how do I learn French please", which is about it. */
+const LAST_WORD = re`(?<!\b(?:learn|learning|speak|speaks|speaking|study|studying|teach|teaching|improve|understand|know|read|write|in|is|are|was|be|being|like|love|about|from|of|to|with|and|or|the|a|an|my|your|some|better|good|than|not|into|for|people)\s+)(?<=\w\s+)${LANGUAGE}\s+(?:please|pls|plz)\b${END}`;
+
 /** The language that `words`, a sentence of a note, ask for the reel to be in, or null; `{ perhaps }` where that may be the language of what they were sent, `unsure` too where it may be what they ask about. */
 function languageIn(words) {
   const be = BE.exec(words);
@@ -117,7 +136,11 @@ function languageIn(words) {
   if (them) return them[1].toLowerCase();
   if (ASKS.test(words)) return STRAIGHT.exec(words)?.[1].toLowerCase() ?? null;
   const maybe = THERE.test(words) ? null : MAYBE.exec(words), one = (maybe?.[1] ?? maybe?.[2])?.toLowerCase();
-  return SPOKEN.includes(one) ? { perhaps: one, unsure: true } : null;
+  if (SPOKEN.includes(one)) return { perhaps: one, unsure: true };
+  // "what counts as rude in Japanese" is about Japanese; "how does a volcano work in Urdu" is not about Urdu, and came in English with nothing said (30 Dec 2026)
+  if (one && !/^\W*(?:what|who|which|when|where)\b/i.test(words)) return one;
+  const last = LAST_WORD.exec(words)?.[1].toLowerCase();
+  return last ? { perhaps: last } : null;
 }
 
 /**
@@ -128,9 +151,10 @@ function languageIn(words) {
 export function wishIn(source, { languages = [], narrators = [] } = {}) {
   const wish = {};
   for (const note of (source.notes ?? []).filter((one) => fewWords(one) && !isLink(one))) {
-    const school = SCHOOL.test(note);
-    for (const words of note.split(/(?<=[.?!])\s+/).map((one) => one.trim()).filter(Boolean)) {
-      const asked = school ? null : languageIn(words), language = asked?.perhaps ?? asked;
+    const school = SCHOOL.test(note), teaches = school && (CLASS.test(note) || TEACHER.test(note));
+    const said = note.split(/(?<=[.?!])\s+/).map((one) => one.trim()).filter(Boolean);
+    for (const [at, words] of said.entries()) {
+      const asked = school && !teaches ? null : ALONE.test(words) ? aloneAfter(said[at - 1], words) : languageIn(teaches ? words.replace(CLASS, '') : words), language = asked?.perhaps ?? asked;
       if (language === 'english' || languages.includes(language)) { if (!asked.perhaps) wish.language = language; else if (language !== 'english') wish.perhaps = language; }
       else if (language && !asked.unsure) wish.cannot = 'language';   // of one that nobody may have asked for, nothing is said
 
