@@ -1353,28 +1353,28 @@
     "labels": [
      {
       "text": "GOV.UK",
-      "x": 87,
+      "x": 86,
       "y": 9,
       "from": 0.139,
       "to": 0.289
      },
      {
       "text": "nothing to do",
-      "x": 87,
+      "x": 86,
       "y": 9,
       "from": 0.468,
       "to": 0.589
      },
      {
       "text": "tell HMRC",
-      "x": 87,
+      "x": 86,
       "y": 9,
       "from": 0.618,
       "to": 0.868
      },
      {
       "text": "15 working days",
-      "x": 87,
+      "x": 86,
       "y": 9,
       "from": 0.868
      }
