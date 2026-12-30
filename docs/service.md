@@ -2538,6 +2538,10 @@ comic, what else the letter may say, and the box to put their own in. It is laid
 - **The one on a tax code that went down names the winter fuel payment's own days** (January and April 2027, when HMRC starts on the next payment, and 19 September 2027, the last day to
   opt out of winter 2027's): each autumn GOV.UK moves them on a year. What HMRC takes back is on https://www.gov.uk/winter-fuel-payment/if-your-income-is-over-35000: read the
   page itself, as GOV.UK's content API still had older words on 30 Dec 2026.
+- **One is a question and no letter** (`own`: "Why haven't I got my Cold Weather Payment?"), so its box asks what else you want to know, not for a letter. Five of Google's own
+  suggestions for that payment are this one question, almost all of it asked in December and January (its five years of searches, 30 Dec 2026). **How many have been paid goes stale every week from
+  13 January 2027**: DWP counts them each Wednesday until March (https://www.gov.uk/government/publications/cold-weather-payment-estimates-2026-to-2027), so put the newest in while it is cold. Each November
+  the dates change too, and each April what Pension Credit tops up to.
 - **No number to ring stands on one**, and nobody is sent to the one on their letter, which may be a fake, but to GOV.UK's: those are only ever from `service/official.mjs` ("Who to ring").
 - **Few of them.** A page is for a letter many people ask about in the same words, and says what no list of links would. Google calls many thin pages made
   for a search spam, and so would whoever landed on one.
