@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
-import { pagesIn, TOLD, tellSearch, wordsOf } from '../scripts/tell-search.mjs';
+import { pagesIn, TOLD, toldLog, tellSearch, wordsOf } from '../scripts/tell-search.mjs';
 import { Reels } from '../service/reels.mjs';
 import { createService } from '../service/server.mjs';
 import { DiskStore } from '../service/store.mjs';
@@ -62,9 +62,30 @@ describe('telling search engines what changed', () => {
       return new Response(to.endsWith('/sitemap.xml') ? `<loc>${SITE}/</loc>` : '<p>Ask</p>');
     };
     assert.equal(await tellSearch({ go: true, side: () => ({ site: SITE, key: KEY, store }), fetch, out: (line) => said.push(line), gap: 0 }), true);
-    assert.equal(said.at(-1), 'Search engines were told.');
+    assert.equal(said.at(-1), 'Search engines were told: 200, received.');
     assert.match(said[0], /UND_ERR_SOCKET/);
     assert.deepEqual(Object.values(times), [2, 2, 2]);
+  });
+
+  it('keeps when they were told, of which pages, and what was answered, and says so', async () => {
+    const one = site({ '/': '<p>Ask</p>', '/how': '<p>How</p>' }, { status: 202 }), log = async () => { const said = []; await toldLog({ side: () => ({ store: one.store }), out: (line) => said.push(line) }); return said; };
+    assert.deepEqual(await log(), ['Search engines have not been told of anything yet.']);
+    // as the store was before answers were kept (30 Dec 2026)
+    await one.store.put(TOLD, Buffer.from(JSON.stringify({ at: '2026-12-30T14:40:42.000Z', pages: { [`${SITE}/`]: 'old' } })));
+    assert.deepEqual(await log(), ['Last told on 2026-12-30T14:40:42.000Z. They know 1 pages.']);
+    await one.run();
+    assert.equal(one.said.at(-1), 'Search engines were told: 202, received, and the key is still to be looked at.');
+    one.at.status = 200;
+    one.pages['/how'] = '<p>How it works</p>';
+    await one.run();
+    const [first, newest, older] = await log();
+    assert.match(first, /They know 2 pages\.$/);
+    assert.match(newest, new RegExp(`200, received: 1 new, changed or gone\\n  ${SITE}/how$`));
+    assert.match(older, new RegExp(`202, received, and the key is still to be looked at: 2 new, changed or gone\\n  ${SITE}/\\n  ${SITE}/how$`));
+    one.at.status = 403;
+    one.pages['/how'] = '<p>Changed again</p>';
+    assert.equal(await one.run(), false);
+    assert.equal((await log()).length, 3, 'one they did not take is not kept as told');
   });
 
   it('is off without a key', async () => {

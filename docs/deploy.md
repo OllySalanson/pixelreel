@@ -62,7 +62,8 @@ docker run -p 8787:8787 -e PIXELREEL_URL=https://reels.example -v pixelreel-data
   no secret) has every release tell Bing, whose list DuckDuckGo uses too, and the other engines that take
   [IndexNow](https://www.indexnow.org/documentation) which pages are new, changed or gone, the one
   that sets it first. It needs `PIXELREEL_LISTED=1`, and no account. Google does not take it: give Google the site map in Search
-  Console. `npm run tell-search` says what would be told, and `-- --go` tells it.
+  Console. `npm run tell-search` says what would be told, `-- --go` tells it, and `-- --log` says when they were told, of which pages, and what was
+  answered. A release tells them where one of its checks needs a look, too.
 
 ## What the host needs
 
