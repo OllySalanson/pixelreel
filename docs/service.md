@@ -3383,7 +3383,7 @@ watched their reel, made an account, paid), with the step most stop at marked; a
 - **A robot is not somebody.** A page opened is counted apart from somebody who moved, scrolled, pressed or typed on it, or stayed ten
   seconds with it in front of them; the difference is said in small words. Of 162 "people" Google Analytics had in 28 days, 124 stayed 3 seconds (24 Dec 2026).
 - **Left out**: the owner's own account and reels, and every device they have signed in on (`OURS`, `site/js/count.js`), the
-  site's own reels and checks, anybody who switched counting off or whose browser asks not to be tracked, and, as they come, people where the law wants them asked first (`ASK_FIRST`).
+  site's own reels and checks, every browser that a program works (`worked`, `site/js/came.js`), every visit of ours in a real one (`saysOurs`, `scripts/left-out.mjs`), anybody who switched counting off or whose browser asks not to be tracked, and, as they come, people where the law wants them asked first (`ASK_FIRST`).
   What reels cost has every reel in it, as the money does, and what one cost is that money by every reel that was written, the owner's and the site's own too, and none that was a kept copy.
 - **How far they got** is of people counted as they come, from the first step to the last: an account or a payment that no word is kept with (`from`) is in New accounts and Money in, and not there.
 - **Does a sent reel bring people?** Under the first screen: reels sent, people who opened one, how many of them were never here
@@ -3434,7 +3434,9 @@ watched their reel, made an account, paid), with the step most stop at marked; a
   try next, and what each link with a name brought. Said as a table, or put in a file with `-- --to <file>`, whose shape is at the top of the script. It reads the
   live database and bucket with a maintainer's own sign-in and can write in neither (`onlyReads`), and has only counts: no name, address or id. A day from
   before people were counted says so, not nought, and reels made in testing are among the reels. `next` is how many pressed one of the two questions the front page's
-  film ends on (`next_pressed`, how `film`), each device once a day as the rest: only here, not on the page, and not said of the days before anybody first did.
+  film ends on (`next_pressed`, how `film`), and `ours` how many played one of the site's own reels, the front page's film among them, each device once a day as the rest: only here, not on the page, and not said of the days before anybody first did.
+  Under the days is **which page people came in on**, and whether on a phone or tablet, or a computer (`in_...` in `pages/<day>`): the page where somebody first moved, pressed or stayed ten seconds that day, in one word (`pageOf`,
+  `site/js/came.js`), a reel somebody made being only `reel`. Twelve people came on 29 December 2026 and nothing said where, so nobody could be sure which page had lost them.
 - **Of fewer than thirty people no share is said**, only how many (`ENOUGH`, `site/js/numbers.js`).
 - **It has a brake**: a connection may tell of 600 things in an hour, as a whole school may share one, and everybody of 20,000 in a day (`TOLD_HOUR`, `TOLD_DAY`). Past that nothing is counted.
 - Google Analytics' own figures are not on it: reading them needs a key of its own, and its people are not only people.
