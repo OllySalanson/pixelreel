@@ -6,7 +6,7 @@
   {
    "title": "You can't tell by looking",
    "caption": "Don't use its link, phone number or web address, or search for its form.",
-   "say": "You can't tell by looking: a thief can copy every word of the real £100 letter, or the real email. Already given your details? Ring your bank now, on the number on your card. If not, press nothing on it, scan nothing, ring nothing. Don't type in its web address, or search for what it names.",
+   "say": "You can't tell by looking: a thief can copy every word of the real £100 letter, or the real email. Already given your details? Ring your bank now, on the number on your card. Not given them? Press nothing in that letter or email, scan nothing, ring no number in it, and send nothing back. Don't type in its web address, or search for its form.",
    "picture": {
     "type": "big",
     "text": "x"
@@ -24,7 +24,7 @@
   {
    "title": "If you pay by Direct Debit",
    "caption": "Direct Debit? Usually nothing to do. It says yours is wrong? Don't answer.",
-   "say": "If you pay council tax by Direct Debit, there's usually nothing to do. If you can have the £100, it goes into your bank by itself. A letter says your details are wrong? Don't answer it. Ask your council.",
+   "say": "If you pay council tax by Direct Debit, there's usually nothing to do. If you can have the £100, it goes into your bank by itself. A letter says your details are wrong? Don't answer it. Ask the council you found through GOV.UK.",
    "picture": {
     "type": "big",
     "text": "x"
@@ -42,7 +42,7 @@
   {
    "title": "If you wait",
    "caption": "Told nobody? You can wait. Pay no council tax? Ask your council.",
-   "say": "Told nobody anything? Then you can wait. If you pay council tax, and your council hasn't got your details by the first of March, the £100 should normally come off your bill. You pay no council tax? Then don't wait. Ask your council.",
+   "say": "Told nobody anything? Then you can wait. If you pay council tax, and your council hasn't got your details by the first of March, the £100 should normally come off your bill. You pay no council tax? Then don't wait. Ask the council you found through GOV.UK.",
    "picture": {
     "type": "big",
     "text": "x"
