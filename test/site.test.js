@@ -6006,9 +6006,17 @@ describe('press words to hear them', () => {
     assert.ok(css.includes('\n.doc .doc-reel:not(:has(> :not([hidden]))), html:not([data-speech]) .doc .doc-reel:not(:has(> :not([hidden]):not([data-needs-speech]))) { display: none; }'), 'and leaves no gap where it is not shown');
   });
 
+  it('reads a question whose words are a heading with its answer, and a line that only holds more questions by itself', () => {
+    const asked = (words, holds) => { const summary = block('SUMMARY', words), details = { ...el('DETAILS', [summary, el('P', ['Its answer.'])]), open: false, querySelector: () => (holds ? {} : null) }; summary.parentElement = details; return [summary, details]; };
+    const at = (summary) => ({ closest: (selector) => (selector === 'summary' ? summary : selector === READABLE ? block('H3', 'Only its heading.') : null) });
+    const [one, itself] = asked('Is it real?', false), [kind] = asked('A letter in the code', true);
+    assert.deepEqual(pressed(at(one)), { block: itself, words: 'Is it real? Its answer.' });
+    assert.deepEqual(pressed(at(kind)), { block: kind, words: 'A letter in the code.' }, 'each of those is read with its own answer, once');
+  });
+
   it('reads a page in the parts a press would read, with each question and its answer together', () => {
     const aloud = readFileSync(root('site/js/aloud.js'), 'utf8');
-    assert.match(aloud, /if \(block\.closest\(NOT_READ\) \|\| block\.closest\('\[hidden\]:not\(\[data-styled\]\)'\) \|\| block\.offsetParent === null\) continue;/, 'nothing that is not for reading, or not on show');
+    assert.match(aloud, /if \(block\.closest\(NOT_READ\) \|\| block\.closest\('\[hidden\]:not\(\[data-styled\]\)'\) \|\| \(shut \|\| block\)\.offsetParent === null\) continue;/, 'nothing that is not for reading, or not on show');
     assert.match(aloud, /if \(!question && \(block\.closest\('details'\) \|\| block\.querySelector\(READABLE\)\)\) continue;/, 'an answer goes with its question, and a card is read part by part');
   });
 

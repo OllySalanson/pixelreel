@@ -77,6 +77,9 @@ export function sentenceSpans(words) {
   return spans;
 }
 
+/** Whether what opens (`details`) holds more questions, and no answer of its own: each of those is read with its own, by itself (besidesHtml in service/site.mjs). */
+const isKind = (details) => Boolean(details.querySelector?.('details'));
+
 /**
  * What a press on `target` reads, or null for a press that is not on words: the nearest
  * heading, paragraph or line round it (`block`) and its `words`. For a question, the block
@@ -86,9 +89,9 @@ export function sentenceSpans(words) {
  */
 export function pressed(target) {
   if (!target?.closest || target.closest(NOT_READ)) return null;
-  const block = target.closest(READABLE);
+  const block = target.closest('summary') ?? target.closest(READABLE);   // the question whole, whatever its words stand in: a heading, on a letter's page
   if (!block || block.closest(NOT_READ)) return null;
-  const details = block.matches('summary') ? block.parentElement : null, all = details ?? (block.matches('h2') ? block.closest('[data-read-together]') : null) ?? block;
+  const details = block.matches('summary') ? block.parentElement : null, all = (details && isKind(details) ? block : details) ?? (block.matches('h2') ? block.closest('[data-read-together]') : null) ?? block;
   return { block: all, words: details?.open ? '' : wordsOf(all) };
 }
 
@@ -101,9 +104,10 @@ export function partsOf(scope) {
   const parts = [];
   for (const block of scope.querySelectorAll(READABLE)) {
     const question = block.matches('summary');
-    if (block.closest(NOT_READ) || block.closest('[hidden]:not([data-styled])') || block.offsetParent === null) continue;   // not for reading, or not on show
+    const shut = question && block.parentElement.parentElement?.closest('details');   // one of a few of a kind is read though they are shut away, as an answer is
+    if (block.closest(NOT_READ) || block.closest('[hidden]:not([data-styled])') || (shut || block).offsetParent === null) continue;   // not for reading, or not on show
     if (!question && (block.closest('details') || block.querySelector(READABLE))) continue;   // read with its question, or part by part
-    const part = question ? block.parentElement : block, words = wordsOf(part);
+    const part = question && !isKind(block.parentElement) ? block.parentElement : block, words = wordsOf(part);
     if (words) parts.push({ words, about: part });
   }
   return parts;
