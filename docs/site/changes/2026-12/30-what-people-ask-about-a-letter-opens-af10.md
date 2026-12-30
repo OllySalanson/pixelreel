@@ -3,7 +3,7 @@
 - **On a letter's page, a question under the film opens its answer right under itself.** Until now there was a list of links under the film, and all the answers stood open below the comic: every
   question twice, and on "Why has my tax code gone down?" seventeen other answers in the way of whoever had one worry. That page shows about 750 words now in place of 2,140, and is 11 phone screens
   long in place of 21. Every answer is still in the page, for a search, on paper and with no scripts.
-- **"Is the letter real?" comes first there**, where it was fifteenth of eighteen.
+- **"Is the letter real?" comes first there**, where it was fifteenth of eighteen, and "I cannot do it online" straight after it: the first says to sign in, and readers who cannot went round and round.
 - **The 23 pages it was checked against are folded** behind one line that says how many they are and on what day.
 - **What to do in danger is never behind a press**: an answer that says 999 is open already, as on the Cold Weather Payment page. So is "Ring your bank now", for whoever has just given a thief their details, on the page about the Household Energy Payment letter.
 - **Not changed:** any word of an answer.
