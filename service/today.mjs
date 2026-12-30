@@ -38,14 +38,14 @@ export const askedOn = (day, on = 0) => DAYS[(((Date.parse(day) / DAY_MS - FIRST
 /**
  * A question ready to press in the box itself on a phone, another each day, for whoever has none of their own: five readers of five there named the empty box as what would send them
  * away (30 Dec 2026). Each is one to smile at or to want, and never a worry, nor its picture (the hiccup's has a doctor in it, and the mint's a thermometer); has a page of its own, so a press plays a reel made long ago, at once, and uses nothing up; and is short,
- * to stand beside its picture in two lines. No two days running are of the same sort of thing.
+ * to stand beside its picture in two lines on a phone 360 wide. No two days running are of the same sort of thing.
  */
 export const IDEAS = [
-  'Why does popcorn pop?', "Why can't you tickle yourself?", 'Why does shaken cola explode?', 'Why do zebras have stripes?', 'Why do cables tangle themselves?', 'How do you open a stuck jar?', 'Why do boomerangs come back?',
-  'Why do onions make you cry?', 'How do fireflies glow?', 'Why do old books smell so good?', 'Why does chilli feel hot?', 'How do bees make honey?', 'Why does cling film cling?', 'Why do flamingos stand on one leg?'
+  'Why does popcorn pop?', "Why can't you tickle yourself?", 'Why does shaken cola explode?', 'Why do zebras have stripes?', 'Why do cables tangle themselves?', 'How do you open a stuck jar?', 'Why do onions make you cry?',
+  'How do fireflies glow?', 'Why do old books smell so good?', 'Why does chilli feel hot?', 'How do bees make honey?', 'Why does cling film cling?'
 ];
 /** How long a question may be, in letters, and stand on a line of its own under "Or try:". A longer one begins beside those words, so that every day's is as tall. */
-const IDEA_SHORT = 23;
+const IDEA_SHORT = 22;
 
 /** The one `day` has: never the day's own question (askedOn), which stands just under the box there. */
 export function ideaOn(day) {

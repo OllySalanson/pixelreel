@@ -134,7 +134,7 @@ describe('a question a day', () => {
       const html = ideaHtml({ day: days.find((day) => ideaOn(day) === words) }), [, at, still] = /^<a class="mynotes-idea(?: is-longer)?" href="\/watch\/([a-z0-9-]+)" data-still="([a-z0-9-]+)"><img src="\/site\/art\/film-\2\.png" /.exec(html);
       assert.equal(lastingOf(at).question, words, 'its own page, so nothing is made and nothing used up');
       assert.ok(existsSync(new URL(`../site/art/film-${still}.png`, import.meta.url)), words);
-      assert.ok(words.length <= 34, `${words}: more than the two lines of it`);
+      assert.ok(words.length <= 32, `${words}: more than the two lines of it`);
       assert.doesNotMatch(words, /hurt|pain|die|dead|ill\b|debt|money|black hole|forget|old(?:er)?\b(?! books)|scam|fake/i, 'and no worry');
     }
   });
@@ -144,7 +144,7 @@ describe('a question a day', () => {
     assert.match(page, /<p class="mynotes-hint has-idea" id="mynotes-big"><span class="mynotes-big"[^>]*>Ask anything\.<\/span><span id="mynotes-hint">Type it, paste a link, or attach a photo or file\.<\/span><a class="mynotes-idea" href="\/watch\/why-does-popcorn-pop"/);
     assert.match(page, /<textarea [^>]*aria-describedby="mynotes-hint"/, 'what may go in the box is still read aloud');
     assert.doesNotMatch(sitePage('home', 'https://reels.example', { values: { here: 'on' } }), /mynotes-idea|has-idea/, 'and none where there is no question');
-    assert.match(css, /\n\.mynotes-idea \{ display: none; \}\n@container hero \(min-width: 19\.9rem\) and \(max-width: 33\.99rem\) \{\n {2}:root\[data-scripts\]:not\(\[data-account="in"\], \[data-ring\], \[data-size\], \[data-font\], \[data-space\]\) #make\[data-here="on"\] > \.mynotes:not\(\[data-closed\]\) \{/);
+    assert.match(css, /\n\.mynotes-idea \{ display: none; \}\n@container hero \(min-width: 22rem\) and \(max-width: 33\.99rem\) \{\n {2}:root\[data-scripts\]:not\(\[data-account="in"\], \[data-ring\], \[data-size\], \[data-font\], \[data-space\]\) #make\[data-here="on"\] > \.mynotes:not\(\[data-closed\]\) \{/);
   });
   it('plays on its page as that opens, and is counted by itself; opened in a tab of its own it waits', () => {
     const kept = {}, storage = { getItem: (key) => kept[key] ?? null, setItem: (key, value) => { kept[key] = value; }, removeItem: (key) => { delete kept[key]; } }, told = [];
