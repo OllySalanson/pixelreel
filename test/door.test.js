@@ -3524,12 +3524,16 @@ describe('a new reel through the front door', () => {
   it('gives back a link whose page would not open, to the device, the connection and the account, but not the hour', async () => {
     // 23 Dec 2026: a stranger whose first try was such a link was told "Sign in to make more." for their second, having had none
     const at = { 'x-forwarded-for': '192.0.2.81' }, shut = () => new TryError('That page could not be read. Paste its words here instead.', { unread: true });
+    const why = [], { failed: counts } = reels;
+    reels.failed = (kind, status) => { why.push(kind); return counts.call(reels, kind, status); };
     answers = [shut()];
     const failed = await ask({ ...at, 'x-reel-check': token() }, { about: 'https://example.com/members-only' });
     await written();
     const { id } = await failed.json();
     assert.deepEqual([(await reels.status(id)).state, (await reels.status(id)).givenBack, (await reels.status(id)).unread], ['failed', true, true], 'and its maker\'s box says it of the link (settleAsked)');
-    assert.equal((await reels.status(id)).given, true);
+    // asked of the count, not of its status, which soon lets go of all but what its page says (forget): read there, it was gone now and then (30 Dec 2026)
+    reels.failed = counts;
+    assert.deepEqual(why, ['given'], 'and is counted for the owner as what was given');
     const device = cookieOf(failed, MADE_COOKIE), spent = (await money.sums()).spent;
     assert.ok(spent > 0, 'what trying it cost stays counted');
     for (let i = 0; i < 2; i++) assert.equal((await ask({ ...at, 'x-reel-check': token(), cookie: device })).status, 200, 'it does not count');
