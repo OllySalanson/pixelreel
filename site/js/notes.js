@@ -1189,6 +1189,12 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // so again, for nothing, as a letter's question with no letter spent one of the visitor's reels. The next press is theirs.
   let bereft = null, addedNow = null;   // and what the line says of the photo or document just added, which gives way to what is said next
   const nothing = () => !given().length && !clipped;   // to make a reel from
+  /** The front page's film, where its key stands beside it with nothing in the box, nothing said under it (why a photo was taken out, say), and nobody to ring: what a press of that key plays (playsFilm). Or null. */
+  const filmHere = () => {
+    if (!first || clipped || link || box.value || (says.textContent && saidIn(says) !== NOTHING_SAYS) || document.documentElement.hasAttribute?.('data-ring')) return null;
+    const film = document.querySelector?.('#first-film .ff-press');
+    return film?.offsetWidth ? film : null;
+  };
   const lacksFile = () => bereft !== null && !link && !clipped && box.value === bereft;
   const inSight = (one) => one.getClientRects().length > 0 && getComputedStyle(one).visibility !== 'hidden';
   const picked = () => (!link && !clipped ? tries.find((one) => box.value.trim() && asks(one) === box.value.trim() && inSight(one)) ?? null : null);
@@ -1216,7 +1222,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     make.disabled = busy;   // beside a reel still being made it is there too, and says why it waits: with no key in it, five strangers of five took the box for broken (25 Dec 2026)
     for (const key of list.querySelectorAll?.('.mynotes-pen') ?? []) key.disabled = busy;   // too late for it: the X beside it stops one being sent
     for (const key of list.querySelectorAll?.('.is-link .mynotes-x') ?? []) key.disabled = busy;   // a link has gone already: "Link removed.", and its reel came all the same (25 Dec 2026)
-    make.setAttribute('aria-disabled', String(!canMake({ link: Boolean(link), clipped: Boolean(clipped), words: words && !refused && saysSomething(box.value) }) || (paused && !(trying && picked())) || lacksFile()));
+    make.setAttribute('aria-disabled', String((!canMake({ link: Boolean(link), clipped: Boolean(clipped), words: words && !refused && saysSomething(box.value) }) && !filmHere()) || (paused && !(trying && picked())) || lacksFile()));   // with nothing in it, it plays the film: never told as unavailable
     // with nothing given yet, Make it is waiting for it, not off: site.css draws it ready for words, not gold, as it cannot make
     // a reel yet. Drawn off, as it still is for what cannot be made, every visitor of flow round 1216f asked if it was broken
     make.classList.toggle('is-empty', !words && !link && !clipped && !paused);
@@ -1971,8 +1977,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
    * asks, only put the cursor in a line that shows one already, so nothing was seen to happen (30 Dec 2026). False where there is no film in sight to play.
    */
   function playsFilm() {
-    const film = first ? document.querySelector?.('#first-film .ff-press') : null;
-    if (!film?.offsetWidth || document.documentElement.hasAttribute('data-ring')) return false;   // never over who to ring
+    const film = filmHere();
+    if (!film) return false;
     step('empty_pressed');
     film.click();
     return true;
@@ -1981,7 +1987,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     e.preventDefault();
     const how = pressedBy, before = halts;
     // in the press itself, as a phone lets a sound begin only there; by the keyboard the line has the cursor, and is where to go on
-    if (how === 'button' && !busy && !listening && !beingRead && !clipped && !link && !box.value && !lacksFile() && playsFilm()) return;
+    if (how === 'button' && !busy && !listening && !beingRead && !lacksFile() && playsFilm()) return;
     await clippedOn();
     if (busy) return;   // pressed twice while it waited: one reel, not two
     if (halts !== before) return;   // the photo it waited for could not be read, or two of six pages were left out: what the box says of it stays, and the next press is theirs. It made a reel without them (25 Dec 2026)
@@ -1998,7 +2004,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       if (followable) makeFrom(notes, clipped, how);
       else tooEarly(notes);
     } else {   // nothing to make a reel from yet: here is where to write it
-      if (first) tell(NOTHING_SAYS);
+      if (first && !says.textContent) tell(NOTHING_SAYS);   // never in place of why a photo was taken out
       box.focus();
     }
   });
