@@ -42,7 +42,7 @@
   {
    "title": "On Universal Credit",
    "caption": "On Universal Credit, a job usually rules you out.",
-   "say": "On Universal Credit, a job usually rules you out, yours or your partner's, even a few hours a week. No job? You get it with a child under five, or if DWP has decided you have limited capability for work. If you get the extra amount for a disabled child, a job doesn't matter.",
+   "say": "On Universal Credit, a job usually rules you out, yours or your partner's, even a few hours a week. No job? You get it with a child under five, or if DWP has decided that one of you has limited capability for work. If you get the extra amount for a disabled child, a job doesn't matter.",
    "picture": {
     "type": "big",
     "text": "x"
@@ -51,7 +51,7 @@
   {
    "title": "If it hasn't come",
    "caption": "£25, within 14 working days. Not come? Tell them.",
-   "say": "You don't have to ask for it. It's £25 for each cold week, and it should come within 14 working days. If it hasn't come by then, put a note in your Universal Credit journal, or tell the Pension Service or your Jobcentre.",
+   "say": "You don't have to ask for it, but if you've had a baby, tell them. It's £25 for each cold week, and it should come within 14 working days. If it hasn't come by then, put a note in your Universal Credit journal, or tell the Pension Service or your Jobcentre.",
    "picture": {
     "type": "big",
     "text": "x"

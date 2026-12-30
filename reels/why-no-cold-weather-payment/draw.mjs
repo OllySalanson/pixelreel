@@ -109,21 +109,21 @@ export function draw(scene, t, px) {
     return;
   }
 
-  // ================= 4: a child under five, or too ill to work; and one day of work in the week =================
+  // ================= 4: a job rules it out; with none, a child under five or a decision of DWP's does it; and the extra for a disabled child lets a job be =================
   if (scene === 4) {
     kit.room('#5a4a6e', '#4d3f60');
-    const child = t > 0.08, ill = t > 0.2, week = E(0.44, 0.52), one = t > 0.62, disabled = t > 0.8;
-    px.rect(0, 30, 107, 1, K);
-    if (child) { small(kit, px, 20, 15, S); px.label('under 5', 42, 9); }
-    if (ill) { bed(px, kit, 82, 14); px.label('or too ill', 80, 25); if (t < 0.3) px.label('or', 53, 18); }
-    if (week > 0) for (let i = 0; i < Math.floor(week * 7.99); i++) {
-      const x = 5 + i * 14, work = one && i === 3;
-      px.outlined(() => px.rect(x, 35, 12, 13, work ? '#ffd0c8' : PAPER[2])); px.rect(x, 35, 12, 3, work ? RED[1] : BLUE[1]);
-      if (work) { px.outlined(() => px.rect(x + 3, 42, 6, 4, GREY[1]), K); px.rect(x + 5, 41, 2, 1, K); }
+    const job = t < 0.42, child = E(0.45, 0.5), ill = E(0.58, 0.63), extra = t > 0.8;
+    if (job) {
+      const k = E(0.08, 0.14), both = E(0.24, 0.3);
+      worker(px, kit, 28, 25, SKIN.light, HAIR.brown[1], ORANGE); if (both > 0) worker(px, kit, R(78 + 40 * (1 - both)), 25, SKIN.dark, HAIR.black[1], TEAL);
+      if (k >= 1) { px.label(both >= 1 ? 'a job, yours or theirs' : 'a job', 53, 53); kit.cross(58, 24, 5, 3); }
+      return;
     }
-    if (week >= 1 && !one) px.label('no work, all week', 53, 55);
-    if (one && !disabled) { px.label('one day of work', 46, 55); kit.cross(94, 55, 3); }
-    if (disabled) { px.label('disabled child: can work', 53, 55); }
+    px.rect(53, 4, 1, 42, '#8a7aa0');
+    if (child > 0) { small(kit, px, 26, R(24 + 40 * (1 - child)), S); if (child >= 1) { px.label('under 5', 26, 47); if (!extra) kit.tick(44, 12, 5); } }
+    if (ill > 0) { bed(px, kit, R(80 + 50 * (1 - ill)), 26); if (ill >= 1) { px.label('or limited capability', 78, 40); px.label('for work', 78, 47); if (!extra) kit.tick(96, 12, 5); } }
+    if (extra) { px.outlined(() => px.rect(4, 51, 99, 9, '#d3f2dc')); px.label('disabled child extra: a job is fine', 53, 55.5); }
+    else px.label('no job', 53, 56);
     return;
   }
 
@@ -151,6 +151,14 @@ function small(kit, px, x, y, S) {
   const [shade, base, , cheek] = SKIN.brown;
   px.outlined(() => { px.rect(x - 5, y + 6, 11, 9, GOLD[1]); px.rect(x - 9, y + 7 - Math.round(Math.abs(Math.sin(S * 3)) * 3), 4, 3, GOLD[1]); kit.rr(x - 6, y - 5, 13, 12, 4, base); kit.rr(x - 7, y - 9, 15, 6, 3, RED[1]); kit.disc(x, y - 11, 2, WHITE); });
   px.rect(x - 7, y - 4, 15, 1, RED[2]); px.rect(x - 4, y, 2, 2, K); px.rect(x + 3, y, 2, 2, K); px.rect(x - 5, y + 3, 2, 1, cheek); px.rect(x + 4, y + 3, 2, 1, cheek); px.rect(x - 1, y + 4, 3, 1, K); px.rect(x + 5, y - 1, 1, 6, shade);
+}
+
+/** Somebody at work, with a mop. */
+function worker(px, kit, x, y, skin, hair, c) {
+  const [, base, , cheek] = skin;
+  px.outlined(() => { px.line(x + 11, y - 12, x + 11, y + 18, '#cf9a5e', 1); px.rect(x + 8, y + 17, 7, 5, GREY[2]); });
+  px.outlined(() => { px.rect(x - 6, y + 6, 13, 12, c[1]); px.rect(x + 6, y + 7, 6, 3, c[1]); px.rect(x - 5, y + 18, 4, 5, STEEL[0]); px.rect(x + 2, y + 18, 4, 5, STEEL[0]); kit.rr(x - 7, y - 10, 15, 9, 4, hair); kit.rr(x - 6, y - 6, 13, 12, 4, base); });
+  px.rect(x - 6, y + 6, 3, 12, c[2]); px.rect(x + 11, y + 6, 2, 3, base); px.rect(x - 4, y - 1, 2, 2, K); px.rect(x + 3, y - 1, 2, 2, K); px.rect(x - 5, y + 2, 2, 1, cheek); px.rect(x + 4, y + 2, 2, 1, cheek); px.rect(x - 1, y + 3, 3, 1, K);
 }
 
 /** Somebody in bed, under a blanket. */
