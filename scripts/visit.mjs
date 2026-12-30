@@ -20,8 +20,8 @@
 //
 // (A .sh visit finds the same two as VISIT_URL and VISIT_OUT.) The machine is in America: the
 // locale and time zone are what put a visitor in Britain, or anywhere else. It cannot reach
-// Google's counter, so no visit is ever counted; saying off, as above, also spares some presses
-// the second they would wait for its answer.
+// Google's counter, and every browser it opens says on the live site that it is ours (scripts/left-out.mjs), so no
+// visit is ever counted; saying off, as above, also spares some presses the second they would wait for its answer.
 //
 // It visits https://pixelreel.pro unless told otherwise: --stand visits this branch's own site,
 // stood up there with scripts/flow-stand.mjs, where a reel costs nothing, and is the one to choose
@@ -96,11 +96,12 @@ if (!on) {
 }
 
 // It runs the visit as that branch has it, so one from before every visit left the seller's line out is not started.
+// Nor one from before every browser of a visit said that it was ours, as it could be counted as a person.
+let goes = '';
 try {
-  api(`contents/scripts/left-out.mjs?ref=${encodeURIComponent(branch)}`);
-} catch {
-  stop(`${branch} has no scripts/left-out.mjs, which every visit goes with. Join main into it and push it again.`);
-}
+  goes = Buffer.from(api(`contents/scripts/left-out.mjs?ref=${encodeURIComponent(branch)}`).content, 'base64').toString();
+} catch { /* it has none */ }
+if (!goes.includes('saysOurs')) stop(`${branch} has ${goes ? 'an old' : 'no'} scripts/left-out.mjs, which every visit goes with. Join main into it and push it again.`);
 
 // GitHub answers with the run it started, so nobody else's can be taken for it.
 const { workflow_run_id: id, html_url: address } = JSON.parse(
