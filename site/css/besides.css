@@ -5,7 +5,7 @@
 .besides-all { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: clamp(1.5rem, 3vw, 2.5rem); align-items: start; }
 .besides-all > div { min-width: 0; }
 .besides details { border-top: var(--u) solid var(--line); }
-.besides summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 3.25rem; padding-block: 0.5rem; font-size: 1.25rem; font-weight: 700; line-height: 1.25; cursor: pointer; list-style: none; }
+.besides summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 3.25rem; padding-block: 0.5rem; font-size: 1.25rem; font-weight: 700; line-height: 1.25; cursor: pointer; list-style: none; text-wrap: balance; }
 .besides summary::-webkit-details-marker { display: none; }
 /* drawn and not said, as the marks of the site's other questions are (site.css) */
 .besides summary::after { content: '+'; content: '+' / ''; flex: none; width: 1.5rem; padding-bottom: 0.2em; font: 2.25rem/0.5 var(--pixel); text-align: center; }
@@ -23,6 +23,6 @@
   .page-answer main > .besides { display: block !important; }
   .besides-all { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .besides summary { min-height: 0; padding-block: 0.4rem 0.1rem; font-size: 1.0625rem; }
-  .besides summary::after { content: none; }
+  .besides details > summary::after, .besides details[open] > summary::after { content: none; }
   .besides p { padding-bottom: 0.4rem; font-size: 1rem; }
 }
