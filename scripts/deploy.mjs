@@ -7,7 +7,7 @@
 // 1. stops unless this checkout is clean and exactly origin/main (gcloud uploads the folder as
 //    it is), and main's CI checks passed;
 // 2. waits for any other build of the service to finish, so deploys never overlap;
-// 3. starts building the site on the voices already made (scripts/image.mjs) and, while that builds,
+// 3. once the line is free (beforeUpload), starts building the site on the voices already made (scripts/image.mjs) and, while that builds,
 //    backs up every note, with the sites and people (scripts/bottles-safe.mjs), and stops if a
 //    note in the last backup is no longer kept;
 // 4. stops if live has moved on to a commit this one has not got in it, or deploys the image, with deployed.json in it (the commit, served at /version), keeping every
@@ -25,8 +25,8 @@
 // 8. tells search engines which pages changed (scripts/tell-search.mjs), if that is on: also where a check above needs a look, as they are told of what the
 //    live site really says, whatever version that is, and one line in the log once left 103 changed pages untold (29 Dec 2026).
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
-import { closeSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { backup, check, cloud, liveIds, missing, PROJECT, SERVICE } from './bottles-safe.mjs';
@@ -61,6 +61,19 @@ export async function askGitHub(args, { ask = (a) => execFileSync('gh', a, { cwd
       await wait(ASK_EVERY_MS);
     }
   }
+}
+/** A program of this computer's own, if it has one: when the line it shares with somebody is free (beforeUpload). */
+const BEFORE_UPLOAD = join(homedir(), '.config', 'pixelreel', 'before-upload');
+
+/**
+ * Waits until what is sent next, some 15 MB as fast as the line takes it, is in nobody's way: `program` (BEFORE_UPLOAD) is run, and ends once it is not. Asked for
+ * just before each time something is sent, not as a release begins, which may be twenty minutes earlier (30 Dec 2026). Null once it may be sent, at once where
+ * there is no such program, or why not: one that could not say is no yes.
+ */
+export function beforeUpload({ program = BEFORE_UPLOAD, run = (file) => spawnSync(file, [], { stdio: 'inherit' }) } = {}) {
+  if (!existsSync(program)) return null;
+  const { status, signal, error } = run(program);
+  return status === 0 ? null : `${program} did not say that it may be sent now (${error?.message ?? signal ?? `it ended with ${status}`}), so nothing was`;
 }
 const whole = process.argv.includes('--whole'), more = process.argv.slice(2).filter((arg) => arg !== '--whole');
 /** Where `gcloud run deploy --source` keeps what it is given to build, so what is sent here goes there too. */
@@ -183,6 +196,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
 
   // 3. the site's image, started, as nothing is served from it until 4; and the notes
+  const waits = () => { const not = beforeUpload(); if (not) stop(not); };
+  if (!whole) waits();
   const build = whole ? null : building(commit), store = cloud();
   let made;
   try { made = await backup({ store, out }); } catch (err) { build?.stop(); stop(`the notes could not be backed up first (${err.message}). If the site is down, go back to an earlier revision first: npm run rollback`); }
@@ -191,7 +206,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 
   // 4. deploy the image; or from the checkout itself, as --source uploads the folder it names; deployed.json is git-ignored, so the checkout stays clean
   const image = await build?.image;
-  if (image) out(`Built ${image}.`);
+  if (image) out(`Built ${image}.`); else waits();   // the folder is sent, whole
   // what serves, and how it is set, as it is once the image is made and not as it was minutes before: somebody may have gone back to an older one meanwhile, or released
   // main is fetched again first, or a commit released from another clone is one this has never heard of, and nothing is known of it
   const serves = await servedCommit();

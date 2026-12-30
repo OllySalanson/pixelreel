@@ -1056,6 +1056,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   let early = null;   // what Make it was pressed for before this reel was made to its end: { notes, clipped }
   let clipping = Promise.resolve();   // a photo or PDF that is still being looked at, or blacked out (rubOut): the reel waits for it
   let halts = 0;   // how many times what was given could not go in, or not all of it, and the box said so
+  let beingRead = 0;   // how many of those there are now
+  const looksAt = (next) => { beingRead++; clipping = clipping.then(next).finally(() => { beingRead--; }); return clipping; };
   /** Once nothing is, whatever was begun meanwhile. */
   const clippedOn = async () => { for (let last = null; last !== clipping;) { last = clipping; await last; } };
   let joining = false;   // while the reel being asked for is the one they signed in to make
@@ -1187,6 +1189,12 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // so again, for nothing, as a letter's question with no letter spent one of the visitor's reels. The next press is theirs.
   let bereft = null, addedNow = null;   // and what the line says of the photo or document just added, which gives way to what is said next
   const nothing = () => !given().length && !clipped;   // to make a reel from
+  /** The front page's film, where its key stands beside it with nothing in the box, no reel of theirs being asked about, nothing said under it (why a photo was taken out, say), and nobody to ring: what a press of that key plays (playsFilm). Or null. */
+  const filmHere = () => {
+    if (!first || more || clipped || link || box.value || (says.textContent && saidIn(says) !== NOTHING_SAYS) || document.documentElement.hasAttribute?.('data-ring')) return null;
+    const film = document.querySelector?.('#first-film .ff-press');
+    return film?.offsetWidth ? film : null;
+  };
   const lacksFile = () => bereft !== null && !link && !clipped && box.value === bereft;
   const inSight = (one) => one.getClientRects().length > 0 && getComputedStyle(one).visibility !== 'hidden';
   const picked = () => (!link && !clipped ? tries.find((one) => box.value.trim() && asks(one) === box.value.trim() && inSight(one)) ?? null : null);
@@ -1199,7 +1207,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     // a link in the line that cannot be read (a video, a closed site, a PDF) is said to be one as it is put there, and Make it is not gold for it:
     // said only once it was pressed, and left gold over the link it had just turned away, it asked to be pressed again (round 155, Priya)
     const refused = words && !clipped && cannotRead(box.value);   // beside a photo or a document no page is opened, which is said (shut, below), so there is nothing to refuse
-    if (refused) { if (saidIn(says) !== refused) { sayIn(says, refused); sayAside(); } } else if (UNREAD_SAYS.includes(saidIn(says)) || (saidIn(says) === NOTHING_SAYS && saysSomething(box.value))) { says.textContent = ''; sayAside(); }   // whose key went with it: a shared video's link deleted, and the question it had been put over was gone
+    if (refused) { if (saidIn(says) !== refused) { sayIn(says, refused); sayAside(); } } else if (UNREAD_SAYS.includes(saidIn(says)) || (saidIn(says) === NOTHING_SAYS && (link || clipped || saysSomething(box.value)))) { says.textContent = ''; sayAside(); }   // whose key went with it: a shared video's link deleted, and the question it had been put over was gone
     if (outdated(saidIn(says), { words: box.value, link, first })) { says.textContent = ''; sayAside(); }
     // nor is one opened beside a photo or a document, which is said as soon as both are there
     const shut = clipped && (link || linksAmong(box.value).length) ? unopenedSays(fileKindOf(clipped.type)) : null;
@@ -1209,12 +1217,12 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     const there = clipped || busy ? null : reelLinkIn(given().join('\n'), globalThis.location?.host);
     if (there && says.querySelector?.('a')?.getAttribute('href') !== there) says.replaceChildren(saidAs(MADE_SAYS), ' ', Object.assign(document.createElement('a'), { className: 'mynotes-ready', textContent: FOUND_SAYS.watch, href: there }));
     else if (!there && saidIn(says) === MADE_SAYS) says.textContent = '';
-    // With nothing to make a reel from yet, the button is not gold, but it can still be pressed: that
-    // puts the cursor in the line, which is what is wanted next.
+    // With nothing to make a reel from yet, the button can still be pressed: that plays the front page's
+    // film where it is in sight, or says what to do and puts the cursor in the line.
     make.disabled = busy;   // beside a reel still being made it is there too, and says why it waits: with no key in it, five strangers of five took the box for broken (25 Dec 2026)
     for (const key of list.querySelectorAll?.('.mynotes-pen') ?? []) key.disabled = busy;   // too late for it: the X beside it stops one being sent
     for (const key of list.querySelectorAll?.('.is-link .mynotes-x') ?? []) key.disabled = busy;   // a link has gone already: "Link removed.", and its reel came all the same (25 Dec 2026)
-    make.setAttribute('aria-disabled', String(!canMake({ link: Boolean(link), clipped: Boolean(clipped), words: words && !refused && saysSomething(box.value) }) || (paused && !(trying && picked())) || lacksFile()));
+    make.setAttribute('aria-disabled', String((!canMake({ link: Boolean(link), clipped: Boolean(clipped), words: words && !refused && saysSomething(box.value) }) && !filmHere()) || (paused && !(trying && picked())) || lacksFile()));   // with nothing in it, it plays the film: never told as unavailable
     // with nothing given yet, Make it is waiting for it, not off: site.css draws it ready for words, not gold, as it cannot make
     // a reel yet. Drawn off, as it still is for what cannot be made, every visitor of flow round 1216f asked if it was broken
     make.classList.toggle('is-empty', !words && !link && !clipped && !paused);
@@ -1280,7 +1288,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   function rubOut() {
     if (busy || penOut) return;
     penOut = true;
-    clipping = clipping.then(async () => {
+    looksAt(async () => {
       const clip = clipped;
       try {
         if (clip && !busy && fileKindOf(clip.type) === 'picture' && await penned(clip, blackOut)) {
@@ -1509,6 +1517,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
 
   // Enter makes the reel, as it sends in every chat box; Shift and Enter starts a new line, and so does Enter after a colon or a comma
   let offWall = false;   // the question was pressed on the examples' wall (examples.js): this page was only on the way, so Back from the reel goes to the wall
+  let forThem = false;   // whether it is pressed for somebody, now, who pressed it as they spoke or before this had come: where nothing is in the box they wanted there to be, not to watch the film (playsFilm)
   let pressedBy = 'button';   // how Make it was pressed, counted: the button, Enter, or a thing to try whose reel is ready (tried)
   const pressWithKeys = () => { pressedBy = 'enter'; make.click(); pressedBy = 'button'; };   // the press is taken at once, so it is told how
   box.addEventListener('keydown', (e) => {
@@ -1606,7 +1615,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     clearTimeout(givingUp);
     clearTimeout(quiet);
     looks();
-    if (makeAfter) { makeAfter = false; make.click(); }
+    if (makeAfter) { makeAfter = false; forThem = true; make.click(); forThem = false; }
   }
   function on(listener) {
     listening = listener;
@@ -1964,9 +1973,23 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     early = { notes: notes.join('\n'), clipped };
     tell(WAIT_SAYS);
   }
+  /**
+   * The front page's film, with its voice, for whoever pressed its key with nothing in the box. "Watch the answer", large and gold beside the question the film
+   * asks, only put the cursor in a line that shows one already, so nothing was seen to happen (30 Dec 2026). False where there is no film in sight to play.
+   */
+  function playsFilm() {
+    const film = filmHere();
+    if (!film) return false;
+    step('empty_pressed');
+    film.click();
+    return true;
+  }
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const how = pressedBy, before = halts;
+    const how = pressedBy, before = halts, theirs = !forThem;
+    forThem = false;
+    // in the press itself, as a phone lets a sound begin only there; by the keyboard the line has the cursor, and is where to go on
+    if (how === 'button' && theirs && !busy && !listening && !beingRead && !lacksFile() && playsFilm()) return;
     await clippedOn();
     if (busy) return;   // pressed twice while it waited: one reel, not two
     if (halts !== before) return;   // the photo it waited for could not be read, or two of six pages were left out: what the box says of it stays, and the next press is theirs. It made a reel without them (25 Dec 2026)
@@ -1982,7 +2005,10 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     if (canMake({ link: Boolean(link), clipped: Boolean(clipped), words: notes.length > (link ? 1 : 0) })) {
       if (followable) makeFrom(notes, clipped, how);
       else tooEarly(notes);
-    } else box.focus();   // nothing to make a reel from yet: here is where to write it
+    } else {   // nothing to make a reel from yet: here is where to write it
+      if (first && !says.textContent) tell(NOTHING_SAYS);   // never in place of why a photo was taken out
+      box.focus();
+    }
   });
 
   // A photo or a PDF, chosen with the paperclip (or taken, on a phone), dropped on the page
@@ -2085,7 +2111,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     }
   }
   /** Clips `file` on, and has the button that makes the reel wait until it is. */
-  const clipOn = (file, more) => { clipping = clipping.then(() => clip(file, more)); return clipping; };   // one after another: a second page waits for the first
+  const clipOn = (file, more) => looksAt(() => clip(file, more));   // one after another: a second page waits for the first
   hears(filer, () => { penReady(); files.click(); });   // what looks for the name on a photo comes while they choose it
   const chose = () => {
     const chosen = givenFrom({ files: [...files.files], getData: () => '' });
@@ -2094,6 +2120,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   };
   files.addEventListener('change', chose);
   if (files.files?.length) queueMicrotask(chose);   // chosen before this had come, on a slow line (boot.js)
+  forThem = Boolean(make.pixelreelPressed);
   wakes(make);   // after it, so that one pressed before too waits for the photo
   // anything dropped on the page: a photo or a PDF is clipped on, a link or some words go in the box
   const page = panel.closest('.strip-box, section');   // in the last square of a comic, that square: a picture of the comic dragged a little went in the box

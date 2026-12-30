@@ -159,7 +159,10 @@ wrong:
 2. It waits for any other build of the service to finish. Two deploys can still be on their way at once, one building as
    the other goes live, so it asks live once more just before step 4, and stops where live has a commit that main did not
    have when this one began: else the older of the two could land on top of the newer.
-3. It starts building the site's image ("The image, in two", below). While that builds it backs up
+3. It sends the site, some 15 MB, as fast as the line takes it. Where the line is shared, put a program at
+   `~/.config/pixelreel/before-upload` that ends once it is free: it is run just before anything is sent, here and in step 4, and
+   waited for however long that is. One that fails stops the release, with nothing sent or changed.
+   Then it starts building the site's image ("The image, in two", below). While that builds it backs up
    Message in a Bottle's notes, and stops if one is already lost ("Keeping the notes safe", below).
 4. It runs `gcloud run deploy pixelreel --image <what was built> --region europe-west1
    --project pixelreel-515501 --quiet`, with any settings given after `--`. That keeps every
