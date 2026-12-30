@@ -1,0 +1,61 @@
+{
+ "format": "pixelreel/1",
+ "title": "Why has my tax code gone down?",
+ "transition": "dissolve",
+ "scenes": [
+  {
+   "title": "Less of it tax-free",
+   "caption": "Less of your pay is tax-free, so more tax comes out.",
+   "say": "A lower tax code means less of your pay or pension is free of tax, so more tax comes out of it. It often means HMRC has counted other money you pay tax on, or some tax you still owe.",
+   "picture": {
+    "type": "big",
+    "text": "x"
+   }
+  },
+  {
+   "title": "What it costs you",
+   "caption": "1257L to 1157L: about £17 more tax a month.",
+   "say": "The number in your tax code is how much you get free of tax, with the last nought left off. So 1257L is £12,570, and 1157L is £11,570. That's £1,000 less. If you pay 20% tax, it's about £17 more tax a month, over a whole year.",
+   "picture": {
+    "type": "big",
+    "text": "x"
+   }
+  },
+  {
+   "title": "Winter fuel",
+   "caption": "Income over £35,000? HMRC takes it back, bit by bit.",
+   "say": "Did you get the Winter Fuel Payment? If your own income is over £35,000 a year, before tax, HMRC takes all of it back, and usually does it by lowering your tax code. For £200, that's about £17 a month, for a year.",
+   "picture": {
+    "type": "big",
+    "text": "x"
+   }
+  },
+  {
+   "title": "Other money",
+   "caption": "Savings, State Pension, extras from work, or tax owed.",
+   "say": "It can be other things, too. Interest on your savings. Your State Pension, as no tax comes off it before you get it. Something extra from work, like a company car or medical insurance. Or tax you owe from a year that's over.",
+   "picture": {
+    "type": "big",
+    "text": "x"
+   }
+  },
+  {
+   "title": "Part of it can be a guess",
+   "caption": "HMRC can guess from last year. It can guess too high.",
+   "say": "But part of it can be a guess. HMRC can look at the interest you got last year, and guess you'll get the same again. Spent some of those savings? Then the guess can be too high, and you could be paying too much.",
+   "picture": {
+    "type": "big",
+    "text": "x"
+   }
+  },
+  {
+   "title": "What to do",
+   "caption": "See what HMRC has counted, on GOV.UK. Wrong? Tell HMRC.",
+   "say": "So look at what HMRC has counted. Sign in on GOV.UK and check your Income Tax, or use the HMRC app. All of it right? There's nothing to do. Something wrong? Tell HMRC. If your code needs to change, you'll hear within 15 working days.",
+   "picture": {
+    "type": "big",
+    "text": "x"
+   }
+  }
+ ]
+}
