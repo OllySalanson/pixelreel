@@ -1189,9 +1189,9 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // so again, for nothing, as a letter's question with no letter spent one of the visitor's reels. The next press is theirs.
   let bereft = null, addedNow = null;   // and what the line says of the photo or document just added, which gives way to what is said next
   const nothing = () => !given().length && !clipped;   // to make a reel from
-  /** The front page's film, where its key stands beside it with nothing in the box, nothing said under it (why a photo was taken out, say), and nobody to ring: what a press of that key plays (playsFilm). Or null. */
+  /** The front page's film, where its key stands beside it with nothing in the box, no reel of theirs being asked about, nothing said under it (why a photo was taken out, say), and nobody to ring: what a press of that key plays (playsFilm). Or null. */
   const filmHere = () => {
-    if (!first || clipped || link || box.value || (says.textContent && saidIn(says) !== NOTHING_SAYS) || document.documentElement.hasAttribute?.('data-ring')) return null;
+    if (!first || more || clipped || link || box.value || (says.textContent && saidIn(says) !== NOTHING_SAYS) || document.documentElement.hasAttribute?.('data-ring')) return null;
     const film = document.querySelector?.('#first-film .ff-press');
     return film?.offsetWidth ? film : null;
   };

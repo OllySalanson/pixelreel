@@ -5,7 +5,7 @@
 - **Everybody took it for the wombat's answer.** Of eight fresh readers asked what each key would do, all eight said it would, or might, play that film. Seven said it doing nothing would annoy
   them most of all, and most of them would think that the site was broken.
 - **Where that film is not on the page** (signed in, or a small phone in the biggest letters), it says "Say what you want explained." So does Enter in an empty box.
-- **It never plays over anything that matters more**: who to ring, a photo still being looked at, or why a photo was taken out.
+- **It never plays over anything that matters more**: who to ring, a photo still being looked at, a question about a reel of their own, or what the box has just said, such as why a photo was taken out. The key puts the cursor in the box then, as it did.
 - **A screen reader said the key was unavailable** while the box was empty. Beside the film it no longer does.
 - Pressed on a slow phone before the page is awake, it puts the cursor in the box, as it did.
 
