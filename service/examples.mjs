@@ -71,7 +71,7 @@ export function wallHtml({ ask = '/#make', lasts = null, free = '', besides = []
   return `<ul class="asked-wall">\n    ${films.join('\n    ')}\n  </ul>`;
 }
 
-/** The front page's cut without `besides`, the day's question over it: in the place of each, whichever question of the rest has words nearest to it in length, as a big one's are as big as a poster's. */
+/** The front page's cut without `besides`, the day's question over it and the one ready in the box on a phone: in the place of each, whichever question of the rest has words nearest to it in length, as a big one's are as big as a poster's. */
 export function cutBesides(besides) {
   const spare = NEW.filter((words) => !besides.includes(words));
   return ON_FRONT.map((words) => {
@@ -94,7 +94,7 @@ export function cutHtml({ lasts = null, today = '', besides = [] } = {}) {
   ${today}`}
   <ul class="asked-wall">
     ${films.join('\n    ')}
-    <li class="asked-big asked-yours asked-rest"><a href="/examples"><span class="asked-line">And ${onWall() - ON_FRONT.length - besides.length} more.</span><strong class="btn btn-gold">See them all</strong></a></li>
+    <li class="asked-big asked-yours asked-rest"><a href="/examples"><span class="asked-line">And ${onWall() - ON_FRONT.length - (today ? 1 : 0)} more.</span><strong class="btn btn-gold">See them all</strong></a></li>
   </ul>
   <script type="module" src="/site/js/examples.js"></script>
   <div class="wrap">

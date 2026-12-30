@@ -838,7 +838,7 @@ const joinedSaid = ({ till }) => `- It counts that an account was made${till ? `
 
 /** And of the site's own count (site/js/came.js, service/numbers.mjs). */
 const ownCount = ({ till }, google = false) => `- It keeps a count of its own too: how many people came, from which website, such as Google, on which of our pages, and
-  whether on a phone or tablet, or a computer; how many pressed Make it, watched, sent or opened a reel, played one of ours, used their last free one, pressed a question at the end of our film, or pressed the button in an email of ours${till ? `; how many looked at the prices and
+  whether on a phone or tablet, or a computer; how many pressed Make it, watched, sent or opened a reel, played one of ours, used their last free one, pressed the question ready in our box or one at the end of our film, or pressed the button in an email of ours${till ? `; how many looked at the prices and
   went to pay, and why people say they stopped paying` : ''}; how far into reels people watch, by what they are about; how long people
   wait, and where a page of ours broke. Never which reel somebody made, and nothing that says who you are.${google ? ' Google is told of these too, and which website or link of ours you came from.' : ''} Your device
   keeps the last day it did each, which reels it played, sent and made again, where you first came from, when
@@ -1024,6 +1024,7 @@ const BOX_HINT = 'Type it, paste a link, or attach a photo or file.';
  * kept ready (one that is not waits for Make it: nothing a visitor picks makes a reel by itself, 26 Nov 2026). TRY_MORE wait under them, out of sight, for
  * someone who has made a reel of one already, or who presses the arrow round at the end of Try one's row: that shows the
  * next ones instead, and makes nothing (12 Dec 2026). What it shows is said, out of sight, to a screen reader.
+ * Under its big words on a phone is one of the site's own questions, ready to press, in place of what may go in it (`idea`, today.mjs; 30 Dec 2026).
  * How much is drawn is chosen by nobody: Drawing (Low, Medium, High) under the box beside a reel had all five visitors of a
  * usability test stop on it, four asking whether the most cost money (12 Dec 2026), and with the bank and a blind test of
  * how to draw, every reel is drawn one way (16 Dec 2026; DRAW in service/drawer.mjs).
@@ -1033,7 +1034,7 @@ const BOX_HINT = 'Type it, paste a link, or attach a photo or file.';
  * was sent it sees them (`mynotes-own`, as boot.js says). To whoever has reels here, that no sign-up is wanted to start is no news: the way to the day's
  * question (today.mjs) stands there for them, as seven of eight readers said they would never have scrolled as far as it (25 Dec 2026).
  */
-export function notesHtml(first = false, { shown = false, again = ' hidden', voice = '', door = false, signUp = false, free = 'Free', cost = '', waiting = false, ask = '', asks = null, hint = null, guess = '' } = {}) {
+export function notesHtml(first = false, { shown = false, again = ' hidden', voice = '', door = false, signUp = false, free = 'Free', cost = '', waiting = false, ask = '', asks = null, hint = null, guess = '', idea = '' } = {}) {
   // named by its title alone, which a mouse held over it shows too: with an aria-label of the same words as well, Chrome
   // gave the title as its description, and a screen reader could say it twice, "Speak, button, Speak" (round 139, Lee)
   const key = (name, id, label, more = '') => `<button class="mynotes-key mynotes-${name}" id="mynotes-${id}" title="${label}"${more}>${name === 'file' ? `${keyIcon(NOTE_KEYS.clip, 'by-mouse')}${keyIcon(NOTE_KEYS.camera, 'by-finger')}` : keyIcon(NOTE_KEYS[name])}</button>`;
@@ -1046,7 +1047,7 @@ export function notesHtml(first = false, { shown = false, again = ' hidden', voi
   <form class="mynotes-add" id="mynotes-add" autocomplete="off">
     <ul class="mynotes-list" id="mynotes-list" aria-label="With it"></ul>
     <textarea class="mynotes-box" id="mynotes-box" rows="1" autocomplete="off" maxlength="${first || asks ? TEXT_MAX : NOTE_MAX}" enterkeyhint="send" aria-labelledby="${first ? 'mynotes-say' : 'mynotes-title'}" placeholder="${hint ?? (first || asks ? BOX_ASKS.first : BOX_ASKS.next)}"${first ? ' aria-describedby="mynotes-hint"' : ''}></textarea>${first ? `
-    <p class="mynotes-hint" id="mynotes-big"><span class="mynotes-big" id="mynotes-say" aria-hidden="true">${BIG_WORDS.ask}</span><span id="mynotes-hint">${BOX_HINT}</span></p>` : ''}
+    <p class="mynotes-hint${idea ? ' has-idea' : ''}" id="mynotes-big"><span class="mynotes-big" id="mynotes-say" aria-hidden="true">${BIG_WORDS.ask}</span><span id="mynotes-hint">${BOX_HINT}</span>${idea}</p>` : ''}
     <div class="mynotes-keys">
       ${key('file', 'file', 'Add a photo or a document', ' type="button"')}
       ${key('mic', 'mic', 'Speak', ' type="button" aria-pressed="false"')}${inRow ? `
@@ -1123,7 +1124,7 @@ function art(kind, name, scale, values = {}, named = '') {
   // in the last square of a comic: under one of the site's reels the whole square, and on an answer's page what stands in it, which its paper shares. With no scripts the box cannot ask, so what this is stands there instead (answer.css)
   if (kind === 'mynotes' && name === 'yours') return values.here === 'on' ? `<li class="strip-yours strip-box" lang="en">${art(kind, 'square', scale, values)}</li>` : '';
   if (kind === 'mynotes' && name === 'square') return values.here === 'on' ? `${art(kind, 'next', scale, { ...values, asks: values.yoursasks ?? YOURS_ASKS })}<a class="strip-still" href="/how"><span>${values.yoursasks ?? YOURS_ASKS}</span><strong class="btn btn-gold">See what it is</strong></a>` : yoursLink('/#make', values.yoursasks);
-  if (kind === 'mynotes') return notesHtml(name === 'first', { guess: values.guess, asks: values.asks, hint: values.boxhint, shown: values.here === 'on', again: values.againshown, voice: values.voicekey, door: Boolean(values.door), signUp: values.doorsignup === 'on', free: values.freepromise, cost: name === 'first' ? values.doorcost : '', ask: values.doorask, waiting: ['queued', 'writing', 'recording'].includes(values.reelstate) });
+  if (kind === 'mynotes') return notesHtml(name === 'first', { guess: values.guess, idea: values.idea, asks: values.asks, hint: values.boxhint, shown: values.here === 'on', again: values.againshown, voice: values.voicekey, door: Boolean(values.door), signUp: values.doorsignup === 'on', free: values.freepromise, cost: name === 'first' ? values.doorcost : '', ask: values.doorask, waiting: ['queued', 'writing', 'recording'].includes(values.reelstate) });
   if (kind === 'banked') return spriteSvg(banked(name).rows, { colours: banked(name).colours, scale: Number(scale) || 4 });
   const sprite = kind === 'icon' ? ICONS[name] && { rows: ICONS[name] } : SPRITES[name];
   if (!sprite) throw new Error(`the site has no ${kind} called "${name}"`);

@@ -239,6 +239,7 @@ export function startCame({ storage = mineStorage(), now = () => Date.now(), lin
   onCounted((name, params) => {
     if (name === 'make_step' && params.step === 'make_pressed') { did('came'); did('pressed'); if (!quiet()) write(storage, { ...read(storage), asked: now() }); }
     if (name === 'make_step' && params.step === 'next_pressed' && params.how === 'film') { did('came'); did('next'); }   // a question at the end of the front page's film
+    if (name === 'make_step' && params.step === 'next_pressed' && params.how === 'idea') { did('came'); did('idea'); }   // the one ready in its box, on a phone
     if (name === 'reel_here') { facts = factsOf(params); if (params.waited && reel && madeHere(reel)) waited(); }
     if (name === 'reel_shared' && SENDS.includes(params.method)) sentOne();
     if (name === 'make_step' && params.step === 'reel_begun' && reel && madeHere(reel)) madeAgain();

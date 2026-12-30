@@ -35,6 +35,30 @@ export const dayIn = (now = Date.now()) => new Intl.DateTimeFormat('en-CA', { ye
 /** Which question `day` has, or the one `on` days after it. */
 export const askedOn = (day, on = 0) => DAYS[(((Date.parse(day) / DAY_MS - FIRST + on) % DAYS.length) + DAYS.length) % DAYS.length];
 
+/**
+ * A question ready to press in the box itself on a phone, another each day, for whoever has none of their own: five readers of five there named the empty box as what would send them
+ * away (30 Dec 2026). Each is one to smile at or to want, and never a worry, nor its picture (the hiccup's has a doctor in it, and the mint's a thermometer); has a page of its own, so a press plays a reel made long ago, at once, and uses nothing up; and is short,
+ * to stand beside its picture in two lines on a phone 360 wide. No two days running are of the same sort of thing.
+ */
+export const IDEAS = [
+  'Why does popcorn pop?', "Why can't you tickle yourself?", 'Why does shaken cola explode?', 'Why do zebras have stripes?', 'Why do cables tangle themselves?', 'How do you open a stuck jar?', 'Why do onions make you cry?',
+  'How do fireflies glow?', 'Why do old books smell so good?', 'Why does chilli feel hot?', 'How do bees make honey?', 'Why does cling film cling?'
+];
+/** How long a question may be, in letters, and stand on a line of its own under "Or try:". A longer one begins beside those words, so that every day's is as tall. */
+const IDEA_SHORT = 22;
+
+/** The one `day` has: never the day's own question (askedOn), which stands just under the box there. */
+export function ideaOn(day) {
+  const at = ((Date.parse(day) / DAY_MS - FIRST) % IDEAS.length + IDEAS.length) % IDEAS.length;
+  return IDEAS[at] === askedOn(day) ? IDEAS[(at + IDEAS.length / 2) % IDEAS.length] : IDEAS[at];
+}
+
+/** It, as it stands under "Ask anything." (notesHtml, site.mjs): a way to its page, which plays as it opens (boot.js keeps that it was pressed, and answer.js counts it). */
+export function ideaHtml({ day = dayIn() } = {}) {
+  const words = ideaOn(day), { name } = filmOf(words);
+  return `<a class="mynotes-idea${words.length > IDEA_SHORT ? ' is-longer' : ''}" href="${lastingAt(words)}" data-still="${name}"><img src="/site/art/film-${name}.png" width="107" height="61" alt="" loading="lazy"><span><small>Or try:</small> <b>${escapeHtml(words)}</b></span></a>`;
+}
+
 /** What is asked of somebody, until they have pressed one. */
 const ASKS = 'Have a guess: which one?';
 

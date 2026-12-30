@@ -566,6 +566,13 @@ describe('a visitor\'s own device', () => {
     await there(({ told }) => { end('film'); assert.deepEqual(told, []); }, { kept: { 'pixelreel-count': 'off' } });
   });
 
+  it('tells of the question ready in the box on a phone by itself, once a day, and never which', async () => {
+    const kept = {}, idea = () => mention('make_step', { step: 'next_pressed', how: 'idea' });
+    await there(({ told }) => { idea(); idea(); assert.deepEqual(told.map(({ step }) => step), ['opened', 'came', 'idea']); assert.deepEqual(told[2], { step: 'idea', gap: GAP_MOST }); }, { kept });
+    await there(({ told }) => { idea(); assert.deepEqual(told.at(-1), { step: 'idea', gap: 1 }); }, { kept, day: NOON + DAY });
+    assert.ok(new Numbers({ db: null, store: null, now: () => NOON }).came({ step: 'idea', gap: GAP_MOST }), 'and the service knows it');
+  });
+
   it('tells of nobody who said no, where the law wants them asked first, nor on the owner\'s own', async () => {
     const quiet = ({ told, press, stay }) => { press('keydown'); stay(20_000); assert.deepEqual(told, []); };
     for (const kept of [{ 'pixelreel-count': 'off' }, { [OURS]: 'yes' }, { 'pixelreel-place': 'FR' }]) await there(quiet, { kept });
@@ -598,7 +605,7 @@ describe('a visitor\'s own device', () => {
   it('is told all of this on the privacy page, where it is done, and nothing where it is not', () => {
     const door = { sitekey: 'x', ways: [] };
     for (const counting of ['G-ABCD1234', null]) {
-      assert.match(quietOf(counting, { ...door, counts: true }).website, /a count of its own[^]*on which of our pages, and\s+whether on a phone or tablet, or a computer; how many pressed Make it, watched, sent or opened a reel, played one of ours, used their last free one, pressed a question at the end of our film, or pressed the button in an email of ours;[^]*Never which reel somebody made, and nothing that says who you are\.[^]*where you first came from[^]*which link of ours you pressed\. If your device says it is in the EU,\s+Iceland, Liechtenstein, Norway or Switzerland, or will not say, you are left out of this count, and it keeps nothing for it\./);
+      assert.match(quietOf(counting, { ...door, counts: true }).website, /a count of its own[^]*on which of our pages, and\s+whether on a phone or tablet, or a computer; how many pressed Make it, watched, sent or opened a reel, played one of ours, used their last free one, pressed the question ready in our box or one at the end of our film, or pressed the button in an email of ours;[^]*Never which reel somebody made, and nothing that says who you are\.[^]*where you first came from[^]*which link of ours you pressed\. If your device says it is in the EU,\s+Iceland, Liechtenstein, Norway or Switzerland, or will not say, you are left out of this count, and it keeps nothing for it\./);
       assert.equal(/Google is told of these too, and which website or link of ours you came from\./.test(quietOf(counting, { ...door, counts: true }).website), Boolean(counting), 'and that Google is told the same, where it is');
       assert.match(quietOf(counting, { ...door, counts: true }).website, /choose Off under Count my\s+visits/);
       assert.doesNotMatch(quietOf(counting, door).website, /count of its own/);

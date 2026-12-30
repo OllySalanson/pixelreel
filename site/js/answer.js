@@ -1,5 +1,6 @@
 // The lasting page of one of the site's questions (service/lasting.mjs): its reel plays as the page opens where the question was just pressed on the
 // wall (examples.js), as a poster under Your reels does. Its player is the page's own (main.js).
+import { count } from './count.js';
 import { askedToPlay } from './reels.js';
 import { tabStorage } from './stored.js';
 
@@ -58,6 +59,7 @@ export const allRead = ({ show: { reel, clipFor } }) => reel.scenes.every((scene
 /** Wakes the page of the reel `root` plays, for `name`. */
 export function startAnswer(root, name, { storage = tabStorage(), page = document.documentElement, ask, wait, now } = {}) {
   const player = root.pixelreel, pressed = askedToPlay(storage, name);
+  if (pressed && page.dataset.idea !== undefined) count('make_step', { step: 'next_pressed', how: 'idea' });   // here, as the page it was pressed on may have had no script yet to count it
   const ready = async () => {
     if (!allRead(player)) readAsItPlays(player, name, { ask, wait, now });
     if (pressed && (await player.soundAllowed())) player.start();

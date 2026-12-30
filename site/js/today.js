@@ -121,7 +121,7 @@ export function keepsToday(wall, { storage = tabStorage(), now = Date.now, again
  * The day's own three put in the place of `wall`'s, from the page asked for again: the front page is not loaded afresh, as somebody may have a letter in its box. The day's own question is not
  * on the wall under it, where another stands for it: that one goes with it, or on some days the new question stood twice.
  */
-export async function freshToday(wall, { ask = (url) => fetch(url, { cache: 'no-cache' }), read = (html) => new DOMParser().parseFromString(html, 'text/html'), first = document.querySelector('.first-guess') } = {}) {
+export async function freshToday(wall, { ask = (url) => fetch(url, { cache: 'no-cache' }), read = (html) => new DOMParser().parseFromString(html, 'text/html'), first = document.querySelector('.first-guess'), idea = document.querySelector?.('.mynotes-idea') } = {}) {
   const res = await ask('/').catch(() => null), page = res?.ok ? read(await res.text()) : null, now = page?.querySelector('.asked-wall.today') ?? null, small = page?.querySelector('.first-guess');
   if (!now || now.dataset.day === wall.dataset.day) return false;
   const under = [...now.nextElementSibling?.children ?? []], asked = (li) => li.querySelector('[data-asked]')?.dataset.asked;
@@ -132,6 +132,8 @@ export async function freshToday(wall, { ask = (url) => fetch(url, { cache: 'no-
     first.replaceChildren(...small.children);
     first.dataset.day = small.dataset.day;
   }
+  const next = page.querySelector('.mynotes-idea');
+  if (next) idea?.replaceWith(next);   // the one ready in the box on a phone
   startBoth(wall, small ? first : null);
   saysWhen(wall);
   return true;

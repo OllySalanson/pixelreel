@@ -18,6 +18,7 @@ import { DiskStore } from '../service/store.mjs';
 import { filmOf } from '../service/tries.mjs';
 import { reelFromData } from '../src/format.js';
 import { LINES, startAnswer } from '../site/js/answer.js';
+import { onCounted } from '../site/js/count.js';
 import { BUSY_SAYS } from '../site/js/given.js';
 import { askToPlay } from '../site/js/reels.js';
 
@@ -296,6 +297,14 @@ describe('the lasting page in a browser', () => {
     await startAnswer(pressed.root, NAME, { storage, page: pressed.page, go: pressed.go });
     assert.deepEqual([pressed.played, pressed.page.dataset.asked], [['played'], undefined]);
     await startAnswer(opened.root, NAME, { storage, page: opened.page, go: opened.go });
+    // from the front page's box on a phone, as boot.js marks it: counted by itself, and here, as that page may have had no script yet (30 Dec 2026)
+    const told = [], idea = page();
+    onCounted((name, params) => told.push([name, params.step, params.how]));
+    assert.deepEqual(told, [], 'and one pressed on the wall is not');
+    idea.page.dataset.idea = '';
+    askToPlay(storage, NAME);
+    await startAnswer(idea.root, NAME, { storage, page: idea.page });
+    assert.deepEqual([idea.played, told], [['played'], [['make_step', 'next_pressed', 'idea']]]);
     assert.deepEqual(opened.played, [], 'opened again, or from a search, nothing makes a sound that was not asked for');
   });
 
