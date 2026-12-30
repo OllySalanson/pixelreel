@@ -175,9 +175,9 @@ describe('the pages, while only Peter can read', () => {
   });
 
   it('tell whoever chose a voice that cannot be had so in the box, before they press', () => {
-    assert.match(home(true), /<p class="mynotes-away" id="mynotes-away" hidden><\/p>\s*<div class="mynotes-keys">/);
+    assert.match(home(true), /<p class="mynotes-away" id="mynotes-away" hidden><\/p>\s*<button class="btn btn-gold mynotes-make"/);
     assert.match(home(true), /aria-describedby="mynotes-hint mynotes-away"/, 'and a screen reader says it as the box is reached');
-    assert.equal(awaySaid('benjamin'), "Benjamin can't read just now. Peter will read this one.");
+    assert.equal(awaySaid('benjamin'), "Benjamin can't read just now, so Peter will.");
     for (const nobody of [null, 'peter']) assert.equal(awaySaid(nobody), '');
   });
 

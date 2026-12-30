@@ -1046,14 +1046,14 @@ export function notesHtml(first = false, { shown = false, again = ' hidden', voi
   <form class="mynotes-add" id="mynotes-add" autocomplete="off">
     <ul class="mynotes-list" id="mynotes-list" aria-label="With it"></ul>
     <textarea class="mynotes-box" id="mynotes-box" rows="1" autocomplete="off" maxlength="${first || asks ? TEXT_MAX : NOTE_MAX}" enterkeyhint="send" aria-labelledby="${first ? 'mynotes-say' : 'mynotes-title'}" placeholder="${hint ?? (first || asks ? BOX_ASKS.first : BOX_ASKS.next)}"${first ? ` aria-describedby="mynotes-hint${voice && rests ? ' mynotes-away' : ''}"` : ''}></textarea>${first ? `
-    <p class="mynotes-hint" id="mynotes-big"><span class="mynotes-big" id="mynotes-say" aria-hidden="true">${BIG_WORDS.ask}</span><span id="mynotes-hint">${BOX_HINT}</span></p>` : ''}${first && voice && rests ? `
-    <p class="mynotes-away" id="mynotes-away" hidden></p>` : ''}
+    <p class="mynotes-hint" id="mynotes-big"><span class="mynotes-big" id="mynotes-say" aria-hidden="true">${BIG_WORDS.ask}</span><span id="mynotes-hint">${BOX_HINT}</span></p>` : ''}
     <div class="mynotes-keys">
       ${key('file', 'file', 'Add a photo or a document', ' type="button"')}
       ${key('mic', 'mic', 'Speak', ' type="button" aria-pressed="false"')}${inRow ? `
       ${inRow}` : ''}${first && signUp ? `
       <span class="mynotes-start promise-start">${signUpWhole(cost ? NO_CARD_YET : NO_SIGN_UP_YET)}</span>` : ''}${door ? `
-      <a class="left-tag for-in" data-reels-left></a>` : ''}
+      <a class="left-tag for-in" data-reels-left></a>` : ''}${first && voice && rests ? `
+      <p class="mynotes-away" id="mynotes-away" hidden></p>` : ''}
       <button class="btn btn-gold mynotes-make" id="mynotes-make" type="submit" disabled>${!first ? 'Make it' : door ? `<span class="for-out">${BIG_WORDS.watch}</span><span class="for-in" hidden data-styled>Make it</span>` : BIG_WORDS.watch}</button>
     </div>
     <input id="mynotes-files" type="file" accept="application/pdf,image/*,${DOCX_TYPE},.docx" multiple hidden>
