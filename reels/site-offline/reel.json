@@ -38,18 +38,21 @@
       "do": "mark",
       "on": "box",
       "with": "cross",
-      "cue": "has gone"
+      "cue": "has gone",
+      "at": 1
      },
      {
       "do": "arrive",
       "who": "reelie",
-      "cue": "this cartoon hasn't"
+      "cue": "this cartoon hasn't",
+      "at": 1.8
      },
      {
       "do": "say",
       "who": "reelie",
       "text": "Still here",
-      "cue": "left here in case"
+      "cue": "left here in case",
+      "at": 4
      }
     ]
    }
@@ -90,25 +93,29 @@
       "do": "wave",
       "from": "mast",
       "to": "wall",
-      "cue": "talks to a mast"
+      "cue": "talks to a mast",
+      "at": 1.5
      },
      {
       "do": "mark",
       "on": "wall",
       "with": "cross",
-      "cue": "soak it up"
+      "cue": "soak it up",
+      "at": 4.1
      },
      {
       "do": "walk",
       "who": "you",
       "to": "middle",
-      "cue": "get away from the wall"
+      "cue": "get away from the wall",
+      "at": 5.5
      },
      {
       "do": "wave",
       "from": "mast",
       "to": "you",
-      "cue": "step outside"
+      "cue": "step outside",
+      "at": 8.7
      }
     ]
    }
@@ -148,25 +155,29 @@
       "do": "wave",
       "from": "phone",
       "to": "far",
-      "cue": "clinging"
+      "cue": "clinging",
+      "at": 1.9
      },
      {
       "do": "mark",
       "on": "far",
       "with": "question",
-      "cue": "miles away"
+      "cue": "miles away",
+      "at": 3.3
      },
      {
       "do": "count",
       "on": "phone",
       "to": 10,
-      "cue": "count to ten"
+      "cue": "count to ten",
+      "at": 6.1
      },
      {
       "do": "wave",
       "from": "phone",
       "to": "near",
-      "cue": "a nearer one"
+      "cue": "a nearer one",
+      "at": 9.6
      }
     ]
    }
@@ -207,25 +218,29 @@
       "do": "mark",
       "on": "wall",
       "with": "cross",
-      "cue": "Pull its plug out"
+      "cue": "Pull its plug out",
+      "at": 5.1
      },
      {
       "do": "mark",
       "on": "box",
       "with": "clock",
-      "cue": "wait half a minute"
+      "cue": "wait half a minute",
+      "at": 6.2
      },
      {
       "do": "join",
       "from": "wall",
       "to": "box",
       "what": "cable",
-      "cue": "put it back"
+      "cue": "put it back",
+      "at": 7.5
      },
      {
       "do": "glow",
       "on": "box",
-      "cue": "wake up"
+      "cue": "wake up",
+      "at": 10.2
      }
     ]
    }
@@ -259,24 +274,28 @@
       "do": "mark",
       "on": "pole",
       "with": "warning",
-      "cue": "Something has broken"
+      "cue": "Something has broken",
+      "at": 3.2
      },
      {
       "do": "put",
       "what": "mender",
       "on": "pole",
-      "cue": "going up a pole"
+      "cue": "going up a pole",
+      "at": 6.4
      },
      {
       "do": "fall",
       "what": "rain",
-      "cue": "in the rain"
+      "cue": "in the rain",
+      "at": 7.2
      },
      {
       "do": "say",
       "who": "mender",
       "text": "Lovely day",
-      "cue": "to mend it"
+      "cue": "to mend it",
+      "at": 7.8
      }
     ]
    }
@@ -315,12 +334,14 @@
      {
       "do": "rise",
       "on": "kettle",
-      "cue": "kettle on"
+      "cue": "kettle on",
+      "at": 1.4
      },
      {
       "do": "cheer",
       "who": "you",
-      "cue": "never once"
+      "cue": "never once",
+      "at": 3.1
      }
     ]
    }

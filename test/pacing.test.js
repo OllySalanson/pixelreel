@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { fitPace, fitTimes, pacePicture, paceReel, paceStage, spokenAt, spokenWords, unpacedPicture } from '../service/pacing.mjs';
+import { fitPace, fitTimes, pacePicture, paceReel, paceStage, spokenAt, spokenWords, timedReel, unpacedPicture } from '../service/pacing.mjs';
+import { LEAD } from '../src/said.js';
 
 const near = (got, want, by, what) => assert.ok(Math.abs(got - want) <= by, `${what}: ${got} is not within ${by} of ${want}`);
 const times = (picture, count) => picture.times ?? Array.from({ length: count }, (_, i) => picture.start + i * picture.every);
@@ -325,5 +326,51 @@ describe("timing a stage's moves to the voice", () => {
       { do: 'pulse', on: 'clock', cue: 'the train' }
     ]), 'Here comes the train. Wait for it. Yes, here is the train.', 6).moves.map((m) => m.at);
     assert.ok(comes < 1.5 && again > 3, `${[comes, again]}`);
+  });
+});
+
+describe('timing a reel made on somebody\'s own computer', () => {
+  const things = [{ id: 'you', is: 'person' }, { id: 'pot', is: 'cup' }], say = 'First you walk over there, and much later on the pot begins to glow.';
+  const reel = (moves, more = {}) => ({ title: 'T', scenes: [{ title: 'A', caption: 'A.', say, picture: { type: 'stage', place: 'plain', things, moves }, ...more }] });
+  const manifest = { clips: [{ text: say, file: 'a.mp3', seconds: 8, said: [0.1, 0.4, 0.6, 1, 1.3, 1.6, 1.8, 2, 4, 4.4, 4.6, 5, 5.4, 6] }] };
+  const walk = { do: 'walk', who: 'you', to: 'right', cue: 'walk over there' }, glow = { do: 'glow', on: 'pot', cue: 'begins to glow' };
+
+  it('starts each move on its own word, as its narrator said it', () => {
+    const { moves } = timedReel(reel([walk, glow]), manifest).scenes[0].picture;
+    assert.deepEqual(moves.map(({ at }) => at), [0.4, 4.8]);
+  });
+
+  it('leaves every time that was set by hand, and moves nobody gave a cue', () => {
+    const { moves } = timedReel(reel([{ ...walk, at: 3 }, glow]), manifest).scenes[0].picture;
+    assert.deepEqual(moves.map(({ at }) => at), [3, 4.8]);
+    for (const own of [reel([{ do: 'glow', on: 'pot' }]), reel([{ do: 'glow', on: 'pot', at: 2 }]), reel([], { picture: { type: 'list', items: ['Walk', 'Pot'], start: 1 } })]) assert.deepEqual(timedReel(own, manifest), own);
+    const list = timedReel(reel([], { picture: { type: 'list', items: ['Walk', 'Pot'] } }), manifest).scenes[0].picture;
+    assert.ok(Number.isFinite(list.start) || list.times, 'and a list with none is timed to its words');
+  });
+
+  it('changes nothing in a reel the service has timed, nor one with no voice', () => {
+    const timed = paceReel(reel([walk, glow]), manifest);
+    assert.deepEqual(timedReel(timed, manifest), timed);
+    assert.deepEqual(timedReel(reel([walk, glow]), null), reel([walk, glow]));
+  });
+
+  // the player times nothing itself: two of these had no times at all, and their moves came up to 4.6 seconds from their words (30 Dec 2026)
+  it("has every cue in the site's own recorded reels timed, close to its word", () => {
+    let cued = 0;
+    for (const name of readdirSync(new URL('../reels', import.meta.url))) {
+      let raw, clips;
+      try { [raw, { clips }] = ['reel.json', 'audio/manifest.json'].map((file) => JSON.parse(readFileSync(new URL(`../reels/${name}/${file}`, import.meta.url), 'utf8'))); } catch { continue; }
+      for (const scene of raw.scenes) {
+        const moves = scene.picture?.moves ?? [], line = scene.say ?? scene.caption, clip = clips.find(({ text }) => text === line);
+        const words = spokenAt(moves.map((m) => m.cue ?? ''), line, clip?.seconds ?? 0, { inOrder: false, said: clip?.said });
+        moves.forEach((m, i) => {
+          if (!m.cue || !clip) return;
+          cued++;
+          assert.ok(Number.isFinite(m.at), `${name}, ${scene.title}: "${m.cue}" has no time (timedReel gives it)`);
+          if (words[i] !== null) assert.ok(Math.abs(m.at - (words[i] - LEAD)) < 1.2, `${name}, ${scene.title}: "${m.cue}" comes at ${m.at}, and is said at ${words[i]}`);
+        });
+      }
+    }
+    assert.ok(cued >= 100, `${cued} cues`);
   });
 });

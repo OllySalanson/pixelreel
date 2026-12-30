@@ -450,8 +450,9 @@ it, and up to six `moves` between them, each landing on the words the narrator s
   --look` shows each in its common uses, as a strip of four moments (or, with `--still`, held
   still), to a reader not told what happens ([library.md](library.md), "What happens").
 - Each move's `cue` is the words the narrator says as it happens. The service times the move
-  to them once the voice is recorded; `at` (seconds) sets it by hand. With neither, the
-  moves come one after another.
+  to them once the voice is recorded, and so do `npm run page` and `npm run video`; `at`
+  (seconds) sets it by hand. With neither, or in the player page (`npm start`), which times
+  nothing itself, the moves come one after another.
 - A thing the library does not have can be drawn by the reel. For one thing, give it `rows`
   (and `colours`) in place of `is`, as a sprite's, up to 24 by 24. For a thing used in more
   than one scene, or sent by a move, draw it once in the reel's `drawings` and name it:
