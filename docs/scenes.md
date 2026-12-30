@@ -267,7 +267,7 @@ colour by default. `person` is anyone at all (a plain outline), `people` a woman
 and `children` a girl and a boy.
 
 ```js
-picture: { type: 'icons', items: [{ icon: 'woman', label: 'Laura', hair: 'ginger' }, { icon: 'children', label: 'Her class' }] }
+picture: { type: 'icons', items: [{ icon: 'woman', label: 'Maureen', hair: 'ginger' }, { icon: 'children', label: 'Her class' }] }
 ```
 
 **sprite**: pixel art of your own, from rows of [sprite letters](#sprite-letters), scaled up to

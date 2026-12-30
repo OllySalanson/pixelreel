@@ -12,7 +12,7 @@ watch.
 
 ### ▶ [Make one at pixelreel.pro](https://pixelreel.pro)
 
-Three are free every month, with no card and no sign-up to start. [Prices](https://pixelreel.pro/plans)
+Three are free every month with a free account. No card, and no sign-up to start. [Prices](https://pixelreel.pro/plans)
 
 | [How does a volcano work?](https://pixelreel.pro/watch/volcano) | [What does this pension letter want?](https://pixelreel.pro/watch/pension-letter) | [Why is the sky blue?](https://pixelreel.pro/watch/blue-sky) |
 | --- | --- | --- |
@@ -21,8 +21,8 @@ Three are free every month, with no card and no sign-up to start. [Prices](https
 An AI writes each reel and a computer voice reads it, so it can get things wrong. For money, health
 or the law, check with a real person.
 
-It reads French, German, Spanish, Italian, Portuguese and Dutch too: add "in French please" to what
-you ask.
+A reel can be all in French, German, Spanish, Italian, Portuguese or Dutch: type "in French please"
+after your question.
 
 [Examples](https://pixelreel.pro/examples) · [How it works](https://pixelreel.pro/how) ·
 [Privacy](https://pixelreel.pro/privacy) · [For the press](https://pixelreel.pro/press) ·
@@ -42,7 +42,7 @@ claude mcp add --transport http --scope user pixelreel https://pixelreel.pro/mcp
 The words of a reel made that way go to pixelreel.pro, which keeps the reel until you delete it.
 Anyone you send its link to can watch it.
 
-**Rather send nothing?** The skill has Claude make one HTML file on your own computer, read by your
+**Rather not send it to pixelreel.pro?** The skill has Claude make one HTML file on your own computer, read by your
 device's own voice:
 
 ```sh
@@ -84,8 +84,9 @@ The whole website runs on your own computer too, with a little more to install:
 A reel is a list of scenes, each with a title, a caption, the words to say and a picture.
 
 ```sh
-npm run new my-reel       # then open http://localhost:8000/?reel=my-reel
-npm run voices my-reel    # records its voice, on your own computer
+npm run new my-reel         # then open http://localhost:8000/?reel=my-reel
+scripts/setup-voices.sh     # once: fetches the voice, about 220 MB
+npm run voices my-reel      # records it, on your own computer
 ```
 
 - [Writing scenes](docs/scenes.md): every picture, transition and effect
@@ -111,8 +112,7 @@ Pixel Reel is released under the [Functional Source License, version 1.1, with t
 competing product, such as a paid Pixel Reel website of your own. Each version becomes MIT two years
 after it is released. Versions published before 17 December 2026 remain under the MIT licence.
 
-Everybody whose work is in it is on [the credits page](https://pixelreel.pro/credits). What the code
-here uses:
+The website's credits are on [its credits page](https://pixelreel.pro/credits). What the code here uses:
 
 - **[Pocket TTS](https://github.com/kyutai-labs/pocket-tts)** by Kyutai, which records the voice on
   your own computer. Its code is MIT and its weights are released under the
