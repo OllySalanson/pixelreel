@@ -1,5 +1,6 @@
 /* Under a letter's film (service/letter-pages.mjs), what else it may say, or people ask: a line for each, and its answer under the line that was pressed. It was a list up here and every answer open
    under the comic, so that nobody had to press: the whole list twice, and 1,447 words in the way of whoever had one worry (30 Dec 2026) */
+html:has(.besides) { scroll-behavior: auto; }   /* a jump and not a glide: in Safari on an iPhone a glide stopped halfway, and 17 links of 25 never came to their answer (29 Dec 2026) */
 .section.besides { padding-block: clamp(2rem, 3.5vw, 3rem); background: var(--tint); }
 .besides h2 { margin: 0 0 0.75rem; }
 .besides-all { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: clamp(1.5rem, 3vw, 2.5rem); align-items: start; }

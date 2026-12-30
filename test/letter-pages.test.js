@@ -75,6 +75,7 @@ describe('a letter people search for', () => {
       // what to do in danger is never behind a press
       for (const [asks, words] of more) if (/\b999\b/.test(words)) assert.ok(lines.some(([, , open, line]) => open && line === asks), asks);
     }
+    assert.match(readFileSync(new URL('../site/css/besides.css', import.meta.url), 'utf8'), /html:has\(\.besides\) \{ scroll-behavior: auto; \}/, 'gone to by a jump, as a glide stops halfway on an iPhone');
     assert.ok(!main(lastingPage(LASTING[0], BASE)).includes('besides-all'), 'and a question\'s page has none');
   });
 
