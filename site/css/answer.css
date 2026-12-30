@@ -24,7 +24,10 @@
 .answer-go p { max-width: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; margin: 0; font-size: 1.125rem; line-height: 1.35; }
 .answer-go p + p { margin-top: 0.5rem; }
 /* on a wide screen side by side, or four rows of them pressed the film down to a stamp */
-@media (min-width: 62rem) { .answer-go { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 2rem; } .answer-go p + p { margin-top: 0; } }
+@media (min-width: 62rem) { .answer-go { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 2rem; } .answer-go p + p { margin-top: 0; } }
+/* 999 in the frame the site has it in everywhere (.urgent, site.css), on a row of its own: in cream like the rest it was one key of four */
+.answer-go p:has(a[href="tel:999"]) { width: fit-content; max-width: 100%; box-sizing: border-box; padding: 0.6rem 0.8rem 0.7rem; background: #fffcf2; color: #141b2d; font-weight: 700; box-shadow: inset 0 0 0 var(--u) var(--red); }
+@media (min-width: 62rem) { .answer-go p:has(a[href="tel:999"]) { flex: 0 0 auto; margin-inline-end: 100%; max-width: min(100%, 60rem); } }
 .answer-go .btn { flex: 0 1 auto; width: auto; min-height: 2.75rem; max-width: calc(100% - 2 * var(--u)); margin: var(--u); padding-block: 0.4rem; font-size: 1.0625rem; line-height: 1.25; white-space: normal; }
 .watch.answer { padding-top: 0.75rem; }
 /* and held on its side the words stand beside the picture: over it, in a column as narrow as it is, they pushed the whole cartoon off the screen on 79 of 80 (25 Dec 2026) */
