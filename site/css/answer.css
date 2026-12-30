@@ -96,6 +96,7 @@ html:not([data-scripts]) #strip-print { display: none; }
   /* what else a letter may say comes after its comic, which is a sheet by itself, and all of it open, with no scripts to open it too (main.js does) */
   .strip-part > .wrap:has(.besides) { display: flex; flex-direction: column; }
   .strip-part .besides { order: 1; margin: 1.5rem 0 0; }
+  .strip-part .besides ~ .strip-from { order: 2; max-width: none; }   /* its addresses last, as wide as the sheet */
   .strip-from summary { padding: 0; }
   .strip-from summary span { display: none; }
   :is(.besides details, .strip-from)::details-content { content-visibility: visible; block-size: auto; }
