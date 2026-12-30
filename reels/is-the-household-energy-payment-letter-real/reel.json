@@ -4,9 +4,9 @@
  "transition": "dissolve",
  "scenes": [
   {
-   "title": "Don't use its link",
-   "caption": "Don't use its link, its number or its web address.",
-   "say": "There is a real letter about a £100 payment, but a thief can copy every word of it. So press nothing on yours, scan nothing, ring nothing, and don't type in its web address. Already given your details? Ring your bank now, even late at night.",
+   "title": "You can't tell by looking",
+   "caption": "Don't use its link, phone number or web address, or search for its form.",
+   "say": "You can't tell by looking: a thief can copy every word of the real £100 letter, or the real email. Already given your details? Ring your bank now, on the number on your card. If not, press nothing on it, scan nothing, ring nothing. Don't type in its web address, or search for what it names.",
    "picture": {
     "type": "big",
     "text": "x"
@@ -15,7 +15,7 @@
   {
    "title": "Find your council yourself",
    "caption": "Type this yourself: www.gov.uk/find-local-council",
-   "say": "Find your council yourself. Type GOV.UK where web addresses go. Search there for, find my council, and put your postcode in. Two councils? Choose the one for council tax. Its website can't prove your letter is real, but it tells you what to do.",
+   "say": "Find your council yourself. Type GOV.UK where web addresses go. On that website, look for: find my council. Put your postcode in. If it shows two, choose the one for council tax. Your council's website tells you what to do. It can't prove your letter is real.",
    "picture": {
     "type": "big",
     "text": "x"

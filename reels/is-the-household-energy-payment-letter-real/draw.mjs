@@ -27,13 +27,18 @@ export function draw(scene, t, px) {
   // ================= 0: one letter; another, the same; and nothing on either is to be used =================
   if (scene === 0) {
     kit.room(WALL, UNDER);
-    const two = E(0.18, 0.28), no = t > 0.42 && t < 0.72;
+    const two = E(0.1, 0.18), told = t > 0.33 && t < 0.56, no = t > 0.62 && t < 0.88;
+    if (told) { // whoever has told a thief already is told first what to do now
+      kit.torso(19, 32, PURPLE, DARK); kit.head(19, 32, DARK, { hair: HAIR.black, cut: 'long', glasses: true, lx: 1, mood: 'worry' }); kit.calling(19, 32, PURPLE, DARK); kit.table();
+      px.outlined(() => kit.rr(56, 14, 42, 27, 3, GREY[1])); px.rect(56, 18, 42, 5, K); px.rect(60, 27, 22, 4, WHITE); px.outlined(() => px.rect(59, 34, 28, 4, GOLD[1]), RED[1]); for (let i = 0; i < 8; i++) px.rect(61 + i * 3 + (i > 3 ? 1 : 0), 35, 2, 2, K);
+      px.label('told them?', 77, 7); px.label('ring your bank', 77, 48); return;
+    }
     her(19, 32, { lx: 1, ly: 0, mood: two < 1 ? 'flat' : 'worry' });
     kit.table();
     post(42, 11); if (two > 0) post(R(75 + 40 * (1 - two)), 11);
-    if (t < 0.17) px.label('the £100 letter', 56, 6);
-    if (two >= 1 && t < 0.42) px.label('which is real?', 72, 5.5);
-    if (t >= 0.42) for (const [j, x] of [42, 75].entries()) { if (no) { kit.cross(x + 7, 41, 4); if (t > 0.5) kit.cross(x + 20, 41, 4); if (t > 0.58) kit.cross(x + 13, 17, 5); } else kit.cross(x + 13, 29, 10, 3); if (!j) px.label('use nothing on it', 72, 5.5); }
+    if (two >= 1 && t < 0.34) px.label('which is real?', 72, 5.5);
+    if (t > 0.6) for (const x of [42, 75]) { if (no) { kit.cross(x + 7, 41, 4); if (t > 0.67) kit.cross(x + 20, 41, 4); if (t > 0.74) kit.cross(x + 13, 17, 5); } else if (t >= 0.88) kit.cross(x + 13, 29, 10, 3); }
+    if (t > 0.6) px.label('use nothing on it', 72, 5.5);
     return;
   }
 
