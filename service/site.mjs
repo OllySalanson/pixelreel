@@ -1744,10 +1744,11 @@ export function besidesHtml({ over, more }) {
   const one = ([asks, says]) => (Array.isArray(says)
     ? `<details class="besides-kind"><summary><h3>${escapeHtml(asks)}</h3></summary><div>${says.map(one).join('')}</div></details>`
     : `<details id="also-${n += 1}"><summary><h3>${escapeHtml(asks)}</h3></summary><p>${escapeHtml(says)}</p></details>`);
+  const lines = more.map(one), half = Math.ceil(lines.length / 2);   // side by side on a wide screen, each read down, so that one opened moves only what is under it
   return `<section class="besides" aria-labelledby="besides-title">
       <h2 id="besides-title">${escapeHtml(over)}</h2>
       <div class="besides-all">
-        ${more.map(one).join('\n        ')}
+        ${[lines.slice(0, half), lines.slice(half)].map((side) => `<div>${side.join('\n        ')}</div>`).join('\n        ')}
       </div>
     </section>
     <script type="module" src="/site/js/chat.js"></script>`;

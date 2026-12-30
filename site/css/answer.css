@@ -38,8 +38,9 @@
 .answer.watch { padding-bottom: clamp(1.75rem, 3vw, 2.5rem); }
 /* Under a letter's film (service/letter-pages.mjs), what else it may say: one list, each question opening its answer in its place. A few of one kind (which letter is in a tax code) stand under one line of theirs */
 .besides { margin-bottom: clamp(2.25rem, 4vw, 3.5rem); }
-.besides h2 { margin: 0 0 0.75rem; }
-.besides-all { max-width: 46rem; border-bottom: 2px solid var(--line); }
+.besides h2 { margin: 0 0 0.75rem; font-size: clamp(1.5rem, 1.3rem + 0.8vw, 2rem); }
+.besides-all > div:last-child { border-bottom: 2px solid var(--line); }
+@media screen and (min-width: 60rem) { .besides-all { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(2rem, 4vw, 3.5rem); align-items: start; } .besides-all > div { border-bottom: 2px solid var(--line); } }
 .besides details { border-top: 2px solid var(--line); }
 .besides summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 2.75rem; padding: 0.7rem 0; cursor: pointer; list-style: none; }
 .besides summary::-webkit-details-marker { display: none; }
@@ -91,7 +92,6 @@ html:not([data-scripts]) #strip-print { display: none; }
   /* what else a letter may say comes after its comic, which is a sheet by itself, and all of it open, with no scripts to open it too (main.js does) */
   .strip-part > .wrap:has(.besides) { display: flex; flex-direction: column; }
   .strip-part .besides { order: 1; margin: 1.5rem 0 0; }
-  .besides-all { max-width: none; }
   .besides details::details-content { content-visibility: visible; block-size: auto; }
   .besides summary::after { display: none; }
   .besides summary { min-height: 0; padding: 0.4rem 0 0.2rem; }

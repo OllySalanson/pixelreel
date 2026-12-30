@@ -55,7 +55,7 @@ describe('the two answers on Add to Claude', () => {
 
   it('needs no script: the one it has only opens the question a link names', () => {
     assert.match(page, /<script type="module" src="[^"]*\/chat\.js"><\/script>/);
-    assert.match(read('site/js/chat.js'), /one\.matches\('details'\)\) one\.open = true/);
+    assert.match(read('site/js/chat.js'), /one\?\.matches\('details'\).*one\.open = true/);
     for (const [, id] of main.matchAll(/href="#([^"]+)"/g)) assert.ok(main.includes(`<details id="${id}">`), id);
   });
 });
