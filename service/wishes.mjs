@@ -40,9 +40,9 @@ const APART = [
   re`^\W*(?:(?:please|can|could|would|will|you|i|we|want|need|like|d|to|have|get|make|do|me|us)\W+)*(?:an?\s+)?(?:[\w-]+\s+)?(?:reel|video|cartoon)\s+${IN}`
 ];
 /** The same in the language itself, as whoever speaks it says it. */
-const PLEASE = String.raw`(?=[\s,]*(?:bitte|por favor|per favore|per piacere|graag|alsjeblieft|alstublieft|s['’]il (?:vous|te) pla[iî]t|svp|stp|please)?[\s.!?)]*$|\s*:)`;
+const PLEASE = String.raw`(?=[\s,]*(?:(?:bitte|por favor|per favore|per piacere|graag|alsjeblieft|alstublieft|s['’]il (?:vous|te) pla[iî]t|svp|stp|please)(?:[\s.!?)]*$|\s*[,:]))|[\s.!?)]*$|\s*:)`;
 const OWN = Object.entries({ french: 'en\\s+fran[cç]ais', german: 'auf\\s+deutsch', spanish: 'en\\s+(?:espa[nñ]ol|castellano)', italian: 'in\\s+italiano', portuguese: 'em\\s+portugu[eê]s', dutch: 'in\\s+het\\s+nederlands' })
-  .map(([language, words]) => [language, re`(?:^|[\s,(])${words}${PLEASE}`]);
+  .map(([language, words]) => [language, re`(?:^|[\s,(])${words}${PLEASE}|^${words}\s*,`]);
 
 /** Said straight on, it is where somebody asks for a thing to be done, and not about the language: "explain mortgages in French", never "explain the subjunctive in Spanish". */
 const STRAIGHT = re`\b${IN}(?:${END}|${FOR}|\s+(?=(?:how|why|what|about)\b))`;
@@ -63,6 +63,17 @@ const SAYING = /\b(?:say|says|saying|call|called|means?|meaning|translat\w*|spel
  * the one person who could not follow it. So where a note speaks of school or of doing badly, a language is its subject.
  */
 const SCHOOL = /\b(?:marks?|grades?|gcses?|a-?levels?|nat(?:ional)?\s?5s?|highers?|revis\w*|homework|exams?|tests?|mocks?|lessons?|teachers?|tutor\w*|class|classes|pupils?|essays?|vocab\w*|coursework|oral|year\s?\d+|topics?|study\w*|studies|learn\w*|help(?:\s+[\w'’]+){0,4}\s+(?:in|with)|please\s+help|rubbish|useless|stuck|struggl\w*|fail\w*|pass|passed|passing|better|worse|good at|bad at|\d+\s+out\s+of)\b/i;
+/**
+ * Of those, the ones that say somebody is doing badly, or being tested. Any other word of school may be help with the language or no such thing, and
+ * nobody can tell: "how do tides work, for my lesson in German please". So the reel is in English, as it was, and its page says how to have the other.
+ */
+const BADLY = /\b(?:marks?|grades?|gcses?|a-?levels?|nat(?:ional)?\s?5s?|highers?|revis\w*|exams?|tests?|mocks?|vocab\w*|oral|help|rubbish|useless|stuck|struggl\w*|fail\w*|pass|passed|passing|better|worse|good at|bad at|\d+\s+out\s+of)\b/i;
+const NAMED_APART = re`${SEP}${IN}(?=\s*(?:[,.!?)]|$))|\b${IN},?\s+(?:please|pls|plz)\b`;
+const maybeFor = (words) => {
+  if (BADLY.test(words) || IS_IN.test(words) || SAYING.test(words) || GRAMMAR.test(words) || OF_IT.test(words)) return null;
+  const one = NAMED_APART.exec(words), language = (one?.[1] ?? one?.[2])?.toLowerCase();
+  return language ? { perhaps: language } : null;
+};
 /**
  * But whoever teaches wants the film in that language, whether they teach volcanoes or French: "how does a volcano work, for my class, in French
  * please" came in English, with no word of why (30 Dec 2026).
@@ -154,7 +165,7 @@ export function wishIn(source, { languages = [], narrators = [] } = {}) {
     const school = SCHOOL.test(note), teaches = school && (CLASS.test(note) || TEACHER.test(note));
     const said = note.split(/(?<=[.?!])\s+/).map((one) => one.trim()).filter(Boolean);
     for (const [at, words] of said.entries()) {
-      const asked = school && !teaches ? null : ALONE.test(words) ? aloneAfter(said[at - 1], words) : languageIn(teaches ? words.replace(CLASS, '') : words), language = asked?.perhaps ?? asked;
+      const asked = school && !teaches ? (BADLY.test(note) ? null : maybeFor(words)) : ALONE.test(words) ? aloneAfter(said[at - 1], words) : languageIn(teaches ? words.replace(CLASS, '') : words) ?? (teaches ? maybeFor(words) : null), language = asked?.perhaps ?? asked;
       if (language === 'english' || languages.includes(language)) { if (!asked.perhaps) wish.language = language; else if (language !== 'english') wish.perhaps = language; }
       else if (language && !asked.unsure) wish.cannot = 'language';   // of one that nobody may have asked for, nothing is said
 
