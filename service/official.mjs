@@ -76,7 +76,7 @@ export const LINES = {
   pensionCredit: { says: 'Ask for Pension Credit, free. {0800 99 1234}', seen: 'https://www.gov.uk/pension-credit/how-to-claim', open: WEEKDAYS('08:00', '18:00'), off: EW, hours: 'Monday to Friday, 8am to 6pm' },
   winterFuel: { says: 'Ring about the Winter Fuel Payment, free. {0800 731 0160}', seen: 'https://www.gov.uk/winter-fuel-payment/opt-out-of-winter-fuel-payment', open: WEEKDAYS('08:00', '18:00'), off: EW, hours: 'Monday to Friday, 8am to 6pm',
     shut: [['2026-12-31T17:00', '2027-01-01T00:00']] },
-  fraud: { says: `Tell Report Fraud. {0300 123 2040} ${MAY_BE_SHUT}`, seen: 'https://stopthinkfraud.campaign.gov.uk/reporting-fraud/' },
+  fraud: { says: `Tell Report Fraud. {0300 123 2040} It may be shut at night, at weekends and on holidays.`, seen: 'https://stopthinkfraud.campaign.gov.uk/reporting-fraud/' },
   gas: { says: 'Go outside. Then ring, free. {0800 111 999}', seen: 'https://www.hse.gov.uk/gas/domestic/faqs.htm' },
   gasNorthernIreland: { says: 'Go outside. Then ring, free. {0800 002 001}', seen: 'https://www.nidirect.gov.uk/articles/energy-power-supply-and-utilities' },
   gasIreland: { says: 'Go outside. Then ring, free. {1800 20 50 50}', seen: 'https://www.gasnetworks.ie/gas-safety/do-you-smell-gas' },
