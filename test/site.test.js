@@ -9,7 +9,8 @@ import { LETTERS } from '../service/letter-pages.mjs';
 import { inTwoLines, shapeOf, widest } from '../service/namewidth.mjs';
 import { SEARCHED } from '../service/found.mjs';
 import { FIRST_EXAMPLE, SPARE_EXAMPLE, addressMeant, addToClaudeLink, EXAMPLES, linkSaysOf, NARRATORS, narratorsHtml, notesHtml, pageFacts, postersHtml, VOICE_SOURCES, playerHtml, reelPictureAlt, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage, spriteSvg, stepsHtml, STOP_WORDS, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage, watchTitle } from '../service/site.mjs';
-import { byAccent, NARRATORS as VOICES, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
+import { byAccent, languageName, NARRATORS as VOICES, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
+import { wishIn } from '../service/wishes.mjs';
 import { keyOf, timeless } from '../service/saved.mjs';
 import { codeVersion, staticFile } from '../service/static.mjs';
 import { hopHeight, lookAt, REELIE, ROOM as ROOM_ROUND, SAYINGS, SCENES, SKY } from '../site/js/landscape.js';
@@ -1294,7 +1295,7 @@ describe('making a reel starts on the home page', () => {
     assert.match(here.room('check'), /<p>An AI writes it\. For money, health or the law, check with a real person\.<\/p>/);
     assert.match(chat.room('check'), /<p>Claude, an AI, writes it\. For money/);
     // a reel is deleted the way the page can: here, on its page or under Your reels, as some are on no list; elsewhere by asking Claude
-    assert.match(here.room('who'), /<p>Delete it any time, on the device you made it on\./);
+    assert.match(here.room('who'), /<p>Send it to Mum, or to a whole class\. Delete it any time, on the device you made it on\./);
     assert.match(chat.room('who'), /<p>Ask Claude to delete it any time, in the chat where it was made\.<\/p>/);
     // and what to do with a letter that is all private: the pen is only in the box here
     assert.match(here.room('sees'), /<p>We never keep a photo or a PDF of it\. If you paste the words, the start of them is kept until you delete the cartoon\. Take your name, address and account number out first\. On a photo, a black pen helps you\. <a href="\/privacy">/);
@@ -3455,6 +3456,13 @@ describe('who reads', () => {
     assert.doesNotMatch(panel, /<p[ >]/, 'names and buttons, no sentences');
     assert.match(how, /<p class="voice-name">Elijah<\/p>\s*<p class="voice-kind">Man, deep<\/p>/, 'a card says what the voice is like, as its button says the accent');
     assert.match(how, new RegExp(`<p>${SPEECHIFY_NARRATORS.length + 1} computer voices, in ${accents.length} accents\\.</p>`));
+  });
+
+  it('says on How it works which other languages it reads, and what to type for one, only where they are on and typed in a box', () => {
+    const tongues = ['french', 'german', 'dutch'], how = (own) => sitePage('how', 'https://reels.example', own);
+    assert.match(how({ tongues, values: { here: 'on' } }), /computer voice\. Or in French, German or Dutch: add "in French please"\.<\/p>/);
+    for (const own of [{ values: { here: 'on' } }, { tongues }]) assert.doesNotMatch(how(own), /in French/);
+    for (const tongue of tongues) assert.equal(wishIn({ kind: 'notes', notes: [`why is the sky blue, in ${languageName(tongue)} please`] }, { languages: tongues, narrators: [] }).language, tongue, 'and typed so, it is heard');
   });
 
   it('starts with a voice from nearer home only where English is a main language, the same in the page as in the service', () => {
