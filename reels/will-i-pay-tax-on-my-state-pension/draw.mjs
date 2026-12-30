@@ -17,7 +17,7 @@ export function draw(scene, t, px) {
 
   // ================= 0: a week's pension on the table, and nobody takes any of it; then other money beside it, with a bit taken =================
   if (scene === 0) {
-    kit.room(WALL, UNDER); const more = t > 0.76, no = t > 0.36, bit = E(0.88, 0.95);
+    kit.room(WALL, UNDER); const more = t > 0.68, no = t > 0.4, bit = E(0.86, 0.92);
     joan(19, 31, { lx: 1, ly: 0, mood: more ? 'flat' : no ? 'smile' : 'worry' }); kit.table();
     kit.stack(57, 51, 6, 19); if (!more) px.label('State Pension', 60, 27);
     if (t > 0.17 && !more) px.label('£250.70 a week', 66, 8);
@@ -28,7 +28,7 @@ export function draw(scene, t, px) {
 
   // ================= 1: a year of pension goes a little over the line, there is tax on that little, and it is taken off again =================
   if (scene === 1) {
-    kit.room(NIGHT, '#2a3550', 52); const line = 22, up = E(0.4, 0.52), over = up >= 1, off = E(0.82, 0.92), name = t > 0.66;
+    kit.room(NIGHT, '#2a3550', 52); const line = 22, up = E(0.4, 0.52), over = up >= 1, off = E(0.74, 0.8), name = t > 0.66;
     block(22, 52, 30, 26 + 10 * up, GREEN);
     if (over && off < 1) { px.outlined(() => px.rect(22, R(16 - 16 * off), 30, line - 16, RED[1])); px.rect(22, R(16 - 16 * off), 30, 1, RED[2]); }
     if (off >= 1) { px.outlined(() => px.rect(22, 16, 30, line - 16, GREEN[2])); }
@@ -38,38 +38,38 @@ export function draw(scene, t, px) {
     if (over && !name) px.label('a bit over', 82, 11);
     if (name) { px.label('Pension Tax', 80, 34); px.label('Allowance', 80, 42); if (off <= 0) kit.arrow(66, 38, Math.PI + 0.75, 12, GOLD[1], 1.4, 5); }
     if (off >= 1) px.label('tax taken off', 82, 8);
-    if (t > 0.88) px.label('not law yet', 80, 53);
+    if (t > 0.83) px.label('not law yet', 80, 53);
     return;
   }
 
   // ================= 2: what goes in the sum, a card at a time, and what is left out of it =================
   if (scene === 2) {
-    kit.room(WALL, UNDER, 61); const out = t > 0.68;
+    kit.room(WALL, UNDER, 61); const out = t > 0.66;
     px.rect(0, 0, 60, 61, '#2f5a4c'); px.rect(60, 0, 47, 61, '#5e3c44'); px.rect(60, 0, 1, 61, K);
     px.label('add up', 30, 6);
-    [['State Pension', 0.27], ['other pensions', 0.36], ['pay and rent', 0.43], ['interest', 0.5], ['dividends', 0.54]].forEach(([word, at], i) => { const k = E(at, at + 0.05); if (k > 0) { card(word, 30, R(16 + i * 9.6 + 30 * (1 - k)), 50); } });
-    px.label(out ? 'leave out' : '', 84, 6);
-    [['Pension Credit', 0.72], ['Attendance A.', 0.79], ['Winter Fuel', 0.87], ['ISA interest', 0.94]].forEach(([word, at], i) => { if (t > at) { card(word, 84, 18 + i * 11, 42, GREY[2]); } });
+    [['State Pension', 0.23], ['other pensions', 0.28], ['pay and rent', 0.36], ['interest', 0.5], ['dividends', 0.54]].forEach(([word, at], i) => { const k = E(at, at + 0.05); if (k > 0) { card(word, 30, R(16 + i * 9.6 + 5 * (1 - k)), 50); } });
+    if (out) px.label('leave out', 84, 6);
+    [['Pension Credit', 0.69], ['Attendance A.', 0.73], ['Winter Fuel', 0.8], ['ISA interest', 0.89]].forEach(([word, at], i) => { if (t > at) { card(word, 84, 18 + i * 11, 42, GREY[2]); } });
     return;
   }
 
   // ================= 3: one long scale of a year's money: green to £13,037, then a little tax, then as usual =================
   if (scene === 3) {
-    kit.room(NIGHT, '#2a3550', 45); const a = t > 0.3, b = t > 0.5, c = t > 0.68, x0 = 8, m1 = 46, m2 = 68, x1 = 99;
-    px.label('all you get in a year', 53, 6);
+    kit.room(NIGHT, '#2a3550', 45); const a = t > 0.2, b = t > 0.43, c = t > 0.54, x0 = 8, m1 = 46, m2 = 68, x1 = 99;
+    px.label('total for the year', 53, 6);
     px.outlined(() => px.rect(x0, 26, x1 - x0, 9, GREY[1]));
     if (a) { px.rect(x0, 26, m1 - x0, 9, GREEN[1]); px.rect(x0, 26, m1 - x0, 2, GREEN[2]); px.label('no tax', 27, 18); }
     if (b) { px.rect(m1, 26, m2 - m1, 9, GOLD[1]); px.rect(m1, 26, m2 - m1, 2, GOLD[2]); px.label('some', 57, 18); }
     if (c) { px.rect(m2, 26, x1 - m2, 9, RED[1]); px.rect(m2, 26, x1 - m2, 2, RED[2]); px.label('usual tax', 86, 18); }
     for (const [x, on] of [[m1, a], [m2, c]]) if (on) { px.rect(x, 23, 1, 17, WHITE); }
     if (a) px.label('£13,037', 38, 45); if (c) px.label('£13,319', 74, 45);
-    if (t > 0.86) px.label('on the part over £12,570', 53, 55);
+    if (t > 0.83) px.label('part over £12,570', 79, 55);
     return;
   }
 
   // ================= 4: Joan's year as one block: nearly all of it is left alone, and the top of it is taxed; £28 a month =================
   if (scene === 4) {
-    kit.room(WALL, UNDER); const two = t > 0.12, cut = t > 0.42, sum = t > 0.66;
+    kit.room(WALL, UNDER); const two = t > 0.15, cut = t > 0.42, sum = t > 0.59;
     joan(19, 31, { lx: 1, ly: 0, mood: 'flat' }); kit.table();
     if (!cut) { block(47, 53, 22, 30, GREEN); px.label('State Pension', 60, 14); if (two) { kit.stack(89, 51, 3, 17); px.label('£100 a month', 89, 36); } return; }
     block(47, 53, 22, 30, GREEN); block(47, 22, 22, 6, RED); px.label('no tax', 58, 38.5); px.label('tax on this', 88, 19);
@@ -78,7 +78,7 @@ export function draw(scene, t, px) {
   }
 
   // ================= 5: nothing to claim; a caller is told nothing; whoever has told somebody rings the bank; and a bill for a year that is over is still due, once checked =================
-  kit.room('#5a3040', '#4a2735'); const call = t > 0.12 && t < 0.42, bank = t >= 0.42 && t < 0.68, bill = t >= 0.68;
+  kit.room('#5a3040', '#4a2735'); const call = t > 0.1 && t < 0.4, bank = t >= 0.4 && t < 0.64, bill = t >= 0.64;
   if (bank) { kit.torso(22, 31, ORANGE, PALE); kit.head(22, 31, PALE, { hair: HAIR.grey, cut: 'bun', glasses: true, lx: 1, mood: 'worry' }); kit.calling(22, 31, ORANGE, PALE); } else joan(22, 31, { lx: 1, ly: 0, mood: call ? 'worry' : bill ? 'flat' : 'smile' });
   kit.table();
   if (call) {
@@ -90,6 +90,6 @@ export function draw(scene, t, px) {
   } else if (bill) {
     kit.letter(60, 3, 30, 36, { head: PURPLE, rows: [22, 18], from: 10, fold: false }); px.label('tax bill', 75, 23); px.rect(64, 30, 18, 1, BLUE[1]); px.rect(64, 33, 21, 1, GREY[1]);
     if (t > 0.8) px.label('still to pay', 75, 44.5);
-    if (t > 0.92) px.label('check it on GOV.UK', 73, 51.5);
+    if (t > 0.87) px.label('check it on GOV.UK', 73, 51.5);
   } else { px.label('nothing to claim', 74, 16); kit.tick(74, 32, 9); }
 }
