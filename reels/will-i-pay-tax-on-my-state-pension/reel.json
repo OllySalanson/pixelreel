@@ -5,7 +5,7 @@
   "scenes": [
     {
       "title": "If it's all you get",
-      "caption": "£250.70 a week or less, and nothing else? No tax, in the year from 6 April 2027.",
+      "caption": "£250.70 a week or less, and nothing else? Usually no tax, from 6 April 2027.",
       "say": "Is the State Pension all you get? From April, if it's £250.70 a week or less, the government says you won't pay tax on it. You don't have to ask for that. Is your State Pension more than that, or do you get other money, too? Then you may pay some tax, but only on part of it.",
       "picture": {
         "type": "big",
@@ -24,7 +24,7 @@
     {
       "title": "What to add up",
       "caption": "Pensions, pay, rent, interest: count them. Pension Credit and ISAs: don't.",
-      "say": "It goes by everything you get in the year, before tax. So add it up: your State Pension, any other pension, pay, rent, interest, dividends, and Carer's Allowance. Leave out Pension Credit, Attendance Allowance, the Winter Fuel Payment, and anything from an ISA.",
+      "say": "It goes by everything you get in the year, before tax. So add it up: your State Pension, any other pension, pay, profit from your own work, rent, interest, dividends, and Carer's Allowance. Leave out Pension Credit, Attendance Allowance, the Winter Fuel Payment, anything from an ISA, and a tax-free lump sum.",
       "picture": {
         "type": "big",
         "text": "x"
@@ -32,7 +32,7 @@
     },
     {
       "title": "Your total",
-      "caption": "£13,037 or less: no tax. £13,319 or more: tax as people pay it now.",
+      "caption": "£13,037 or less: usually no tax. £13,319 or more: no help from the allowance.",
       "say": "Have you reached State Pension age? Then look at your total. £13,037 or less, and there should be no tax to pay. A bit more than that, and you pay some of it. £13,319 or more, and the new allowance is gone. You pay tax as people do now: on the part over £12,570, and not on all of it.",
       "picture": {
         "type": "big",
