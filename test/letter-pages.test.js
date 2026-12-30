@@ -44,7 +44,7 @@ describe('a letter people search for', () => {
       const rings = new Set(Object.values(LINES).flatMap(({ says }) => [...says.matchAll(/\{([^}|]+)/g)].map(([, ring]) => ring))), asked = [...letter.more, ...(letter.first ?? []).map(([says, keys]) => [says, says, keys])];
       for (const [asks, , keys = []] of asked) for (const key of keys) {
         if (!Array.isArray(key)) { assert.ok(key === 'emergency' || LINES[key], `${asks}: ${key}`); continue; }
-        assert.match(key[1], /^(?:#also-\d+$|https:\/\/(?:www\.gov\.uk|(?:coldweatherpayments\.)dwp\.gov\.uk|www\.gov\.wales|www\.mygov\.scot|(?:www\.nidirect|www\.communities-ni)\.gov\.uk|bills\.parliament\.uk|www\.citizensadvice\.org\.uk|www\.trussell\.org\.uk)\/)/, asks);
+        assert.match(key[1], /^(?:#also-\d+$|https:\/\/(?:www\.gov\.uk|(?:coldweatherpayments|find-your-nearest-jobcentre)\.dwp\.gov\.uk|www\.gov\.wales|www\.mygov\.scot|(?:www\.nidirect|www\.communities-ni)\.gov\.uk|bills\.parliament\.uk|www\.citizensadvice\.org\.uk|www\.trussell\.org\.uk)\/)/, asks);
         assert.ok(key[0].length <= 45, key[0]);
         if (key[1].startsWith('#')) assert.ok(page.includes(`id="${key[1].slice(1)}"`), key[1]);
       }
