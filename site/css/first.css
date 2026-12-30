@@ -99,6 +99,7 @@ html:not([data-scripts]) :is(.ff-press, .ff-hold, .ff-key) { display: none; }
     & .mynotes-hint.has-idea > #mynotes-hint { display: none; }   /* still what the line is described by, read aloud */
     & .mynotes-idea { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); align-items: stretch; min-height: 2.75rem; margin-top: 0.45rem; overflow: hidden; color: var(--box-ink); background: var(--box-chip); border: 2px solid var(--box-line);
       font-size: 1rem; line-height: 1.25; text-decoration: none; pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    & .mynotes-list:not(:empty) ~ .mynotes-hint > .mynotes-idea { visibility: hidden; }   /* while a letter dropped here is eaten (letter.js), when the big words stay: a press would leave it behind */
     & .mynotes-idea > img { display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
     & .mynotes-idea > span { align-self: center; padding: 0 0.5rem 0 0.65rem; }
     & .mynotes-idea small { font-size: inherit; color: var(--box-soft); }

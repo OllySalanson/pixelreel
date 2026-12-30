@@ -14,9 +14,7 @@ import { sitePage, TRY_ONE } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { askedOn, dayIn, DAYS, firstGuessHtml, ideaHtml, ideaOn, IDEAS, todayHtml } from '../service/today.mjs';
 import { isThingName } from '../src/stage.js';
-import { onCounted } from '../site/js/count.js';
-import { askedToPlay } from '../site/js/reels.js';
-import { ASKS_AGAIN_MS, freshToday, keepsToday, londonDay, nextAt, oneOfTwo, saysWhen, startBoth, startIdea, startToday, TODAY } from '../site/js/today.js';
+import { ASKS_AGAIN_MS, freshToday, keepsToday, londonDay, nextAt, oneOfTwo, saysWhen, startBoth, startToday, TODAY } from '../site/js/today.js';
 
 const canvas = await import('@napi-rs/canvas').catch(() => null);
 
@@ -145,18 +143,6 @@ describe('a question a day', () => {
     assert.match(page, /<textarea [^>]*aria-describedby="mynotes-hint"/, 'what may go in the box is still read aloud');
     assert.doesNotMatch(sitePage('home', 'https://reels.example', { values: { here: 'on' } }), /mynotes-idea|has-idea/, 'and none where there is no question');
     assert.match(css, /\n\.mynotes-idea \{ display: none; \}\n@container hero \(min-width: 22rem\) and \(max-width: 33\.99rem\) \{\n {2}:root\[data-scripts\]:not\(\[data-account="in"\], \[data-ring\], \[data-size\], \[data-font\], \[data-space\]\) #make\[data-here="on"\] > \.mynotes:not\(\[data-closed\]\) \{/);
-  });
-  it('plays on its page as that opens, and is counted by itself; opened in a tab of its own it waits', () => {
-    const kept = {}, storage = { getItem: (key) => kept[key] ?? null, setItem: (key, value) => { kept[key] = value; }, removeItem: (key) => { delete kept[key]; } }, told = [];
-    onCounted((name, params) => told.push([name, params.step, params.how]));
-    let press;
-    startIdea({ dataset: { still: 'why-does-popcorn-pop' }, addEventListener: (type, does) => { assert.equal(type, 'click'); press = does; } }, { storage });
-    for (const held of [{ button: 1 }, { ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { altKey: true }]) press(held);
-    assert.deepEqual([kept, told], [{}, []]);
-    press({});
-    assert.ok(askedToPlay(storage, 'why-does-popcorn-pop'));
-    assert.deepEqual(told, [['make_step', 'next_pressed', 'idea']]);
-    startIdea(null);   // a page with none
   });
   it('is asked of nobody who cannot answer it: with no scripts, or on paper, which has yesterday\'s', () => {
     const css = readFileSync(new URL('../site/css/today.css', import.meta.url), 'utf8');
@@ -301,13 +287,13 @@ describe('a page with another day\'s question on it', () => {
 });
 
 describe('the front page', () => {
-  const aloneOn = (day) => ({ today: todayHtml({ day, alone: true }), besides: [askedOn(day)] });
+  const aloneOn = (day) => ({ today: todayHtml({ day, alone: true }), besides: [askedOn(day), ideaOn(day)] });
 
   it('has the day\'s question over its cut of the wall, by itself, and not in the cut again, whichever day it is', () => {
     for (let n = 0; n < DAYS.length; n++) {
       const day = dayIn(Date.UTC(2026, 11, 26 + n, 12)), { besides } = aloneOn(day), cut = cutBesides(besides);
       assert.equal(cut.length, ON_FRONT.length);
-      assert.equal(new Set([...cut, ...besides]).size, cut.length + 1, day);
+      assert.equal(new Set([...cut, ...besides]).size, cut.length + 2, `${day}: nor the one ready in the box over it`);
       for (const [i, words] of ON_FRONT.entries()) if (besides.includes(words)) assert.ok(Math.abs(cut[i].length - words.length) <= 6, `${words}: ${cut[i]} fills its place`); else assert.equal(cut[i], words);
     }
     const cut = cutHtml(aloneOn('2026-12-27'));
@@ -406,10 +392,10 @@ describe('the front page', () => {
     const { wall: first } = stand(), small = stand(2).wall;
     small.dataset.day = '2026-12-28'; small.children = ['the small three'];
     Object.assign(first, { replaceChildren: (...what) => { first.put = what; first.querySelector = small.querySelector; } });
-    const idea = { replaceWith: (one) => { idea.now = one; } }, tomorrows = { dataset: { still: 'a' }, addEventListener: (type) => { tomorrows.wakes = type; } };
+    const idea = { replaceWith: (one) => { idea.now = one; } }, tomorrows = {};
     const read = () => ({ querySelector: (which) => (which === '.first-guess' ? small : which === '.mynotes-idea' ? tomorrows : next) }), ask = async (url) => { put.push(url); return { ok: true, text: async () => 'the page' }; };
     assert.equal(await freshToday(wall, { ask, read, first, idea }), true);
-    assert.deepEqual([idea.now === tomorrows, tomorrows.wakes], [true, 'click'], 'and the one ready in the box');
+    assert.equal(idea.now, tomorrows, 'and the one ready in the box');
     assert.deepEqual([first.put, first.dataset.day], [['the small three'], '2026-12-28']);
     assert.deepEqual([put, wall.dataset.day, swapped], [['/', 'the next three'], '2026-12-28', [['b', 'c']]]);
     assert.equal(await freshToday(wall, { ask, read, first }), false, 'the same day is left as it is');

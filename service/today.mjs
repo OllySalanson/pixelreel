@@ -53,7 +53,7 @@ export function ideaOn(day) {
   return IDEAS[at] === askedOn(day) ? IDEAS[(at + IDEAS.length / 2) % IDEAS.length] : IDEAS[at];
 }
 
-/** It, as it stands under "Ask anything." (notesHtml, site.mjs): a way to its page, which plays as it opens (startIdea, today.js). */
+/** It, as it stands under "Ask anything." (notesHtml, site.mjs): a way to its page, which plays as it opens (boot.js keeps that it was pressed, and answer.js counts it). */
 export function ideaHtml({ day = dayIn() } = {}) {
   const words = ideaOn(day), { name } = filmOf(words);
   return `<a class="mynotes-idea${words.length > IDEA_SHORT ? ' is-longer' : ''}" href="${lastingAt(words)}" data-still="${name}"><img src="/site/art/film-${name}.png" width="107" height="61" alt="" loading="lazy"><span><small>Or try:</small> <b>${escapeHtml(words)}</b></span></a>`;
