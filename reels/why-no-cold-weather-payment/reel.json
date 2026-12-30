@@ -1,0 +1,61 @@
+{
+ "title": "Why haven't I got my Cold Weather Payment?",
+ "format": "pixelreel/1",
+ "transition": "dissolve",
+ "scenes": [
+  {
+   "title": "It has to be cold enough",
+   "caption": "Seven days in a row that average zero or below.",
+   "say": "It may not have been cold enough for long enough where you live. You get it when seven days in a row average zero or below, and only on certain benefits. In Scotland, it's a different payment.",
+   "picture": {
+    "type": "big",
+    "text": "x"
+   }
+  },
+  {
+   "title": "How cold is that?",
+   "caption": "The whole week counts, the milder days too.",
+   "say": "One icy night isn't enough, and nor is one icy day. They add up the whole week, the milder days too, and share it out. That has to come to zero or below.",
+   "picture": {
+    "type": "big",
+    "text": "x"
+   }
+  },
+  {
+   "title": "Your postcode decides",
+   "caption": "Put your postcode in on GOV.UK to check.",
+   "say": "It goes by the weather station for your postcode, so a friend nearby can get it when you don't. Put your postcode in on GOV.UK, and it shows if yours has been cold enough since November.",
+   "picture": {
+    "type": "big",
+    "text": "x"
+   }
+  },
+  {
+   "title": "Then, your benefits",
+   "caption": "Pension Credit usually counts. A State Pension alone doesn't.",
+   "say": "If it was cold enough, and you still got nothing, look at your benefits. With Pension Credit, you usually get it. A State Pension, PIP or Attendance Allowance isn't enough by itself.",
+   "picture": {
+    "type": "big",
+    "text": "x"
+   }
+  },
+  {
+   "title": "On Universal Credit",
+   "caption": "On Universal Credit, a job usually rules you out.",
+   "say": "On Universal Credit, a job usually rules you out, yours or your partner's, even a few hours a week. No job? You get it with a child under five, or if DWP has decided you have limited capability for work. If you get the extra amount for a disabled child, a job doesn't matter.",
+   "picture": {
+    "type": "big",
+    "text": "x"
+   }
+  },
+  {
+   "title": "If it hasn't come",
+   "caption": "£25, within 14 working days. Not come? Tell them.",
+   "say": "You don't have to ask for it. It's £25 for each cold week, and it should come within 14 working days. If it hasn't come by then, put a note in your Universal Credit journal, or tell the Pension Service or your Jobcentre.",
+   "picture": {
+    "type": "big",
+    "text": "x"
+   }
+  }
+ ]
+}
