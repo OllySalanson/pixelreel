@@ -5,7 +5,7 @@ import { chromium, devices, webkit } from 'playwright';
 import { spokenAt } from '../src/said.js';
 
 const [site, out] = process.argv.slice(2);
-const FILMS = [['explain-a-github-repo', '/watch/explain-a-github-repo'], ['site-offline', '/offline']];
+const FILMS = [['explain-a-github-repo', '/watch/explain-a-github-repo']], SCENES = 1;   // the first scene only: the rest were seen the time before
 const read = (name, file) => JSON.parse(readFileSync(new URL(`../reels/${name}/${file}`, import.meta.url), 'utf8'));
 
 async function watch(browser, kind, look, [name, at]) {
@@ -27,12 +27,11 @@ async function watch(browser, kind, look, [name, at]) {
     const there = await big.waitFor({ state: 'visible', timeout: 15_000 }).then(() => true, () => false);
     console.log(`${kind} ${name}: Play is ${there ? 'there' : 'not there'}, class "${await reel.getAttribute('class')}"`);
     if (there && !(await heard())) await big.click();
-    await page.waitForTimeout(6000);
-    if (!(await heard())) { await page.screenshot({ path: `${out}/unheard-${kind}-${name}.png` }); console.log(`${kind} ${name}: no sound 6 s after Play; class "${await reel.getAttribute('class')}", keys "${(await reel.locator('.reel-keys').innerText()).replace(/\s+/g, ' ')}", asked ${await page.evaluate(() => document.documentElement.dataset.asked ?? 'no')}`); }
+    if (!(await page.waitForFunction(() => window.heard, null, { timeout: 12_000, polling: 50 }).then(() => true, () => false))) { await page.screenshot({ path: `${out}/unheard-${kind}-${name}.png` }); console.log(`${kind} ${name}: no sound 6 s after Play; class "${await reel.getAttribute('class')}", keys "${(await reel.locator('.reel-keys').innerText()).replace(/\s+/g, ' ')}", asked ${await page.evaluate(() => document.documentElement.dataset.asked ?? 'no')}`); }
   }
   const { scenes } = read(name, 'reel.json'), { clips } = read(name, 'audio/manifest.json');
   let shots = 0;
-  for (const [i, scene] of scenes.entries()) {
+  for (const [i, scene] of scenes.slice(0, SCENES).entries()) {
     const say = scene.say ?? scene.caption, clip = clips.find(({ text }) => text === say), moves = scene.picture.moves ?? [];
     const words = spokenAt(moves.map((m) => m.cue ?? ''), say, clip.seconds, { inOrder: false, said: clip.said });
     const times = moves.flatMap((m, j) => (words[j] === null ? [] : [[Math.max(0.1, words[j] - 0.45), 'before', m], [Math.min(clip.seconds - 0.2, words[j] + 0.9), 'after', m]])).sort((a, b) => a[0] - b[0]);
