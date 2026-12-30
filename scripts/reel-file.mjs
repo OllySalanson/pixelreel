@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseReelJson } from '../src/format.js';
 import { normalizeReel } from '../src/reel.js';
+import { timedReel } from '../service/pacing.mjs';
 
 export const REEL_FILES = ['reel.js', 'reel.json'];
 
@@ -15,10 +16,15 @@ export function reelFile(dir) {
   return found[0] ?? null;
 }
 
-/** Loads and checks the reel in `dir`. Throws a ReelError listing its problems, or an Error if there is no reel. */
-export async function readReel(dir) {
+/**
+ * Loads and checks the reel in `dir`, its pictures timed to its recordings where their `manifest` is given (timedReel). Throws a
+ * ReelError listing its problems, or an Error if there is no reel.
+ */
+export async function readReel(dir, { manifest = null } = {}) {
   const file = reelFile(dir);
   if (!file) throw new Error(`There is no reel.js or reel.json in ${dir}.`);
-  if (file.endsWith('.json')) return parseReelJson(readFileSync(file, 'utf8'));
-  return normalizeReel((await import(pathToFileURL(file).href)).default);
+  const json = file.endsWith('.json'), raw = json ? readFileSync(file, 'utf8') : (await import(pathToFileURL(file).href)).default;
+  const reel = json ? parseReelJson(raw) : normalizeReel(raw);   // checked as it was written, whatever is made of it
+  if (!manifest) return reel;
+  return json ? parseReelJson(JSON.stringify(timedReel(JSON.parse(raw), manifest))) : normalizeReel(timedReel(raw, manifest));
 }

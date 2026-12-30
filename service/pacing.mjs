@@ -216,3 +216,23 @@ export function paceReel(raw, manifest) {
     })
   };
 }
+
+/** What a picture's own timing is written in, but for a stage's, whose moves each have their `at`. */
+const OWN_TIMES = ['every', 'start', 'times', 'seconds'];
+
+/**
+ * A reel as whoever wrote it left it, timed to its recording as the service times one (paceReel), but for every time set by
+ * hand, which stays as it is, and a stage none of whose moves has a cue, whose moves come one after another. For a reel made
+ * into one page or a video on somebody's own computer: neither was timed at all, and the moves of a report's reel came a
+ * middle six seconds from the words they were cued to, and the worst eleven (30 Dec 2026).
+ */
+export function timedReel(raw, manifest) {
+  const paced = paceReel(raw, manifest);
+  return { ...raw, scenes: raw.scenes.map((scene, i) => {
+    const { picture: was } = scene, { picture: now } = paced.scenes[i];
+    if (!was || now === was) return scene;
+    if (was.type !== 'stage') return OWN_TIMES.some((key) => key in was) ? scene : { ...scene, picture: now };
+    if (!was.moves.some((m) => m.cue)) return scene;
+    return { ...scene, picture: { ...now, moves: now.moves.map((m, j) => (Number.isFinite(was.moves[j].at) ? was.moves[j] : m)) } };
+  }) };
+}

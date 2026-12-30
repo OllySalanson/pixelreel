@@ -144,10 +144,10 @@ export async function renderVideo(dir, out, { upright = false, fps = 20, scale =
   GlobalFonts.registerFromPath(join(ROOT, 'site', 'fonts', 'lexend.woff2'), 'Lexend');
   const ffmpeg = findFfmpeg();
 
-  const reel = await readReel(dir);
-  log(`Drawing ${basename(dir)} at ${fps} frames a second...`);   // only once it can be drawn
   const manifestFile = join(dir, 'audio', 'manifest.json');
   const manifest = existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, 'utf8')) : null;
+  const reel = await readReel(dir, { manifest });
+  log(`Drawing ${basename(dir)} at ${fps} frames a second...`);   // only once it can be drawn
   const clipFor = clipLookup(manifest, join(dir, 'audio') + '/');
   const clips = reel.scenes.map((s) => {
     const clip = clipFor(s);
