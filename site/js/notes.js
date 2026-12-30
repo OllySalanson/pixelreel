@@ -1056,9 +1056,9 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   let early = null;   // what Make it was pressed for before this reel was made to its end: { notes, clipped }
   let clipping = Promise.resolve();   // a photo or PDF that is still being looked at, or blacked out (rubOut): the reel waits for it
   let halts = 0;   // how many times what was given could not go in, or not all of it, and the box said so
-  /** Once nothing is, whatever was begun meanwhile. */
-  let beingRead = 0;   // how many there are
+  let beingRead = 0;   // how many of those there are now
   const looksAt = (next) => { beingRead++; clipping = clipping.then(next).finally(() => { beingRead--; }); return clipping; };
+  /** Once nothing is, whatever was begun meanwhile. */
   const clippedOn = async () => { for (let last = null; last !== clipping;) { last = clipping; await last; } };
   let joining = false;   // while the reel being asked for is the one they signed in to make
   let letter = {};   // whose the letter in the box is, as its pages said so far (spotsOn): its next page may have only their name
@@ -1517,6 +1517,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
 
   // Enter makes the reel, as it sends in every chat box; Shift and Enter starts a new line, and so does Enter after a colon or a comma
   let offWall = false;   // the question was pressed on the examples' wall (examples.js): this page was only on the way, so Back from the reel goes to the wall
+  let aloud = false;   // whether it is pressed for somebody who pressed it as they spoke: where nothing was heard they wanted to be, not to watch the film (playsFilm)
   let pressedBy = 'button';   // how Make it was pressed, counted: the button, Enter, or a thing to try whose reel is ready (tried)
   const pressWithKeys = () => { pressedBy = 'enter'; make.click(); pressedBy = 'button'; };   // the press is taken at once, so it is told how
   box.addEventListener('keydown', (e) => {
@@ -1614,7 +1615,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     clearTimeout(givingUp);
     clearTimeout(quiet);
     looks();
-    if (makeAfter) { makeAfter = false; make.click(); }
+    if (makeAfter) { makeAfter = false; aloud = true; make.click(); aloud = false; }
   }
   function on(listener) {
     listening = listener;
@@ -1987,7 +1988,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     e.preventDefault();
     const how = pressedBy, before = halts;
     // in the press itself, as a phone lets a sound begin only there; by the keyboard the line has the cursor, and is where to go on
-    if (how === 'button' && !busy && !listening && !beingRead && !lacksFile() && playsFilm()) return;
+    if (how === 'button' && !aloud && !busy && !listening && !beingRead && !lacksFile() && playsFilm()) return;
     await clippedOn();
     if (busy) return;   // pressed twice while it waited: one reel, not two
     if (halts !== before) return;   // the photo it waited for could not be read, or two of six pages were left out: what the box says of it stays, and the next press is theirs. It made a reel without them (25 Dec 2026)
