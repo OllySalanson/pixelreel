@@ -5543,6 +5543,11 @@ describe('press words to hear them', () => {
     assert.deepEqual(pressed(target({ block: question })), { block: details, words: '' });
   });
 
+  it('reads one that opens on several more with what each of those asks, and an answer only when that one is pressed', () => {
+    const inner = el('SUMMARY', ['It ends in N now']), outer = el('SUMMARY', ['What does the letter in it mean?']), several = el('DIV', [el('DETAILS', [inner, el('P', ['You gave some of it away.'])])]);
+    const details = { ...el('DETAILS', [outer, several]), open: false, querySelectorAll: () => [outer, inner] };
+    assert.deepEqual(pressed(target({ block: block('SUMMARY', 'What does the letter in it mean?', { parentElement: details }) })), { block: details, words: 'What does the letter in it mean? It ends in N now.' });
+  });
   it('reads a question with the answer that always stands under it, where the page marks the two as one, as in How it works', () => {
     const room = el('DIV', [el('H2', ['Who sees my letter?']), el('P', ['We do not keep it.'])]);
     const asks = block('H2', 'Who sees my letter?', { matches: (selector) => selector === 'h2', closest: (selector) => (selector === '[data-read-together]' ? room : null) });

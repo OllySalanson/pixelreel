@@ -2528,9 +2528,15 @@ comic, what else the letter may say, and the box to put their own in. It is laid
   TV Licensing's own site does not let a program read it, so it could not be held to it again each year (29 Dec 2026).
   The DWP page says nobody need ask to have a Carer's Allowance debt looked at again, as https://www.gov.uk/carers-allowance did on 29 Dec 2026: once DWP has a form
   for the older ones there, whose records it no longer has, the page has to say so.
-- **Under its film is a list of what else it answers** (`straight`), each going to its own answer under the comic. Without it, readers with that very letter in hand
-  stopped at the box in the comic's last square and went back to the search, with their answer printed below. A page answers and lets them go: five other
-  offers over the cartoon, one of them saying who runs the site, got no more of them to put their letter in (29 Dec 2026).
+- **Straight under its film is a line for each thing it answers, and the answer opens under the line** (`besidesHtml`, 30 Dec 2026). Without a list there, readers with that very letter
+  in hand stopped at the box in the comic's last square and went back to the search, with their answer printed below (29 Dec 2026). With the list there and every answer open under the
+  comic, the whole list stood twice, and somebody with one worry had seventeen other answers in the way.
+  - **Twelve lines at the most** (a test holds it). What is asked about one thing goes behind one line: `['Is it the winter fuel payment?', [[heading, words], ...]]` in `more`. The first line is what a
+    frightened reader asks first, such as whether the letter is real.
+  - **An answer that says 999 is open already**: what to do in danger is never behind a press.
+  - A link to one (`#also-5-2`) opens it and the line it is behind, all of them are open on paper, after the comic, and they open with no scripts.
+  - More than six pages under a comic are folded behind how many they are.
+- **A page answers and lets them go**: five other offers over the cartoon, one of them saying who runs the site, got no more readers to put their letter in (29 Dec 2026).
 - **The DWP one names what a carer may earn** (£204 a week, from April 2026): put the new figure in each April, with the tax ones.
 - **The payment on account one names HMRC's interest** (8% a year, December 2026), which moves with the Bank of England's: look at it whenever that does.
 - **Two of them name years, and go stale by themselves**: the Simple Assessment page (which letters are due by 31 January 2027), and the payment on account
