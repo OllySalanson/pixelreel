@@ -4,54 +4,54 @@
  "transition": "dissolve",
  "scenes": [
   {
-   "title": "There is a real one",
-   "caption": "A fake can look just like it. Check, and don't press.",
-   "say": "There is a real one, about a £100 payment. But a fake can look just like it. So don't use any link, number or code on yours. Check with your own council instead.",
+   "title": "Use nothing on it",
+   "caption": "Use nothing on it. Don't even type it in.",
+   "say": "There is a real letter about a £100 payment, but a thief can copy every word of it. So use nothing on yours: no link, no web address, no phone number, no form. Already given your details? Ring your bank now.",
    "picture": {
     "type": "big",
     "text": "x"
    }
   },
   {
-   "title": "Find your council yourself",
-   "caption": "Type it yourself: gov.uk/find-local-council",
-   "say": "Type GOV.UK in yourself. Look for Find your local council, and put your postcode in. That gives you your council's own website. Look there for the Household Energy Payment.",
+   "title": "Check with your own council",
+   "caption": "Type this yourself: www.gov.uk/find-local-council",
+   "say": "To check, type GOV.UK where web addresses go. Search there for local council, and put your postcode in. It shows you your council's own website. If it shows two, choose the one for council tax. See what it says about the Household Energy Payment.",
    "picture": {
     "type": "big",
     "text": "x"
    }
   },
   {
-   "title": "You pay by Direct Debit",
-   "caption": "Direct Debit? Usually there's nothing to do.",
-   "say": "Do you pay your council tax by Direct Debit? Then there's usually nothing to do. If you can have the £100, it goes into your bank by itself.",
+   "title": "If you pay by Direct Debit",
+   "caption": "You pay by Direct Debit? Usually there's nothing to do.",
+   "say": "If you pay council tax by Direct Debit, there's usually nothing to do. If you can have the £100, it goes into your bank by itself. A letter says your details are wrong? Don't answer it. Ask your council.",
    "picture": {
     "type": "big",
     "text": "x"
    }
   },
   {
-   "title": "You don't pay by Direct Debit",
-   "caption": "Bank details? Only on the website you found yourself.",
-   "say": "You don't pay that way? Then your council does need your bank details, to pay you. Give them only on its own website, the one you found through GOV.UK.",
+   "title": "If you don't",
+   "caption": "Bank details? Only on the website GOV.UK sent you to.",
+   "say": "If you don't pay by Direct Debit, your council will ask for your bank details, to pay it into your bank. Give them only on the website GOV.UK sent you to. Never by text, and never to somebody who rings you.",
    "picture": {
     "type": "big",
     "text": "x"
    }
   },
   {
-   "title": "Or do nothing",
-   "caption": "No details by 1 March? It normally comes off your council tax.",
-   "say": "Still not sure? You can leave it. If your council hasn't got your details by the first of March, the £100 should normally come off your council tax instead.",
+   "title": "You can wait",
+   "caption": "Not sure? You can wait. Pay no council tax? Ask your council.",
+   "say": "Not sure, and you've told nobody anything? You can wait. If you pay council tax, and they haven't got your details by the first of March, the £100 should normally come off your bill. If you pay none, ask your council.",
    "picture": {
     "type": "big",
     "text": "x"
    }
   },
   {
-   "title": "If you have already told them",
-   "caption": "Told a scammer? Ring your bank now.",
-   "say": "Have you already given your details to somebody, and now you're not so sure? Ring your bank now, on the number on the back of your card.",
+   "title": "If somebody rings",
+   "caption": "Told somebody? Ring your bank now.",
+   "say": "Somebody rings, and says they're your council, or your bank? Tell them nothing, and put the phone down. Told them something already? Ring your bank now, on the number on the back of your card.",
    "picture": {
     "type": "big",
     "text": "x"
