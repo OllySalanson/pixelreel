@@ -37,7 +37,7 @@ export function draw(scene, t, px) {
     kit.table();
     post(42, 11); if (two > 0) post(R(75 + 40 * (1 - two)), 11);
     if (two >= 1 && t < 0.34) px.label('which is real?', 72, 5.5);
-    if (t > 0.6) for (const x of [42, 75]) { if (no) { kit.cross(x + 7, 41, 4); if (t > 0.67) kit.cross(x + 20, 41, 4); if (t > 0.74) kit.cross(x + 13, 17, 5); } else if (t >= 0.88) kit.cross(x + 13, 29, 10, 3); }
+    if (t > 0.6) for (const x of [42, 75]) { if (no) { kit.cross(x + 7, 41, 4); if (t > 0.71) kit.cross(x + 20, 41, 4); if (t > 0.74) kit.cross(x + 13, 17, 5); } else if (t >= 0.88) kit.cross(x + 13, 29, 10, 3); }
     if (t > 0.6) px.label('use nothing on it', 72, 5.5);
     return;
   }
@@ -45,21 +45,21 @@ export function draw(scene, t, px) {
   // ================= 1: GOV.UK typed by hand, the postcode, and the council's own website =================
   if (scene === 1) {
     kit.room(WALL, UNDER); her(20, 32, { lx: 1, ly: 1 }); kit.table();
-    const found = t > 0.5, typed = Math.floor(E(0.03, 0.14) * 6.99), code = Math.floor(E(0.36, 0.45) * 6.99), pick = t > 0.7;
+    const found = t > 0.5, typed = Math.floor(E(0.1, 0.17) * 6.99), code = Math.floor(E(0.41, 0.48) * 6.99), pick = t > 0.6;
     site(57, 2, found && pick ? '#7a5cc0' : K);
     if (!found) {
       px.outlined(() => px.rect(61, 16, 28, 8, WHITE)); if (typed > 5) px.label('GOV.UK', 75, 20); else kit.lines(63, 20, [typed * 4], K);
-      if (t > 0.2) px.label('find my council', 75, 31);
-      if (t > 0.34) { px.outlined(() => px.rect(63, 37, 24, 8, PAPER[1])); for (let i = 0; i < code; i++) px.rect(65 + i * 3 + (i > 2 ? 2 : 0), 40, 2, 3, K); }
-    } else if (!pick) { hall(75, 19); hall(75, 39); px.label('one, or two', 75, 51.5); } else { hall(75, 21); px.label('council tax', 75, 34); if (t > 0.8) { px.outlined(() => kit.rr(62, 40, 26, 9, 2, GREEN[1])); px.label('£100 payment', 75, 44.5); } }
+      if (t > 0.33) px.label('find my council', 75, 31);
+      if (t > 0.4) { px.outlined(() => px.rect(63, 37, 24, 8, PAPER[1])); for (let i = 0; i < code; i++) px.rect(65 + i * 3 + (i > 2 ? 2 : 0), 40, 2, 3, K); }
+    } else if (!pick) { hall(75, 19); hall(75, 39); px.label('one, or two', 75, 51.5); } else { hall(75, 21); px.label('council tax', 75, 34); if (t > 0.76) { px.outlined(() => kit.rr(62, 40, 26, 9, 2, GREEN[1])); px.label('£100 payment', 75, 44.5); } }
     return;
   }
 
   // ================= 2: a Direct Debit goes out of the bank to the council, and £100 comes back the same way; and a letter that says otherwise is not answered =================
   if (scene === 2) {
     kit.room('#3f4a72', '#364064');
-    const back = E(0.42, 0.56), late = t > 0.68;
-    if (late) { post(18, 11); if (t > 0.76) kit.cross(31, 29, 10, 3); px.label('do not answer it', 31, 53); hall(80, 26); px.label('ask your council', 80, 42); if (t > 0.86) kit.tick(80, 51, 4); return; }
+    const back = E(0.42, 0.56), late = t > 0.59;
+    if (late) { post(18, 11); if (t > 0.72) { kit.cross(31, 29, 10, 3); px.label('do not answer it', 31, 53); } hall(80, 26); px.label('ask your council', 80, 42); if (t > 0.86) kit.tick(80, 51, 4); return; }
     px.outlined(() => kit.rr(6, 18, 33, 24, 3, BLUE[1])); px.rect(6, 23, 33, 4, K); px.outlined(() => px.rect(10, 31, 7, 5, GOLD[1])); px.rect(21, 32, 14, 1, BLUE[2]); px.rect(21, 34, 10, 1, BLUE[2]);
     px.label('your bank', 22, 12); hall(86, 28); px.label('council tax', 86, 12);
     if (!back) { kit.arrow(43, 30, 0, 28, GREY[1], 1.6, 6); px.label('Direct Debit', 57, 44); if (t > 0.24) { px.label('nothing to do', 57, 53); kit.tick(92, 50, 5); } }
@@ -73,17 +73,17 @@ export function draw(scene, t, px) {
     const ask = t < 0.42, filled = Math.floor(E(0.5, 0.6) * 3.99);
     if (ask) { hall(28, 24); px.label('your council', 28, 38); kit.arrow(42, 26, 0, 22, GREEN[1], 1.6, 6); px.outlined(() => kit.rr(68, 16, 33, 24, 3, BLUE[1])); px.rect(68, 21, 33, 4, K); px.outlined(() => px.rect(72, 29, 7, 5, GOLD[1])); px.label(t > 0.2 ? 'bank details?' : 'your bank', 84, 46); return; }
     site(60, 2, '#7a5cc0'); px.label('through GOV.UK', 78, 8); hall(78, 22); form(65, 33, filled); if (filled > 2) kit.tick(95, 47, 5);
-    if (t > 0.7) { px.outlined(() => { px.rect(9, 12, 34, 13, WHITE); px.rect(13, 25, 4, 3, WHITE); }); px.rect(12, 15, 26, 1, GREY[1]); px.rect(12, 18, 21, 1, GREY[1]); px.rect(12, 21, 17, 1, BLUE[1]); if (t > 0.74) kit.cross(26, 18, 6); }
-    if (t > 0.84) { px.outlined(() => kit.rr(20, 32, 12, 20, 2, '#30384c')); px.rect(22, 35, 8, 11, GREEN[2]); if (Math.sin(S * 6) > 0) for (const x of [15, 36]) { px.rect(x, 37, 1, 8, WHITE); px.rect(x + (x < 20 ? -3 : 3), 35, 1, 12, WHITE); } if (t > 0.9) kit.cross(26, 42, 6); }
+    if (t > 0.6) { px.outlined(() => { px.rect(9, 12, 34, 13, WHITE); px.rect(13, 25, 4, 3, WHITE); }); px.rect(12, 15, 26, 1, GREY[1]); px.rect(12, 18, 21, 1, GREY[1]); px.rect(12, 21, 17, 1, BLUE[1]); if (t > 0.66) kit.cross(26, 18, 6); }
+    if (t > 0.84) { px.outlined(() => kit.rr(20, 32, 12, 20, 2, '#30384c')); px.rect(22, 35, 8, 11, GREEN[2]); if (Math.sin(S * 6) > 0) for (const x of [15, 36]) { px.rect(x, 37, 1, 8, WHITE); px.rect(x + (x < 20 ? -3 : 3), 35, 1, 12, WHITE); } if (t > 0.92) kit.cross(26, 42, 6); }
     return;
   }
 
   // ================= 4: left alone till March, and it comes off the council tax; and whoever pays none asks =================
   if (scene === 4) {
-    kit.room(WALL, UNDER); const march = t > 0.5, off = E(0.62, 0.72), none = t > 0.86;
+    kit.room(WALL, UNDER); const march = t > 0.41, off = E(0.52, 0.62), none = t > 0.65;
     her(20, 32, { lx: 1, ly: 0, mood: off >= 1 && !none ? 'smile' : 'flat' }); kit.table();
-    if (none) { hall(74, 24); px.label('pay none?', 74, 8); px.label('ask your council', 74, 41); }
-    else if (off <= 0) { kit.calendar(52, 9, 38, 34, march ? 1 : Math.floor(E(0.12, 0.45) * 21.99), march ? GREEN : RED); px.label(march ? '1 March' : 'February', 71, 48); }
+    if (none) { hall(74, 24); px.label('pay none?', 74, 8); if (t > 0.83) px.label('ask your council', 74, 41); }
+    else if (off <= 0) { kit.calendar(52, 9, 38, 34, march ? 1 : Math.floor(E(0.12, 0.4) * 21.99), march ? GREEN : RED); px.label(march ? '1 March' : 'February', 71, 48); }
     else {
       kit.letter(52, 5, 40, 43, { head: PURPLE, rows: [30, 26], from: 11, fold: false }); px.label('council tax', 72, 25);
       px.outlined(() => px.rect(56, R(31 + 25 * (1 - off)), 32, 11, '#d3f2dc')); if (off >= 1) { kit.big('£100', 60, 33, 1, GREEN[0]); px.label('off your bill', 72, 49); }
@@ -93,11 +93,11 @@ export function draw(scene, t, px) {
 
   // ================= 5: a caller is put down; and whoever has told somebody rings the bank, on the number on the card =================
   kit.room('#5a3040', '#4a2735');
-  const caller = t < 0.52, down = t > 0.38, turned = t > 0.76, ring = t > 0.64;
+  const caller = t < 0.54, down = t > 0.38, turned = t > 0.82, ring = t > 0.73;
   if ((caller && !down && t > 0.1) || ring) { kit.torso(24, 32, PURPLE, DARK); kit.head(24, 32, DARK, { hair: HAIR.black, cut: 'long', glasses: true, lx: 1, mood: 'worry' }); kit.calling(24, 32, PURPLE, DARK); } else her(24, 32, { lx: 1, ly: caller ? 0 : 1, mood: 'worry' });
   kit.table();
   if (caller) {
-    px.outlined(() => { px.rect(56, 11, 44, 20, WHITE); if (!down) px.poly([[56, 20], [56, 26], [50, 25]], WHITE); }); px.label(t < 0.2 ? 'your council here!' : 'your bank here!', 78, 21);
+    px.outlined(() => { px.rect(56, 11, 44, 20, WHITE); if (!down) px.poly([[56, 20], [56, 26], [50, 25]], WHITE); }); px.label(t < 0.24 ? 'your council here!' : 'your bank here!', 78, 21);
     if (down) { kit.cross(78, 21, 8, 3); px.label('put it down', 78, 42); }
     return;
   }
