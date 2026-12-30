@@ -3431,7 +3431,9 @@ watched their reel, made an account, paid), with the step most stop at marked; a
   try next, and what each link with a name brought. Said as a table, or put in a file with `-- --to <file>`, whose shape is at the top of the script. It reads the
   live database and bucket with a maintainer's own sign-in and can write in neither (`onlyReads`), and has only counts: no name, address or id. A day from
   before people were counted says so, not nought, and reels made in testing are among the reels. `next` is how many pressed one of the two questions the front page's
-  film ends on (`next_pressed`, how `film`), each device once a day as the rest: only here, not on the page, and not said of the days before anybody first did.
+  film ends on (`next_pressed`, how `film`), and `ours` how many played one of the site's own reels, the front page's film among them, each device once a day as the rest: only here, not on the page, and not said of the days before anybody first did.
+  Under the days is **which page people came in on**, and whether on a phone or tablet, or a computer (`in_...` in `pages/<day>`): the page where somebody first moved, pressed or stayed ten seconds that day, in one word (`pageOf`,
+  `site/js/came.js`), a reel somebody made being only `reel`. Twelve people came on 29 December 2026 and nothing said where, so nobody could be sure which page had lost them.
 - **Of fewer than thirty people no share is said**, only how many (`ENOUGH`, `site/js/numbers.js`).
 - **It has a brake**: a connection may tell of 600 things in an hour, as a whole school may share one, and everybody of 20,000 in a day (`TOLD_HOUR`, `TOLD_DAY`). Past that nothing is counted.
 - Google Analytics' own figures are not on it: reading them needs a key of its own, and its people are not only people.
