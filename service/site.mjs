@@ -1736,6 +1736,24 @@ const ownWay = (here, door, words = {}) => ({ askhref: here ? '#mynotes-box' : '
 const signUpWhole = (words) => words.replace('sign-up', '<span class="whole">sign-up</span>');
 
 /**
+ * What else a letter may say (letter-pages.mjs), straight under its film: one list, each question opening its own answer there, and a few of one kind under one line of theirs.
+ * It was said twice, as a list of links and again as eighteen answers all open under the comic: 2,139 words, and 21 screens of a phone (30 Dec 2026).
+ */
+export function besidesHtml({ over, more }) {
+  let n = 0;
+  const one = ([asks, says]) => (Array.isArray(says)
+    ? `<details class="besides-kind"><summary><h3>${escapeHtml(asks)}</h3></summary><div>${says.map(one).join('')}</div></details>`
+    : `<details id="also-${n += 1}"><summary><h3>${escapeHtml(asks)}</h3></summary><p>${escapeHtml(says)}</p></details>`);
+  return `<section class="besides" aria-labelledby="besides-title">
+      <h2 id="besides-title">${escapeHtml(over)}</h2>
+      <div class="besides-all">
+        ${more.map(one).join('\n        ')}
+      </div>
+    </section>
+    <script type="module" src="/site/js/chat.js"></script>`;
+}
+
+/**
  * The lasting page of drawn answer `name` (lasting.mjs): the question, its answer in a sentence and who says so, its cartoon, one press to play, then all the rest of it as a comic strip whose last picture is
  * empty, for whoever is reading, with the box that makes one in it, and more of the questions. `lasts` is how many seconds each question's reel is (Saved.lengths).
  * And that of a letter people search for (letter-pages.mjs), laid out as those are: with what else it may say, the day it was held to its pages, and the other letters.
@@ -1768,19 +1786,8 @@ export function lastingPage(name, baseUrl, { listed = false, here = false, mic =
       strip: scenes.map(({ caption, say }, i) => `<li${i ? '' : ' class="on-paper"'}><div class="strip-shows"><img src="/watch/${name}/${i + 1}.png" width="856" height="488"${i ? ' loading="lazy"' : ''} decoding="async" alt="${escapeHtml(caption)}">${overStill(pictures[i])}</div><p>${escapeHtml(say)}</p></li>`).join('\n      '),
       yoursasks: letter ? letter.own?.asks ?? YOUR_LETTER : YOURS_ASKS,
       onpaper: letter ? ['What I need to do:', 'By when:'].map((words, i) => `<p>${words}</p><p class="strip-line"></p>${i ? '' : '<p class="strip-line"></p>'}`).join('') : `<p>In your own words: ${escapeHtml(question[0].toLowerCase() + question.slice(1))}</p><p class="strip-line"></p><p class="strip-line"></p><p>What would you ask next?</p><p class="strip-line"></p>`,
-      straight: letter ? `<nav class="straight" aria-labelledby="straight-title">
-      <p id="straight-title">${escapeHtml(letter.over)}</p>
-      <ul>${letter.more.map(([over], i) => `<li><a href="#also-${i + 1}">${escapeHtml(over)}</a></li>`).join('')}</ul>
-    </nav>` : '',
-      also: letter ? `<section class="section besides" aria-labelledby="besides-title">
-  <link rel="stylesheet" href="/site/css/besides.css">
-  <div class="wrap">
-    <h2 id="besides-title">${escapeHtml(letter.over)}</h2>
-    <div class="besides-all">
-      ${letter.more.map(([over, words], i) => `<div><h3 id="also-${i + 1}">${escapeHtml(over)}</h3><p>${escapeHtml(words)}</p></div>`).join('\n      ')}
-    </div>
-  </div>
-</section>` : alsoHtml(also),
+      straight: letter ? besidesHtml(letter) : '',
+      also: letter ? '' : alsoHtml(also),
       from: from.length ? `<p class="strip-from">${letter ? `As it was on ${dayWritten(letter.on)}` : 'See for yourself'}: ${from.map(({ name: who, url }) => `<a href="${escapeHtml(url)}">${escapeHtml(who)}</a>`).join('; ')}${endsItself(from.at(-1).name) ? '' : '.'}</p>` : '',
       nexttitle: letter ? letter.own?.next ?? 'Got a different letter?' : 'Somebody had to ask these too.',
       others: letter ? lettersHtml({ besides: name, here, lasts }) : moreAsked(question, { lasts })

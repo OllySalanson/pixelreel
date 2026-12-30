@@ -10,6 +10,8 @@ import { addressMeant, lastingPage, sitemapXml, sitePage, WATCH } from '../servi
 
 const BASE = 'https://reels.example';
 const unescaped = (html) => html.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+/** Each thing a letter's page answers, [question, answer], those under a line of their own too. */
+const answered = ({ more }) => more.flatMap(([asks, says]) => (Array.isArray(says) ? says : [[asks, says]]));
 const main = (html) => unescaped(/<main[\s\S]*<\/main>/.exec(html)[0]);
 
 describe('a letter people search for', () => {
@@ -19,7 +21,7 @@ describe('a letter people search for', () => {
       const said = main(page);
       assert.ok(said.includes(`<h1 id="watch-title" data-quiet>${letter.question}</h1>`) && said.includes(`<p class="answer-says" data-quiet>${letter.scenes[0].say}</p>`));
       letter.scenes.forEach(({ say, caption }, i) => assert.ok(said.includes(`<p>${say}</p>`) && said.includes(`src="/watch/${name}/${i + 1}.png"`) && said.includes(`alt="${caption}"`), say));
-      for (const [over, words] of letter.more) assert.ok(said.includes(`>${over}</h3><p>${words}</p></div>`), over);
+      for (const [over, words] of answered(letter)) assert.equal(said.split(`<summary><h3>${over}</h3></summary><p>${words}</p></details>`).length, 2, `${over}: once`);
       for (const { url } of letter.from) assert.ok(said.includes(`href="${url}"`) && /^https:\/\/(?:www\.gov\.uk|data\.parliament\.uk|www\.nidirect\.gov\.uk|nationaldebtline\.org|www\.carersuk\.org|taxaid\.org\.uk|www\.turn2us\.org\.uk|www\.nhs\.uk)\//.test(url), url);
       const day = new Date(`${letter.on}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
       assert.ok(said.includes(`<p class="strip-from">As it was on ${day}: `), day);
@@ -36,7 +38,7 @@ describe('a letter people search for', () => {
       assert.equal(addressMeant(`/watch/${name.toUpperCase()}.`, () => false), `/watch/${name}`);
     });
     it(`${name}: no number to ring is on it but the one on the letter`, () => {
-      const all = [...letter.scenes.flatMap(({ say, caption, title }) => [say, caption, title]), ...letter.more.flat(), letter.says].join(' ');
+      const all = [...letter.scenes.flatMap(({ say, caption, title }) => [say, caption, title]), ...letter.more.flat(3), letter.says].join(' ');
       assert.doesNotMatch(all, /\b0\d{2,4}[ -]?\d{3}/);
     });
   }
@@ -66,15 +68,18 @@ describe('a letter people search for', () => {
     for (const name of LETTERS) assert.ok(examples.includes(`href="/watch/${name}"`), name);
   });
 
-  it('goes from under its film straight to each thing answered under its comic', () => {
+  it('has what else it answers straight under its film, one list of shut questions, each opening its own answer in its place', () => {
     for (const name of LETTERS) {
-      const said = main(lastingPage(name, BASE)), { more, over } = letterOf(name), [list] = said.match(/<nav class="straight"[\s\S]*?<\/nav>/);
-      assert.ok(said.indexOf(list) < said.indexOf('<ol class="strip"') && list.includes(`>${over}</p>`), name);
-      const goes = [...list.matchAll(/<a href="#([^"]+)">([^<]+)<\/a>/g)], answers = [...said.matchAll(/<h3 id="([^"]+)">([^<]+)<\/h3><p>/g)];
-      for (const found of [goes, answers]) assert.deepEqual(found.map(([, id, words]) => [id, words]), more.map(([words], i) => [`also-${i + 1}`, words]), name);
+      const said = main(lastingPage(name, BASE)), letter = letterOf(name), [list] = said.match(/<section class="besides"[\s\S]*?<\/section>/);
+      assert.ok(said.indexOf(list) < said.indexOf('<ol class="strip"') && list.includes(`>${letter.over}</h2>`), name);
+      const asks = [...list.matchAll(/<details id="([^"]+)"><summary><h3>([^<]+)<\/h3>/g)].map(([, id, words]) => [id, words]);
+      assert.deepEqual(asks, answered(letter).map(([words], i) => [`also-${i + 1}`, words]), name);
+      assert.doesNotMatch(list, /<details[^>]* open/);
+      assert.ok(letter.more.length <= 12, `${name}: ${letter.more.length} lines are more than somebody worried reads: put those of one kind under one line`);
+      for (const [asks, says] of letter.more) if (Array.isArray(says)) assert.ok(says.length > 1 && list.includes(`<details class="besides-kind"><summary><h3>${asks}</h3></summary><div>`), asks);
+      assert.match(said, /<script type="module" src="\/site\/js\/chat\.js/, 'and a link to one opens it');
     }
-    assert.match(readFileSync(new URL('../site/css/answer.css', import.meta.url), 'utf8'), /html:has\(\.straight\) \{ scroll-behavior: auto; \}/, 'by a jump, as a glide stops halfway on an iPhone');
-    assert.ok(!main(lastingPage(LASTING[0], BASE)).includes('class="straight"'), 'and a question\'s page has none');
+    assert.ok(!main(lastingPage(LASTING[0], BASE)).includes('class="besides"'), 'and a question\'s page has none');
   });
 
   it('has a name no other reel of the site has', () => assert.equal(new Set([...WATCH, ...LASTING, ...LETTERS]).size, WATCH.length + LASTING.length + LETTERS.length));

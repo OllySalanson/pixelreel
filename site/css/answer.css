@@ -36,14 +36,21 @@
    paper an answer's page says them again below, and the cards under any other reel print as they always did (site.css) */
 .strip-part { padding-block: clamp(2.25rem, 4vw, 3.5rem); background: var(--paper); }
 .answer.watch { padding-bottom: clamp(1.75rem, 3vw, 2.5rem); }
-/* under a letter's film, straight to each thing answered under its comic: nobody went on past the box in the comic's last square to find that theirs was there (29 Dec 2026) */
-html:has(.straight) { scroll-behavior: auto; }   /* a jump and not a glide: in Safari on an iPhone a glide stopped halfway, and 17 links of 25 never came to their answer (29 Dec 2026) */
-.straight { margin-bottom: clamp(1.75rem, 3vw, 2.5rem); }
-.straight > p { max-width: none; margin: 0 0 0.25rem; font-size: 1.375rem; font-weight: 700; line-height: 1.2; }
-.straight > ul { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: clamp(1.5rem, 3vw, 2.5rem); margin: 0; padding: 0; list-style: none; }
-.straight a { display: block; width: fit-content; padding-block: 0.6rem; color: inherit; font-size: 1.125rem; line-height: 1.35; }
-@media screen and (min-width: 48rem) { .straight > ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media print { .straight { display: none; } }
+/* Under a letter's film (service/letter-pages.mjs), what else it may say: one list, each question opening its answer in its place. A few of one kind (which letter is in a tax code) stand under one line of theirs */
+.besides { margin-bottom: clamp(2.25rem, 4vw, 3.5rem); }
+.besides h2 { margin: 0 0 0.75rem; }
+.besides-all { max-width: 46rem; border-bottom: 2px solid var(--line); }
+.besides details { border-top: 2px solid var(--line); }
+.besides summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 2.75rem; padding: 0.7rem 0; cursor: pointer; list-style: none; }
+.besides summary::-webkit-details-marker { display: none; }
+.besides summary h3 { max-width: none; margin: 0; font-size: 1.1875rem; line-height: 1.3; text-wrap: balance; }
+/* its mark is drawn, not said, as on Add to Claude's questions (site.css): open or shut is said by itself */
+.besides summary::after { content: '+'; content: '+' / ''; flex: none; width: 1.5rem; padding-bottom: 0.2em; font: 2rem/0.5 var(--pixel); text-align: center; }
+.besides details[open] > summary::after { content: '\2212'; content: '\2212' / ''; }
+.besides p { max-width: 38rem; margin: 0; padding: 0 2.5rem 1.1rem 0; font-size: 1.125rem; }
+.besides-kind > div { margin: 0 0 1rem; padding-left: 1rem; border-left: var(--u) solid var(--gold); }
+.besides-kind > div > details:first-child { border-top: 0; }
+@media (hover: hover) { .besides summary:hover h3 { text-decoration: underline; text-underline-offset: 0.15em; } }
 @media screen {
 .strip { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 2); margin: 0; padding: 0; list-style: none; }
 .strip > li { display: flex; flex-direction: column; margin: 0; border: var(--u) solid #0b1322; --focus: #141b2d; background: #fffcf2; color: #1a1a1a; }
@@ -81,6 +88,15 @@ html:not([data-scripts]) #strip-print { display: none; }
 @media print {
   .page-answer main > :not(.strip-part), .strip-yours > :is(a, .mynotes) { display: none !important; }
   .strip-part { padding: 0; }
+  /* what else a letter may say comes after its comic, which is a sheet by itself, and all of it open, with no scripts to open it too (main.js does) */
+  .strip-part > .wrap:has(.besides) { display: flex; flex-direction: column; }
+  .strip-part .besides { order: 1; margin: 1.5rem 0 0; }
+  .besides-all { max-width: none; }
+  .besides details::details-content { content-visibility: visible; block-size: auto; }
+  .besides summary::after { display: none; }
+  .besides summary { min-height: 0; padding: 0.4rem 0 0.2rem; }
+  .besides summary h3 { font-size: 1.125rem; }
+  .besides p { max-width: none; padding: 0 0 0.5rem; font-size: 1rem; }
   .strip-head { margin-bottom: 0.75rem; }
   .strip:not(.storyboard) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
   .strip:not(.storyboard) > li { display: flex; flex-direction: column; margin: 0; border: 2px solid #0b1322; color: #1a1a1a; break-inside: avoid; }
