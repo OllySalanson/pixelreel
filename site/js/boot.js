@@ -431,7 +431,12 @@
     if (!key || key.pixelreel) return;
     if (lost || (key === kept && root.dataset.lost)) { loadsAgain(); return; }
     if (key === kept) return;
-    if (key.id === 'mynotes-make' && !document.getElementById('mynotes-box').value.trim() && !document.getElementById('mynotes-files').files?.length) { document.getElementById('mynotes-box').focus(); return; }   // nothing to make a reel of yet: here is where to write it
+    if (key.id === 'mynotes-make' && !document.getElementById('mynotes-box').value.trim() && !document.getElementById('mynotes-files').files?.length) {   // nothing to make a reel of yet: the front page's film answers the question it asks, as once the box is awake (playsFilm, notes.js), or here is where to write one
+      const film = document.querySelector('#first-film .ff-press');
+      if (film?.offsetWidth && !root.hasAttribute('data-ring')) film.click();
+      else document.getElementById('mynotes-box').focus();
+      return;
+    }
     if (key.id === 'mynotes-file') { document.getElementById('mynotes-files').click(); return; }
     kept?.pixelreelPressed();   // another one, pressed before: only one of them is meant
     kept = key;

@@ -1057,6 +1057,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   let clipping = Promise.resolve();   // a photo or PDF that is still being looked at, or blacked out (rubOut): the reel waits for it
   let halts = 0;   // how many times what was given could not go in, or not all of it, and the box said so
   /** Once nothing is, whatever was begun meanwhile. */
+  let looking = 0;   // how many are
+  const looksAt = (next) => { looking++; clipping = clipping.then(next).finally(() => { looking--; }); return clipping; };
   const clippedOn = async () => { for (let last = null; last !== clipping;) { last = clipping; await last; } };
   let joining = false;   // while the reel being asked for is the one they signed in to make
   let letter = {};   // whose the letter in the box is, as its pages said so far (spotsOn): its next page may have only their name
@@ -1280,7 +1282,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   function rubOut() {
     if (busy || penOut) return;
     penOut = true;
-    clipping = clipping.then(async () => {
+    looksAt(async () => {
       const clip = clipped;
       try {
         if (clip && !busy && fileKindOf(clip.type) === 'picture' && await penned(clip, blackOut)) {
@@ -1964,9 +1966,22 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     early = { notes: notes.join('\n'), clipped };
     tell(WAIT_SAYS);
   }
+  /**
+   * The front page's film, with its voice, for whoever pressed its key with nothing in the box. "Watch the answer", large and gold beside the question the film
+   * asks, only put the cursor in a line that shows one already, so nothing was seen to happen (30 Dec 2026). False where there is no film in sight to play.
+   */
+  function playsFilm() {
+    const film = first ? document.querySelector?.('#first-film .ff-press') : null;
+    if (!film?.offsetWidth || document.documentElement.hasAttribute('data-ring')) return false;   // never over who to ring
+    step('empty_pressed');
+    film.click();
+    return true;
+  }
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const how = pressedBy, before = halts;
+    // in the press itself, as a phone lets a sound begin only there; by the keyboard the line has the cursor, and is where to go on
+    if (how === 'button' && !busy && !listening && !looking && !clipped && !link && !box.value && !lacksFile() && playsFilm()) return;
     await clippedOn();
     if (busy) return;   // pressed twice while it waited: one reel, not two
     if (halts !== before) return;   // the photo it waited for could not be read, or two of six pages were left out: what the box says of it stays, and the next press is theirs. It made a reel without them (25 Dec 2026)
@@ -1982,7 +1997,10 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     if (canMake({ link: Boolean(link), clipped: Boolean(clipped), words: notes.length > (link ? 1 : 0) })) {
       if (followable) makeFrom(notes, clipped, how);
       else tooEarly(notes);
-    } else box.focus();   // nothing to make a reel from yet: here is where to write it
+    } else {   // nothing to make a reel from yet: here is where to write it
+      if (first) tell(NOTHING_SAYS);
+      box.focus();
+    }
   });
 
   // A photo or a PDF, chosen with the paperclip (or taken, on a phone), dropped on the page
@@ -2085,7 +2103,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     }
   }
   /** Clips `file` on, and has the button that makes the reel wait until it is. */
-  const clipOn = (file, more) => { clipping = clipping.then(() => clip(file, more)); return clipping; };   // one after another: a second page waits for the first
+  const clipOn = (file, more) => looksAt(() => clip(file, more));   // one after another: a second page waits for the first
   hears(filer, () => { penReady(); files.click(); });   // what looks for the name on a photo comes while they choose it
   const chose = () => {
     const chosen = givenFrom({ files: [...files.files], getData: () => '' });

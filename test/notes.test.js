@@ -1013,6 +1013,38 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     return { parts, heard, put, press, executed: () => executed };
   }
 
+  // Its big gold key stands under a film asking "Why is wombat poo square?", and with nothing in the line a press of it did nothing anybody could see (30 Dec 2026)
+  it('plays the film beside it where Watch the answer is pressed with nothing typed, and says what to do where there is none in sight', async () => {
+    const { startNotes } = await import('../site/js/notes.js'), { NOTHING_SAYS } = await import('../site/js/given.js');
+    for (const [name, { words = '', film = 300, ring = false, enter = false }, plays, says] of [
+      ['a press', {}, 1, ''],
+      ['a press where the film is not shown', { film: 0 }, 0, NOTHING_SAYS],
+      ['a press beside who to ring', { ring: true }, 0, NOTHING_SAYS],
+      ['Enter in the line', { enter: true }, 0, NOTHING_SAYS],
+      ['only marks in it', { words: '???' }, 0, NOTHING_SAYS],
+      ['a question in it', { words: 'How do bees make honey?' }, 0, null]
+    ]) {
+      const page = doorHome({ words }), make = page.parts['mynotes-make'];
+      let played = 0, cursor = 0;
+      document.querySelector = (what) => (what === '#first-film .ff-press' ? { offsetWidth: film, click: () => { played += 1; } } : null);
+      document.documentElement.hasAttribute = (what) => what === 'data-ring' && ring;
+      Object.assign(page.parts['mynotes-box'], { focus: () => { cursor += 1; }, select() {} });
+      let sent = null;
+      make.click = () => { sent = page.press(); };
+      try {
+        startNotes('make', { first: true }).ready();
+        if (enter) for (const fn of page.heard['mynotes-box:keydown']) fn({ key: 'Enter', preventDefault() {}, target: page.parts['mynotes-box'] });
+        else make.click();
+        assert.equal(played, plays, `${name}: in the press itself, or a phone would keep it silent`);
+        await sent;
+        assert.equal(played, plays, name);
+        if (says !== null) assert.equal(page.parts['mynotes-says'].textContent, says, name);
+        if (says === NOTHING_SAYS && !words) assert.equal(cursor, 1, `${name}: and the cursor is in the line`);
+        if (plays) assert.equal(cursor, 0, `${name}: no keyboard over the film`);
+      } finally { page.put(); }
+    }
+  });
+
   // beside 10,000 letters a key took 266 milliseconds on a fast computer, and 430 on a slow phone, all of it the line measuring itself again (24 Dec 2026)
   it('is not measured at every key beside something long, once it shows no more of it, and is again as it gets short', async () => {
     const { startNotes } = await import('../site/js/notes.js'), page = doorHome({ words: 'Dear Mr Shah, your tenancy ends in March. '.repeat(250) }), box = page.parts['mynotes-box'];

@@ -161,6 +161,12 @@ describe('a key of the front page, pressed before its script has come', () => {
       box.focus = () => focused.push('box');
       await click(make);
       assert.deepEqual([focused, make.textContent], [['box'], words], 'nothing to make a reel of yet');
+      const film = document.querySelector('#first-film .ff-press');
+      let played = 0;
+      Object.defineProperty(film, 'offsetWidth', { value: 300, configurable: true });
+      film.click = () => { played += 1; };
+      await click(make);
+      assert.deepEqual([focused, played, make.textContent], [['box'], 1, words], 'the film beside it, where it is in sight, answers the question it asks');
       box.value = 'Why is the sky blue?';
       await click(make);
       assert.deepEqual([make.textContent, make.classList.contains('is-pressed')], ['One moment.', true]);
