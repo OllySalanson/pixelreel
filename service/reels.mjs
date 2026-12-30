@@ -2773,6 +2773,7 @@ export class Reels {
       this.log(`Speechify was asked whether it has letters again: ${err.message}`);
       if (err.status === 402) this.cannotAway({ account: true, empty: true });
     }
+    await this.restKept;   // written down before the service may sleep, or its next start asks again
   }
 
   /** Writes down what is known of the letters, each after the last, so that none lands late. */

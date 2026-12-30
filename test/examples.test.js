@@ -137,7 +137,9 @@ describe('the cut of the wall on the front page', () => {
 
   it('says how many more there are with the day\'s question counted among those it shows', () => {
     const shows = (html) => [html.match(/data-asked="/g).length, Number(/And (\d+) more\./.exec(html)[1])];
-    for (const besides of [[], [askedOn('2026-12-27')]]) { const [shown, more] = shows(cutHtml({ besides })); assert.equal(shown + besides.length + more, onWall(), `${besides}`); }
+    for (const besides of [[], [askedOn('2026-12-27')]]) { const [shown, more] = shows(cutHtml({ besides, today: besides.join('') })); assert.equal(shown + besides.length + more, onWall(), `${besides}`); }
+    const [shown, more] = shows(cutHtml({ besides: [askedOn('2026-12-31'), 'How do you open a stuck jar?'], today: 'a' }));
+    assert.equal(shown + 1 + more, onWall(), 'and not the one ready in the box, which a computer does not show');
   });
 
   it('is of other questions than the box has over it, and the wall itself opens on others again', () => {

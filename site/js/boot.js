@@ -176,6 +176,7 @@
     const asked = JSON.parse(sessionStorage.getItem('pixelreel-play') || 'null');
     if (id && asked?.id === id && Date.now() - asked.at < 15000) {
       root.dataset.asked = 'play';
+      if (asked.by === 'idea') root.dataset.idea = '';   // pressed in the front page's box, which is counted by itself (answer.js)
       setTimeout(() => { delete root.dataset.asked; }, 3000);
     }
   } catch {
@@ -425,6 +426,13 @@
   // Where the page says it may not be working, with Load it again (saySo), the key says One moment. no longer, as it went on doing for ever: that link is
   // where to go, and has the keyboard. The press is still made if the page wakes after all, but not where its script is known to be lost.
   let kept = null, rests = null;
+  // The question ready in the box on a phone is a link, so a press goes to its page at once; that it was pressed is kept here, as this comes first of all: on a slow phone the script of the day's
+  // questions is the last to come, and a press before it opened a page that stood still (30 Dec 2026). Opened in a tab of its own, it waits for Play there.
+  addEventListener('click', (e) => {
+    const idea = e.target?.closest?.('.mynotes-idea');
+    if (!idea || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    try { sessionStorage.setItem('pixelreel-play', JSON.stringify({ id: idea.dataset.still, at: Date.now(), by: 'idea' })); } catch { /* it waits for Play */ }
+  });
   const loadsAgain = () => document.querySelector('.reload a')?.focus();
   addEventListener('click', (e) => {
     const key = e.target?.closest?.('button[data-choose], button[data-open], button[data-reel], button[data-reels], button[data-starter], #mynotes-file, #mynotes-turn, .mynotes-try-one, #mynotes-make, .today-who, .first-who, button[data-hear], button[data-accent]');

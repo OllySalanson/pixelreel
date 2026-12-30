@@ -838,7 +838,7 @@ const joinedSaid = ({ till }) => `- It counts that an account was made${till ? `
 
 /** And of the site's own count (site/js/came.js, service/numbers.mjs). */
 const ownCount = ({ till }, google = false) => `- It keeps a count of its own too: how many people came, from which website, such as Google, on which of our pages, and
-  whether on a phone or tablet, or a computer; how many pressed Make it, watched, sent or opened a reel, played one of ours, used their last free one, pressed a question at the end of our film, or pressed the button in an email of ours${till ? `; how many looked at the prices and
+  whether on a phone or tablet, or a computer; how many pressed Make it, watched, sent or opened a reel, played one of ours, used their last free one, pressed the question ready in our box or one at the end of our film, or pressed the button in an email of ours${till ? `; how many looked at the prices and
   went to pay, and why people say they stopped paying` : ''}; how far into reels people watch, by what they are about; how long people
   wait, and where a page of ours broke. Never which reel somebody made, and nothing that says who you are.${google ? ' Google is told of these too, and which website or link of ours you came from.' : ''} Your device
   keeps the last day it did each, which reels it played, sent and made again, where you first came from, when
@@ -1024,6 +1024,7 @@ const BOX_HINT = 'Type it, paste a link, or attach a photo or file.';
  * kept ready (one that is not waits for Make it: nothing a visitor picks makes a reel by itself, 26 Nov 2026). TRY_MORE wait under them, out of sight, for
  * someone who has made a reel of one already, or who presses the arrow round at the end of Try one's row: that shows the
  * next ones instead, and makes nothing (12 Dec 2026). What it shows is said, out of sight, to a screen reader.
+ * Under its big words on a phone is one of the site's own questions, ready to press, in place of what may go in it (`idea`, today.mjs; 30 Dec 2026).
  * How much is drawn is chosen by nobody: Drawing (Low, Medium, High) under the box beside a reel had all five visitors of a
  * usability test stop on it, four asking whether the most cost money (12 Dec 2026), and with the bank and a blind test of
  * how to draw, every reel is drawn one way (16 Dec 2026; DRAW in service/drawer.mjs).
@@ -1033,7 +1034,7 @@ const BOX_HINT = 'Type it, paste a link, or attach a photo or file.';
  * was sent it sees them (`mynotes-own`, as boot.js says). To whoever has reels here, that no sign-up is wanted to start is no news: the way to the day's
  * question (today.mjs) stands there for them, as seven of eight readers said they would never have scrolled as far as it (25 Dec 2026).
  */
-export function notesHtml(first = false, { shown = false, again = ' hidden', voice = '', door = false, signUp = false, free = 'Free', cost = '', waiting = false, ask = '', asks = null, hint = null, guess = '', rests = false } = {}) {
+export function notesHtml(first = false, { shown = false, again = ' hidden', voice = '', door = false, signUp = false, free = 'Free', cost = '', waiting = false, ask = '', asks = null, hint = null, guess = '', idea = '', rests = false } = {}) {
   // named by its title alone, which a mouse held over it shows too: with an aria-label of the same words as well, Chrome
   // gave the title as its description, and a screen reader could say it twice, "Speak, button, Speak" (round 139, Lee)
   const key = (name, id, label, more = '') => `<button class="mynotes-key mynotes-${name}" id="mynotes-${id}" title="${label}"${more}>${name === 'file' ? `${keyIcon(NOTE_KEYS.clip, 'by-mouse')}${keyIcon(NOTE_KEYS.camera, 'by-finger')}` : keyIcon(NOTE_KEYS[name])}</button>`;
@@ -1046,7 +1047,7 @@ export function notesHtml(first = false, { shown = false, again = ' hidden', voi
   <form class="mynotes-add" id="mynotes-add" autocomplete="off">
     <ul class="mynotes-list" id="mynotes-list" aria-label="With it"></ul>
     <textarea class="mynotes-box" id="mynotes-box" rows="1" autocomplete="off" maxlength="${first || asks ? TEXT_MAX : NOTE_MAX}" enterkeyhint="send" aria-labelledby="${first ? 'mynotes-say' : 'mynotes-title'}" placeholder="${hint ?? (first || asks ? BOX_ASKS.first : BOX_ASKS.next)}"${first ? ` aria-describedby="mynotes-hint${voice && rests ? ' mynotes-away' : ''}"` : ''}></textarea>${first ? `
-    <p class="mynotes-hint" id="mynotes-big"><span class="mynotes-big" id="mynotes-say" aria-hidden="true">${BIG_WORDS.ask}</span><span id="mynotes-hint">${BOX_HINT}</span></p>` : ''}
+    <p class="mynotes-hint${idea ? ' has-idea' : ''}" id="mynotes-big"><span class="mynotes-big" id="mynotes-say" aria-hidden="true">${BIG_WORDS.ask}</span><span id="mynotes-hint">${BOX_HINT}</span>${idea}</p>` : ''}
     <div class="mynotes-keys">
       ${key('file', 'file', 'Add a photo or a document', ' type="button"')}
       ${key('mic', 'mic', 'Speak', ' type="button" aria-pressed="false"')}${inRow ? `
@@ -1124,7 +1125,7 @@ function art(kind, name, scale, values = {}, named = '') {
   // in the last square of a comic: under one of the site's reels the whole square, and on an answer's page what stands in it, which its paper shares. With no scripts the box cannot ask, so what this is stands there instead (answer.css)
   if (kind === 'mynotes' && name === 'yours') return values.here === 'on' ? `<li class="strip-yours strip-box" lang="en">${art(kind, 'square', scale, values)}</li>` : '';
   if (kind === 'mynotes' && name === 'square') return values.here === 'on' ? `${art(kind, 'next', scale, { ...values, asks: values.yoursasks ?? YOURS_ASKS })}<a class="strip-still" href="/how"><span>${values.yoursasks ?? YOURS_ASKS}</span><strong class="btn btn-gold">See what it is</strong></a>` : yoursLink('/#make', values.yoursasks);
-  if (kind === 'mynotes') return notesHtml(name === 'first', { guess: values.guess, asks: values.asks, hint: values.boxhint, shown: values.here === 'on', again: values.againshown, voice: values.voicekey, rests: values.voicerests === true, door: Boolean(values.door), signUp: values.doorsignup === 'on', free: values.freepromise, cost: name === 'first' ? values.doorcost : '', ask: values.doorask, waiting: ['queued', 'writing', 'recording'].includes(values.reelstate) });
+  if (kind === 'mynotes') return notesHtml(name === 'first', { guess: values.guess, idea: values.idea, asks: values.asks, hint: values.boxhint, shown: values.here === 'on', again: values.againshown, voice: values.voicekey, rests: values.voicerests === true, door: Boolean(values.door), signUp: values.doorsignup === 'on', free: values.freepromise, cost: name === 'first' ? values.doorcost : '', ask: values.doorask, waiting: ['queued', 'writing', 'recording'].includes(values.reelstate) });
   if (kind === 'banked') return spriteSvg(banked(name).rows, { colours: banked(name).colours, scale: Number(scale) || 4 });
   const sprite = kind === 'icon' ? ICONS[name] && { rows: ICONS[name] } : SPRITES[name];
   if (!sprite) throw new Error(`the site has no ${kind} called "${name}"`);
@@ -1740,13 +1741,41 @@ const saysOnly = (says) => says.replace(/ A short cartoon, read aloud(?:\.|, for
 /** The way to a question of somebody's own, on the first screen of a page they came to for another: where the box is (`here`), its words, and what they get there. A page about something else than a question says its own in `words` (turn, ownsays). */
 const ownWay = (here, door, words = {}) => ({ askhref: here ? '#mynotes-box' : '/#make', turn: 'Ask your own', ownsays: 'Any question, in a cartoon like this.', ownstart: signUpWhole(doorWords(door).nosignup), ...words });
 
+/** What somebody in danger, or just robbed, must read without looking for it. */
+const AT_ONCE = /\b999\b|\bring your bank now\b/i;
+/**
+ * What else a letter may say, or people ask of it (`over`, `more`: letter-pages.mjs), straight under its film: a line for each, whose answer opens under it as it is pressed. One that says to ring 999,
+ * or your bank now, is open already (AT_ONCE). Two stacks side by side where there is room, so that one opened moves only what is under it. All of it is in the page, for a search, for paper (main.js) and for a link to one (answer.js).
+ */
+function besidesHtml({ over, more }) {
+  const all = more.map(([asks, words], i) => `<details id="also-${i + 1}"${AT_ONCE.test(words) ? ' open' : ''}><summary>${escapeHtml(asks)}</summary><p>${escapeHtml(words)}</p></details>`), half = Math.ceil(all.length / 2);
+  return `<section class="section besides" aria-labelledby="besides-title">
+  <link rel="stylesheet" href="/site/css/besides.css">
+  <div class="wrap">
+    <h2 id="besides-title">${escapeHtml(over)}</h2>
+    <div class="besides-all">
+      ${[all.slice(0, half), all.slice(half)].map((stack) => `<div>${stack.join('\n      ')}</div>`).join('\n      ')}
+    </div>
+  </div>
+</section>`;
+}
+
+/** More pages than this under a comic are folded behind how many they are: 23 links in one paragraph stood between somebody and what they came for. */
+const FEW_PAGES = 6;
+/** Where a page's words are `from`, and, for a letter, the day they were held to it (`on`). */
+function sourcesHtml(from, on = null) {
+  const pages = from.map(({ name, url }) => `<a href="${escapeHtml(url)}">${escapeHtml(name)}</a>`).join('; ') + (endsItself(from.at(-1).name) ? '' : '.');
+  if (from.length > FEW_PAGES) return `<details class="strip-from"><summary>${on ? `As it was on ${dayWritten(on)}. ` : ''}See all ${from.length} pages it is from</summary><p>${pages}</p></details>`;
+  return `<p class="strip-from">${on ? `As it was on ${dayWritten(on)}` : 'See for yourself'}: ${pages}</p>`;
+}
+
 /** Words that promise there is no sign-up, with that word never broken at the end of a line. */
 const signUpWhole = (words) => words.replace('sign-up', '<span class="whole">sign-up</span>');
 
 /**
  * The lasting page of drawn answer `name` (lasting.mjs): the question, its answer in a sentence and who says so, its cartoon, one press to play, then all the rest of it as a comic strip whose last picture is
  * empty, for whoever is reading, with the box that makes one in it, and more of the questions. `lasts` is how many seconds each question's reel is (Saved.lengths).
- * And that of a letter people search for (letter-pages.mjs), laid out as those are: with what else it may say, the day it was held to its pages, and the other letters.
+ * And that of a letter people search for (letter-pages.mjs), laid out as those are: with what else it may say straight under its film, the day it was held to its pages, and the other letters.
  */
 export function lastingPage(name, baseUrl, { listed = false, here = false, mic = false, counting = null, door = null, lasts = null } = {}) {
   const letter = letterOf(name), { question, search = question, scenes, from, also = [] } = letter ?? lastingOf(name), reel = letter?.reel ?? lastingReel(name), pictures = reel.scenes.map(({ picture }) => picture);
@@ -1776,20 +1805,9 @@ export function lastingPage(name, baseUrl, { listed = false, here = false, mic =
       strip: scenes.map(({ caption, say }, i) => `<li${i ? '' : ' class="on-paper"'}><div class="strip-shows"><img src="/watch/${name}/${i + 1}.png" width="856" height="488"${i ? ' loading="lazy"' : ''} decoding="async" alt="${escapeHtml(caption)}">${overStill(pictures[i])}</div><p>${escapeHtml(say)}</p></li>`).join('\n      '),
       yoursasks: letter ? letter.own?.asks ?? YOUR_LETTER : YOURS_ASKS,
       onpaper: letter ? ['What I need to do:', 'By when:'].map((words, i) => `<p>${words}</p><p class="strip-line"></p>${i ? '' : '<p class="strip-line"></p>'}`).join('') : `<p>In your own words: ${escapeHtml(question[0].toLowerCase() + question.slice(1))}</p><p class="strip-line"></p><p class="strip-line"></p><p>What would you ask next?</p><p class="strip-line"></p>`,
-      straight: letter ? `<nav class="straight" aria-labelledby="straight-title">
-      <p id="straight-title">${escapeHtml(letter.over)}</p>
-      <ul>${letter.more.map(([over], i) => `<li><a href="#also-${i + 1}">${escapeHtml(over)}</a></li>`).join('')}</ul>
-    </nav>` : '',
-      also: letter ? `<section class="section besides" aria-labelledby="besides-title">
-  <link rel="stylesheet" href="/site/css/besides.css">
-  <div class="wrap">
-    <h2 id="besides-title">${escapeHtml(letter.over)}</h2>
-    <div class="besides-all">
-      ${letter.more.map(([over, words], i) => `<div><h3 id="also-${i + 1}">${escapeHtml(over)}</h3><p>${escapeHtml(words)}</p></div>`).join('\n      ')}
-    </div>
-  </div>
-</section>` : alsoHtml(also),
-      from: from.length ? `<p class="strip-from">${letter ? `As it was on ${dayWritten(letter.on)}` : 'See for yourself'}: ${from.map(({ name: who, url }) => `<a href="${escapeHtml(url)}">${escapeHtml(who)}</a>`).join('; ')}${endsItself(from.at(-1).name) ? '' : '.'}</p>` : '',
+      straight: letter ? besidesHtml(letter) : '',
+      also: letter ? '' : alsoHtml(also),
+      from: from.length ? sourcesHtml(from, letter?.on) : '',
       nexttitle: letter ? letter.own?.next ?? 'Got a different letter?' : 'Somebody had to ask these too.',
       others: letter ? lettersHtml({ besides: name, here, lasts }) : moreAsked(question, { lasts })
     }

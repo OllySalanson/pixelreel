@@ -45,7 +45,7 @@ describe('npm run numbers', () => {
     ]);
     assert.deepEqual(all.links, [{ day: '2027-02-12', link: 'reddit_post_28_december', counts: { came: 1, joined: 1, paid: 1 } }]);
     assert.deepEqual(said, [`4 days, to ${to}`]);
-    assert.match(inWords(all), /^2027-02-14 \* +1 +- +- +0 +1 [^]*^2027-02-11 +- +- +- +- +1 +- +- +0 +- +-$[^]*28_december: 1 came, 1 joined, 1 paid$/m);
+    assert.match(inWords(all), /^2027-02-14 \* +1 +- +- +- +0 +1 [^]*^2027-02-11 +- +- +- +- +- +1 +- +- +0 +- +-$[^]*28_december: 1 came, 1 joined, 1 paid$/m);
     assert.doesNotMatch(JSON.stringify(all), /jo@|shop\.example|words of somebody/, 'nobody, and nothing anybody wrote');
   });
 
@@ -55,12 +55,14 @@ describe('npm run numbers', () => {
     await settle();
     clock.now = NOON;
     numbers.came({ step: 'next', gap: 1 });
+    for (const gap of [30, 30]) numbers.came({ step: 'idea', gap });
     await settle();
     const to = join(folder, 'next.json');
     assert.equal(await main(['--days', '3', '--to', to], { side, now: NOON, out: () => {} }), 0);
     assert.deepEqual(JSON.parse(readFileSync(to, 'utf8')).days.map(({ counts }) => counts.next), [undefined, 3, 1]);
+    assert.deepEqual(JSON.parse(readFileSync(to, 'utf8')).days.map(({ counts }) => counts.idea), [undefined, undefined, 2], 'and the one ready in the box, by itself');
     assert.equal(await main(['--days', '3'], { side, now: NOON, out: (line) => said.push(line) }), 0);
-    assert.match(said[0], /^day +came +ours +next +pressed[^]*^2027-02-14 \* +1 +- +1 +0 [^]*^2027-02-13 +0 +- +3 +0 [^]*^2027-02-12 +3 +- +- +0 /m);
+    assert.match(said[0], /^day +came +ours +idea +next +pressed[^]*^2027-02-14 \* +1 +- +2 +1 +0 [^]*^2027-02-13 +0 +- +- +3 +0 [^]*^2027-02-12 +3 +- +- +- +0 /m);
   });
 
   it('says which page people came in on, on a phone or a computer, and how many played a reel of the site\'s own', async () => {
