@@ -71,6 +71,8 @@ export const LINES = {
     shut: [['2026-12-31T16:00', '2027-01-01T00:00']] },
   universalCredit: { says: 'Ring Universal Credit, free. {0800 328 5644}', seen: 'https://www.gov.uk/universal-credit/contact-universal-credit', open: WEEKDAYS('08:00', '18:00'), off: EW, hours: 'Monday to Friday, 8am to 6pm',
     shut: [['2026-12-31T17:00', '2027-01-01T00:00']] },
+  universalCreditNI: { says: 'Ring Universal Credit in Northern Ireland, free. {0800 012 1331}', seen: 'https://www.communities-ni.gov.uk/contacts/universal-credit-service-centre', open: WEEKDAYS('09:00', '16:00'), off: 'northern-ireland', hours: 'Monday to Friday, 9.00 am to 4.00 pm' },
+  blindAllowance: { says: "Ask for Blind Person's Allowance. {0300 200 3301}", seen: 'https://www.gov.uk/blind-persons-allowance/how-to-claim', open: WEEKDAYS('08:00', '18:00'), off: EW, hours: 'Monday to Friday, 8am to 6pm' },
   pensionCredit: { says: 'Ask for Pension Credit, free. {0800 99 1234}', seen: 'https://www.gov.uk/pension-credit/how-to-claim', open: WEEKDAYS('08:00', '18:00'), off: EW, hours: 'Monday to Friday, 8am to 6pm' },
   winterFuel: { says: 'Ring about the Winter Fuel Payment, free. {0800 731 0160}', seen: 'https://www.gov.uk/winter-fuel-payment/opt-out-of-winter-fuel-payment', open: WEEKDAYS('08:00', '18:00'), off: EW, hours: 'Monday to Friday, 8am to 6pm',
     shut: [['2026-12-31T17:00', '2027-01-01T00:00']] },

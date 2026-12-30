@@ -1749,7 +1749,7 @@ function goKey(key) {
   if (Array.isArray(key)) return `<a class="btn btn-paper" href="${escapeHtml(key[1])}">${escapeHtml(key[0])}</a>`;
   if (key === 'emergency') return `<a class="btn btn-paper" href="${ringHref(EMERGENCY.GB)}">Ring ${EMERGENCY.GB}</a>`;
   const { says, open, off, days, shut, hours } = LINES[key], { first, rings: [{ ring }], then } = ringParts(says);
-  return `<span class="go-ring">${escapeHtml(first)} <a class="btn btn-paper" href="${ringHref(ring)}">${ring}</a> <span${open ? ` data-hours="${escapeHtml(JSON.stringify({ open, off, days, shut }))}"` : ''}>${escapeHtml(hours ? `${hours}.` : then)}</span></span>`;
+  return `<span class="go-ring">${escapeHtml(first)} <a class="btn btn-paper" href="${ringHref(ring)}">${ring}</a> <span${open ? ` data-hours="${escapeHtml(JSON.stringify({ open, off, days, shut }))}"` : ''}>${escapeHtml(hours ? `${hours}${off ? ', but not on bank holidays' : ''}.` : then)}</span></span>`;
 }
 /** Where an answer sends somebody, to press there and then, under its words: without it 18 answers of 18 said "on GOV.UK" and "tell them", and had no way to either (30 Dec 2026). */
 const keysHtml = (keys) => (keys?.length ? `<div class="go-keys">${keys.map(goKey).join(' ')}</div>` : '');
