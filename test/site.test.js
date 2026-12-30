@@ -2793,6 +2793,9 @@ describe('Play on the page of a reel somebody was sent', () => {
   it('is the one gold thing until it is pressed: Send it is gold once there is something to pass on, and no website is offered to a friend', () => {
     assert.match(css, /\nhtml:not\(\[data-made\]\) \.watch-in:has\(\.reel\.big-shown\) > \.watch-foot :is\(\[data-send-it\], \[data-copy-link\]\) \{ --bg: #fffcf2; --lip: #c9c4a3; \}/);
     assert.match(css, /\nhtml:not\(\[data-made\]\) \.watch-foot > \.row > button\[data-website\] \{ display: none !important; \}/);
+    // nor on a reel about somebody's health, money or rights, which has an official page under it; and that page is not named under the reel while the line over it names it
+    assert.match(css, /\n\.watch-foot:has\(> \.watch-official:not\(\[hidden\]\)\) > \.row > button\[data-website\] \{ display: none !important; \}/);
+    assert.match(css, /\n\.watch-in:has\(> \.watch-help:not\(\[hidden\]\) > \.watch-ring > span:not\(\.ring-key\) > a\) > \.watch-foot > \.watch-official \{ display: none; \}/);
     assert.match(html.reel, /<button type="button" data-send-by="website" hidden>/, 'it is in the panel Send it opens on a computer');
   });
 });
