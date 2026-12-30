@@ -401,7 +401,8 @@ On the website there is nothing to choose a language with. A reel is in the firs
 visitor's browser prefers that is read here, and one typed in the box ("explain mortgages in French
 please") comes before that, as "read by Hugh" comes before the voice chosen on their device. A
 language nobody here speaks, or a voice asked for by its kind, is said on the reel's page. The
-rule is `service/wishes.mjs`; "how do I say hello in French" is about French, and is in English. "Explain my letter in French"
+rule is `service/wishes.mjs`; it is heard first or last, with or without a comma or "please", and "for my class, in French" is French, where
+"I have a French test" asks for help and stays English, and beside another word of school ("for my lesson, in French please") its page says how to have it in French; "how do I say hello in French" is about French, and is in English. "Explain my letter in French"
 may be either: it is made in English, and its page says how to have it in French.
 
 - Each language is a model of its own, about 220 MB, and it must be to hand: on your

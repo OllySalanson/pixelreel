@@ -51,14 +51,46 @@ describe('a wish typed in the box', () => {
 
   it('is not read into help with a language, which a film in that language is no help with', () => {
     for (const note of ['I got 3 out of 10 in French, please help', 'got a 4 in french please help me', 'I am rubbish in French. Please help', 'help me in French please', 'help me get better in Spanish please', 'My daughter failed her mock in German please', 'revising the perfect tense in French please',
-      'revise family and holidays in French please', 'GCSE topics in Spanish please', 'my homework is the weather in French please', 'What do I need to know for my test, in German please', 'Year 9 test on food in Spanish please', 'explain my mark in French', 'How do I pass in French, please', 'stuck in French please help',
-      'Explain the topics for the exam in Welsh please', 'I have a lesson tomorrow. Explain colours in French please', 'in French please help'])
+      'revise family and holidays in French please', 'GCSE topics in Spanish please', 'What do I need to know for my test, in German please', 'Year 9 test on food in Spanish please', 'explain my mark in French', 'How do I pass in French, please', 'stuck in French please help',
+      'Explain the topics for the exam in Welsh please', 'in French please help'])
       assert.deepEqual(wish(note), {}, note);
+  });
+
+  it('for any of the six is heard first or last, with a class or without, with please or without, and in small letters', () => {
+    // How it works says to send a reel to a whole class, and "for my class, in French please" came in English with nothing said (30 Dec 2026)
+    const how = 'how does a volcano work';
+    for (const language of languages) {
+      const asks = `in ${language}`;
+      for (const note of [`${asks} please, ${how}`, `${asks} please ${how}`, `${asks}, ${how}`, `${asks} ${how}`, `${language} please, ${how}`, `${how}, ${asks} please`, `${how} ${asks} please`, `${how}, ${asks}`, `${how}? ${language}`, `${how}? ${language} please`, `${how} please ${asks}`, `${how}, all ${asks}`,
+        `${how}, for my class, ${asks} please`, `${how} for my class ${asks} please`, `${how} for my class, ${asks}`, `${how}, ${asks}, for my class`, `${how}, ${asks} for year 5`, `${asks} please, ${how}, for my year 5 class`, `i teach year 4. ${how}, ${asks}`, `I am a teacher. ${how}, ${asks} please`, `explain this to my pupils ${asks} please`,
+        `tell my class ${how}, ${asks}`, `explain volcanoes to my class ${asks}`, `please explain ${asks} how a volcano works`, `i would like it ${asks}, ${how}`, `${how}, with ${language} audio`]) assert.deepEqual(wish(note), { language }, note);
+      // it may be the word that is asked for, so it is made in English, and its page says how to have the other
+      for (const note of [`${how} ${asks}`, `volcanoes ${asks}`, `${how} ${asks} for my class`, `${how} ${language} please`]) assert.deepEqual(wish(note), { perhaps: language }, note);
+    }
+  });
+
+  it('with some other word of school beside it may be help with the language or not, so it is made in English and its page says how to have the other', () => {
+    // each came in English with nothing said, to somebody who had typed what How it works says to (30 Dec 2026)
+    for (const note of ['How do tides work, for my lesson in German please', "what is gravity, in German, for my son's lesson please", 'How do tides work, for a teacher, in German please', 'my class is learning about rivers, in German please', 'in German please: how does a rainbow form, for a lesson', 'how do magnets work in german please my class is 7',
+      'my homework is the weather in German please', 'I have a lesson tomorrow. Explain colours in German please', 'My teacher wants colours in German please', 'the weather in German please for my German class']) assert.deepEqual(wish(note), { perhaps: 'german' }, note);
+    for (const note of ['how do tides work, for my homework', 'my German lesson is boring', 'explain verbs for my lesson, in German please', 'my lessons are in German please explain that', 'I learn German at school']) assert.deepEqual(wish(note), {}, note);
+  });
+
+  it('is never heard where the language, or the people, are what is asked about', () => {
+    for (const note of ['why do the french eat snails', 'how do i learn spanish', 'how do i learn french for my class', 'what is the best way to learn german please', 'why is german so hard', 'how did french become the language of diplomacy', 'how many people speak portuguese', 'why do the dutch ride bikes', 'how is dutch different from german',
+      'is italian easy to learn', 'what do they eat in spanish schools', 'in spanish schools what do they eat', 'how do french trains work', 'explain the spanish civil war', 'explain the french revolution for my class please', 'what is the italian renaissance, for year 8 please', 'i teach french. how do i make lessons fun', 'i am a german teacher, how do pensions work',
+      'my pupils speak french, how do i help them', 'how do i pass my french exam', 'what is dutch courage', 'german measles please', 'italian food please', 'how do i say good morning in french to my class', 'teach my class to count in spanish', 'explain french verbs to my class', 'a song in french for my class', 'in french how do you say hello',
+      'why was the bible first printed in german', 'What do they speak in Belgium? French.', 'Which language is hardest? German', 'my class has a test in French please help', 'the past tense in French please, for my year 9 test'])
+      assert.deepEqual(wish(note), {}, note);
+  });
+
+  it('for a language nobody here speaks says so wherever it is put, and never makes the reel in English with nothing said', () => {
+    for (const note of ['how does a volcano work in urdu', 'how does a volcano work, for my class, in polish please', 'in arabic, how does a volcano work', 'in ukrainian how does a volcano work', 'volcanoes in welsh', 'how does a volcano work? polish', 'how does a volcano work somali please']) assert.deepEqual(wish(note), { cannot: 'language' }, note);
   });
 
   it('is heard in the other ways people say it, their own language among them', () => {
     for (const note of ['can I have it in French', 'do it in French pls: how do boilers work', 'french version please: how do boilers work', 'explain in French: how boilers work', 'How do boilers work? I need it in French.', 'How do boilers work? I want this in French', 'can you do this one in French for my nan', 'How do boilers work, French version please', 'How do boilers work? French please', 'How do boilers work in French please, thank you', 'How do boilers work, in French, please',
-      'comment marche une chaudière en français', 'How do boilers work, en francais', 'En français : les marées']) assert.deepEqual(wish(note), { language: 'french' }, note);
+      'comment marche une chaudière en français', 'How do boilers work, en francais', 'En français : les marées', 'en francais svp, comment marche un volcan', 'en français, comment marche un volcan']) assert.deepEqual(wish(note), { language: 'french' }, note);
     assert.deepEqual(wish('Wie funktioniert eine Heizung, auf Deutsch bitte'), { language: 'german' });
     assert.deepEqual(wish('mortgages en español por favor'), { language: 'spanish' });
     assert.deepEqual(wish('le maree in italiano per favore'), { language: 'italian' });
