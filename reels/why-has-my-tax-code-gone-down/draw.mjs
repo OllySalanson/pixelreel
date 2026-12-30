@@ -41,7 +41,7 @@ export function draw(scene, t, px) {
   // ================= 1: a nought on the end of each code, and what is between them =================
   if (scene === 1) {
     kit.room(WARM, WARM2, 47);
-    const two = E(0.1, 0.18), nought = [E(0.26, 0.34), E(0.3, 0.38)], money = [E(0.44, 0.48), E(0.56, 0.6)], less = t > 0.62;
+    const two = E(0.02, 0.08), nought = [E(0.27, 0.33), E(0.48, 0.53)], money = [E(0.34, 0.38), E(0.54, 0.58)], less = t > 0.66;
     const row = (figures, y, i) => {
       px.outlined(() => px.rect(5, y, 92, 19, PAPER[2])); px.rect(5, y + 18, 92, 1, PAPER[0]);
       if (i && less) px.rect(29, y + 1, 13, 17, '#ffd9a8');
@@ -53,8 +53,8 @@ export function draw(scene, t, px) {
     };
     if (two > 0) row('1157', R(25 + 40 * (1 - two)), 1);
     row('1257', 3, 0);
-    if (less && t < 0.78) px.label('£1,000 less', 53, 53);
-    if (t >= 0.78) { px.label('£17 more a month', 53, 53); for (const x of [14, 92]) kit.coin(x, 53, 4.4); }
+    if (less && t < 0.82) px.label('£1,000 less', 53, 53);
+    if (t >= 0.82) { px.label('£17 more a month', 53, 53); for (const x of [14, 92]) kit.coin(x, 53, 4.4); }
     return;
   }
 
@@ -65,23 +65,23 @@ export function draw(scene, t, px) {
     px.outlined(() => px.rect(43, 4, 25, 23, PAPER[2])); px.rect(45, 6, 21, 19, '#23324f');
     for (let i = 0; i < 11; i++) { const v = (i * 7.3 + S * (3 + (i % 3))) % 19; px.set(45 + ((i * 11) % 21), 6 + v, WHITE); }
     px.rect(55, 6, 1, 19, PAPER[1]); px.rect(45, 15, 21, 1, PAPER[1]); px.rect(41, 27, 29, 1, K); px.rect(41, 26, 29, 1, WHITE);
-    const paid = E(0.06, 0.2), over = t > 0.36 && t < 0.62, gone = E(0.62, 1) * 5.6, back = Math.floor(gone), left = 7 - back;
-    her(20, 33, { lx: 1, ly: t < 0.24 ? 0 : 1, mood: t < 0.3 && paid > 0.8 ? 'smile' : t > 0.44 ? 'worry' : 'flat' });
+    const paid = E(0.02, 0.13), over = t > 0.22 && t < 0.46, gone = E(0.48, 1) * 5.6, back = Math.floor(gone), left = 7 - back;
+    her(20, 33, { lx: 1, ly: t < 0.14 ? 0 : 1, mood: t < 0.22 && paid > 0.8 ? 'smile' : t > 0.36 ? 'worry' : 'flat' });
     kit.table();
     kit.stack(55, R(51 - 46 * (1 - paid)), paid < 1 ? 7 : left, 19);
-    if (paid >= 1 && t < 0.36) { px.label('winter fuel', 88, 36); px.label('£200', 88, 45); }
+    if (paid >= 1 && t < 0.22) { px.label('winter fuel', 88, 36); px.label('£200', 88, 45); }
     if (over) { px.outlined(() => px.rect(72, 6, 34, 21, PAPER[2])); px.rect(72, 6, 34, 1, WHITE); px.label('over', 89, 12); px.label('£35,000', 89, 21); }
     if (gone > 0) { const f = gone % 1; if (f > 0.15) kit.coin(60 + 31 * f, 48 - 3 * left + (3 * left - 12) * f - Math.max(6, 18 - 3 * left) * Math.sin(f * 3.1), 3.6); }
     // the box it all goes back into
-    const box = E(0.42, 0.52);
+    const box = E(0.38, 0.46);
     if (box > 0) { const x = R(79 + 32 * (1 - box)); px.outlined(() => px.rect(x, 36, 27, 18, BLUE[1])); px.rect(x, 36, 27, 2, BLUE[2]); px.rect(x + 22, 38, 5, 16, BLUE[0]); px.rect(x + 6, 36, 15, 2, K); if (box >= 1) px.label('HMRC', 92, 47); }
-    if (t > 0.72) px.label('£17 a month', 88, 9);
+    if (t > 0.83) px.label('£17 a month', 88, 9);
     return;
   }
 
   // ================= 3: four other things it can be, one at a time =================
   if (scene === 3) {
-    const tiles = [[0, 0, WALL, 0.08], [54, 0, WARM, 0.26], [0, 31, WARM, 0.5], [54, 31, WALL, 0.84]], names = ['savings', 'State Pension', 'company car', 'tax owed'];
+    const tiles = [[0, 0, WALL, 0.13], [54, 0, WARM, 0.27], [0, 31, WARM, 0.56], [54, 31, WALL, 0.84]], names = ['savings', 'State Pension', 'company car', 'tax owed'];
     tiles.forEach(([x, y, c, from], i) => {
       px.rect(x, y, 53, 30, c); const k = E(from, from + 0.07); if (k <= 0) { kit.big('?', x + 22, y + 9, 2, i % 3 ? '#8a7a9a' : '#6d82a0'); return; }
       const at = x + 26, foot = y + 20;
@@ -107,13 +107,13 @@ export function draw(scene, t, px) {
   if (scene === 4) {
     kit.room(WARM, WARM2);
     kit.table();
-    const last = Math.floor(E(0.16, 0.34) * 9.99), guess = E(0.38, 0.5), real = Math.floor(E(0.66, 0.74) * 3.99), high = t > 0.76;
-    kit.stack(20, 51, Math.min(9, last), 21); if (t > 0.14) px.label('last year', 20, 17);
+    const last = Math.floor(E(0.21, 0.37) * 9.99), guess = E(0.45, 0.55), real = Math.floor(E(0.61, 0.69) * 3.99), high = t > 0.76;
+    kit.stack(20, 51, Math.min(9, last), 21); if (t > 0.21) px.label('last year', 20, 17);
     {
       const h = R(18 + 9 * guess); px.outlined(() => px.rect(43, 54 - h, 22, h, ORANGE[2]), ORANGE[0]); for (let v = 52; v > 55 - h; v -= 3) px.rect(44, v, 20, 1, ORANGE[1]);
       px.rect(47, 56 - h, 14, 16, ORANGE[2]); kit.big('?', 49, 57 - h, 2, K); px.label("HMRC's guess", 54, 47 - h);
     }
-    if (t > 0.36 && t < 0.56) { const away = 50 * (1 - E(0.36, 0.42)) + 50 * E(0.5, 0.56); theirs('a', 60 + away, 37 - R(9 * guess)); }
+    if (t > 0.41 && t < 0.61) { const away = 50 * (1 - E(0.41, 0.46)) + 50 * E(0.55, 0.61); theirs('a', 60 + away, 37 - R(9 * guess)); }
     if (real > 0) { kit.stack(90, 51, real, 21); px.label('this year', 88, high ? 35 : 37); }
     if (high) { const k = E(0.76, 0.84); for (let u = 67; u < 67 + 36 * k; u += 4) px.rect(u, 26, 2, 1, RED[2]); if (k >= 1) px.label('too high', 88, 20); }
     return;
