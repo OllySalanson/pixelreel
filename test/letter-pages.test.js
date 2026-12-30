@@ -77,7 +77,7 @@ describe('a letter people search for', () => {
       assert.doesNotMatch(list, /<details[^>]* open/);
       assert.ok(letter.more.length <= 12, `${name}: ${letter.more.length} lines are more than somebody worried reads: put those of one kind under one line`);
       for (const [asks, says] of letter.more) if (Array.isArray(says)) assert.ok(says.length > 1 && list.includes(`<details class="besides-kind"><summary><h3>${asks}</h3></summary><div>`), asks);
-      assert.match(said, /<script type="module" src="\/site\/js\/chat\.js/, 'and a link to one opens it');
+      assert.match(said, /<script type="module" src="[^"]*\/site\/js\/chat\.js"/, 'and a link to one opens it');
     }
     assert.ok(!main(lastingPage(LASTING[0], BASE)).includes('class="besides"'), 'and a question\'s page has none');
   });
