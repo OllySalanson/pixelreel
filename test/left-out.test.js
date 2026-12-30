@@ -7,7 +7,8 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { sitePage } from '../service/site.mjs';
-import { emptyIt, leaveOut, linesOf, MARK, quietBrowser, quietFetch, RECEIPTS, SAYS, tidy, unsaid } from '../scripts/left-out.mjs';
+import { OURS as OURS_THERE } from '../site/js/count.js';
+import { emptyIt, leaveOut, linesOf, MARK, OURS, quietBrowser, quietFetch, RECEIPTS, SAYS, saysOurs, tidy, unsaid } from '../scripts/left-out.mjs';
 import { onPage } from './small-page.js';
 
 const WHO = 'Jo Example, 1 Quiet Lane', LINE = /Jo Example|Quiet Lane/;
@@ -62,6 +63,30 @@ test('a page empties it before it is drawn, whenever it comes, so no still or fi
   }
 });
 
+// one that hid that a program worked it put five people who were nobody in the live count (29 Dec 2026)
+test('every browser of a visit says on the live site that it is ours, and so is never counted, but not on the stand', async () => {
+  assert.equal(OURS, OURS_THERE);
+  const was = globalThis.fetch;
+  try {
+    for (const [host, kept] of [['pixelreel.pro', 'yes'], ['www.pixelreel.pro', 'yes'], ['pixelreel-abc.a.run.app', 'yes'], ['localhost', null], ['127.0.0.1', null]]) {
+      await onPage('<html></html>', { address: '/' }, async () => {
+        const sent = [];
+        Object.assign(globalThis.location, { hostname: host, href: `https://${host}/` });
+        globalThis.fetch = async (to) => { sent.push(to.url ?? to); return new Response(''); };
+        saysOurs(OURS);
+        assert.equal(localStorage.getItem(OURS), kept, host);
+        localStorage.clear?.();
+        for (const to of ['/came', '/status?a=1', new Request('https://reels.example/came')]) await fetch(to, { method: 'POST' });
+        assert.deepEqual(sent, kept ? ['/status?a=1'] : ['/came', '/status?a=1', 'https://reels.example/came'], 'nothing goes to the count, though what was kept is wiped');
+        localStorage.setItem = () => { throw new Error('nothing may be kept here'); };
+        saysOurs(OURS);
+      });
+    }
+  } finally {
+    globalThis.fetch = was;
+  }
+});
+
 test('every browser a visit opens is told so before anything else, and what it fetches is read without it', async () => {
   class Response { constructor(type, page) { Object.assign(this, { type, page }); } headers() { return { 'content-type': this.type }; } async body() { return Buffer.from(this.page); } async text() { return (await this.body()).toString(); } }
   const did = [];
@@ -78,7 +103,7 @@ test('every browser a visit opens is told so before anything else, and what it f
   for (const open of [async () => (await kind.launch()).newContext(), async () => (await kind.connect('ws://x')).newContext(), async () => (await kind.connectOverCDP('http://x')).contexts()[0], () => kind.launchPersistentContext('/tmp/x')]) {
     did.length = 0;
     const one = await open();
-    assert.deepEqual(did, [['first', emptyIt, [MARK, SAYS]]]);
+    assert.deepEqual(did, [['first', emptyIt, [MARK, SAYS]], ['first', saysOurs, OURS]]);
     assert.doesNotMatch(await (await one.request.get('https://site.test/terms')).text(), LINE);
     assert.deepEqual(did.at(-1), ['GET', 'https://site.test/terms']);
     const seen = new Response('text/html', TERMS);

@@ -8,7 +8,11 @@
 // A page's own mark says what it is ([[words]] in a page of service/site.mjs). Playwright's browsers and Node's own fetch are
 // looked after by themselves. A visit that brings a browser of its own takes this file with it (scripts/visit-older-iphones.sh),
 // and one that does not is given no way to the live site: it visits the stand (--stand).
-/* global document, MutationObserver */
+//
+// And every browser it opens says that it is ours (OURS, site/js/count.js), as the owner's own do, and
+// nothing it tells that count is sent, so no visit is counted as a person on the live site. One that hid that a program worked it, and meant to stop what its pages send, put five people who were
+// nobody in the count: Safari's engine sends some of it past Playwright (29 Dec 2026).
+/* global document, location, MutationObserver */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -17,6 +21,8 @@ import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 
 export const MARK = 'data-nosnippet', SAYS = 'left out of visits';
+/** What a browser of ours keeps, so that nobody counts it: OURS in site/js/count.js, which this file goes without. */
+export const OURS = 'pixelreel-ours';
 /** Where Stripe shows a receipt, a bill or a page to pay on. No page there is ours to mark, so a visit reaches none of them. */
 export const RECEIPTS = ['billing', 'buy', 'checkout', 'files', 'invoice', 'pay', 'receipts'].map((name) => `${name}.stripe.com`);
 /** Those of a visit's files that hold no words: pictures, films, sounds and letters. */
@@ -51,6 +57,14 @@ export function emptyIt([mark, says]) {
   empty();
 }
 
+/** In a page, before anything of its own runs: this browser is ours, and is not counted. And nothing is sent to the count, should the visit wipe what is kept. Not on the stand, where a visit may be there to see the count. */
+export function saysOurs(name) {
+  if (/^(?:localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;
+  try { localStorage.setItem(name, 'yes'); } catch { /* it keeps nothing */ }
+  const ask = globalThis.fetch.bind(globalThis);
+  globalThis.fetch = (to, ...how) => (new URL(to?.url ?? to, location.href).pathname === '/came' ? Promise.resolve(new Response(null, { status: 204 })) : ask(to, ...how));
+}
+
 const isPage = (type) => /\b(?:html|xml)\b/i.test(type ?? '');
 /** `proto`'s body(), which its text() and json() read, without what is marked. */
 function quieten(proto) {
@@ -73,6 +87,7 @@ export async function quietly(context, { javaScriptEnabled = true } = {}) {
   if (context.leavesOut) return context;
   context.leavesOut = true;
   await context.addInitScript(emptyIt, [MARK, SAYS]);
+  await context.addInitScript(saysOurs, OURS);
   context.once('response', (res) => quieten(Object.getPrototypeOf(res)));
   quietAsk(context.request);
   if (!javaScriptEnabled) {

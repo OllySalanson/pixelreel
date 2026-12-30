@@ -33,8 +33,8 @@ export const WHY = { dear: 'It costs too much', done: 'I have what I needed', po
 const MONTHS = 6;
 
 /** What a device tells of (site/js/came.js), in the order somebody does them; that they opened a reel somebody sent them (`guest`); that they saw the prices, chose a plan, went to
- * Stripe's page to pay and came back without paying; that they have no free reel left (`used`); and that they pressed a question as the front page's film ended (`next`): each at most once a day, with how long since the last. */
-export const STEPS = ['opened', 'came', 'next', 'pressed', 'watched', 'guest', 'prices', 'plan', 'stripe', 'unpaid', 'used'];
+ * Stripe's page to pay and came back without paying; that they have no free reel left (`used`); that they pressed a question as the front page's film ended (`next`); and that they played one of the site's own reels (`ours`): each at most once a day, with how long since the last. */
+export const STEPS = ['opened', 'came', 'ours', 'next', 'pressed', 'watched', 'guest', 'prices', 'plan', 'stripe', 'unpaid', 'used'];
 /** And what it tells of once: a reel sent, for each reel; of somebody whom a reel brought, that they made one of their own; and of somebody whose free reels were used up, what they did after. Each by what it is counted as. */
 export const ONCE = { sent: 'reel_sent', made: 'reel_made', then_back: 'then_back', then_prices: 'then_prices', then_joined: 'then_joined', then_paid: 'then_paid' };
 /** The kinds of email the site sends, by the word each is counted as (letters.mjs), and what may become of one: sent, here (it arrived), back (it did not), spam (marked so), used (its button pressed, or its number typed). */
@@ -59,6 +59,9 @@ const waitOf = (secs) => (secs <= 60 ? Math.max(1, secs) : Math.min(WAITED_MOST,
 /** What went wrong (site/js/came.js): the page, the script and its line, "front__notes_1229". And how many different ones are counted in a day, as anybody can write one. */
 const WRONG = /^([a-z0-9_]{1,24}?)__([a-z0-9_]{1,30})_(\d{1,5})$/;
 export const WRONG_DAY = 60;
+/** The page somebody came in on, in one word (pageOf, site/js/came.js), and how many different ones are counted in a day, for the same reason. */
+const PAGE = /^[a-z0-9_]{1,40}$/;
+export const PAGES_DAY = 150;
 
 /** The name of a link (linkOf, site/js/came.js), and how many of them are counted in a day: a brake, as anybody can write one. */
 const LINK = /^[a-z0-9][a-z0-9_]{0,39}$/;
@@ -125,7 +128,7 @@ export class Numbers {
       for (const [doc, counts] of docs) await this.db.add(doc, counts);
       return asks.map(() => null);
     });
-    this.told = { day: '', many: 0, links: new Set(), wrong: new Set() };
+    this.told = { day: '', many: 0, links: new Set(), wrong: new Set(), pages: new Set() };
     this.books = new Map();   // a day's reels, once it is over
     this.over = new Map();   // and who came by a link with a name then, and what was watched
   }
@@ -138,11 +141,11 @@ export class Numbers {
   /** What was told today, and by which links, begun afresh each day. */
   #newDay() {
     const day = dayAt(this.now());
-    if (this.told.day !== day) this.told = { day, many: 0, links: new Set(), wrong: new Set() };
+    if (this.told.day !== day) this.told = { day, many: 0, links: new Set(), wrong: new Set(), pages: new Set() };
   }
 
   /**
-   * What a device tells (POST /came): { step, gap, from, sent }, `sent` where a reel somebody sent them is what brought them; { step } alone (ONCE);
+   * What a device tells (POST /came): { step, gap, from, sent }, and of somebody who came the `page` they did so on and what they were `on`; `sent` where a reel somebody sent them is what brought them; { step } alone (ONCE);
    * { step: 'link', link }, that they came by the link of that name; or { step: 'reel', did, topic, length, voice }, what they `did` (DID) with a reel for the first time, and three words of it;
    * { step: 'waited', on, secs }, how long they waited for a reel to play, on a phone or a computer (ON); or { step: 'broke', on, what }, what went wrong there (WRONG).
    * `caller` is counted by `limit` (a RateLimit), and `agent` is what its browser calls itself. True if it was something to count, or was
@@ -176,8 +179,16 @@ export class Numbers {
     }
     if (Object.hasOwn(ONCE, step)) { this.count({ [ONCE[step]]: 1 }); return true; }
     const fresh = step === 'came' && gap === GAP_MOST;
+    if (step === 'came') this.#cameIn(given);
     this.count({ [`${step}${gap}`]: 1, ...(fresh && from ? { [`from_${from}`]: 1 } : {}), ...(fresh && sent ? { reel_new: 1 } : {}) });
     return true;
+  }
+
+  /** Somebody who came did so on `page`, on a phone or a computer (`on`): once for each they are counted. The page they moved, pressed or stayed on, which is the one they were on when they turned out to be a person. */
+  #cameIn({ on, page }) {
+    if (!Object.hasOwn(ON, on) || !PAGE.test(page ?? '') || (!this.told.pages.has(page) && this.told.pages.size >= PAGES_DAY)) return;
+    this.told.pages.add(page);
+    this.count({ [`in_${on}_${page}`]: 1 }, 'pages');
   }
 
   /** The owner made a link of this name (linkFor, site/js/came.js), so it has a line before anybody comes by it. Null for no name of a link. */
@@ -274,20 +285,23 @@ export class Numbers {
   }
 
   /**
-   * Each of the last 30 days by itself, for a maintainer to work from (scripts/numbers.mjs): { since, unread, days }, each { day, counts, pence, links }, `links` what
-   * each link with a name brought. Everybody is counted once a day, so days added up are not people. Before `since` nobody was counted, so a day before it does not say.
+   * Each of the last 30 days by itself, for a maintainer to work from (scripts/numbers.mjs): { since, unread, days }, each { day, counts, pence, links, pages }, `links` what
+   * each link with a name brought, and `pages` how many came in on each page, { page: { phone, computer } }. Everybody is counted once a day, so days added up are not people. Before `since` nobody was counted, so a day before it does not say.
    */
   async daily() {
-    const { each, since, counted, unread } = await this.#days(), nexts = [...counted].filter(([, one]) => Object.keys(one).some((name) => /^next\d/.test(name))).map(([day]) => day).sort()[0];   // counted from the day somebody first did (29 Dec 2026): a day before that does not say
+    const { each, since, counted, unread } = await this.#days();
+    // counted from the day somebody first did (`next` on 29 Dec 2026, `ours` on the 30th): a day before that does not say
+    const firsts = Object.fromEntries(['next', 'ours'].map((step) => [step, [...counted].filter(([, one]) => Object.keys(one).some((name) => new RegExp(`^${step}\\d`).test(name))).map(([day]) => day).sort()[0]]));
     return {
       since, unread, days: each.map((one) => {
-        const known = since && one.day >= since, of = (step) => stepped([one], step), all = (name) => one.counted[name] ?? 0, by = {};
+        const known = since && one.day >= since, of = (step) => stepped([one], step), all = (name) => one.counted[name] ?? 0, by = {}, pages = {}, later = (step) => (firsts[step] && one.day >= firsts[step] ? { [step]: of(step) } : {});
         const brought = (link, what, many) => { (by[link] ??= { came: 0, joined: 0, paid: 0 })[what] += many; };
         for (const [name, many] of Object.entries(one.linked)) { const [, what, link] = /^(came|paid)_(.+)$/.exec(name) ?? []; if (what) brought(link, what, many); }
         for (const { link } of one.accounts) if (link) brought(link, 'joined', 1);
+        for (const [name, many] of Object.entries(one.pages)) { const [, on, page] = /^in_(phone|computer)_(.+)$/.exec(name) ?? []; if (page) (pages[page] ??= { phone: 0, computer: 0 })[on] += many; }
         return {
-          day: one.day, counts: { ...(known ? { came: of('came'), ...(nexts && one.day >= nexts ? { next: of('next') } : {}), pressed: of('pressed') } : {}), reels: one.reels, ...(known ? { watched: of('watched'), sent: all('reel_sent') } : {}), joined: one.accounts.length, ...(known ? { prices: of('prices'), paid: all('buyers') } : {}) },
-          pence: all('pence'), links: by
+          day: one.day, counts: { ...(known ? { came: of('came'), ...later('ours'), ...later('next'), pressed: of('pressed') } : {}), reels: one.reels, ...(known ? { watched: of('watched'), sent: all('reel_sent') } : {}), joined: one.accounts.length, ...(known ? { prices: of('prices'), paid: all('buyers') } : {}) },
+          pence: all('pence'), links: by, pages
         };
       })
     };

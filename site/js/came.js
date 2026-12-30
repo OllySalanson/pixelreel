@@ -82,8 +82,8 @@ export const WATCHED = ['played', 'quarter', 'half', 'three', 'ended'];
 /** What is told of a reel (Player.facts, player.js), each in one word: its topic, whether it is as long as reels are (45 to 75 seconds), and who reads it. Never which reel it is, nor its name. */
 export const factsOf = ({ topic, seconds, narrator } = {}) => ({ topic: topic || 'other', length: seconds < 45 ? 'short' : seconds > 75 ? 'long' : 'usual', voice: String(narrator || 'Peter').toLowerCase() });
 
-/** A reel somebody made, by its id (service/reels.mjs): the site's own go by a name. */
-const isMade = (name) => /^[A-Za-z0-9_-]{22}$/.test(name ?? '');
+/** A reel somebody made, by its id (service/reels.mjs): the site's own go by a name, in small letters with a dash between its words, and three of those are as long as an id. */
+const isMade = (name) => /^[A-Za-z0-9_-]{22}$/.test(name ?? '') && !/^[a-z]+(?:-[a-z]+)+$/.test(name);
 
 /** The link the owner puts in a post, an advert or an email they call `name`, to the front page of `origin`: { link, href }, its name as it is counted and its address; or null, where nothing in the name can be counted. A place in the name that we know (SITES) is said too, as many an app says nothing of where it was pressed. */
 export function linkFor(name, origin) {
@@ -98,14 +98,17 @@ export function brokeAt({ filename = '', lineno = 0, reason, error } = {}) {
   return script ? `${script.replaceAll('-', '_')}_${line}` : null;
 }
 
-/** The page at `path`, in a word: the front page, a reel's, or its own address. */
-const pageOf = (path) => (path === '/' ? 'front' : /^\/r\//.test(path) ? 'reel' : path.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 24) || 'front');
+/** The page at `path`, in a word of at most `most` letters: the front page, a reel's (never which), `lost` for one that is not there (its address may be a reel's, broken), or its own address. */
+const pageOf = (path, most = 24) => (document.getElementById?.('lost') ? 'lost' : path === '/' ? 'front' : /^\/r\//i.test(path) ? 'reel' : path.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, most) || 'front');
 
 /** The name of the link a page was opened by, as it is counted: its utm_campaign in small letters and numbers, "Reddit post, 28 December" as "reddit_post_28_december"; or null. */
 export function linkOf(href) {
   const name = (new URL(href).searchParams.get('utm_campaign') ?? '').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 40).replace(/^_|_$/g, '');
   return name || null;
 }
+
+/** Whether a program works this browser. One started by hand with no window says no to webdriver, and was somebody new each time a tool of ours opened the live site with it (30 Dec 2026); its name says what it is. */
+const worked = ({ webdriver, userAgent }) => Boolean(webdriver) || /headless/i.test(userAgent ?? '');
 
 const read = (storage) => { try { return JSON.parse(storage.getItem(CAME)) ?? {}; } catch { return {}; } };
 /** Keeps them. True if they are kept, which some browsers only seem to do. */
@@ -118,10 +121,11 @@ const write = (storage, kept) => { const said = JSON.stringify(kept); try { stor
 export function startCame({ storage = mineStorage(), now = () => Date.now(), link = false, tell = null } = {}) {
   // what was kept here before we knew where they are, or on a day in another country, goes; and so where somebody has said not to count them
   if (storage && (askFirst(storage) || countedOff())) { try { storage.removeItem(CAME); } catch { /* nothing is kept here */ } return; }
-  if (!storage || navigator.webdriver || !mayCount({ gpc: navigator.globalPrivacyControl === true, dnt: navigator.doNotTrack ?? globalThis.doNotTrack })) return;
+  if (!storage || worked(navigator) || !mayCount({ gpc: navigator.globalPrivacyControl === true, dnt: navigator.doNotTrack ?? globalThis.doNotTrack })) return;
   const send = tell ?? ((given) => fetch('/came', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify(given) }).catch(() => { /* not counted */ }));
   const from = fromOf({ referrer: document.referrer, href: location.href }), name = linkOf(location.href);
   // the reel of this page, where a visitor made it on the website: only then is whoever has no key to it somebody it was sent to (sitePage, site.mjs)
+  const on = deviceName(navigator) === 'computer' ? 'computer' : 'phone';
   const reel = document.documentElement.dataset.came === 'sent' ? /^\/r\/([^/]+)$/.exec(location.pathname)?.[1] ?? null : null;
   const madeHere = (id) => Boolean(madeOn(mineStorage(), id));
   const quiet = () => countedOff() || storage.getItem(OURS);
@@ -137,7 +141,7 @@ export function startCame({ storage = mineStorage(), now = () => Date.now(), lin
     if (gap === 0 || quiet()) return;
     const sent = Boolean(reel && !madeHere(reel)), first = step === 'came' && !kept.came && !link ? { from, ...(sent ? { sent } : {}) } : null;
     const out = step === 'used' ? { out: kept.out ?? kept.used ?? today } : {};   // the day their free reels first ran out: said again on every page after, it was always today, and nobody ever "came back another day" (25 Dec 2026)
-    say({ ...kept, ...out, [step]: today, ...(first ? { first } : {}) }, { step, gap, ...(step === 'came' && !link ? { from, ...(first?.sent ? { sent } : {}) } : {}) });
+    say({ ...kept, ...out, [step]: today, ...(first ? { first } : {}) }, { step, gap, ...(step === 'came' ? { on, page: pageOf(location.pathname, 40) } : {}), ...(step === 'came' && !link ? { from, ...(first?.sent ? { sent } : {}) } : {}) });
   };
   /** They came by a link with a name: told once for each, and the last is what brought them. */
   const byLink = () => {
@@ -162,7 +166,6 @@ export function startCame({ storage = mineStorage(), now = () => Date.now(), lin
   let facts = null;   // of this page's reel, once it is here
   let away = document.visibilityState === 'hidden';   // whether the page was ever left for another, as a phone put away stops it, and its wait is then not the reel's
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') away = true; });
-  const on = deviceName(navigator) === 'computer' ? 'computer' : 'phone';
   /** Reel `id` was watched as far as `far` (WATCHED): whatever of it their device has not told of yet. */
   const watching = (id, far, about) => {
     const kept = read(storage), seen = Array.isArray(kept.seen) ? kept.seen : [], told = seen.find(([one]) => one === id)?.[1] ?? 0, did = WATCHED.slice(told, WATCHED.indexOf(far) + 1);
@@ -251,7 +254,13 @@ export function startCame({ storage = mineStorage(), now = () => Date.now(), lin
       once('then_joined', usedUp);
     }
   });
-  document.addEventListener('reelplay', ({ detail }) => watching(detail.name, 'played', detail));
+  /** One of the site's own is played, on whichever page: what most press first. */
+  const playsOurs = (name) => { if (name && !isMade(name)) { did('came'); did('ours'); } };
+  for (const reel of document.querySelectorAll?.('.reel.is-playing') ?? []) playsOurs(reel.dataset.reel);   // begun before this had come, on a slow phone
+  document.addEventListener('reelplay', ({ detail }) => {
+    watching(detail.name, 'played', detail);
+    playsOurs(detail.name);
+  });
   document.addEventListener('reelquarter', ({ detail }) => watching(detail.name, WATCHED[detail.quarter], detail));
   document.addEventListener('reelend', ({ detail }) => { watching(detail.name, 'ended', detail); if (madeHere(detail.name)) { did('came'); did('watched'); } });
 }
