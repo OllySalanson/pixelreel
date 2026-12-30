@@ -900,25 +900,25 @@
      {
       "text": "savings",
       "x": 27,
-      "y": 26,
+      "y": 25,
       "from": 0.132
      },
      {
       "text": "State Pension",
       "x": 81,
-      "y": 26,
+      "y": 25,
       "from": 0.268
      },
      {
       "text": "company car",
       "x": 27,
-      "y": 57,
+      "y": 56,
       "from": 0.564
      },
      {
       "text": "tax owed",
       "x": 81,
-      "y": 57,
+      "y": 56,
       "from": 0.844
      }
     ],
@@ -1353,29 +1353,29 @@
     "labels": [
      {
       "text": "GOV.UK",
-      "x": 34,
-      "y": 58,
+      "x": 87,
+      "y": 9,
       "from": 0.139,
       "to": 0.289
      },
      {
       "text": "nothing to do",
-      "x": 34,
-      "y": 58,
+      "x": 87,
+      "y": 9,
       "from": 0.468,
       "to": 0.589
      },
      {
       "text": "tell HMRC",
-      "x": 34,
-      "y": 58,
+      "x": 87,
+      "y": 9,
       "from": 0.618,
       "to": 0.868
      },
      {
       "text": "15 working days",
-      "x": 34,
-      "y": 58,
+      "x": 87,
+      "y": 9,
       "from": 0.868
      }
     ],

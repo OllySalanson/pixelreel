@@ -8,3 +8,8 @@
 - **Under it are the letters around that one**: a K, an N, BR and M1, a tax return, savings interest that is wrong, opting out, and whether the letter is real.
 - **The letters' page has two rows of four again**: with seven letters, "How do you make a strong password?" gives up its place beside them.
 - **Nobody has come from a search yet**, by the site's own count on 30 December 2026: this page, like the six before it, is judged by readers and not by visitors.
+- **Each line was held to its page of GOV.UK twice**, by two readers who did not see each other's list, and one read it as five made-up people with a letter in their hand. The
+  worst that was mended: a Simple Assessment has a last day of its own, not 6 April; only somebody with over £35,000 has a reason to give up the winter fuel payment; and
+  earning more does not by itself mean that Marriage Allowance has to be cancelled.
+- **Walked** on a phone in Safari's engine, on a laptop, and on the smallest phone in the biggest letters: all eighteen questions pressed, nothing wider than the page, the film
+  played to its end, and Examples leading to it. Words at the foot of its last picture had their tails cut off, and now stand over the head beside the screen.

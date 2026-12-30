@@ -97,7 +97,7 @@ export function draw(scene, t, px) {
         for (const w of [-9, 9]) { px.outlined(() => kit.disc(u + w, foot - 2, 3, '#30384c')); px.set(u + w, foot - 2, GREY[2]); }
       }
       if (i === 3) { px.outlined(() => px.rect(at - 10, foot - 17, 21, 18, PAPER[2])); px.rect(at - 7, foot - 14, 4, 2, RED[1]); px.rect(at - 1, foot - 14, 8, 1, GREY[1]); kit.big('£', at - 2, foot - 9, 1, RED[1]); }
-      px.label(names[i], at + 0.5, y + 25.5);
+      px.label(names[i], at + 0.5, y + 24.5);
     });
     px.rect(53, 0, 1, 61, K); px.rect(0, 30, 107, 1, K);
     return;
@@ -130,8 +130,8 @@ export function draw(scene, t, px) {
     px.outlined(() => px.rect(10, v, 47, 8, bad && !fixed ? '#ffd0c8' : i === 1 && fixed ? '#d3f2dc' : PAPER[1]), PAPER[0]); px.rect(13, v + 2, [18, 22, 14][i], 1, GREY[0]); px.rect(13, v + 5, [11, 14, 17][i], 1, GREY[1]);
     if (bad && !fixed) kit.cross(49, v + 4, 3, 2); else if (k > 0) kit.tick(50, v + 3, 4, k);
   }
-  if (t > 0.14 && t < 0.29) px.label('GOV.UK', 34, 57.5);
-  if (good) px.label('nothing to do', 34, 57.5);
-  if (t > 0.62 && told < 1) px.label('tell HMRC', 34, 57.5);
-  if (told >= 1) { px.label('15 working days', 34, 57.5); }
+  if (t > 0.14 && t < 0.29) px.label('GOV.UK', 86, 9);
+  if (good) px.label('nothing to do', 86, 9);
+  if (t > 0.62 && told < 1) px.label('tell HMRC', 86, 9);
+  if (told >= 1) { px.label('15 working days', 86, 9); }
 }
