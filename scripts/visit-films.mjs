@@ -22,14 +22,21 @@ async function watch(browser, kind, look, [name, at]) {
   const reel = name === 'site-offline' ? page.locator('.reel:visible').first() : page.locator(`.reel[data-reel="${name}"]`);
   await page.waitForTimeout(1500);
   const big = reel.locator('.reel-big');
-  if (!(await page.evaluate(() => Boolean(window.heard))) && await big.isVisible()) await big.click();
+  const heard = () => page.evaluate(() => Boolean(window.heard));
+  if (!(await heard())) {
+    const there = await big.waitFor({ state: 'visible', timeout: 15_000 }).then(() => true, () => false);
+    console.log(`${kind} ${name}: Play is ${there ? 'there' : 'not there'}, class "${await reel.getAttribute('class')}"`);
+    if (there && !(await heard())) await big.click();
+    await page.waitForTimeout(6000);
+    if (!(await heard())) { await page.screenshot({ path: `${out}/unheard-${kind}-${name}.png` }); console.log(`${kind} ${name}: no sound 6 s after Play; class "${await reel.getAttribute('class')}", keys "${(await reel.locator('.reel-keys').innerText()).replace(/\s+/g, ' ')}", asked ${await page.evaluate(() => document.documentElement.dataset.asked ?? 'no')}`); }
+  }
   const { scenes } = read(name, 'reel.json'), { clips } = read(name, 'audio/manifest.json');
   let shots = 0;
   for (const [i, scene] of scenes.entries()) {
     const say = scene.say ?? scene.caption, clip = clips.find(({ text }) => text === say), moves = scene.picture.moves ?? [];
     const words = spokenAt(moves.map((m) => m.cue ?? ''), say, clip.seconds, { inOrder: false, said: clip.said });
     const times = moves.flatMap((m, j) => (words[j] === null ? [] : [[Math.max(0.1, words[j] - 0.45), 'before', m], [Math.min(clip.seconds - 0.2, words[j] + 0.9), 'after', m]])).sort((a, b) => a[0] - b[0]);
-    const began = await page.waitForFunction((file) => window.heard?.currentSrc.includes(file) && window.heard.currentTime > 0, clip.file, { timeout: 30_000, polling: 50 }).then(() => true, () => false);
+    const began = await page.waitForFunction((file) => window.heard?.currentSrc.includes(file) && window.heard.currentTime > 0, clip.file, { timeout: i ? 30_000 : 15_000, polling: 50 }).then(() => true, () => false);
     if (!began) { console.log(`${kind} ${name} scene ${i + 1}: its sound was never heard`); continue; }
     for (const [time, when, move] of times) {
       const now = () => page.evaluate((file) => (window.heard.currentSrc.includes(file) ? window.heard.currentTime : -1), clip.file);
