@@ -1297,8 +1297,8 @@ describe('making a reel starts on the home page', () => {
     // a reel is deleted the way the page can: here, on its page or under Your reels, as some are on no list; elsewhere by asking Claude
     assert.match(here.room('who'), /<p>Send it to Mum, or to a whole class\. Delete it any time, on the device you made it on\./);
     assert.match(chat.room('who'), /<p>Send it to Mum, or to a whole class\. Ask Claude to delete it any time, in the chat where it was made\.<\/p>/);
-    // and what to do with a letter that is all private: the pen is only in the box here
-    assert.match(here.room('sees'), /<p>We never keep a photo or a PDF of it\. If you paste the words, the start of them is kept until you delete the cartoon\. Take your name, address and account number out first\. On a photo, a black pen helps you\. <a href="\/privacy">/);
+    // and what to do with a letter that is all private, before what is kept of it: it stood last, after a letter would have been sent. The pen is only in the box here
+    assert.match(here.room('sees'), /<p>Take your name, address and account number out first\. On a photo, a black pen helps you\. We never keep a photo or a PDF\. If you paste the words, we keep the start of them until you delete the cartoon\. <a href="\/privacy">/);
     assert.match(chat.room('sees'), /<p>Take your name, address and account number out first\. <a href="\/privacy">/);
   });
 

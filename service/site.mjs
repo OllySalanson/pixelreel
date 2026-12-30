@@ -1442,7 +1442,7 @@ export function houseSays({ here = false, door = null, narrators = [], usual = '
     readers: voices ? `\n    <details class="floor-voices">\n      <summary>Choose who reads yours</summary>\n${voices}\n    </details>` : '',
     sees: here ? 'The AI that reads it.' : 'Claude does.',
     // a letter's pasted words are kept beside its reel (cutNote, reels.mjs), so "never" is a photo's and a file's alone
-    nophotos: here ? 'We never keep a photo or a PDF of it. If you paste the words, the start of them is kept until you delete the cartoon. ' : '',
+    nophotos: here ? ' We never keep a photo or a PDF. If you paste the words, we keep the start of them until you delete the cartoon.' : '',
     pen: here ? ' On a photo, a black pen helps you.' : '',
     sharing: here ? ' Ask "Why is the sky blue?", and others may get the same cartoon. Never one made from your letter.' : '',
     deletereel: here ? 'Delete it any time, on the device you made it on.' : 'Ask Claude to delete it any time, in the chat where it was made.'
