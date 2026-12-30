@@ -273,6 +273,25 @@ export function noVoiceIn(sound, text) {
 /** Where Speechify's API reads a line aloud (docs.speechify.ai, "Create speech"). */
 export const SPEECHIFY_SPEECH = 'https://api.sws.speechify.com/v1/audio/speech';
 
+/** What asks for real: a test puts a stand-in in its place, which spends nothing. */
+const REAL_FETCH = globalThis.fetch;
+
+/** The letters a month Speechify's account has, which the live site's own reels come out of. */
+export const SPEECHIFY_MONTH = 333_000;
+
+/**
+ * STOP, if you are about to read a lot of lines with Speechify from your own computer: the live site shares the account. On 30 Dec 2026 a lot of 24,000 letters used up
+ * the month's last, and every new reel on the site was read by Peter until it was renewed. The site's log says only what the site used, and no API call says what is left:
+ * the account's own page does. So anywhere but in the service itself this refuses, unless PIXELREEL_SPEECHIFY_LEFT says what that page shows today, and unless half the month
+ * would still be left for visitors after `letters` more. Never put a guess there: have Peter read it (--engine pocket), or wait for the renewal. Null where it may be read, else why not.
+ */
+export function keptForVisitors(letters, env = process.env) {
+  if (env.K_SERVICE) return null;   // the service on Cloud Run: a visitor's own reel
+  const said = String(env.PIXELREEL_SPEECHIFY_LEFT ?? '').replaceAll(',', '').trim(), half = SPEECHIFY_MONTH / 2;
+  if (!/^\d+$/.test(said)) return `the live site shares Speechify's letters, so none are used from here: PIXELREEL_SPEECHIFY_LEFT is to say how many its account page shows as left today, never a guess. Peter costs nothing (--engine pocket)`;
+  return Number(said) - letters >= half ? null : `${letters} letters would leave ${Math.max(0, Number(said) - letters)} of the month's ${SPEECHIFY_MONTH}, and half are kept for the live site's visitors. Peter costs nothing (--engine pocket)`;
+}
+
 /**
  * The language asked of a voice whose own is not English, by Speechify's name for the voice. Left out, a Speechify voice
  * reads numbers in its own: asked plainly, its Filipino and Mexican voices read "45 minutes" in Tagalog and in Spanish
@@ -380,6 +399,8 @@ const SPEECHIFY_TURNS = new SpeechifyTurns();
  */
 export async function speakSpeechify(lines, { voice, model }, onDone, { key = process.env.PIXELREEL_SPEECHIFY_KEY, fetch: get = globalThis.fetch, patience = SPEECHIFY_PATIENCE, perLine = SPEECHIFY_LINE_MS, least = SPEECHIFY_REEL_MS, turns = SPEECHIFY_TURNS, random = Math.random, now = Date.now } = {}) {
   if (!key) throw new SpeechifyError('there is no key for Speechify (PIXELREEL_SPEECHIFY_KEY)');
+  const kept = get === REAL_FETCH ? keptForVisitors(lines.reduce((sum, { text }) => sum + text.length, 0)) : null;
+  if (kept) throw new SpeechifyError(kept);
   const most = Math.max(least, lines.length * perLine), by = now() + most;
   let read = 0;
   const tooSlow = () => new SpeechifyError(`Speechify was too slow: ${read} of ${lines.length} ${lines.length === 1 ? 'line' : 'lines'} in ${most / 1000} seconds`);

@@ -91,6 +91,14 @@ const AWAY_MS = 60_000;
  */
 const ACCOUNT_AWAY_MS = 15 * 60_000;
 
+/**
+ * And for how long nobody asks Speechify at all once it said the month's letters are used up (402): Peter reads from the first line, and the pages say so
+ * (30 Dec 2026). The next reel after that asks once more. Kept in the store (VOICE_RESTS), as the service sleeps when nobody is on it, and each start had forgotten it.
+ */
+export const EMPTY_AWAY_MS = 60 * 60_000;
+/** Where until when that is kept, as { until }: taken away, Speechify is asked again from the next start. */
+const VOICE_RESTS = 'voice/rests.json';
+
 /** How many reels must have been read before the line says how long it will take (lineIn): the last this many to five say it. */
 const READINGS = 3;
 
@@ -400,7 +408,7 @@ export const recordWith = (speaker = null) => async (dir, log, onLine, { languag
     return await run(['--engine', 'speechify', '--voice', voice.voice]);
   } catch (err) {
     if (!(err instanceof SpeechifyError)) throw err;
-    onAway({ account: [401, 402, 403].includes(err.status), ...(err.billed ? { characters: err.billed } : {}) });
+    onAway({ account: [401, 402, 403].includes(err.status), ...(err.status === 402 ? { empty: true } : {}), ...(err.billed ? { characters: err.billed } : {}) });
     if (spare) {
       log(`Speechify could not read it (${err.message}), so it is given as it was`);
       return { unread: true };
@@ -746,6 +754,8 @@ export class Reels {
     this.active = new Set();  // and those under way: start()
     this.stopped = false;     // the service is stopping, and starts no more of them: stop()
     this.noAway = 0;          // until when reels are lined up for this machine's voice, Speechify having failed (AWAY_MS)
+    this.restsUntil = 0;      // until when Speechify is not asked at all, as the month's letters are used up (EMPTY_AWAY_MS)
+    this.restKnown = null;    // that being read from the store, once a start: voiceRest()
     this.turns = new Map();   // the changes being made to each reel's status, one after another: update()
     this.booking = new Map(); // and to its line in the day book: bookMore()
     this.notes = new Map();   // how far each reel that is still being written has got: note()
@@ -2706,8 +2716,29 @@ export class Reels {
   }
 
   /** Speechify could not read a reel: they are lined up for this machine's voice for a while, longer where it turned the `account` away. */
-  cannotAway({ account = false } = {}) {
-    this.noAway = Math.max(this.noAway, this.now() + (account ? ACCOUNT_AWAY_MS : AWAY_MS));
+  cannotAway({ account = false, empty = false } = {}) {
+    this.noAway = Math.max(this.noAway, this.now() + (empty ? EMPTY_AWAY_MS : account ? ACCOUNT_AWAY_MS : AWAY_MS));
+    if (!empty) return;
+    this.restsUntil = this.noAway;
+    this.during('how long Speechify is left alone', this.store.put(VOICE_RESTS, JSON.stringify({ until: this.restsUntil })).catch((err) => this.log(`how long Speechify is left alone could not be kept: ${err.message}`)));
+  }
+
+  /** Whether the month's letters are known to be used up, so that nobody but Peter reads just now: as this start of the service knows it (voiceRest()). */
+  get voiceRests() {
+    return this.now() < this.restsUntil;
+  }
+
+  /** voiceRests, once what an earlier start of the service was told has been read from the store; never of a `narrator` who reads here. Never throws: what cannot be read is asked of Speechify, as before. */
+  async voiceRest(narrator = this.usual) {
+    if (NARRATORS[narrator]?.engine !== 'speechify') return false;
+    this.restKnown ??= (async () => {
+      const { until } = JSON.parse(String(await this.store.get(VOICE_RESTS) ?? '{}')) ?? {};
+      if (!Number.isFinite(until) || until <= this.now() || until > this.now() + EMPTY_AWAY_MS) return;
+      this.restsUntil = Math.max(this.restsUntil, until);
+      this.noAway = Math.max(this.noAway, until);
+    })().catch((err) => this.log(`how long Speechify is left alone could not be read: ${err.message}`));
+    await this.restKnown;
+    return this.voiceRests;
   }
 
   /** How many jobs of one kind (slotOf) are keeping its place busy now. */
@@ -3097,7 +3128,15 @@ export class Reels {
             // deleted since its job began: nothing is read for nobody (read as a reel with no reader, Peter once read the whole of it)
             const now = await this.status(id);
             if (!now) return;
-            const reader = now.narrator ?? null;   // Peter, once Speechify could not read a line of it
+            let reader = now.narrator ?? null;   // Peter, once Speechify could not read a line of it
+            const rests = await this.voiceRest(reader);
+            if (rests && !status.spare) {   // the month's letters are used up: Peter from the first line, with nobody asked and nothing waited for
+              this.log(`${id}: Speechify's letters are used up, so Peter reads it`);
+              stoodIn = true;
+              if (job.slot === 'away') job.slot = 'here';
+              await this.update(id, { narrator: undefined, stoodFor: reader });
+              reader = null;
+            }
             const each = (done, of, clip, billed = 0) => { letters += billed; return heard(done, of, clip); };
             // told at once, not when Peter has read it all: until then the reels after it were lined up for Speechify too, three more
             // of them begun, and twice as many again let in to wait as Peter's line takes. From here on it is one of Peter's
@@ -3108,7 +3147,7 @@ export class Reels {
               // and so is its page, which said it was "adding Harper's voice" all the while Peter read (25 Dec 2026)
               if (!status.spare) this.during('who reads a reel after all', this.update(id, { narrator: undefined, stoodFor: reader }).catch((err) => this.log(`${id}: who reads it could not be kept yet: ${err.message}`)));
             };
-            const recording = this.record(dir, (line) => this.log(`${id}: ${line}`), each, { language: status.language ?? null, voice: NARRATORS[reader] ?? null, ...(status.spare ? { spare: true } : {}), ...(part ? { part } : {}), ...(NARRATORS[reader]?.engine === 'speechify' ? { onAway } : {}) });
+            const recording = rests && status.spare ? Promise.resolve({ unread: true }) : this.record(dir, (line) => this.log(`${id}: ${line}`), each, { language: status.language ?? null, voice: NARRATORS[reader] ?? null, ...(status.spare ? { spare: true } : {}), ...(part ? { part } : {}), ...(NARRATORS[reader]?.engine === 'speechify' ? { onAway } : {}) });
             const late = {}, wait = status.spare ? Promise.race([beginning, this.wait(SPARE_WAIT * 1000).then(() => late)]) : null;
             const recorded = wait && (await Promise.race([recording, wait])) === late ? { unread: true, late: true } : await recording;
             if (recorded?.unread) {   // nobody chose this reader, so nobody waits for Peter instead: it is given as it was kept

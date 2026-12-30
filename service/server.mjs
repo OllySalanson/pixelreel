@@ -1281,7 +1281,7 @@ const pageHtml = (name, { baseUrl, listed, writer, hearing, reels, counting, doo
   ? lastingPage(name.slice(6), baseUrl, { listed, here: Boolean(writer), mic: Boolean(hearing), counting, door: door?.page ?? null, ...values })
   : name.startsWith('watch/') ? watchPage(name.slice(6), baseUrl, { listed, here: Boolean(writer), mic: Boolean(hearing), counting, door: door?.page ?? null })
   // mic: whether the service hears, for the box on the home page in a browser that cannot (Brave, Firefox)
-  : sitePage(name, baseUrl, { listed, counting, door: door?.page ?? null, other: writer?.made?.other?.model ?? null, looks: Boolean(writer?.looksUp), narrators: reels.narrators ?? [], usual: reels.usual ?? 'peter', values: { here: writer ? 'on' : 'off', mic: hearing ? 'on' : 'off', languages: languageChoices(reels.languages ?? []), ...values }, ...own }));
+  : sitePage(name, baseUrl, { listed, counting, door: door?.page ?? null, other: writer?.made?.other?.model ?? null, looks: Boolean(writer?.looksUp), narrators: reels.narrators ?? [], usual: reels.usual ?? 'peter', rests: reels.voiceRests === true, values: { here: writer ? 'on' : 'off', mic: hearing ? 'on' : 'off', languages: languageChoices(reels.languages ?? []), ...values }, ...own }));
 
 /** How long the wall waits to be told how long each reel on it is, in ms, where this copy has never read it (Saved.lengths). Told later, it says so to the next. The front page waits for nothing. */
 const LENGTHS_MS = 1000;
@@ -1309,7 +1309,8 @@ function sendSitePage(req, res, status, name, context, extra = {}, { cartoon = n
   const own = cartoon ? { title: sentenceOf(cartoon), description: 'Somebody made this in the picture bank. Press any line to change it.', image: `${baseUrl}/bank/cartoon/${addressOf(cartoon)}.png`, imagealt: sentenceOf(cartoon), link: `${baseUrl}/bank?cartoon=${addressOf(cartoon)}` } : {};
   // the wall says how long each of its reels is, so it is made again where one of them has changed
   // and it has a question for the day (today.mjs), so it is made again each midnight too
-  const day = name === 'examples' || name === 'home' ? dayIn() : '', said = (lasts ? JSON.stringify([...lasts]) : '') + day;
+  // and those that say who reads are made again as only Peter can, and as the rest can once more (Reels.voiceRests)
+  const day = name === 'examples' || name === 'home' ? dayIn() : '', said = (lasts ? JSON.stringify([...lasts]) : '') + day + (context.reels.voiceRests === true ? ' only Peter' : '');
   let page = fresh || cartoon ? null : pages.get(name);
   if (!page || (page.said ?? '') !== said) {
     const html = pageHtml(name, context, cartoon ? { cartoon } : lasts || day ? { lasts, ...(day ? { today: todayHtml({ day, lasts, alone: name === 'home' }), besides: name === 'home' ? [askedOn(day)] : threeOf(day), ...(name === 'home' ? { guess: firstGuessHtml({ day, lasts }) } : {}) } : {}) } : {}, own);

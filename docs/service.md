@@ -475,6 +475,14 @@ Peter's.
   A line something in front of its voices stumbled over (a 5xx, a web server's own 403 page, a dropped line) is asked for
   again first, three times within 2.5 seconds (`SPEECHIFY_AGAIN` in `scripts/voices.mjs`): on 23 December 2026 that was about one line in
   twelve, at random, and each was read when asked for again.
+- **Once the month's letters are used up, nobody asks for an hour** (30 Dec 2026). Speechify says so with a 402. From then on Peter reads from the
+  first line (`EMPTY_AWAY_MS`, `Reels.voiceRest`), a kept reel is handed out in the voice it has, and the home page and How it works say that only Peter
+  can read just now (`rests` in `service/site.mjs`): whoever is chosen stays chosen. It is kept in the store (`voice/rests.json`), as the service sleeps
+  when nobody is on it and would forget. The next reel after the hour asks once. With letters bought or renewed, that is an hour at most; to have her
+  back at once, delete that file and deploy or restart. On live that day each reel had asked first, at half a second a time, and none was lost.
+- **Those letters are for visitors.** Speechify's account is shared, and 24,000 letters read from a computer used up December's. So `scripts/voices.mjs`
+  reads nothing with Speechify outside the service unless `PIXELREEL_SPEECHIFY_LEFT` says how many the account's own page shows as left, and half a
+  month would still be there afterwards (`keptForVisitors`). The logs cannot say what is left: they know only what the service used.
 - **Lines take turns.** Speechify's limits are for the whole account: on its plan (measured 18
   Dec 2026) it takes ten lines at once and then one a second, and each answer says how many more
   it will take now (`ratelimit-remaining`). So every reel the service reads asks for its lines in

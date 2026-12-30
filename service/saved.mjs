@@ -697,7 +697,7 @@ export class Saved {
 
   /** beginReading()'s reading afresh of what is kept of `entry` at `at`, `of` being what is known of it and `raw` the reel to be read, by `how.reader` (`how` goes to Reels.adopt): the reel being read, or null where it cannot be read now. */
   async readAfresh(entry, at, of, raw, how, chosen, free) {
-    if (this.now() < this.away || (chosen ? this.reels.full(how.reader) : !this.reels.freeNow(how.reader))) return null;
+    if (this.now() < this.away || (await this.reels.voiceRest(how.reader)) || (chosen ? this.reels.full(how.reader) : !this.reels.freeNow(how.reader))) return null;
     if (!(await (how.lasting ? this.allowed('pages', PAGES_PER_DAY) : this.allowed('read', chosen ? this.readPerDay : Math.floor(this.readPerDay * UNASKED))))) return null;
     // its reading is paid for, so what it costs is held against the day's safety stop where there is one (money.mjs)
     const [had = null] = rested(await this.readings(entry), raw.scenes.map(({ say }) => say), [how.reader]);
