@@ -40,13 +40,20 @@ html[data-paper="night"] .asked-head { background: var(--night); }
 @container asked (min-width: 100rem) { .asked-wall { --across: 8; } }
 /* a phone set to 200%, or the biggest letters on a small one: one film to a row, and the room is for the words */
 @container asked (max-width: 19rem) { .asked-wall { --across: 1; } .asked-big { grid-column: auto; } .asked-reelie { display: none; } }
-/* the letters, under them all and on each other's pages: rows of four, or of two, the frame for one's own as wide as two of them */
+/* the letters, under them all and on each other's pages: rows of four, or of two, the frame for one's own to the end of its row, however many letters there are (30 Dec 2026: at thirteen it left a hole) */
 .asked-post { padding-top: 2.25rem; background: none; color: #f8f7dd; }
 html[data-paper="night"] .asked-post { background: none; }
 @container asked (min-width: 36rem) { .asked .asked-wall.asked-letters { --across: 4; } }
 .asked-letters .asked-line { font-size: min(2.75rem, 12cqi); }
-.asked-letters > .asked-yours { grid-column: span 2; }
-@container asked (max-width: 19rem) { .asked-letters > .asked-yours { grid-column: auto; } }
+.asked-letters > .asked-yours:nth-child(odd) { grid-column: span 2; }
+.asked-letters > .asked-yours:nth-child(even) > a { padding: 1.5rem 0.75rem; }
+.asked-letters > .asked-yours:nth-child(even) .asked-line { font-size: min(2.25rem, 8cqi); }
+@container asked (min-width: 36rem) {
+  .asked-letters > .asked-yours:nth-child(4n + 1) { grid-column: span 4; }
+  .asked-letters > .asked-yours:nth-child(4n + 2) { grid-column: span 3; }
+  .asked-letters > .asked-yours:nth-child(4n + 2) .asked-line { font-size: 2.75rem; }
+}
+@container asked (max-width: 19rem) { .asked-letters > .asked-yours:nth-child(n) { grid-column: auto; } }
 @media (forced-colors: active) { .asked-wall > li { outline: 1px solid; } }
 /* a cut of it on the front page (cutHtml): a dark band from side to side, with the headline in it, and six to a row at most, as it is made to fill four and six */
 .asked-cut .asked-head { padding-top: 3rem; background: none; color: #f8f7dd; }

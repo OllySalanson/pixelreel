@@ -116,16 +116,16 @@ export function moreAsked(words, { lasts = null } = {}) {
   </ul>`;
 }
 
-/** The questions on the wall that whoever opened a letter may well ask next. */
-const OF_LETTERS = ['How do you spot a fake email?'];
+/** The questions on the wall that whoever opened a letter may well ask next, the likeliest first: as many of them as make up whole rows of four, whatever number of letters there are. */
+const OF_LETTERS = ['How do you spot a fake email?', 'How does a small debt grow so big?', 'How do you make a strong password?'];
 
 /**
- * The letters people search for (letter-pages.mjs), as films on a wall of four. On the page of one of them (`besides`), for {{others}}: the others, and the questions next to them, which make two rows of four, or four letters where those questions have no page (reels are not made, `here`). Under the wall of
+ * The letters people search for (letter-pages.mjs), as films on a wall of four. On the page of one of them (`besides`), for {{others}}: the others, with questions next to them to the end of the row, or four letters where those questions have no page (reels are not made, `here`). Under the wall of
  * examples, for {{letters}}: all of them, and a frame for whoever has one of their own, `ask` the way to the box.
  */
 export function lettersHtml({ besides = null, here = true, lasts = null, ask = '/#make' } = {}) {
   const letters = LETTERS.filter((name) => name !== besides).slice(0, besides && !here ? 4 : LETTERS.length).map((name) => { const { question, seconds } = letterOf(name); return `<li><a class="asked-one" href="/watch/${name}" data-film="-1" data-still="${name}"><img src="/watch/${name}/1.png" width="107" height="61" alt="" loading="lazy">${lastsHtml(seconds)}<span>${escapeHtml(question)}</span></a></li>`; });
-  const more = besides ? (here ? OF_LETTERS : []).map((words) => oneHtml(words, { big: false, late: true, ask, lasts })) : [`<li class="asked-yours"><a href="${ask}"><span class="asked-line">What does yours say?</span><strong class="btn btn-gold">Put it in</strong></a></li>`];
+  const more = besides ? (here ? OF_LETTERS.slice(0, (4 - letters.length % 4) % 4) : []).map((words) => oneHtml(words, { big: false, late: true, ask, lasts })) : [`<li class="asked-yours"><a href="${ask}"><span class="asked-line">What does yours say?</span><strong class="btn btn-gold">Put it in</strong></a></li>`];
   return `<ul class="asked-wall asked-letters">
     ${[...letters, ...more].join('\n    ')}
   </ul>`;

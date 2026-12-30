@@ -401,7 +401,8 @@ On the website there is nothing to choose a language with. A reel is in the firs
 visitor's browser prefers that is read here, and one typed in the box ("explain mortgages in French
 please") comes before that, as "read by Hugh" comes before the voice chosen on their device. A
 language nobody here speaks, or a voice asked for by its kind, is said on the reel's page. The
-rule is `service/wishes.mjs`; "how do I say hello in French" is about French, and is in English. "Explain my letter in French"
+rule is `service/wishes.mjs`; it is heard first or last, with or without a comma or "please", and "for my class, in French" is French, where
+"I have a French test" asks for help and stays English, and beside another word of school ("for my lesson, in French please") its page says how to have it in French; "how do I say hello in French" is about French, and is in English. "Explain my letter in French"
 may be either: it is made in English, and its page says how to have it in French.
 
 - Each language is a model of its own, about 220 MB, and it must be to hand: on your
@@ -2551,6 +2552,10 @@ comic, what else the letter may say, and the box to put their own in. It is laid
   suggestions for that payment are this one question, almost all of it asked in December and January (its five years of searches, 30 Dec 2026). **How many have been paid goes stale every week from
   13 January 2027**: DWP counts them each Wednesday until March (https://www.gov.uk/government/publications/cold-weather-payment-estimates-2026-to-2027), so put the newest in while it is cold. Each November
   the dates change too, and each April what Pension Credit tops up to.
+- **One is about a letter that thieves copy** ("Is the Household Energy Payment letter real?"), so it never says a letter is real, nor names a sign of one: whatever it named, a fake would have. It sends people only to
+  www.gov.uk/find-local-council, typed in by them, and its box does not ask for the letter. **It goes stale on four days of 2027**: 12 February (who can have the Discretionary Fund is out), 1 March (the last day for bank
+  details), 31 March (nearly all are paid) and 31 May (the scheme closes); from 1 June nobody is paid, so it then says that any new letter about it is a fake, once GOV.UK's own pages say it closed. A change of its
+  words is read again as somebody holding a fake.
 - **No number to ring stands on one**, and nobody is sent to the one on their letter, which may be a fake, but to GOV.UK's: those are only ever from `service/official.mjs` ("Who to ring").
 - **Few of them.** A page is for a letter many people ask about in the same words, and says what no list of links would. Google calls many thin pages made
   for a search spam, and so would whoever landed on one.
