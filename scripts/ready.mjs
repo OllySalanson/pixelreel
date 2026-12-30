@@ -23,8 +23,8 @@
 // once. All of them take hours, so before each reel it asks the site whether its reel maker is still
 // this one, and stops if a deploy has changed it. Another run makes only those not made yet. The
 // store's count of a day's makings (Saved.perDay) does not stop it, so a remake need never wait
-// for tomorrow. With Speechify's key in this shell (PIXELREEL_SPEECHIFY_KEY), Imogen reads them, as she does what live
-// makes; without it Peter does, and the service has each read afresh by Imogen the first time it is pressed (Saved.hand).
+// for tomorrow. With Speechify's key in this shell (PIXELREEL_SPEECHIFY_KEY), and letters enough left for visitors (PIXELREEL_SPEECHIFY_LEFT:
+// keptForVisitors in scripts/voices.mjs), Imogen reads them, as she does what live makes; without either Peter does, and the service has each read afresh by Imogen the first time it is pressed (Saved.hand).
 // The live bucket is reached with the service's own key, read with gcloud.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';

@@ -164,7 +164,7 @@ if (process.env.PIXELREEL_TRY === '1' && process.env.ANTHROPIC_API_KEY) {
   momentOf = createMoment({ spend, counter: tally.counter('moment', DAY), log });
 }
 reels = new Reels({ momentOf, store, during, log, languages, narrators, usual, pictures, critic, facts, lines, bank, swapper, matcher, picker, drawer, playful: isPlayful, spend, ended: (id) => money?.end(id), booked: (entry) => { owner?.reel(entry); }, failed: (why, status) => { owner?.lost(why, status); }, voiced: () => { owner?.went('voice'); }, atOnce: { video: videosAtOnce() }, record: recordWith(voice ? (...job) => voice.speak(...job) : null), video: videoWith({ named: process.env.PIXELREEL_VIDEO_NAME !== '0', before }) });
-reels.voiceRest();   // whether only Peter can read just now: known before the first page that says who does
+const whoCanRead = reels.voiceRest();   // whether only Peter can just now
 
 const setting = (name, usual) => limitSet(process.env, name, usual, log);   // 0 is none
 // everyone using Claude calls from a few addresses of Anthropic's, so they share one, bigger, allowance
@@ -322,6 +322,7 @@ const server = createService({ reels, baseUrl, log, limits, writer, refresh, hel
 // It answers as soon as it can: the service sleeps when nobody uses it, so the visitor who wakes it is waiting.
 // What it does on waking that can wait (the voice, the picture bank, the look over what is kept) begins once they have their page and all it asks for (calm.mjs).
 await tallied;
+await Promise.race([whoCanRead, new Promise((ok) => { setTimeout(ok, 1000).unref(); })]);   // the first page says who reads; asked for long since, so seldom waited for
 const answering = performance.now();
 server.listen(port, () => {
   log(`Pixel Reel is at ${baseUrl}: connector ${baseUrl}/mcp, reels kept in ${store}; answering ${(performance.now() / 1000).toFixed(1)} seconds after starting`);

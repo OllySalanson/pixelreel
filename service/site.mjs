@@ -337,7 +337,7 @@ ${groups.map(([accent], i) => `        <button class="btn btn-paper btn-small" t
 /** How the list of an accent's voices starts: named after its accent, and out of sight but the first (accentsHtml). */
 const listHtml = (kind, accent, i, groups) => `      <ul class="${kind}"${groups.length < 2 ? '' : ` id="${accentId(accent)}" aria-label="${accent}"${i === 0 ? '' : ' hidden'}`}>`;
 
-/** What the voices say of themselves while only Peter can read, the month's letters being used up (Reels.voiceRests). */
+/** What the voices say of themselves while only Peter can read, the month's letters being used up (Reels.voiceEmpty). */
 const RESTS = 'Only Peter can read new reels just now.';
 
 /**
@@ -345,7 +345,7 @@ const RESTS = 'Only Peter can read new reels just now.';
  * `narrators` (first names, as the service offers them) and Peter, the `usual` one first and
  * chosen, each with a button to hear them say hello. Nothing at all where the service offers
  * nobody but Peter. Where they have more than one accent, one accent's cards show at a time, under a button for each, as in
- * the home page's panel (voicePanelHtml). site/js/voice.js remembers the choice. While it `rests` (Reels.voiceRests), only Peter can read, and it says so.
+ * the home page's panel (voicePanelHtml). site/js/voice.js remembers the choice. While it `rests` (Reels.voiceEmpty), only Peter can read, and it says so.
  */
 export function narratorsHtml(narrators = [], usual = 'peter', rests = false) {
   const all = readers(narrators, usual);
@@ -1431,7 +1431,7 @@ export function houseSays({ here = false, door = null, narrators = [], usual = '
     checks: here ? 'An AI writes it.' : 'Claude, an AI, writes it.',
     // what the wait itself says (reels.js), as new reels on the live site played 10 to 14 seconds after the press (23 Dec 2026)
     waits: here ? 'About half a minute.' : 'A minute or two.',
-    reader: voices ? 'You choose.' : 'Peter.', whoreads: whoReads(narrators, usual),
+    reader: voices && !rests ? 'You choose.' : 'Peter.', whoreads: voices && rests ? RESTS : whoReads(narrators, usual),
     // whoever will read theirs says hello, and voice.js keeps the key to whoever they choose: it said "Hear the first line", and that was always Peter's (25 Dec 2026)
     hearone: voices ? ((first) => `<button class="btn btn-teal" type="button" data-hear="${NARRATORS[first].hello}" data-hear-mine><span>Hear <span data-reader>${named(first)}</span></span></button>`)(rests ? 'peter' : readers(narrators, usual)[0]) : '<button class="btn btn-teal" type="button" data-hear="pension-letter">Hear the first line</button>',
     readers: voices ? `\n    <details class="floor-voices">\n      <summary>Choose who reads yours</summary>\n${voices}\n    </details>` : '',

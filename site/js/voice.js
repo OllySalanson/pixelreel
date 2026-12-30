@@ -73,7 +73,7 @@ export function startVoice() {
   if (!group) return;   // nobody but Peter is offered here
   // How it works says who was chosen in a line under the voices; the home page, on the keys of its box (one for somebody signed in too)
   const says = document.getElementById('voices-said'), shown = new Set(), mine = document.querySelector('[data-hear-mine]'), picks = [...group.querySelectorAll('input[type="radio"]')];
-  const usual = group.dataset.usual || 'peter', offered = picks.map((pick) => pick.value), rests = 'rests' in group.dataset;   // who reads unless somebody nearer does, or another is chosen; and whether only Peter can just now (Reels.voiceRests): then it says him, and whoever is chosen stays chosen
+  const usual = group.dataset.usual || 'peter', offered = picks.map((pick) => pick.value), rests = 'rests' in group.dataset;   // who reads unless somebody nearer does, or another is chosen; and whether only Peter can just now (Reels.voiceEmpty): then it says him, and whoever is chosen stays chosen
   const accents = [...group.querySelectorAll('[data-accent]')], voicesOf = (accent) => document.getElementById(accent.dataset.accent);
   /** Puts one accent's voices in sight, under the buttons, and no others. */
   const open = (accent) => {

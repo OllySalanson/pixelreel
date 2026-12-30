@@ -25,7 +25,7 @@ describe('once Speechify says the month\'s letters are used up', () => {
       mkdirSync(join(dir, 'audio'), { recursive: true });
       for (const { file } of clips) writeFileSync(join(dir, 'audio', file), 'ID3');
       writeFileSync(join(dir, 'audio', 'manifest.json'), JSON.stringify({ engine: 'pocket', voice: 'peter_yearsley', clips }));
-      clips.forEach((clip, i) => onLine(i + 1, clips.length, clip, 0));
+      clips.forEach((clip, i) => onLine(i + 1, clips.length, clip, voice?.engine === 'speechify' && !fails ? clip.text.length : 0));
       return fails ? { peter: true } : {};
     };
     return { asked, says, reels: new Reels({ store, record, video: async () => {}, videoAfterVoice: false, narrators: ['imogen'], usual: 'imogen', now: () => clock.at }) };
@@ -47,6 +47,45 @@ describe('once Speechify says the month\'s letters are used up', () => {
     assert.equal(reels.voiceRests, false);
   });
 
+  it('is said of the pages until a line has been read again, however long that is and whatever starts meanwhile', async () => {
+    const clock = { at: Date.UTC(2026, 11, 30, 19, 30) }, store = new DiskStore(join(tmp, 'long')), one = service(store, clock);
+    await made(one.reels);
+    await one.reels.stop();
+    clock.at += 3 * EMPTY_AWAY_MS;
+    const { reels, asked, says } = service(store, clock);
+    assert.equal(await reels.voiceRest(), false, 'the next reel asks once');
+    assert.equal(reels.voiceEmpty, true, 'and the front page says Peter still');
+    await made(reels);
+    assert.deepEqual([asked, reels.voiceRests, reels.voiceEmpty], [['imogen_32'], true, true], 'a 402 begins another hour');
+    clock.at += EMPTY_AWAY_MS;
+    says.status = 200;
+    assert.equal((await made(reels)).narrator, 'imogen');
+    assert.equal(reels.voiceEmpty, false);
+    await reels.stop();
+    const last = service(store, clock);
+    await last.reels.voiceRest();
+    assert.equal(last.reels.voiceEmpty, false, 'and the next start knows that too');
+  });
+
+  it('is not undone by a line asked for before the account said no', async () => {
+    const clock = { at: Date.UTC(2026, 11, 30, 19, 30) }, { reels } = service(new DiskStore(join(tmp, 'late')), clock);
+    reels.cannotAway({ account: true, empty: true });
+    reels.readAway();
+    assert.deepEqual([reels.voiceRests, reels.voiceEmpty], [true, true]);
+  });
+
+  it('takes no voice from a reel with every line read already', async () => {
+    const clock = { at: Date.UTC(2026, 11, 30, 19, 30) }, { reels, asked } = service(new DiskStore(join(tmp, 'whole')), clock, { status: 200 });
+    const first = await made(reels);
+    reels.cannotAway({ account: true, empty: true });
+    const picture = { ...tea, scenes: [{ ...tea.scenes[0], picture: { type: 'big', text: 'LEAF' } }] };
+    const { id } = await reels.create(picture, { improves: first.id });
+    await reels.idle();
+    const next = await reels.status(id);
+    assert.deepEqual([next.state, next.narrator, next.stoodFor], ['ready', 'imogen', undefined]);
+    assert.deepEqual(asked, ['imogen_32', 'imogen_32'], 'and nobody is asked for a line, as none is unread');
+  });
+
   it('is remembered by the next start of the service, which sleeps when nobody is on it', async () => {
     const clock = { at: Date.UTC(2026, 11, 30, 19, 30) }, store = new DiskStore(join(tmp, 'asleep')), before = service(store, clock);
     await made(before.reels);
@@ -63,7 +102,7 @@ describe('once Speechify says the month\'s letters are used up', () => {
 
   it('is asked as ever where what was kept makes no sense, or it failed for another reason', async () => {
     const clock = { at: Date.UTC(2026, 11, 30, 19, 30) };
-    for (const kept of ['not json', '{"until": "soon"}', JSON.stringify({ until: clock.at + 30 * 24 * 60 * 60_000 }), 'null']) {
+    for (const kept of ['not json', '{"until": "soon"}', JSON.stringify({ until: clock.at + 30 * 24 * 60 * 60_000 }), 'null', '{}']) {
       const store = new DiskStore(mkdtempSync(join(tmp, 'odd-')));
       await store.put('voice/rests.json', kept);
       const { reels, asked } = service(store, clock, { status: 200 });
@@ -105,5 +144,6 @@ describe('the live site\'s letters', () => {
     assert.equal(keptForVisitors(1000, { PIXELREEL_SPEECHIFY_LEFT: String(half + 1000) }), null);
     assert.match(keptForVisitors(1001, { PIXELREEL_SPEECHIFY_LEFT: String(half + 1000) }), /half are kept/);
     assert.match(keptForVisitors(1, { PIXELREEL_SPEECHIFY_LEFT: '0' }), /leave 0 of/);
+    assert.match(keptForVisitors(800, { PIXELREEL_SPEECHIFY_LEFT: '170,000' }, 3000), /half are kept/, 'what this run has used already counts too');
   });
 });
