@@ -360,7 +360,7 @@ describe('what they made and paid', () => {
 
 describe('a visitor\'s own device', () => {
   /** startCame on a page, with what the device keeps (`kept`), and what it told: press('pointerdown') is somebody's own, look(false) the page left for another. */
-  async function there(work, { kept = {}, nothing = null, reel = null, link = false, by = '', path = '/', day = NOON, zone = 'Europe/London' } = {}) {
+  async function there(work, { kept = {}, nothing = null, reel = null, link = false, by = '', path = '/', day = NOON, zone = 'Europe/London', browser = {} } = {}) {
     const told = [], heard = new Map(), world = { now: day };
     kept['pixelreel-place'] ??= 'GB';
     const here = process.env.TZ;
@@ -370,6 +370,7 @@ describe('a visitor\'s own device', () => {
       await onPage(`<html data-came${reel ? '="sent"' : ''}><body></body></html>`, { address: '/', stored: kept }, async ({ document }) => {
         Object.assign(globalThis.location, { href: `https://reels.example${reel ? `/r/${reel}` : path}${by}`, pathname: reel ? `/r/${reel}` : path });
         Object.assign(document, { visibilityState: 'visible', removeEventListener() {} });
+        Object.assign(globalThis.navigator, browser);
         globalThis.addEventListener = (type, handler) => { heard.set(type, handler); };
         globalThis.removeEventListener = (type) => { heard.delete(type); };
         if (nothing) localStorage.setItem = nothing;
@@ -404,6 +405,13 @@ describe('a visitor\'s own device', () => {
     assert.deepEqual(JSON.parse(kept[CAME]), { opened: '2027-02-14', came: '2027-02-14', first: { from: 'straight' } }, 'only the days are kept, and where they first came from');
     await there(({ told, press }) => { press('keydown'); assert.deepEqual(told, []); }, { kept });
     await there(({ told, press }) => { press('keydown'); assert.deepEqual(told, [{ step: 'opened', gap: 4 }, { step: 'came', gap: 1, from: 'straight' }]); }, { kept: { [CAME]: JSON.stringify({ opened: '2027-02-10', came: '2027-02-13' }) } });
+  });
+
+  // a browser of ours with no window, started by hand, said no to webdriver, and was a person of the live site's each time (30 Dec 2026)
+  it('counts no browser that a program works, one that only its name tells of too', async () => {
+    for (const [given, counted] of [[{ webdriver: true }, 0], [{ webdriver: false, userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.0.0 Safari/537.36' }, 0], [{ webdriver: false, userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/161.0.0.0 Safari/537.36' }, 2]]) {
+      await there(({ told, press }) => { press('keydown'); assert.equal(told.length, counted, given.userAgent ?? 'it says so'); }, { browser: given });
+    }
   });
 
   it('tells of somebody who only reads, after ten seconds with the page in front of them', () => there(({ told, look, stay }) => {

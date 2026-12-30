@@ -3380,7 +3380,7 @@ watched their reel, made an account, paid), with the step most stop at marked; a
 - **A robot is not somebody.** A page opened is counted apart from somebody who moved, scrolled, pressed or typed on it, or stayed ten
   seconds with it in front of them; the difference is said in small words. Of 162 "people" Google Analytics had in 28 days, 124 stayed 3 seconds (24 Dec 2026).
 - **Left out**: the owner's own account and reels, and every device they have signed in on (`OURS`, `site/js/count.js`), the
-  site's own reels and checks, every visit of ours in a real browser (`saysOurs`, `scripts/left-out.mjs`), anybody who switched counting off or whose browser asks not to be tracked, and, as they come, people where the law wants them asked first (`ASK_FIRST`).
+  site's own reels and checks, every browser that a program works (`worked`, `site/js/came.js`), every visit of ours in a real one (`saysOurs`, `scripts/left-out.mjs`), anybody who switched counting off or whose browser asks not to be tracked, and, as they come, people where the law wants them asked first (`ASK_FIRST`).
   What reels cost has every reel in it, as the money does, and what one cost is that money by every reel that was written, the owner's and the site's own too, and none that was a kept copy.
 - **How far they got** is of people counted as they come, from the first step to the last: an account or a payment that no word is kept with (`from`) is in New accounts and Money in, and not there.
 - **Does a sent reel bring people?** Under the first screen: reels sent, people who opened one, how many of them were never here

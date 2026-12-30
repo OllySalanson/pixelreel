@@ -107,6 +107,9 @@ export function linkOf(href) {
   return name || null;
 }
 
+/** Whether a program works this browser. One started by hand with no window says no to webdriver, and was somebody new each time a tool of ours opened the live site with it (30 Dec 2026); its name says what it is. */
+const worked = ({ webdriver, userAgent }) => Boolean(webdriver) || /headless/i.test(userAgent ?? '');
+
 const read = (storage) => { try { return JSON.parse(storage.getItem(CAME)) ?? {}; } catch { return {}; } };
 /** Keeps them. True if they are kept, which some browsers only seem to do. */
 const write = (storage, kept) => { const said = JSON.stringify(kept); try { storage.setItem(CAME, said); return storage.getItem(CAME) === said; } catch { return false; } };
@@ -118,7 +121,7 @@ const write = (storage, kept) => { const said = JSON.stringify(kept); try { stor
 export function startCame({ storage = mineStorage(), now = () => Date.now(), link = false, tell = null } = {}) {
   // what was kept here before we knew where they are, or on a day in another country, goes; and so where somebody has said not to count them
   if (storage && (askFirst(storage) || countedOff())) { try { storage.removeItem(CAME); } catch { /* nothing is kept here */ } return; }
-  if (!storage || navigator.webdriver || !mayCount({ gpc: navigator.globalPrivacyControl === true, dnt: navigator.doNotTrack ?? globalThis.doNotTrack })) return;
+  if (!storage || worked(navigator) || !mayCount({ gpc: navigator.globalPrivacyControl === true, dnt: navigator.doNotTrack ?? globalThis.doNotTrack })) return;
   const send = tell ?? ((given) => fetch('/came', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify(given) }).catch(() => { /* not counted */ }));
   const from = fromOf({ referrer: document.referrer, href: location.href }), name = linkOf(location.href);
   // the reel of this page, where a visitor made it on the website: only then is whoever has no key to it somebody it was sent to (sitePage, site.mjs)

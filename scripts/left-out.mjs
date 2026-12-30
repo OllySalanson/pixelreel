@@ -12,7 +12,7 @@
 // And every browser it opens says that it is ours (OURS, site/js/count.js), as the owner's own do, so no visit is counted as a person on the
 // live site, whatever the visit does. One that hid that a program worked it, and meant to stop what its pages send, put five people who were
 // nobody in the count: Safari's engine sends some of it past Playwright (29 Dec 2026).
-/* global document, localStorage, location, MutationObserver */
+/* global document, location, MutationObserver */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
