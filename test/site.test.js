@@ -1422,7 +1422,7 @@ describe('waiting for a reel that is being made', () => {
 
   it('a web address under the picture breaks after its stroke, never at a hyphen, where it would read as two', () => {
     assert.deepEqual(addressParts('Type this yourself: www.gov.uk/find-local-council'), ['Type this yourself: www.gov.uk/', 'find-local-council', '']);
-    assert.deepEqual(addressParts('Start at gov.uk/a-b, or www.nhs.uk/c-d.'), ['Start at gov.uk/', 'a-b', ', or www.nhs.uk/', 'c-d', '.']);
+    assert.deepEqual(addressParts('Start at gov.uk/a-b, or www.nhs.uk/c-d.'), ['Start at gov.uk/', 'a-b,', ' or www.nhs.uk/', 'c-d.', '']);
     for (const plain of ['', 'Half and/or whole, 5/6 of it.', 'Look on GOV.UK']) assert.deepEqual(addressParts(plain), [plain]);
     for (const name of LETTERS) for (const { caption } of letterOf(name).scenes) assert.equal(addressParts(caption).join(''), caption, 'every word as it was');
     assert.match(readFileSync(root('site/js/player.js'), 'utf8'), /addressParts\(text\)\.map\(\(part, n\) => \(n % 2 \? Object\.assign\(document\.createElement\('span'\), \{ className: 'whole', textContent: part \}\) : part\)\)/);

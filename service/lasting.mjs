@@ -5,7 +5,7 @@
 // so has a page, only once somebody who neither wrote nor drew it has read every word there: a line changed since is read again before it goes in.
 // Only the voice is the store's, the one its kept reel is read in (Saved.voiceOf).
 import { readFileSync } from 'node:fs';
-import { DRAWN } from '../src/drawn.js';
+import { DRAWN, palesOf } from '../src/drawn.js';
 import { drawnAnswers } from './answers.mjs';
 import { stillOf } from './still.mjs';
 
@@ -49,8 +49,9 @@ const NAME = { most: 46, room: 300, letter: 0.44 };
  * The words over the still of scene `picture`, as the player writes them (drawn.js) when its line has been said: its labels, and the name over the first.
  * They are letters and not part of the still, so they are as sharp as any and are translated with the page. Nothing where it has none.
  */
-export function overStill({ title = '', labels = [] }) {
-  const { cols, rows, cell, off } = DRAWN, says = labels.filter(({ from = 0, to = 1 }) => from <= 1 && to >= 1).map(({ text, x, y }) => `<text x="${x * cell + 1}" y="${y * cell}">${escapeHtml(text)}</text>`);
+export function overStill(picture) {
+  const { title = '', labels = [] } = picture, { cols, rows, cell, off } = DRAWN, pale = labels.length && picture.moments ? palesOf(picture) : [];
+  const says = labels.flatMap(({ text, x, y, to = 1 }, i) => (to < 1 ? [] : `<text${pale[i] ? ' class="on-pale"' : ''} x="${x * cell + 1}" y="${y * cell}">${escapeHtml(text)}</text>`));
   if (title) says.unshift(`<text class="strip-name" x="160" y="28" font-size="${Math.min(NAME.most, Math.floor(NAME.room / ([...title].length * NAME.letter)))}">${escapeHtml(title)}</text>`);
   return says.length ? `<svg viewBox="${off} ${off} ${cols * cell} ${rows * cell}" aria-hidden="true">${says.join('')}</svg>` : '';
 }

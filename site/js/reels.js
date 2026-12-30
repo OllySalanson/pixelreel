@@ -149,12 +149,12 @@ export function keepStarts(line) {
 /**
  * A line as what stands outside and inside the last part of a web address, in turn: that part is kept whole where it fits (`.whole`, site.css), so
  * the line may break after "www.gov.uk/" and never at a hyphen. "find-" at the end of a line and "local-council" under it read as two addresses to
- * somebody about to type it (30 Dec 2026).
+ * somebody about to type it (30 Dec 2026). A stop or a comma after it goes with it.
  */
 export function addressParts(line) {
   const parts = [];
   let rest = String(line);
-  for (let found; (found = /\w\.\w[\w.]*\/([\w-]+)/.exec(rest)); rest = rest.slice(found.index + found[0].length)) parts.push(rest.slice(0, found.index + found[0].length - found[1].length), found[1]);
+  for (let found; (found = /\w\.\w[\w.]*\/([\w-]+[.,;:!?]*)/.exec(rest)); rest = rest.slice(found.index + found[0].length)) parts.push(rest.slice(0, found.index + found[0].length - found[1].length), found[1]);
   return [...parts, rest];
 }
 

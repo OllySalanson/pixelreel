@@ -46,6 +46,7 @@
 .strip-shows > * { display: block; width: 100%; height: auto; aspect-ratio: 107 / 61; image-rendering: pixelated; }
 .strip-shows svg { position: absolute; inset: 0; }
 .strip-shows text { font-family: var(--pixel); fill: #fffdf2; stroke: #1a1a24; stroke-width: 3px; paint-order: stroke; stroke-linejoin: round; text-anchor: middle; dominant-baseline: central; }
+.strip-shows .on-pale { fill: #1a1a24; stroke: #fffdf2; }   /* on a cream card white letters were lost: dark there, as the player writes them (palesOf, src/drawn.js) */
 .strip-shows text:not(.strip-name) { font-size: 20px; }
 .strip-shows .strip-name { fill: #ffcc4d; stroke-width: 5px; }
 .strip-yours > a { flex: 1; display: grid; align-content: center; justify-items: center; gap: 1.25rem; min-height: 14rem; padding: 1.5rem min(1.5rem, 5vw); color: inherit; text-decoration: none; }

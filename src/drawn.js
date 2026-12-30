@@ -96,7 +96,7 @@ const pales = new WeakMap();
  * Which labels of a drawn picture stand on something so pale, such as a cream card, that white letters stand out from it less than 1.6 to 1 (30 Dec 2026): those are dark. Each is
  * asked once, of all the moments it is there for, so that a word never changes colour while it is read.
  */
-function palesOf(p) {
+export function palesOf(p) {
   if (!pales.has(p)) {
     const all = cellsOf(p), last = all.length - 1, { cols, rows } = DRAWN, bright = p.colours.map((c) => brightness(c) > 0.6);
     pales.set(p, (p.labels ?? []).map((l) => {

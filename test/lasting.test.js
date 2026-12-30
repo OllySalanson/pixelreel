@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { DRAWN } from '../src/drawn.js';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
@@ -243,6 +244,10 @@ describe('a lasting page', () => {
   it('has over each still what the player writes there by the end of its line, as letters: the still itself has none', () => {
     const over = (picture) => [...overStill(picture).matchAll(/<text([^>]*)>([^<]*)<\/text>/g)].map(([, how, words]) => [words, how.trim()]);
     assert.deepEqual(over({ labels: [{ text: 'heat', x: 28, y: 49 }, { text: 'gone', x: 3, y: 3, to: 0.5 }, { text: 'R&D', x: 10, y: 20, from: 0.6 }] }), [['heat', 'x="85" y="147"'], ['R&amp;D', 'x="31" y="60"']]);
+    const cells = DRAWN.cols * DRAWN.rows, card = { colours: ['#fffaf0', '#13203a'], moments: [`A${cells}`], labels: [{ text: 'postcode', x: 50, y: 30 }] };
+    assert.deepEqual(over(card), [['postcode', 'class="on-pale" x="151" y="90"']], 'dark on something pale, as the player has it');
+    assert.deepEqual(over({ ...card, moments: [`B${cells}`] }), [['postcode', 'x="151" y="90"']]);
+    assert.match(readFileSync(new URL('../site/css/answer.css', import.meta.url), 'utf8'), /\.strip-shows \.on-pale \{ fill: #1a1a24; stroke: #fffdf2; \}/);
     assert.equal(overStill({}), '');
     assert.match(over({ title: 'POP!' })[0][1], /font-size="46"/);
     assert.match(over({ title: 'NOISE-CANCELLING' })[0][1], /font-size="42"/, 'a long name is smaller, so it is all there');

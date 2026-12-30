@@ -29,4 +29,11 @@ for (const [width, height] of [[320, 640], [390, 844], [1366, 768]]) {
   await page.locator('.reel').first().screenshot({ path: `${out}/address-${width}.png` });
   await page.context().close();
 }
+// the pictures and words under the film, where the same words stand over a still
+for (const name of LETTERS.filter((one) => /cold-weather|household-energy|gone-down/.test(one))) {
+  const page = await open(name, 390, 844);
+  await page.evaluate(() => { for (const img of document.querySelectorAll('.strip img')) img.loading = 'eager'; }); await page.waitForTimeout(1500);
+  await page.locator('ol.strip').first().screenshot({ path: `${out}/strip-${name.slice(0, 12)}.png` });
+  await page.context().close();
+}
 await chrome.close();

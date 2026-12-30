@@ -22,7 +22,7 @@ export function draw(scene, t, px) {
     kit.stack(57, 51, 6, 19); if (!more) px.label('State Pension', 60, 27);
     if (t > 0.17 && !more) px.label('£250.70 a week', 66, 8);
     if (no && !more) { px.label('no tax', 88, 40); kit.tick(88, 49, 5); }
-    if (more) { px.label('and other money?', 72, 8); px.label('no tax', 57, 27); kit.stack(89, 51, 4, 19, GREEN); if (bit > 0) { px.outlined(() => px.rect(80, R(38 - 7 * bit), 19, 3, RED[1])); px.label('some tax', 88, 21); } }
+    if (more) { px.label('and other money?', 72, 8); px.label('no tax', 57, 56.5); kit.stack(89, 51, 4, 19, GREEN); if (bit > 0) { px.outlined(() => px.rect(80, R(38 - 7 * bit), 19, 3, RED[1])); px.label('some tax', 88, 56.5); } }
     return;
   }
 
@@ -49,7 +49,11 @@ export function draw(scene, t, px) {
     px.label('add up', 30, 6);
     [['State Pension', 0.23], ['other pensions', 0.28], ['pay and rent', 0.36], ['interest', 0.5], ['dividends', 0.54]].forEach(([word, at], i) => { const k = E(at, at + 0.05); if (k > 0) { card(word, 30, R(16 + i * 9.6 + 5 * (1 - k)), 50); } });
     if (out) px.label('leave out', 84, 6);
-    [['Pension Credit', 0.69], ['Attendance A.', 0.73], ['Winter Fuel', 0.8], ['ISA interest', 0.89]].forEach(([word, at], i) => { if (t > at) { card(word, 84, 18 + i * 11, 42, GREY[2]); } });
+    [['Pension Credit', 0.69], ['Attendance', 0.73, 'Allowance'], ['Winter Fuel', 0.8], ['ISA interest', 0.89]].forEach(([word, at, under], i) => {
+      if (t <= at) return;
+      const y = [15, 25.5, 43, 54][i];
+      if (under) { px.outlined(() => px.rect(63, 22, 42, 16, GREY[2])); px.label(word, 84, y + 1); px.label(under, 84, y + 8); } else card(word, 84, y, 42, GREY[2]);
+    });
     return;
   }
 
