@@ -97,6 +97,9 @@ const ACCOUNT_AWAY_MS = 15 * 60_000;
  * visitors come more than an hour after the last reel and read "Read by Imogen" just the same.
  */
 export const EMPTY_AWAY_MS = 60 * 60_000;
+/** And how long after it last said so the service asks for itself, with one short line, as it wakes or while it is awake: only a reel asked, so after the month began again the pages might have said for days that she could not read. */
+export const ASKS_AGAIN_MS = 24 * 60 * 60_000;
+const ONE_LINE = 'Hello.';
 /** Where both are kept, as { until }, as the service sleeps when nobody is on it and each start had forgotten: there while the letters are used up, and nobody asks before `until`. */
 const VOICE_RESTS = 'voice/rests.json';
 
@@ -381,6 +384,18 @@ const PRESS_MOST = 20;
 
 /** True for something shaped like a reel id. */
 export const isId = (id) => typeof id === 'string' && ID.test(id);
+
+/** Has Speechify's `voice` read `text`, which nobody hears: how many letters it billed. Throws where it cannot, as speakSpeechify does. */
+async function oneLine(text, { voice }) {
+  const { ENGINES, speakSpeechify } = await import('../scripts/voices.mjs'), dir = await mkdtemp(join(tmpdir(), 'pixelreel-hello-'));
+  let letters = 0;
+  try {
+    await speakSpeechify([{ text, wav: join(dir, 'hello.wav') }], { ...ENGINES.speechify, voice }, (_wav, _seconds, { characters }) => { letters += characters ?? 0; });
+    return letters;
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
 
 /** Whether the reel in the folder `dir` has a line that `voice` (one of NARRATORS) has not read yet, as the recorder itself sees it. */
 async function hasUnread(dir, voice) {
@@ -765,6 +780,7 @@ export class Reels {
     this.noAway = 0;          // until when reels are lined up for this machine's voice, Speechify having failed (AWAY_MS)
     this.restsUntil = 0;      // until when Speechify is not asked at all, as the month's letters are used up (EMPTY_AWAY_MS)
     this.voiceEmpty = false;  // whether they still are, as far as anybody knows: the pages say that only Peter can read (readAway)
+    this.oneLine = oneLine;   // how it asks for one line, for a test to stand in for
     this.restKnown = null;    // both being read from the store, once a start: voiceRest()
     this.turns = new Map();   // the changes being made to each reel's status, one after another: update()
     this.booking = new Map(); // and to its line in the day book: bookMore()
@@ -2742,6 +2758,22 @@ export class Reels {
     this.voiceEmpty = false;
     this.log("Speechify's letters are back");
     this.#keepRest(() => this.store.remove(VOICE_RESTS));
+  }
+
+  /** Where the letters were used up a day ago or more, has the usual narrator read one short line, so that the pages know whether there are any again. Never throws. */
+  async askAgain() {
+    await this.voiceRest();
+    if (!this.voiceEmpty || this.now() < this.restsUntil - EMPTY_AWAY_MS + ASKS_AGAIN_MS) return;
+    try {
+      const letters = await this.oneLine(ONE_LINE, NARRATORS[this.usual]);
+      if (letters > 0) this.spend(letters * SPEECHIFY_CENTS);
+      this.readAway();
+    } catch (err) {
+      if (err.billed) this.spend(err.billed * SPEECHIFY_CENTS);
+      this.log(`Speechify was asked whether it has letters again: ${err.message}`);
+      if (err.status === 402) this.cannotAway({ account: true, empty: true });
+    }
+    await this.restKept;   // written down before the service may sleep, or its next start asks again
   }
 
   /** Writes down what is known of the letters, each after the last, so that none lands late. */

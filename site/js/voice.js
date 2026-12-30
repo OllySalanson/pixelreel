@@ -65,6 +65,9 @@ let unchosen = null;   // who reads where nobody is chosen, where this page offe
 /** The narrator chosen on this device, as a name to write ("Anna"), or null where nobody is: only ever one this page offers. */
 export const chosenNarrator = () => (chosen ? narratorName(chosen) : null);
 
+/** What the box says to somebody who chose `narrator` while only Peter can read, before they press: they heard him with nothing said (30 Dec 2026). New reels, as a kept one may have their voice already. '' where they chose nobody, or him. */
+export const awaySaid = (narrator) => (narrator && narrator !== 'peter' ? `${narratorName(narrator)} is away, so Peter reads new reels.` : '');
+
 /** Who reads the reels made here now, by first name, chosen or not, or null where the page offers nobody to choose. */
 export const readerHere = () => chosen ?? unchosen;
 
@@ -85,7 +88,9 @@ export function startVoice() {
   };
   // said once it changes, not every time the page opens: written on each visit, a screen reader read it out before
   // anything else, before the visitor knew who Peter was (round 139, Lee). The page comes with Peter's
+  const away = rests ? document.getElementById('mynotes-away') : null;
   const say = () => {
+    if (away) { away.textContent = awaySaid(chosen); away.hidden = !away.textContent; }
     const reads = rests ? 'peter' : readerHere(), name = narratorName(reads), words = `${name} will read the reels you make.`;
     if (says && says.textContent !== words) says.textContent = words;
     for (const key of document.querySelectorAll('[data-reader]')) shown.add(key);   // all it has met, as a key that says Stop, or was pressed before this came, has its own words out of the page meanwhile
