@@ -338,6 +338,7 @@ if (bank) {
   }).catch((err) => log(`its pictures could not all be loaded ahead: ${err.stack ?? err}`));
 }
 during('Speechify being asked whether it has letters again', calm.then(() => reels.askAgain()));
+setInterval(() => reels.askAgain(), 60 * 60_000).unref();   // a copy that visitors keep awake for days asks too: it is asked of Speechify once a day at most (ASKS_AGAIN_MS)
 if (voice) during('the voice loading', calm.then(() => voice.start())).catch((err) => log(`the voice could not be loaded ahead: ${err.stack ?? err}`));
 // what the copy before left, counted, so the log shows when a restart or a deploy really did cut something short
 const jobs = (n) => `${n} job${n === 1 ? '' : 's'}`;

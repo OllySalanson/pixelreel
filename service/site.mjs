@@ -1045,7 +1045,7 @@ export function notesHtml(first = false, { shown = false, again = ' hidden', voi
   ${title}
   <form class="mynotes-add" id="mynotes-add" autocomplete="off">
     <ul class="mynotes-list" id="mynotes-list" aria-label="With it"></ul>
-    <textarea class="mynotes-box" id="mynotes-box" rows="1" autocomplete="off" maxlength="${first || asks ? TEXT_MAX : NOTE_MAX}" enterkeyhint="send" aria-labelledby="${first ? 'mynotes-say' : 'mynotes-title'}" placeholder="${hint ?? (first || asks ? BOX_ASKS.first : BOX_ASKS.next)}"${first ? ' aria-describedby="mynotes-hint"' : ''}></textarea>${first ? `
+    <textarea class="mynotes-box" id="mynotes-box" rows="1" autocomplete="off" maxlength="${first || asks ? TEXT_MAX : NOTE_MAX}" enterkeyhint="send" aria-labelledby="${first ? 'mynotes-say' : 'mynotes-title'}" placeholder="${hint ?? (first || asks ? BOX_ASKS.first : BOX_ASKS.next)}"${first ? ` aria-describedby="mynotes-hint${voice && rests ? ' mynotes-away' : ''}"` : ''}></textarea>${first ? `
     <p class="mynotes-hint" id="mynotes-big"><span class="mynotes-big" id="mynotes-say" aria-hidden="true">${BIG_WORDS.ask}</span><span id="mynotes-hint">${BOX_HINT}</span></p>` : ''}${first && voice && rests ? `
     <p class="mynotes-away" id="mynotes-away" hidden></p>` : ''}
     <div class="mynotes-keys">

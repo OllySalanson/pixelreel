@@ -97,7 +97,7 @@ const ACCOUNT_AWAY_MS = 15 * 60_000;
  * visitors come more than an hour after the last reel and read "Read by Imogen" just the same.
  */
 export const EMPTY_AWAY_MS = 60 * 60_000;
-/** And how long after it last said so the service asks for itself, with one short line, as it wakes: only a reel asked, so after the month began again the pages might have said for days that she could not read. */
+/** And how long after it last said so the service asks for itself, with one short line, as it wakes or while it is awake: only a reel asked, so after the month began again the pages might have said for days that she could not read. */
 export const ASKS_AGAIN_MS = 24 * 60 * 60_000;
 const ONE_LINE = 'Hello.';
 /** Where both are kept, as { until }, as the service sleeps when nobody is on it and each start had forgotten: there while the letters are used up, and nobody asks before `until`. */
