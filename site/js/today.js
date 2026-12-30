@@ -1,6 +1,7 @@
 // The question of the day, on the front page and the examples page (service/today.mjs): press one of the three, the lamp goes along them and stops at whoever did it, and the way to hear
 // why comes in the place of their names. Which was pressed is kept in this tab alone, so that coming back from the answer it is still answered.
 import { calm } from './calm.js';
+import { count } from './count.js';
 import { backWhen } from './given.js';
 import { within } from './older.js';
 import { wakes } from './onepress.js';
@@ -71,6 +72,15 @@ export function startBoth(wall, first, more = {}) {
   return both;
 }
 
+/** The question ready in the box on a phone (ideaHtml, today.mjs): pressed, its page plays it as it opens, and it is counted by itself. Opened in a tab of its own, it waits for Play there. */
+export function startIdea(idea, { storage = tabStorage() } = {}) {
+  idea?.addEventListener('click', (e) => {
+    if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    askToPlay(storage, idea.dataset.still);
+    count('make_step', { step: 'next_pressed', how: 'idea' });
+  });
+}
+
 /** On the screen, and not only on the page. */
 const isSeen = (one) => one.getClientRects().length > 0 && getComputedStyle(one).visibility === 'visible';
 
@@ -121,7 +131,7 @@ export function keepsToday(wall, { storage = tabStorage(), now = Date.now, again
  * The day's own three put in the place of `wall`'s, from the page asked for again: the front page is not loaded afresh, as somebody may have a letter in its box. The day's own question is not
  * on the wall under it, where another stands for it: that one goes with it, or on some days the new question stood twice.
  */
-export async function freshToday(wall, { ask = (url) => fetch(url, { cache: 'no-cache' }), read = (html) => new DOMParser().parseFromString(html, 'text/html'), first = document.querySelector('.first-guess') } = {}) {
+export async function freshToday(wall, { ask = (url) => fetch(url, { cache: 'no-cache' }), read = (html) => new DOMParser().parseFromString(html, 'text/html'), first = document.querySelector('.first-guess'), idea = document.querySelector?.('.mynotes-idea') } = {}) {
   const res = await ask('/').catch(() => null), page = res?.ok ? read(await res.text()) : null, now = page?.querySelector('.asked-wall.today') ?? null, small = page?.querySelector('.first-guess');
   if (!now || now.dataset.day === wall.dataset.day) return false;
   const under = [...now.nextElementSibling?.children ?? []], asked = (li) => li.querySelector('[data-asked]')?.dataset.asked;
@@ -132,12 +142,18 @@ export async function freshToday(wall, { ask = (url) => fetch(url, { cache: 'no-
     first.replaceChildren(...small.children);
     first.dataset.day = small.dataset.day;
   }
+  const next = page.querySelector('.mynotes-idea');
+  if (idea && next) {
+    idea.replaceWith(next);
+    startIdea(next);
+  }
   startBoth(wall, small ? first : null);
   saysWhen(wall);
   return true;
 }
 
 const wall = globalThis.document?.querySelector('.asked-wall.today');
+startIdea(globalThis.document?.querySelector('.mynotes-idea'));
 if (wall) {
   const first = document.querySelector('.first-guess');
   startBoth(wall, first);

@@ -89,6 +89,25 @@ html:not([data-scripts]) :is(.ff-press, .ff-hold, .ff-key) { display: none; }
     & .promises > .promise-start { display: none; }
   }
 }
+/* a question ready to press stands in the box, under "Ask anything.", in place of what may go in it: whoever comes with none of their own had an empty box, and five readers of five named it as what
+   would send them away (30 Dec 2026; ideaHtml, today.mjs). It is in the room the big words keep, so nothing moves as somebody types and it goes. In bigger or wider letters, on the narrowest phone,
+   and while the page says who to ring, there is what may go in it, as before */
+.mynotes-idea { display: none; }
+@container hero (min-width: 19.9rem) and (max-width: 33.99rem) {
+  :root[data-scripts]:not([data-account="in"], [data-ring], [data-size], [data-font], [data-space]) #make[data-here="on"] > .mynotes:not([data-closed]) {
+    & .mynotes-hint.has-idea { padding-bottom: 0.7rem; }
+    & .mynotes-hint.has-idea > #mynotes-hint { display: none; }   /* still what the line is described by, read aloud */
+    & .mynotes-idea { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); align-items: stretch; min-height: 2.75rem; margin-top: 0.45rem; overflow: hidden; color: var(--box-ink); background: var(--box-chip); border: 2px solid var(--box-line);
+      font-size: 1rem; line-height: 1.25; text-decoration: none; pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    & .mynotes-idea > img { display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+    & .mynotes-idea > span { align-self: center; padding: 0 0.5rem 0 0.65rem; }
+    & .mynotes-idea small { font-size: inherit; color: var(--box-soft); }
+    & .mynotes-idea:active { background: var(--box-lit); }
+    & .mynotes-idea:focus-visible { outline: 4px solid var(--focus); outline-offset: 2px; }
+  }
+}
+/* a short one on a line of its own, where there is room for it: a long one, or any on a narrower phone, begins beside "Or try:", or it would be three lines */
+@container hero (min-width: 22rem) { .mynotes-idea:not(.is-longer) b { display: block; } }
 @container hero not (min-width: 24rem) { .ff-hold { top: 0.6rem; } }   /* on a narrow one the note ends over that corner */
 @container hero not (min-width: 22rem) { .ff { --least: 5.5rem; } }
 /* what this is, in the sky over the film, where a phone's first screen with its browser's bars on it ended before the line came under the box. With bigger or wider letters, or on a short phone, there is no room for it there, and it is under the box as before */
