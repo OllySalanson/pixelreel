@@ -21,7 +21,7 @@ describe('a letter people search for', () => {
       assert.ok(said.includes(`<h1 id="watch-title" data-quiet>${letter.question}</h1>`) && said.includes(`<p class="answer-says" data-quiet>${letter.scenes[0].say}</p>`));
       letter.scenes.forEach(({ say, caption }, i) => assert.ok(said.includes(`<p>${say}</p>`) && said.includes(`src="/watch/${name}/${i + 1}.png"`) && said.includes(`alt="${caption}"`), say));
       for (const [asks, words] of letter.more) assert.ok(said.includes(`<summary>${asks}</summary><p>${words}</p>`), asks);
-      for (const { url } of letter.from) assert.ok(said.includes(`href="${url}"`) && /^https:\/\/(?:www\.gov\.uk|data\.parliament\.uk|www\.nidirect\.gov\.uk|nationaldebtline\.org|www\.carersuk\.org|taxaid\.org\.uk|www\.turn2us\.org\.uk|www\.nhs\.uk|stopthinkfraud\.campaign\.gov\.uk|bills\.parliament\.uk)\//.test(url), url);
+      for (const { url } of letter.from) assert.ok(said.includes(`href="${url}"`) && /^https:\/\/(?:www\.gov\.uk|data\.parliament\.uk|www\.nidirect\.gov\.uk|nationaldebtline\.org|www\.carersuk\.org|taxaid\.org\.uk|www\.turn2us\.org\.uk|www\.nhs\.uk|stopthinkfraud\.campaign\.gov\.uk|bills\.parliament\.uk|www\.legislation\.gov\.uk)\//.test(url), url);
       const day = new Date(`${letter.on}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
       assert.ok(said.includes(letter.from.length > 6 ? `<details class="strip-from"><summary>As it was on ${day}. See all ${letter.from.length} pages it is from</summary>` : `<p class="strip-from">As it was on ${day}: `), day);
       assert.match(letter.on, /^20\d\d-\d\d-\d\d$/);
