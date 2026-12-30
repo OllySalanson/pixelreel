@@ -161,12 +161,11 @@ describe('a key of the front page, pressed before its script has come', () => {
       box.focus = () => focused.push('box');
       await click(make);
       assert.deepEqual([focused, make.textContent], [['box'], words], 'nothing to make a reel of yet');
-      const film = document.querySelector('#first-film .ff-press');
-      let played = 0;
-      Object.defineProperty(film, 'offsetWidth', { value: 300, configurable: true });
-      film.click = () => { played += 1; };
+      Object.defineProperty(document.querySelector('#first-film .ff-press'), 'offsetWidth', { value: 300, configurable: true });
       await click(make);
-      assert.deepEqual([focused, played, make.textContent], [['box'], 1, words], 'the film beside it, where it is in sight, answers the question it asks');
+      assert.deepEqual([focused.length, make.textContent], [1, 'One moment.'], 'the film beside it is in sight: the press is kept for it, and seen to be');
+      click.hears('input', { target: box });
+      assert.deepEqual([make.textContent, make.pixelreelPressed], [words, undefined], 'and is let go of once they write: no reel of half a question');
       box.value = 'Why is the sky blue?';
       await click(make);
       assert.deepEqual([make.textContent, make.classList.contains('is-pressed')], ['One moment.', true]);
@@ -181,7 +180,8 @@ describe('a key of the front page, pressed before its script has come', () => {
       const enter = (value, more = {}) => { let kept = true; Object.assign(box, { value, selectionStart: value.length }); heard.keydown({ target: box, key: 'Enter', preventDefault() { kept = false; }, ...more }); return kept; };
       assert.deepEqual([enter('Why?'), enter('Why?', { repeat: true })], [false, false], 'held down, it is one press, and no new line');
       assert.deepEqual([enter('It says:'), enter('One', { shiftKey: true }), enter('Two', { isComposing: true })], [true, true, true], 'a new line, or a word being chosen');
-      assert.deepEqual(pressed, ['Why?']);
+      assert.equal(enter(''), false);
+      assert.deepEqual(pressed, ['Why?'], 'and with nothing in it, no film: the cursor is there already');
       let sent = true;
       heard.submit({ target: $('mynotes-add'), preventDefault() { sent = false; } });
       assert.equal(sent, false, 'the page is never loaded again by it');

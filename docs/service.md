@@ -1980,7 +1980,8 @@ time and a button under them, Make my reel (Make my next reel beside a reel).
   a new reel that knew nothing of the one before (flow round of 16 December 2026). Two choices
   in the heading's place were tried first: they were the strongest thing in the box, and took
   away the Make a reel that says what it is for.
-- **Pressed with nothing to make a reel from**, the button puts the cursor in the line
+- **Pressed with nothing to make a reel from**, the front page's button plays the film beside
+  it. Where that is not in sight, or in a box anywhere else, it puts the cursor in the line
   (it is `aria-disabled` then, not switched off). It is switched off only while a reel is
   being asked for, and beside a reel that is not ready to follow.
 - **Saying it.** The microphone turns white on red as it is pressed, the line's frame red, and

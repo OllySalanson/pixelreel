@@ -1207,7 +1207,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     // a link in the line that cannot be read (a video, a closed site, a PDF) is said to be one as it is put there, and Make it is not gold for it:
     // said only once it was pressed, and left gold over the link it had just turned away, it asked to be pressed again (round 155, Priya)
     const refused = words && !clipped && cannotRead(box.value);   // beside a photo or a document no page is opened, which is said (shut, below), so there is nothing to refuse
-    if (refused) { if (saidIn(says) !== refused) { sayIn(says, refused); sayAside(); } } else if (UNREAD_SAYS.includes(saidIn(says)) || (saidIn(says) === NOTHING_SAYS && saysSomething(box.value))) { says.textContent = ''; sayAside(); }   // whose key went with it: a shared video's link deleted, and the question it had been put over was gone
+    if (refused) { if (saidIn(says) !== refused) { sayIn(says, refused); sayAside(); } } else if (UNREAD_SAYS.includes(saidIn(says)) || (saidIn(says) === NOTHING_SAYS && (link || clipped || saysSomething(box.value)))) { says.textContent = ''; sayAside(); }   // whose key went with it: a shared video's link deleted, and the question it had been put over was gone
     if (outdated(saidIn(says), { words: box.value, link, first })) { says.textContent = ''; sayAside(); }
     // nor is one opened beside a photo or a document, which is said as soon as both are there
     const shut = clipped && (link || linksAmong(box.value).length) ? unopenedSays(fileKindOf(clipped.type)) : null;
@@ -1217,8 +1217,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     const there = clipped || busy ? null : reelLinkIn(given().join('\n'), globalThis.location?.host);
     if (there && says.querySelector?.('a')?.getAttribute('href') !== there) says.replaceChildren(saidAs(MADE_SAYS), ' ', Object.assign(document.createElement('a'), { className: 'mynotes-ready', textContent: FOUND_SAYS.watch, href: there }));
     else if (!there && saidIn(says) === MADE_SAYS) says.textContent = '';
-    // With nothing to make a reel from yet, the button is not gold, but it can still be pressed: that
-    // puts the cursor in the line, which is what is wanted next.
+    // With nothing to make a reel from yet, the button can still be pressed: that plays the front page's
+    // film where it is in sight, or says what to do and puts the cursor in the line.
     make.disabled = busy;   // beside a reel still being made it is there too, and says why it waits: with no key in it, five strangers of five took the box for broken (25 Dec 2026)
     for (const key of list.querySelectorAll?.('.mynotes-pen') ?? []) key.disabled = busy;   // too late for it: the X beside it stops one being sent
     for (const key of list.querySelectorAll?.('.is-link .mynotes-x') ?? []) key.disabled = busy;   // a link has gone already: "Link removed.", and its reel came all the same (25 Dec 2026)

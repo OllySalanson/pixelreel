@@ -424,19 +424,16 @@
   // what was chosen as it wakes (notes.js). Speak is left as it is: nobody is listened to ten seconds after they pressed.
   // Where the page says it may not be working, with Load it again (saySo), the key says One moment. no longer, as it went on doing for ever: that link is
   // where to go, and has the keyboard. The press is still made if the page wakes after all, but not where its script is known to be lost.
-  let kept = null, rests = null;
+  let kept = null, rests = null, forFilm = false;   // the last, whether it is Watch the answer pressed with nothing in the box: the film, and never a reel of what they have begun to write since
   const loadsAgain = () => document.querySelector('.reload a')?.focus();
   addEventListener('click', (e) => {
     const key = e.target?.closest?.('button[data-choose], button[data-open], button[data-reel], button[data-reels], button[data-starter], #mynotes-file, #mynotes-turn, .mynotes-try-one, #mynotes-make, .today-who, .first-who, button[data-hear], button[data-accent]');
     if (!key || key.pixelreel) return;
     if (lost || (key === kept && root.dataset.lost)) { loadsAgain(); return; }
     if (key === kept) return;
-    if (key.id === 'mynotes-make' && !document.getElementById('mynotes-box').value.trim() && !document.getElementById('mynotes-files').files?.length) {   // nothing to make a reel of yet: the front page's film answers the question it asks, as once the box is awake (playsFilm, notes.js), or here is where to write one
-      const film = document.querySelector('#first-film .ff-press');
-      if (film?.offsetWidth && !root.hasAttribute('data-ring')) film.click();
-      else document.getElementById('mynotes-box').focus();
-      return;
-    }
+    forFilm = key.id === 'mynotes-make' && !document.getElementById('mynotes-box').value.trim() && !document.getElementById('mynotes-files').files?.length;
+    // nothing to make a reel of yet: once the box is awake the press plays the front page's film (playsFilm, notes.js), and where that is not in sight, here is where to write one
+    if (forFilm && (!document.querySelector('#first-film .ff-press')?.offsetWidth || root.hasAttribute('data-ring'))) { document.getElementById('mynotes-box').focus(); return; }
     if (key.id === 'mynotes-file') { document.getElementById('mynotes-files').click(); return; }
     kept?.pixelreelPressed();   // another one, pressed before: only one of them is meant
     kept = key;
@@ -458,6 +455,8 @@
       if (says) { says.classList.toggle('sr-only', !seen); says.textContent = ''; }
     };
   });
+
+  for (const given of ['input', 'change']) addEventListener(given, (e) => { if (forFilm && kept?.id === 'mynotes-make' && /^mynotes-(?:box|files)$/.test(e.target?.id)) kept.pixelreelPressed(); });
 
   // Play pressed before the player's script has come. On a slow phone line it is drawn seconds before, and the press did
   // nothing and said nothing (23 Dec 2026). It is kept on its player, which plays as soon as its reel has come (playPressed,
@@ -532,7 +531,7 @@
     if (!make || make.pixelreel || make.disabled || e.shiftKey || e.altKey || e.isComposing) return;
     if (!e.ctrlKey && !e.metaKey && /[:,]\s*$/.test(box.value.slice(0, box.selectionStart))) return;   // a new line, as goesOn has it (notes.js)
     e.preventDefault();
-    if (!e.repeat) make.click();
+    if (!e.repeat && box.value.trim()) make.click();   // with nothing in it, the cursor is where to write already
   });
 
   // Things to try on the home page (Try one, with the box) that this device has made a reel of
