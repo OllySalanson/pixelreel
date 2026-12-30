@@ -5,7 +5,7 @@
 // recorded narration, so every gag lands on the word that sets it up. Change a scene's
 // words and, after npm run voices, find its new cues from the pauses in the clip:
 //   ffmpeg -i reels/showreel/audio/<clip>.mp3 -af silencedetect=noise=-38dB:d=0.12 -f null -
-// The README's pictures are clips of these scenes (see docs/readme/README.md).
+// The animated pictures in docs/scenes.md are clips of these scenes (see docs/readme/README.md).
 
 const INK = '#1a1a1a', NIGHT = '#0b1220', NAVY = '#13203a', BLUE = '#24476b', CREAM = '#ebeac5', LIGHT = '#fdf6e3';
 const GOLD = '#ffcc4d', TEAL = '#55d6be', RED = '#d63a3a', PINK = '#ff7eb6', PURPLE = '#8e5bd6', ORANGE = '#ff8c2a';

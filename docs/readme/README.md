@@ -1,6 +1,6 @@
-# The pictures in the README
+# The animated pictures in the docs
 
-Every animated picture in the main README is a few seconds of the
+Every animated picture in [Writing scenes](../scenes.md), and the banner in [Sharing](../sharing.md), is a few seconds of the
 [showreel](../../reels/showreel/reel.js), made with the banner maker. To make one again after
 changing the scenes it shows, run `npm start`, open
 <http://localhost:8000/export.html?reel=showreel>, enter the clips below, press
@@ -12,7 +12,6 @@ changing the scenes it shows, run `npm start`, open
 | `pictures.svg` | `5:2.3-6.95` | 10 | 1x | no |
 | `kit.svg` | `4:3.6-9.6` | 10 | 1x | no |
 | `transitions.svg` | `9:0.2-4.5` | 15 | 1x | no |
-| `controls.svg` | `8:2.2-8.4` | 10 | 1x | no |
 
 The hero's first frame is also its still picture for anyone who prefers less motion, so it
 starts with the logo already on screen.

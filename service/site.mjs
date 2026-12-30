@@ -25,7 +25,7 @@ import { PALETTE } from '../src/palette.js';
 import { BANK_DIR } from './bank.mjs';
 import { ASKED, LONG_MINUTES, longHtml, shownHtml } from './chat.mjs';
 import { PLAINLY } from './openrouter.mjs';
-import { byAccent, lengthOf } from './reels.mjs';
+import { byAccent, languageName, lengthOf } from './reels.mjs';
 import { frontSideHtml, frontTitleHtml, justJoinedHtml, justPaidHtml } from './front.mjs';
 import { plansHtml, youHtml } from './member.mjs';
 import { numbersHtml, ownerHtml, rangeHtml } from './owner-page.mjs';
@@ -298,6 +298,8 @@ const kind = (narrator) => [named(NARRATORS[narrator].who), NARRATORS[narrator].
 
 /** Names as a sentence lists them: "Anna", "Anna or Vera", "Anna, Vera or Stuart". */
 const oneOf = (names) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} or ${names.at(-1)}`);
+/** All of them: "German", "German and Dutch". */
+const allOf = (names) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
 
 /**
  * Who reads a reel, as the choices of the old make-one form: Peter and each of
@@ -1416,7 +1418,7 @@ export const shredSays = ({ door = null, other = null } = {}) => ({
  * What the rooms of How it works say (site/pages/how.html) that is not the same on every service: whether it makes reels itself (`here`), the
  * front door and its till (`door`, Door.page or null) and who reads (`narrators`, `usual`). An answer of a few words is said big in its room and on the board over them all, so it is never a sentence.
  */
-export function houseSays({ here = false, door = null, narrators = [], usual = 'peter' } = {}) {
+export function houseSays({ here = false, door = null, narrators = [], usual = 'peter', tongues = [] } = {}) {
   const { free, till } = door ?? {}, said = doorWords(door), costs = tillWords(till ?? null), voices = narratorsHtml(narrators, usual), asked = till?.from && door.signUp;
   return {
     // the number that are free, wherever there is one and more can be paid for, as "Free to try" left people asking how many
@@ -1429,6 +1431,8 @@ export function houseSays({ here = false, door = null, narrators = [], usual = '
     // what the wait itself says (reels.js), as new reels on the live site played 10 to 14 seconds after the press (23 Dec 2026)
     waits: here ? 'About half a minute.' : 'A minute or two.',
     reader: voices ? 'You choose.' : 'Peter.', whoreads: whoReads(narrators, usual),
+    // the box has nothing to choose a language with, and nothing on the site said it could be typed (wishes.mjs)
+    intongues: here && tongues.length ? ` Want it all in ${languageName(tongues[0])}? Type "in ${languageName(tongues[0])} please" after your question.${tongues.length > 1 ? ` ${allOf(tongues.slice(1).map(languageName))} ${tongues.length > 2 ? 'work' : 'works'} too. Peter reads them all.` : ' Peter reads it.'}` : '',
     // whoever will read theirs says hello, and voice.js keeps the key to whoever they choose: it said "Hear the first line", and that was always Peter's (25 Dec 2026)
     hearone: voices ? ((first) => `<button class="btn btn-teal" type="button" data-hear="${NARRATORS[first].hello}" data-hear-mine><span>Hear <span data-reader>${named(first)}</span></span></button>`)(readers(narrators, usual)[0]) : '<button class="btn btn-teal" type="button" data-hear="pension-letter">Hear the first line</button>',
     readers: voices ? `\n    <details class="floor-voices">\n      <summary>Choose who reads yours</summary>\n${voices}\n    </details>` : '',
@@ -1452,12 +1456,12 @@ export const namedLong = (title = '') => (String(title).replace(/&#?\w+;/g, "'")
  * may list it: until Pixel Reel is open to everyone, every page asks them not to. `values`
  * fills names of the page's own (already safe to put in HTML), such as `here` ("on" when the
  * service can write a reel for a visitor itself) and `languages` (the choices of language it
- * can write one in, as HTML); `title`, `description`, `path`, `image` (a
+ * can write one in, as HTML); `tongues` is their names in English, for How it works to say; `title`, `description`, `path`, `image` (a
  * whole address), `imagealt` and `fetch` (files to ask for early) replace the page's own,
  * for a page that stands for many, such as a reel's. `shared` is what a link to it is called in a message, where that is not its `title`. `video` ({ url, width, height }) names
  * a made reel's MP4 for a link's preview, where a message app plays one (ogVideo). `told` is what a search engine is told of it in its own form (found.mjs).
  */
-export function sitePage(name, baseUrl, { listed = false, values = {}, title = null, shared = null, description = null, path = null, image = null, imagealt = null, link = null, video = null, end = null, fetch = null, narrators = [], usual = 'peter', counting = null, other = null, looks = false, theirs = false, door = null, told = name === 'home' ? siteFacts(baseUrl) : null } = {}) {
+export function sitePage(name, baseUrl, { listed = false, values = {}, title = null, shared = null, description = null, path = null, image = null, imagealt = null, link = null, video = null, end = null, fetch = null, narrators = [], usual = 'peter', tongues = [], counting = null, other = null, looks = false, theirs = false, door = null, told = name === 'home' ? siteFacts(baseUrl) : null } = {}) {
   // the front door (door.mjs) where it is on: its robot check's key on <html>, the account panel and the bar's way to it;
   // off, none of it is there, and every page is as it was to the letter
   const doorOn = door && values.here === 'on' ? door : null;
@@ -1486,7 +1490,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   Object.assign(links, links.here === 'on'
     ? { pressabout: `${costs.freeabout} Give it a letter, an article or a plan, on its website or by asking Claude, and ${reelIs}` }
     : { pressabout: `Pixel Reel is a free add-on for Claude. Ask Claude to explain something, such as a letter, an article or a plan, and ${reelIs}` });
-  if (name === 'how') Object.assign(links, houseSays({ here: links.here === 'on', door: doorOn, narrators, usual }));
+  if (name === 'how') Object.assign(links, houseSays({ here: links.here === 'on', door: doorOn, narrators, usual, tongues }));
   if (name === 'offline') Object.assign(links, { offlinetitle: escapeHtml(reelTitle('site-offline')), offlineposter: escapeHtml(posterName(reelTitle('site-offline'), '', 'Under a minute')) });
   if (name === 'claude') Object.assign(links, {
     long: longHtml(escapeHtml), shown: shownHtml(reelTitle, escapeHtml), watched: `${ASKED.seconds} seconds`, longread: `${LONG_MINUTES} minutes`,

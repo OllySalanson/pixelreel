@@ -8,22 +8,24 @@
 // has gone or lost its number, and where one has moved, so that the list is given its new address.
 import { everyAddress, SEEN } from '../service/official.mjs';
 import { HOLIDAYS, HOLIDAYS_AT } from '../site/js/open.js';
+import { readPage } from './page-read.mjs';
 
-const AT_ONCE = 4, PATIENCE_MS = 20_000;
+const AT_ONCE = 4;
 const digits = (words) => words.replace(/\D/g, '');
 
 /** What came of opening one: 'stands', 'refused' (to a script), 'moved', 'no number', 'other hours' or 'gone', and what to say of it. */
 async function look({ url, numbers, hours }) {
   let res;
   try {
-    res = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; official page check)', accept: 'text/html' }, signal: AbortSignal.timeout(PATIENCE_MS) });
+    const read = () => readPage(url, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; official page check)', accept: 'text/html' } });
+    res = await read().catch(read);   // one slow answer is no page gone
   } catch (err) {
     return { was: 'gone', says: err.name === 'TimeoutError' ? 'did not answer' : (err.cause?.code ?? err.message) };
   }
   if (res.status === 403 || res.status === 429) return { was: 'refused', says: `answered ${res.status} to a script` };
   if (!res.ok) return { was: 'gone', says: `answered ${res.status}` };
   // a page says a number with spaces, dots or none, and in a link to ring it: its digits, as they stand together, are what is looked for
-  const page = (await res.text()).replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/&nbsp;|&#160;/g, ' '), all = page.match(/\+?\d[\d ().-]*/g)?.map(digits) ?? [];
+  const page = res.words.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/&nbsp;|&#160;/g, ' '), all = page.match(/\+?\d[\d ().-]*/g)?.map(digits) ?? [];
   const home = (number) => digits(number).replace(/^\+?44/, '');   // a number of ours as it is rung from abroad is the same one, whichever way its page says it
   const lost = numbers.filter((number) => !all.some((said) => said.includes(number.startsWith('+44') ? home(number) : digits(number))));
   if (lost.length) return { was: 'no number', says: `no longer shows ${lost.join(' or ')}` };
@@ -42,7 +44,7 @@ console.log(`${of('stands').length} of ${came.length} pages stand, and show the 
 // one GOV.UK has no more, or has besides, up to the last kept here: this list stops being enough a few months before that
 let days = 0;
 try {
-  const now = await (await fetch(HOLIDAYS_AT, { signal: AbortSignal.timeout(PATIENCE_MS) })).json(), today = new Date().toISOString().slice(0, 10), soon = new Date(Date.now() + 120 * 24 * 3600_000).toISOString().slice(0, 10);
+  const now = JSON.parse((await readPage(HOLIDAYS_AT)).words), today = new Date().toISOString().slice(0, 10), soon = new Date(Date.now() + 120 * 24 * 3600_000).toISOString().slice(0, 10);
   for (const [nation, { events }] of Object.entries(now)) {
     const kept = HOLIDAYS[nation];
     if (!kept) continue;
