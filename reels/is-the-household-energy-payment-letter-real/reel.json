@@ -15,7 +15,7 @@
   {
    "title": "Check with your own council",
    "caption": "Type this yourself: www.gov.uk/find-local-council",
-   "say": "To check, type GOV.UK where web addresses go. Search there for local council, and put your postcode in. It shows you your council's own website. If it shows two, choose the one for council tax. See what it says about the Household Energy Payment.",
+   "say": "To check, type GOV.UK where web addresses go. Search there for, find my council. Then put your postcode in. It shows you your council's own website. If it shows two, choose the one for council tax. See what it says about the Household Energy Payment.",
    "picture": {
     "type": "big",
     "text": "x"
