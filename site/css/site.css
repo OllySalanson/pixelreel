@@ -1273,6 +1273,7 @@ html:not([data-made], [data-asked], [data-low]) .watch .reel.big-shown:not(.is-f
    the twenty-three took twelve rows on a 320 phone, and three screens in the biggest letters, before the first voice
    (looks round of 18 Dec 2026). Its room around them is their focus ring's, which a row that scrolls would cut */
 .voicing #voices { min-width: 0; }
+.voicing-rests { margin: 0; }
 .voicing .voicing-accents { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; padding: calc(var(--u) * 4);
   margin: calc(var(--u) * -3) calc(var(--u) * -3) calc(1.25rem - var(--u) * 3); }
 .voicing .voicing-accents .btn { flex: none; }

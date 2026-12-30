@@ -3567,6 +3567,7 @@ describe('something shared from a phone over other words in the box', () => {
       tell('pagehide');
       assert.equal(box.value, OLD);
     });
+    await settle(950);   // as long as the page that is gone would have taken to look at its box again
     await open(tab, made, async ({ box }) => { assert.equal(box.value, OLD, 'their own words, as they were'); });
   });
 

@@ -1,9 +1,26 @@
-/* Under a letter's comic (service/letter-pages.mjs), what else it may say: each code or question over its answer, two to a row where there is room, and all of it open, as whoever is worried should press nothing more */
-.section.besides { padding-block: clamp(2.25rem, 4vw, 3.5rem); background: var(--tint); }
-.besides h2 { margin: 0 0 1.25rem; }
-.besides-all { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 2) clamp(1.5rem, 3vw, 2.5rem); }
-.besides-all > div { padding-top: 0.75rem; border-top: var(--u) solid var(--line); }
-.besides-all h3 { max-width: none; margin: 0 0 0.25rem; font-size: 1.375rem; line-height: 1.2; }
-.besides-all p { max-width: 38rem; margin: 0; padding-bottom: 0.75rem; font-size: 1.125rem; }
+/* Under a letter's film (service/letter-pages.mjs), what else it may say, or people ask: a line for each, and its answer under the line that was pressed. It was a list up here and every answer open
+   under the comic, so that nobody had to press: the whole list twice, and 1,447 words in the way of whoever had one worry (30 Dec 2026) */
+html:has(.besides) { scroll-behavior: auto; }   /* a jump and not a glide: in Safari on an iPhone a glide stopped halfway, and 17 links of 25 never came to their answer (29 Dec 2026) */
+.section.besides { padding-block: clamp(2rem, 3.5vw, 3rem); background: var(--tint); }
+.besides h2 { margin: 0 0 0.75rem; }
+.besides-all { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: clamp(1.5rem, 3vw, 2.5rem); align-items: start; }
+.besides-all > div { min-width: 0; }
+.besides details { border-top: var(--u) solid var(--line); }
+.besides summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 3.25rem; padding-block: 0.5rem; font-size: 1.25rem; font-weight: 700; line-height: 1.25; cursor: pointer; list-style: none; text-wrap: balance; }
+.besides summary::-webkit-details-marker { display: none; }
+/* drawn and not said, as the marks of the site's other questions are (site.css) */
+.besides summary::after { content: '+'; content: '+' / ''; flex: none; width: 1.5rem; padding-bottom: 0.2em; font: 2.25rem/0.5 var(--pixel); text-align: center; }
+.besides details[open] > summary::after { content: '\2212'; content: '\2212' / ''; }
+.besides p { max-width: 38rem; margin: 0; padding-bottom: 1rem; font-size: 1.125rem; }
 @media (min-width: 48rem) { .besides-all { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media print { .page-answer main > .besides { display: block !important; } .besides-all { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.5rem; } .besides-all > div { break-inside: avoid; } .besides-all h3 { font-size: 1.125rem; } .besides-all p { font-size: 1rem; } }
+/* the last line of a stack has a rule under it too, but where the other stack goes on straight after it */
+@media (max-width: 47.99rem) { .besides-all > div:last-child { border-bottom: var(--u) solid var(--line); } }
+@media (min-width: 48rem) { .besides-all > div { border-bottom: var(--u) solid var(--line); } }
+/* on paper every answer is open (main.js), after the comic, which has its sheet to itself (answer.js) */
+@media print {
+  .page-answer main > .besides { display: block !important; }
+  .besides-all { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .besides summary { min-height: 0; padding-block: 0.4rem 0.1rem; font-size: 1.0625rem; }
+  .besides summary::after, .besides details[open] > summary::after { content: none; }
+  .besides p { padding-bottom: 0.4rem; font-size: 1rem; }
+}

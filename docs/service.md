@@ -476,6 +476,15 @@ Peter's.
   A line something in front of its voices stumbled over (a 5xx, a web server's own 403 page, a dropped line) is asked for
   again first, three times within 2.5 seconds (`SPEECHIFY_AGAIN` in `scripts/voices.mjs`): on 23 December 2026 that was about one line in
   twelve, at random, and each was read when asked for again.
+- **Once the month's letters are used up, nobody asks for an hour** (30 Dec 2026). Speechify says so with a 402. For an hour Peter then reads from the
+  first line (`EMPTY_AWAY_MS`, `Reels.voiceRest`), a kept reel is handed out in the voice it has, and a made reel's line cannot be changed where its
+  reader is one of Speechify's; a reel with every line read already keeps its voice. The next reel after that asks once: another 402 is another hour.
+  The pages go by something longer, `Reels.voiceEmpty`, true until Speechify has read a line again: the home page and How it works say that only Peter
+  can read just now (`rests` in `service/site.mjs`), and whoever is chosen stays chosen. Both are in the store (`voice/rests.json`), as the service sleeps
+  when nobody is on it and would forget. On live that day each reel had asked first, at half a second a time, and none was lost.
+- **Those letters are for visitors.** Speechify's account is shared, and 24,000 letters read from a computer used up December's. So `scripts/voices.mjs`
+  reads nothing with Speechify outside the service unless `PIXELREEL_SPEECHIFY_LEFT` says how many the account's own page shows as left, and half a
+  month would still be there afterwards (`keptForVisitors`): each run counts what it uses itself, so look at that page again before the next. The logs cannot say what is left: they know only what the service used.
 - **Lines take turns.** Speechify's limits are for the whole account: on its plan (measured 18
   Dec 2026) it takes ten lines at once and then one a second, and each answer says how many more
   it will take now (`ratelimit-remaining`). So every reel the service reads asks for its lines in
@@ -2529,9 +2538,15 @@ comic, what else the letter may say, and the box to put their own in. It is laid
   TV Licensing's own site does not let a program read it, so it could not be held to it again each year (29 Dec 2026).
   The DWP page says nobody need ask to have a Carer's Allowance debt looked at again, as https://www.gov.uk/carers-allowance did on 29 Dec 2026: once DWP has a form
   for the older ones there, whose records it no longer has, the page has to say so.
-- **Under its film is a list of what else it answers** (`straight`), each going to its own answer under the comic. Without it, readers with that very letter in hand
-  stopped at the box in the comic's last square and went back to the search, with their answer printed below. A page answers and lets them go: five other
-  offers over the cartoon, one of them saying who runs the site, got no more of them to put their letter in (29 Dec 2026).
+- **Straight under its film is a line for each thing it answers, and the answer opens under the line** (`besidesHtml`, 30 Dec 2026). Without a list there, readers with that very letter
+  in hand stopped at the box in the comic's last square and went back to the search, with their answer printed below (29 Dec 2026). With the list there and every answer open under the
+  comic, the whole list stood twice, and somebody with one worry had seventeen other answers in the way.
+  - **One press, and never a line that opens on more lines.** Eleven lines, some of them holding several questions of a kind, looked tidier and lost: five readers of the six whose question was
+    behind one went back to the old page, whatever its line was called. What a frightened reader asks first, such as whether the letter is real, stands first in `more`.
+  - **An answer that says 999, or "Ring your bank now", is open already** (`AT_ONCE` in `service/site.mjs`): what to do in danger, or just after a thief, is never behind a press.
+  - A link to one (`#also-3`) opens it, all of them are open on paper, after the comic, and they open with no scripts.
+  - More than six pages under a comic are folded behind how many they are.
+- **A page answers and lets them go**: five other offers over the cartoon, one of them saying who runs the site, got no more readers to put their letter in (29 Dec 2026).
 - **The DWP one names what a carer may earn** (£204 a week, from April 2026): put the new figure in each April, with the tax ones.
 - **The payment on account one names HMRC's interest** (8% a year, December 2026), which moves with the Bank of England's: look at it whenever that does.
 - **Two of them name years, and go stale by themselves**: the Simple Assessment page (which letters are due by 31 January 2027), and the payment on account
@@ -2547,6 +2562,10 @@ comic, what else the letter may say, and the box to put their own in. It is laid
   www.gov.uk/find-local-council, typed in by them, and its box does not ask for the letter. **It goes stale on four days of 2027**: 12 February (who can have the Discretionary Fund is out), 1 March (the last day for bank
   details), 31 March (nearly all are paid) and 31 May (the scheme closes); from 1 June nobody is paid, so it then says that any new letter about it is a fake, once GOV.UK's own pages say it closed. A change of its
   words is read again as somebody holding a fake.
+- **One is about a tax rule that is not law yet** ("Will I pay tax on my State Pension in 2027?", 30 Dec 2026: Google finishes that question in ten ways, and GOV.UK's own guide on tax and pensions did not name the new
+  allowance), so it says "the government says" and "not law yet", in the cartoon too. **It goes stale**: the day the Finance Bill becomes an Act (https://bills.parliament.uk/bills/4316: take both away, and the answer "Is it the
+  law yet?"), after 31 January 2027 (the day many tax bills are due), on 6 April 2027 (every "from April", and Scotland's 19%), and on 6 April 2028, when £250.70, £192.10, £13,037, £13,319 and every sum change. Its title names
+  the year and its address does not, so it can be kept from year to year. From April 2027 rent and interest are taxed at 24% and not 20%, so its one sum is for pensions and pay alone.
 - **No number to ring stands on one**, and nobody is sent to the one on their letter, which may be a fake, but to GOV.UK's: those are only ever from `service/official.mjs` ("Who to ring").
 - **Few of them.** A page is for a letter many people ask about in the same words, and says what no list of links would. Google calls many thin pages made
   for a search spam, and so would whoever landed on one.
@@ -3444,7 +3463,7 @@ watched their reel, made an account, paid), with the step most stop at marked; a
   try next, and what each link with a name brought. Said as a table, or put in a file with `-- --to <file>`, whose shape is at the top of the script. It reads the
   live database and bucket with a maintainer's own sign-in and can write in neither (`onlyReads`), and has only counts: no name, address or id. A day from
   before people were counted says so, not nought, and reels made in testing are among the reels. `next` is how many pressed one of the two questions the front page's
-  film ends on (`next_pressed`, how `film`), and `ours` how many played one of the site's own reels, the front page's film among them, each device once a day as the rest: only here, not on the page, and not said of the days before anybody first did.
+  film ends on (`next_pressed`, how `film`), `idea` how many pressed the question ready in the box on a phone (how `idea`), and `ours` how many played one of the site's own reels, the front page's film among them, each device once a day as the rest: only here, not on the page, and not said of the days before anybody first did.
   Under the days is **which page people came in on**, and whether on a phone or tablet, or a computer (`in_...` in `pages/<day>`): the page where somebody first moved, pressed or stayed ten seconds that day, in one word (`pageOf`,
   `site/js/came.js`), a reel somebody made being only `reel`. Twelve people came on 29 December 2026 and nothing said where, so nobody could be sure which page had lost them.
 - **Of fewer than thirty people no share is said**, only how many (`ENOUGH`, `site/js/numbers.js`).
@@ -3719,7 +3738,7 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 | `cartoon_changed`, `cartoon_sent` | In the picture bank, a line of the cartoon turned over, or the cartoon was sent | `part` (`who`, `does`, `what`, `where` or `all`), or `method` (`share` or `copy`) |
 | `add_to_claude` | A press on a link to `/claude` (`step: page`) or to Claude itself (`step: add`) | `step`, `where` (`bar`, `menu`, `foot`, `theatre`, `reel end` or `page`) |
 | `make_button` | A press on a link to the box (`/#make`, `#mynotes-box` where it is on the page itself, or the old `/make`) | `where` |
-| `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try under the empty box on the home page), `mic_on`, `file_added`, `empty_pressed` (the front page's gold key pressed with nothing in the box, which plays its film), `make_pressed` (`how`: button, enter, tried (a thing to try whose reel is ready, played by the one press), shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `more`, true when it asked more about the reel just watched from the home page), `reel_begun`, `make_failed` (`why`: full, when the day's reels were all made; hour, when the visitor's hour was used up; busy, when too much was waiting to be recorded, or reels under way held the rest of the day's money; paused, when the Claude API had turned the service away; robot, when the robot check could not be passed, or the network blocks it), `make_stopped` (Stop pressed while the reel was written), `instead_pressed` (Watch this one instead pressed on the page of a reel that could not be made: the nearest kept ready), `next_pressed` (a question tapped at the end of a reel: `how`, same, on the subject of the reel somebody was sent, or other, or cast, the one that somebody in their own reel left them with; or film, one of the two at the end of the front page's film), `cast_pressed` (somebody in it pressed at the end of a reel, to hear what they say) | `step`, `from` (`make`, `notes` in the box beside a reel for whoever made it, `own` in the box beside a reel for whoever was sent it, or in the last square of the comic under one of the site's own or on an answer's own page, or `again`) |
+| `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try under the empty box on the home page), `mic_on`, `file_added`, `empty_pressed` (the front page's gold key pressed with nothing in the box, which plays its film), `make_pressed` (`how`: button, enter, tried (a thing to try whose reel is ready, played by the one press), shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `more`, true when it asked more about the reel just watched from the home page), `reel_begun`, `make_failed` (`why`: full, when the day's reels were all made; hour, when the visitor's hour was used up; busy, when too much was waiting to be recorded, or reels under way held the rest of the day's money; paused, when the Claude API had turned the service away; robot, when the robot check could not be passed, or the network blocks it), `make_stopped` (Stop pressed while the reel was written), `instead_pressed` (Watch this one instead pressed on the page of a reel that could not be made: the nearest kept ready), `next_pressed` (a question tapped at the end of a reel: `how`, same, on the subject of the reel somebody was sent, or other, or cast, the one that somebody in their own reel left them with; or film, one of the two at the end of the front page's film; or idea, the one ready in the front page's box on a phone), `cast_pressed` (somebody in it pressed at the end of a reel, to hear what they say) | `step`, `from` (`make`, `notes` in the box beside a reel for whoever made it, `own` in the box beside a reel for whoever was sent it, or in the last square of the comic under one of the site's own or on an answer's own page, or `again`) |
 
 - **Two of Google's own events** say that somebody made an account (`sign_up`, nothing with it) and that a plan was paid for (`purchase`,
   its name and price, on the way back from Stripe): `countJoined` and `countPaid`, never who, nor an id. Whoever owns the site is not counted (`OURS`).

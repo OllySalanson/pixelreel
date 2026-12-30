@@ -32,7 +32,7 @@ import { gravest, isFine, makersMoment, mayName, mayOffer, ORDINARY, putsAway, r
 import { goesAway, KINDS, personal, troubleIn } from '../site/js/trouble.js';
 import { printOf, Saved } from './saved.mjs';
 import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, embedPage, helpHtml, lastingPage, LINK_SAYS, linkSaysOf, officialHtml, reelPictureAlt, pagesAt, robotsTxt, sitemapXml, sitePage, sitePolicy, tillFile, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
-import { askedOn, dayIn, firstGuessHtml, threeOf, todayHtml } from './today.mjs';
+import { askedOn, dayIn, firstGuessHtml, ideaHtml, ideaOn, threeOf, todayHtml } from './today.mjs';
 import { PRESS_PACK, pressPack } from './press.mjs';
 import { DAFT_FIRST, daftReel } from './daft.mjs';
 import { GROUP_NAME, readShelf, shelfFile } from './shelf.mjs';
@@ -197,7 +197,7 @@ async function handleReel(req, res, id, rest, context) {
     // is drawn with its name and its picture in the message where nothing says that it is anybody's trouble (mayName), and else as Pixel Reel's own
     const ours = await isOurOwn(reels, id, status, notes), named = ours || await nameable(reels, status, notes);
     const page = sitePage('reel', baseUrl, {
-      values: { reelid: id, reelstate: escapeHtml(status.state ?? ''), reelplayful: (await isPlayful(reels, id, status, notes) ? ' data-playful' : '') + (ours ? ' data-ours' : '') + (named ? ' data-named' : '') + (ownPaper(status) ? ' data-own-paper' : ''), ownpaper: ownPaper(status), reeltitle: escapeHtml(status.title), reellong: status.seconds ? lengthSaid(status.seconds * 1000) : null, reellongest: status.seconds && status.longest ? { name: status.longest, time: `${clockTime(status.seconds * 1000)} / ${clockTime(status.seconds * 1000)}`, says: status.state === 'ready' ? await reels.longestSaid(id, status) : null } : null, reelwho: status.narrator ? languageName(status.narrator) : '', reellang: LANG_CODES[status.language] && status.language !== 'english' ? ` lang="${LANG_CODES[status.language]}"` : '', here: context.writer ? 'on' : 'off', mic: context.hearing ? 'on' : 'off', reelchecked: checkedHtml(status.checked), reelhelp: helpHtml(help), reelofficial: officialHtml(help) }, title: ours ? `${status.title} - Pixel Reel` : 'Pixel Reel', shared: named ? `${status.title} - Pixel Reel` : 'Pixel Reel', path: `/r/${id}`, counting: context.counting, door: context.door?.page ?? null,
+      values: { reelid: id, reelstate: escapeHtml(status.state ?? ''), reelplayful: (await isPlayful(reels, id, status, notes) ? ' data-playful' : '') + (ours ? ' data-ours' : '') + (named ? ' data-named' : '') + (ownPaper(status) ? ' data-own-paper' : ''), ownpaper: ownPaper(status), reeltitle: escapeHtml(status.title), reellong: status.seconds ? lengthSaid(status.seconds * 1000) : null, reellongest: status.seconds && status.longest ? { name: status.longest, time: `${clockTime(status.seconds * 1000)} / ${clockTime(status.seconds * 1000)}`, says: status.state === 'ready' ? await reels.longestSaid(id, status) : null } : null, reelwho: whoSaid(reels, status) ?? '', reellang: LANG_CODES[status.language] && status.language !== 'english' ? ` lang="${LANG_CODES[status.language]}"` : '', here: context.writer ? 'on' : 'off', mic: context.hearing ? 'on' : 'off', reelchecked: checkedHtml(status.checked), reelhelp: helpHtml(help), reelofficial: officialHtml(help) }, title: ours ? `${status.title} - Pixel Reel` : 'Pixel Reel', shared: named ? `${status.title} - Pixel Reel` : 'Pixel Reel', path: `/r/${id}`, counting: context.counting, door: context.door?.page ?? null,
       // a visitor made it here, so somebody with no key to it was sent it (came.js). Whoever made one in Claude has none either, and the owner's own are not counted
       theirs: ['website', 'browser button'].includes(status.made?.way) && !status.made.ours,
       end: status.end ?? null,
@@ -231,7 +231,8 @@ async function handleReel(req, res, id, rest, context) {
       const instead = await context.saved?.nearest((await notes()).join(' '), { place: whereOf(req.headers).place });
       if (instead) play.instead = instead;
     }
-    if (status.narrator) play.narrator = languageName(status.narrator);   // who reads it, when it is not Peter
+    const who = whoSaid(reels, status);
+    if (who) play.narrator = who;
     if (status.stoodFor) play.stoodFor = languageName(status.stoodFor);   // and whose voice could not be had, so that Peter reads it instead
     if (status.language) play.language = status.language;   // the language it is in, when it is not English: the player's own words follow it
     // once it is written, what it is about (one of TOPICS in daybook.mjs), how many scenes, and the drawings it was missing, for counting (site/js/count.js): never its words
@@ -1166,7 +1167,7 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
   // what a search cost is counted once: Claude's at a cent each, as its reply's cost leaves them out; those looked up here are in the cost told already (`billed`)
   const onSearch = (searched) => { searches += searched.searches; dated ||= searched.searches > 0 || searched.spent; if (!searched.billed) money?.spend(searched.searches * SEARCH_CENTS, { reel: id }); };
   // whoever reads it, the usual narrator unless another was chosen (Reels.reader): Claude is told who, so the narrator never says they are someone else
-  const reader = reels.reader?.(source.narrator ?? null, source.language ?? null) ?? 'peter';
+  const reader = (reels.voiceRests !== true && reels.reader?.(source.narrator ?? null, source.language ?? null)) || 'peter';   // Peter, while nobody else is asked (once they are again, whoever may read: told of Imogen a writer never says Peter, but told of him it may have her say she is he)
   const told = { ...source, narrator: reader === 'peter' ? null : reader };
   // a Word document's words are to hand; a PDF's once they are read for whoever writes it
   const heardIn = (words, how) => context.during('what a document says of whoever sent it', reels.hearPaper(id, words, { ...how, free: Boolean(admitted && !admitted.account) })), paper = source.file?.text ?? (source.word ? source.text : null);
@@ -1276,12 +1277,15 @@ const BESIDE_SAYS = 'That reel could not be made. Make it again.';
 export const languageChoices = (languages = []) => (languages.length ? ['english', ...languages].map((language) =>
   `<label><input type="radio" name="language" value="${language}"${language === 'english' ? ' checked' : ''}><span lang="${LANG_CODES[language] ?? 'en'}">${escapeHtml(OWN_NAMES[language] ?? languageName(language))}</span></label>`).join('\n          ') : '');
 
+/** Who reads the reel of `status`, as its page says it, where that is not Peter, or null: nobody is promised of one that waits while only he can (Reels.voiceRests). */
+const whoSaid = (reels, { narrator, state }) => (narrator && !(reels.voiceRests === true && ['writing', 'queued'].includes(state)) ? languageName(narrator) : null);
+
 /** One of the site's own pages as HTML, for the service as it is set up, with any `values` and facts (`own`) of this one asking. "watch/<reel>" is the page of one of the site's own reels. */
 const pageHtml = (name, { baseUrl, listed, writer, hearing, reels, counting, door }, values = {}, own = {}) => (name.startsWith('watch/') && [...LASTING, ...LETTERS].includes(name.slice(6))
   ? lastingPage(name.slice(6), baseUrl, { listed, here: Boolean(writer), mic: Boolean(hearing), counting, door: door?.page ?? null, ...values })
   : name.startsWith('watch/') ? watchPage(name.slice(6), baseUrl, { listed, here: Boolean(writer), mic: Boolean(hearing), counting, door: door?.page ?? null })
   // mic: whether the service hears, for the box on the home page in a browser that cannot (Brave, Firefox)
-  : sitePage(name, baseUrl, { listed, counting, door: door?.page ?? null, other: writer?.made?.other?.model ?? null, looks: Boolean(writer?.looksUp), narrators: reels.narrators ?? [], usual: reels.usual ?? 'peter', tongues: reels.languages ?? [], values: { here: writer ? 'on' : 'off', mic: hearing ? 'on' : 'off', languages: languageChoices(reels.languages ?? []), ...values }, ...own }));
+  : sitePage(name, baseUrl, { listed, counting, door: door?.page ?? null, other: writer?.made?.other?.model ?? null, looks: Boolean(writer?.looksUp), narrators: reels.narrators ?? [], usual: reels.usual ?? 'peter', rests: reels.voiceEmpty === true, tongues: reels.languages ?? [], values: { here: writer ? 'on' : 'off', mic: hearing ? 'on' : 'off', languages: languageChoices(reels.languages ?? []), ...values }, ...own }));
 
 /** How long the wall waits to be told how long each reel on it is, in ms, where this copy has never read it (Saved.lengths). Told later, it says so to the next. The front page waits for nothing. */
 const LENGTHS_MS = 1000;
@@ -1309,10 +1313,11 @@ function sendSitePage(req, res, status, name, context, extra = {}, { cartoon = n
   const own = cartoon ? { title: sentenceOf(cartoon), description: 'Somebody made this in the picture bank. Press any line to change it.', image: `${baseUrl}/bank/cartoon/${addressOf(cartoon)}.png`, imagealt: sentenceOf(cartoon), link: `${baseUrl}/bank?cartoon=${addressOf(cartoon)}` } : {};
   // the wall says how long each of its reels is, so it is made again where one of them has changed
   // and it has a question for the day (today.mjs), so it is made again each midnight too
-  const day = name === 'examples' || name === 'home' ? dayIn() : '', said = (lasts ? JSON.stringify([...lasts]) : '') + day;
+  // and those that say who reads are made again as only Peter can, and as the rest can once more (Reels.voiceEmpty)
+  const day = name === 'examples' || name === 'home' ? dayIn() : '', said = (lasts ? JSON.stringify([...lasts]) : '') + day + (context.reels.voiceEmpty === true ? ' only Peter' : '');
   let page = fresh || cartoon ? null : pages.get(name);
   if (!page || (page.said ?? '') !== said) {
-    const html = pageHtml(name, context, cartoon ? { cartoon } : lasts || day ? { lasts, ...(day ? { today: todayHtml({ day, lasts, alone: name === 'home' }), besides: name === 'home' ? [askedOn(day)] : threeOf(day), ...(name === 'home' ? { guess: firstGuessHtml({ day, lasts }) } : {}) } : {}) } : {}, own);
+    const html = pageHtml(name, context, cartoon ? { cartoon } : lasts || day ? { lasts, ...(day ? { today: todayHtml({ day, lasts, alone: name === 'home' }), besides: name === 'home' ? [askedOn(day), ideaOn(day)] : threeOf(day), ...(name === 'home' ? { guess: firstGuessHtml({ day, lasts }), idea: ideaHtml({ day }) } : {}) } : {}) } : {}, own);
     page = cartoon ? squeezedNow(req, html) : squeezed(html);
     page.tag = tagOf(page.bytes);
     page.said = said;

@@ -42,6 +42,8 @@ export const TURNED_AWAY = {
 
 /** What they are told where the check could not be made, or the voice could not read it. */
 export const NOT_NOW = 'We cannot change it just now. Try again in a minute.';
+/** What is said where whoever read the reel can read nothing new, the month's letters being used up (Reels.voiceRest): a minute changes nothing. */
+export const noNewLines = (narrator) => `${narrator[0].toUpperCase()}${narrator.slice(1)} cannot read new lines just now, so this one stays as it is.`;
 
 /** A line that was not changed, and what whoever asked is told: `message` in words, `status` as the service answers, `kind` where it was turned away. */
 export class LineError extends Error {

@@ -19,10 +19,10 @@ describe('a letter people search for', () => {
       const said = main(page);
       assert.ok(said.includes(`<h1 id="watch-title" data-quiet>${letter.question}</h1>`) && said.includes(`<p class="answer-says" data-quiet>${letter.scenes[0].say}</p>`));
       letter.scenes.forEach(({ say, caption }, i) => assert.ok(said.includes(`<p>${say}</p>`) && said.includes(`src="/watch/${name}/${i + 1}.png"`) && said.includes(`alt="${caption}"`), say));
-      for (const [over, words] of letter.more) assert.ok(said.includes(`>${over}</h3><p>${words}</p></div>`), over);
-      for (const { url } of letter.from) assert.ok(said.includes(`href="${url}"`) && /^https:\/\/(?:www\.gov\.uk|data\.parliament\.uk|www\.nidirect\.gov\.uk|nationaldebtline\.org|www\.carersuk\.org|taxaid\.org\.uk|www\.turn2us\.org\.uk|www\.nhs\.uk|stopthinkfraud\.campaign\.gov\.uk)\//.test(url), url);
+      for (const [asks, words] of letter.more) assert.ok(said.includes(`<summary>${asks}</summary><p>${words}</p></details>`), asks);
+      for (const { url } of letter.from) assert.ok(said.includes(`href="${url}"`) && /^https:\/\/(?:www\.gov\.uk|data\.parliament\.uk|www\.nidirect\.gov\.uk|nationaldebtline\.org|www\.carersuk\.org|taxaid\.org\.uk|www\.turn2us\.org\.uk|www\.nhs\.uk|stopthinkfraud\.campaign\.gov\.uk|bills\.parliament\.uk)\//.test(url), url);
       const day = new Date(`${letter.on}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-      assert.ok(said.includes(`<p class="strip-from">As it was on ${day}: `), day);
+      assert.ok(said.includes(letter.from.length > 6 ? `<details class="strip-from"><summary>As it was on ${day}. See all ${letter.from.length} pages it is from</summary>` : `<p class="strip-from">As it was on ${day}: `), day);
       assert.match(letter.on, /^20\d\d-\d\d-\d\d$/);
       assert.doesNotMatch(page, /\{\{/);
     });
@@ -66,15 +66,25 @@ describe('a letter people search for', () => {
     for (const name of LETTERS) assert.ok(examples.includes(`href="/watch/${name}"`), name);
   });
 
-  it('goes from under its film straight to each thing answered under its comic', () => {
+  it('has each thing it may say, or people ask, on a line straight under its film, once, and answers under the line that is pressed', () => {
     for (const name of LETTERS) {
-      const said = main(lastingPage(name, BASE)), { more, over } = letterOf(name), [list] = said.match(/<nav class="straight"[\s\S]*?<\/nav>/);
-      assert.ok(said.indexOf(list) < said.indexOf('<ol class="strip"') && list.includes(`>${over}</p>`), name);
-      const goes = [...list.matchAll(/<a href="#([^"]+)">([^<]+)<\/a>/g)], answers = [...said.matchAll(/<h3 id="([^"]+)">([^<]+)<\/h3><p>/g)];
-      for (const found of [goes, answers]) assert.deepEqual(found.map(([, id, words]) => [id, words]), more.map(([words], i) => [`also-${i + 1}`, words]), name);
+      const said = main(lastingPage(name, BASE)), { more, over } = letterOf(name), [part] = said.match(/<section class="section besides"[\s\S]*?<\/section>/);
+      assert.ok(said.indexOf('data-asks') < said.indexOf(part) && said.indexOf(part) < said.indexOf('<ol class="strip"') && part.includes(`>${over}</h2>`), name);
+      const lines = [...part.matchAll(/<details id="([^"]+)"( open)?><summary>([^<]+)<\/summary><p>/g)];
+      assert.deepEqual(lines.map(([, id, , asks]) => [id, asks]), more.map(([asks], i) => [`also-${i + 1}`, asks]), `${name}: one press, and no line that only opens on more lines`);
+      // what to do in danger, or with money going out this minute, is never behind a press
+      for (const [asks, words] of more) if (/\b999\b|ring your bank now/i.test(words)) assert.ok(lines.some(([, , open, line]) => open && line === asks), asks);
     }
-    assert.match(readFileSync(new URL('../site/css/answer.css', import.meta.url), 'utf8'), /html:has\(\.straight\) \{ scroll-behavior: auto; \}/, 'by a jump, as a glide stops halfway on an iPhone');
-    assert.ok(!main(lastingPage(LASTING[0], BASE)).includes('class="straight"'), 'and a question\'s page has none');
+    assert.match(readFileSync(new URL('../site/css/besides.css', import.meta.url), 'utf8'), /html:has\(\.besides\) \{ scroll-behavior: auto; \}/, 'gone to by a jump, as a glide stops halfway on an iPhone');
+    assert.ok(!main(lastingPage(LASTING[0], BASE)).includes('besides-all'), 'and a question\'s page has none');
+  });
+
+  it('opens the answer that a link names, and goes to it', async () => {
+    const { openNamed } = await import('../site/js/answer.js');
+    const line = () => ({ open: false, came: 0, matches: (what) => what === '.besides details', scrollIntoView() { assert.ok(this.open); this.came += 1; } });
+    const one = line(), other = line(), title = { ...line(), matches: () => false }, all = { 'also-2': one, 'also-1': other, 'watch-title': title }, doc = { getElementById: (id) => all[id] ?? null };
+    for (const hash of ['#also-2', '', '#', '#nothing', '#watch-title']) openNamed(doc, { hash });
+    assert.deepEqual([one, other, title].map(({ open, came }) => [open, came]), [[true, 1], [false, 0], [false, 0]]);
   });
 
   it('has a name no other reel of the site has', () => assert.equal(new Set([...WATCH, ...LASTING, ...LETTERS]).size, WATCH.length + LASTING.length + LETTERS.length));

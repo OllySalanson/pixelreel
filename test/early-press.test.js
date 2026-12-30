@@ -43,6 +43,26 @@ describe('the scripts of a page', () => {
   });
 });
 
+describe('the question ready in the box on a phone', () => {
+  it('is kept as pressed by the first script of all, so that its page plays it however early that was, and says where it was pressed', async () => {
+    const link = { dataset: { still: 'why-does-popcorn-pop' }, closest: (which) => (which === '.mynotes-idea' ? link : null) }, tab = {};
+    await onPage(home, { address: '/' }, async ({ document }) => {
+      const { all } = boots(document, { tab }), press = (e) => { for (const run of all.click) run({ target: link, button: 0, preventDefault() {}, ...e }); };
+      for (const held of [{ button: 1 }, { ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { altKey: true }]) press(held);
+      assert.equal(tab['pixelreel-play'], undefined, 'opened in a tab of its own, it waits for Play');
+      press({});
+      const { id, at, by } = JSON.parse(tab['pixelreel-play']);
+      assert.deepEqual([id, by, Date.now() - at < 5000], ['why-does-popcorn-pop', 'idea', true]);
+    });
+    for (const [name, by, is] of [['why-does-popcorn-pop', 'idea', ['play', '']], ['why-does-popcorn-pop', undefined, ['play', undefined]], ['why-is-the-sea-salty', 'idea', [undefined, undefined]]]) {
+      await onPage(home, { address: `/watch/${name}` }, async ({ document }) => {
+        boots(document, { path: `/watch/${name}`, tab: { 'pixelreel-play': JSON.stringify({ id: 'why-does-popcorn-pop', at: Date.now(), by }) } });
+        assert.deepEqual([document.documentElement.dataset.asked, document.documentElement.dataset.idea], is);
+      });
+    }
+  });
+});
+
 describe('a key held as a lift\'s is, by a finger', () => {
   it('is pressed as the finger leaves it, once, where a phone makes a long press of it', async () => {
     await onPage(home, { address: '/' }, async ({ document }) => {

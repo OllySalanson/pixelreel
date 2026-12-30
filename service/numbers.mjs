@@ -33,8 +33,8 @@ export const WHY = { dear: 'It costs too much', done: 'I have what I needed', po
 const MONTHS = 6;
 
 /** What a device tells of (site/js/came.js), in the order somebody does them; that they opened a reel somebody sent them (`guest`); that they saw the prices, chose a plan, went to
- * Stripe's page to pay and came back without paying; that they have no free reel left (`used`); that they pressed a question as the front page's film ended (`next`); and that they played one of the site's own reels (`ours`): each at most once a day, with how long since the last. */
-export const STEPS = ['opened', 'came', 'ours', 'next', 'pressed', 'watched', 'guest', 'prices', 'plan', 'stripe', 'unpaid', 'used'];
+ * Stripe's page to pay and came back without paying; that they have no free reel left (`used`); that they pressed a question as the front page's film ended (`next`), or the one ready in its box on a phone (`idea`); and that they played one of the site's own reels (`ours`): each at most once a day, with how long since the last. */
+export const STEPS = ['opened', 'came', 'ours', 'idea', 'next', 'pressed', 'watched', 'guest', 'prices', 'plan', 'stripe', 'unpaid', 'used'];
 /** And what it tells of once: a reel sent, for each reel; of somebody whom a reel brought, that they made one of their own; and of somebody whose free reels were used up, what they did after. Each by what it is counted as. */
 export const ONCE = { sent: 'reel_sent', made: 'reel_made', then_back: 'then_back', then_prices: 'then_prices', then_joined: 'then_joined', then_paid: 'then_paid' };
 /** The kinds of email the site sends, by the word each is counted as (letters.mjs), and what may become of one: sent, here (it arrived), back (it did not), spam (marked so), used (its button pressed, or its number typed). */
@@ -290,8 +290,8 @@ export class Numbers {
    */
   async daily() {
     const { each, since, counted, unread } = await this.#days();
-    // counted from the day somebody first did (`next` on 29 Dec 2026, `ours` on the 30th): a day before that does not say
-    const firsts = Object.fromEntries(['next', 'ours'].map((step) => [step, [...counted].filter(([, one]) => Object.keys(one).some((name) => new RegExp(`^${step}\\d`).test(name))).map(([day]) => day).sort()[0]]));
+    // counted from the day somebody first did (`next` on 29 Dec 2026, `ours` on the 30th, then `idea`): a day before that does not say
+    const firsts = Object.fromEntries(['next', 'ours', 'idea'].map((step) => [step, [...counted].filter(([, one]) => Object.keys(one).some((name) => new RegExp(`^${step}\\d`).test(name))).map(([day]) => day).sort()[0]]));
     return {
       since, unread, days: each.map((one) => {
         const known = since && one.day >= since, of = (step) => stepped([one], step), all = (name) => one.counted[name] ?? 0, by = {}, pages = {}, later = (step) => (firsts[step] && one.day >= firsts[step] ? { [step]: of(step) } : {});
@@ -300,7 +300,7 @@ export class Numbers {
         for (const { link } of one.accounts) if (link) brought(link, 'joined', 1);
         for (const [name, many] of Object.entries(one.pages)) { const [, on, page] = /^in_(phone|computer)_(.+)$/.exec(name) ?? []; if (page) (pages[page] ??= { phone: 0, computer: 0 })[on] += many; }
         return {
-          day: one.day, counts: { ...(known ? { came: of('came'), ...later('ours'), ...later('next'), pressed: of('pressed') } : {}), reels: one.reels, ...(known ? { watched: of('watched'), sent: all('reel_sent') } : {}), joined: one.accounts.length, ...(known ? { prices: of('prices'), paid: all('buyers') } : {}) },
+          day: one.day, counts: { ...(known ? { came: of('came'), ...later('ours'), ...later('idea'), ...later('next'), pressed: of('pressed') } : {}), reels: one.reels, ...(known ? { watched: of('watched'), sent: all('reel_sent') } : {}), joined: one.accounts.length, ...(known ? { prices: of('prices'), paid: all('buyers') } : {}) },
           pence: all('pence'), links: by, pages
         };
       })
