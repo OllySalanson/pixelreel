@@ -371,9 +371,9 @@ export class ReelPlayer {
 
   /**
    * Sets the pictures to where the voice is, looking `looks` times: a browser may hold the voice for a moment as its rate changes, for a
-   * third of a second in Chromium from 2x to 0.8x, while the reel's own clock goes on.
+   * third of a second in Chromium from 2x to 0.8x and longer in Safari's, while the reel's own clock goes on.
    */
-  matchVoice(looks = 3) {
+  matchVoice(looks = 8) {
     clearTimeout(this.matching);
     if (!looks || !this.player?.playing) return;
     this.matching = setTimeout(() => {

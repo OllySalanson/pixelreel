@@ -46,6 +46,7 @@ const step = async (log, what, s, work) => {
 };
 
 async function visit(name, kind) {
+  const began = Date.now();
   const log = (...words) => console.log(name, ...words);
   const browser = await kind.launch(name === 'chromium' ? { args: ['--autoplay-policy=no-user-gesture-required'] } : {});
   const phone = name === 'firefox' ? { viewport: { width: 390, height: 844 }, hasTouch: true } : devices[name === 'webkit' ? 'iPhone 13' : 'Pixel 7'];
@@ -53,7 +54,7 @@ async function visit(name, kind) {
     const context = await browser.newContext({ ...look, locale: 'en-GB', timezoneId: 'Europe/London' });
     await context.addInitScript(() => localStorage.setItem('pixelreel-count', 'off'));
     const page = await context.newPage();
-    page.setDefaultTimeout(15_000);
+    page.setDefaultTimeout(30_000);
     page.on('pageerror', (fault) => log('PAGE ERROR', fault.message));
     await page.goto(at, { waitUntil: 'load' });
     await page.waitForTimeout(1500);
@@ -72,15 +73,29 @@ async function visit(name, kind) {
       }
       await page.keyboard.press(' ');
       log('mouse, then Space pauses:', await page.evaluate(() => !document.querySelector('.reel').pixelreel.player.playing));
+      await page.waitForTimeout(1500);   // no hand is on another key in the same instant, which onepress.js takes for one press
       await page.focus('.reel-speed');
       const was = await says(page);
-      await page.keyboard.press('Enter'); await page.keyboard.press(' ');
+      await page.keyboard.press('Enter'); await page.waitForTimeout(600); await page.keyboard.press(' '); await page.waitForTimeout(300);
       log('Enter and Space on the key:', was, '->', await says(page));
       log('named', await page.locator('.reel-corner').first().ariaSnapshot());
       await page.evaluate(() => localStorage.setItem('pixelreel-comfort', '{"pace":"fast"}'));
       await page.reload(); await page.waitForTimeout(1000);
       log('kept, after a reload:', await says(page));
       await page.screenshot({ path: `${out}/${name}-laptop.png` });
+    }),
+  ]);
+  await Promise.all([
+    step(log, 'just after a press', 60, async () => {
+      const page = await open(laptop);
+      await page.click('.reel-play');
+      await page.waitForTimeout(1500);
+      for (let i = 0; i < 5; i++) log('after', JSON.stringify(await page.evaluate(async () => {
+        const reel = document.querySelector('.reel').pixelreel, seen = [];
+        document.querySelector('.reel-speed').click();
+        for (let n = 0; n < 20; n++) { await new Promise((done) => setTimeout(done, 120)); seen.push(`${reel.player.index}:${reel.audio.currentTime.toFixed(2)}/${(reel.player.elapsedMs / 1000).toFixed(2)}${reel.audio.ended ? 'e' : reel.audio.readyState}`); }
+        return [reel.audio.playbackRate, ...seen].join(' ');
+      })));
     }),
     step(log, 'pitch', 60, async () => {
       const page = await open(laptop);
@@ -91,13 +106,17 @@ async function visit(name, kind) {
     }),
     step(log, 'a finger', 40, async () => {
       const page = await open(phone);
-      await page.locator('.reel-corner').scrollIntoViewIfNeeded();
-      await page.locator('.reel-speed').tap();
+      await page.locator('main .reel-corner').first().scrollIntoViewIfNeeded();
+      await page.locator('main .reel-speed').first().tap();
       log('a finger:', await says(page));
       await page.screenshot({ path: `${out}/${name}-phone.png` });
     }),
+  ]);
+  await Promise.all([
     ...[320, 1366].map((width) => step(log, `fit ${width}`, 90, async () => { const page = await open({ viewport: { width, height: 740 } }); log('fit', width, await page.evaluate(fit)); })),
     step(log, 'press', 90, async () => { const page = await open(laptop); log('press', JSON.stringify(await page.evaluate(press)).slice(0, 700)); }),
+  ]);
+  await Promise.all([
     step(log, 'frames', 40, async () => {
       const page = await open({ viewport: { width: 1250, height: 1150 } }, 'http://localhost:8950/');
       await page.waitForTimeout(2500);
@@ -105,9 +124,9 @@ async function visit(name, kind) {
     }),
     step(log, 'made', 150, async () => {   // a reel made here, played at 2x from the moment it can be
       const page = await open({ viewport: { width: 1000, height: 700 } }, site);
-      const made = await page.evaluate(async () => (await fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ notes: `How do volcanoes work, and why now ${Math.random()}?` }) })).json());
-      log('asked', JSON.stringify(made).slice(0, 160));
-      await page.goto(new URL(`/r/${made.id}`, site).href);
+      await page.fill('#mynotes-box', 'Why do volcanoes in Iceland rumble at night?');
+      await page.click('#mynotes-make');
+      await page.waitForURL(/\/r\//);
       await page.waitForFunction(() => { const reel = document.querySelector('.reel')?.pixelreel; return reel?.player && !reel.speedKey.disabled; }, null, { timeout: 80_000 });
       if (!await page.evaluate(() => document.querySelector('.reel').pixelreel.player.playing)) await page.click('.reel-play');
       for (let i = 0; i < 3; i++) await page.click('.reel-speed');
@@ -123,7 +142,10 @@ async function visit(name, kind) {
       })));
     })
   ]);
+  log('over in', Math.round((Date.now() - began) / 1000), 's');
+  await browser.close();
 }
-await Promise.race([Promise.all([['chromium', chromium], ['webkit', webkit], ['firefox', firefox]].map(([name, kind]) => visit(name, kind))), new Promise((done) => setTimeout(done, 240_000))]);
+const all = async () => { for (const [name, kind] of [['firefox', firefox], ['webkit', webkit], ['chromium', chromium]]) await visit(name, kind); };
+await Promise.race([all(), new Promise((done) => setTimeout(done, 700_000))]);
 host.close();
 process.exit(0);
