@@ -43,7 +43,7 @@ const says = (page) => page.evaluate(() => [...document.querySelectorAll('.reel-
 
 /** Runs `work`, which has `s` seconds at most, and says what stopped it. */
 const step = async (log, what, s, work) => {
-  if (/^fit|^press|^a finger|^frames/.test(what)) return;
+  if (what !== 'made') return;
   let timer;
   try { await Promise.race([work(), new Promise((_, no) => { timer = setTimeout(() => no(new Error(`not over in ${s} seconds`)), s * 1000); })]); } catch (err) { log('FAILED', what, err.message.slice(0, 400)); }
   clearTimeout(timer);
@@ -128,8 +128,11 @@ async function visit(name, kind) {
     }),
     step(log, 'made', 150, async () => {   // a reel made here, played at 2x from the moment it can be
       const page = await open({ viewport: { width: 1000, height: 700 } }, site);
-      for (let i = 0; i < 20 && await page.isDisabled('#mynotes-make'); i++) { await page.fill('#mynotes-box', ''); await page.fill('#mynotes-box', 'Why do volcanoes in Iceland rumble at night?'); await page.waitForTimeout(500); }
-      await page.click('#mynotes-make', { force: true });
+      await page.waitForTimeout(2000);
+      await page.click('#mynotes-box');
+      await page.keyboard.type('Why do volcanoes in Iceland rumble at night?');
+      await page.waitForTimeout(500);
+      await page.click('#mynotes-make');
       await page.waitForURL(/\/r\//).catch(async (err) => { await page.screenshot({ path: `${out}/${name}-made.png` }); throw err; });
       await page.waitForFunction(() => { const reel = document.querySelector('.reel')?.pixelreel; return reel?.player && !reel.speedKey.disabled; }, null, { timeout: 80_000 });
       if (!await page.evaluate(() => document.querySelector('.reel').pixelreel.player.playing)) await page.click('.reel-play');
