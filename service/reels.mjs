@@ -2257,7 +2257,7 @@ export class Reels {
     if (again) ({ was: after, clip } = back);
     else {
       after = await this.#checkedLine(id, raw, at, { said, say });
-      clip = await this.#readLine(id, status, raw, after);
+      clip = await this.#readLine(id, status, raw, after, manifest.clips);
       after = after.picture ? { ...after, picture: pacePicture(unpacedPicture(after.picture), say, clip.seconds, clip.said) } : after;
     }
     let next = { ...raw, scenes: raw.scenes.map((scene, i) => (i === at ? after : scene)) };
@@ -2359,13 +2359,15 @@ export class Reels {
     return [{ ...own, ...mend, ...picture }, { ...own, ...mend }, own, start].find(fits);
   }
 
-  /** The recording of the one line `scene` says ({ text, file, seconds }), by whoever reads reel `id`, put with the reel's others: or a LineError where they cannot read it now. */
-  async #readLine(id, status, raw, scene) {
+  /** The recording of the one line `scene` says ({ text, file, seconds }), by whoever reads reel `id` and at the pace of its other recordings (`clips`), put with those: or a LineError where they cannot read it now. */
+  async #readLine(id, status, raw, scene, clips) {
     const dir = await mkdtemp(join(tmpdir(), 'pixelreel-line-')), voice = NARRATORS[status.narrator ?? null] ?? null;
     let letters = 0;
     try {
       // with the reel's own drawings (the bank's pictures): a scene that shows one is no reel without it, and no line in it could be changed
       await writeFile(join(dir, 'reel.json'), JSON.stringify({ format: raw.format, title: raw.title, ...(raw.drawings ? { drawings: raw.drawings } : {}), scenes: [scene] }));
+      await mkdir(join(dir, 'audio'));
+      await writeFile(join(dir, 'audio', 'manifest.json'), JSON.stringify({ clips: clips.filter(({ text }) => text !== scene.say) }));   // which says how fast they are read (paceFor in scripts/voices.mjs)
       const got = await this.record(dir, (line) => this.log(`${id}: ${line}`), (_done, _of, _clip, billed = 0) => { letters += billed; if (billed > 0) this.readAway(); }, {
         language: status.language ?? null, voice, spare: true,   // no other reads it for them: one line in another voice would stand out
         onAway: (why) => { letters += why?.characters ?? 0; if (why?.empty) this.cannotAway(why); }   // billed for it with no voice in it

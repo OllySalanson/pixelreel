@@ -176,6 +176,29 @@ describe('a film on the wall whose lines were put right', () => {
     assert.deepEqual([right.louder.length, right.recorded], [3, []]);
   });
 
+  it('is never slowed where it is what somebody typed: it is as it was read at every press (31 Dec 2026)', async () => {
+    const lines = now.map((line) => `peter_yearsley: ${line}`), one = await onTheWall('typed', { as: now, here: [], loud: 'quick' }), [name] = (await one.store.list('saved')).filter((key) => key.endsWith('/entry.json'));
+    await one.store.put(name, JSON.stringify({ ...JSON.parse(await one.store.get(name)), example: undefined, place: 'GB' }));
+    for (let press = 1; press <= 2; press++) {
+      const given = await one.saved.give(question, { narrator: 'peter', place: 'GB' });
+      assert.deepEqual([given?.state, await one.heard(given.id), one.louder.length, one.recorded], ['ready', lines, 0, []], `press ${press}`);
+      await one.saved.settled();
+    }
+    assert.equal(await one.store.get(`${one.at}.peter.calm/reading.json`), null);
+  });
+
+  it('is never at two paces: one read at his own takes no slower line from what is kept here (31 Dec 2026)', async () => {
+    const { saved, store, at } = await onTheWall('own-pace', { as: now, here: now.slice(1, 2) }), entry = JSON.parse(await store.get(`${at.slice(0, -2)}/entry.json`));
+    const list = (pace) => ({ ...PETER, clips: now.map((text) => ({ text, file: clipFile(text, { ...PETER, pace }), seconds: 2 })) }), kept = clipFile(now[1], PETER);
+    for (const [pace, takes] of [['natural', false], ['calm', true]]) {
+      const manifest = list(pace);
+      await store.put(`${at}/audio/manifest.json`, JSON.stringify(manifest));
+      const [his] = await saved.readings(entry);
+      assert.deepEqual([his.clips.length, his.clips[1].seconds], takes ? [4, 3] : [3, 2], pace);
+      assert.equal(his.clips.filter(({ file }) => file === kept).length > 0, takes);
+    }
+  });
+
   it('is given at once, and nothing is read or paid for, where a line of it cannot be slowed, whoever chose what (29 Dec 2026)', async () => {
     for (const how of [{ narrator: 'peter' }, { chosen: false }]) {
       const one = await onTheWall(`cannot-slow-${how.narrator ?? 'nobody'}`, { loud: 'quick', here: [now[1]] }), waits = [];

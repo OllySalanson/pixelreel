@@ -1,7 +1,8 @@
-// Brings a recording to an even, calm pace, with the voice as deep as it was. Pocket TTS has no speed of its own to set, and Peter read the 536 lines of the
+// Brings a recording to an even, calm pace, with the voice as deep as it was: only a line of a reel whose others were brought to it from 26 to 31 Dec 2026, so that it is
+// as fast as those (paceFor in voices.mjs). Every new reel is as fast as whoever read it, as this was too slow to listen to (docs/voices.md, "How fast it is"). Why it was done: Pocket TTS has no speed of its own to set, and Peter read the 536 lines of the
 // site's examples at 188 words a minute in the middle, one line in four at over 200 and the last line of a film at 244 after one at 188 (26 Dec 2026):
-// somebody who reads aloud for a living keeps to about 155. The longer a line's words, the faster he goes. So each recording is slowed by its own amount, once,
-// as it is recorded (voices.mjs) or as one made before is next asked for (service/spoken.mjs), and every time that is known of it goes with it:
+// somebody who reads aloud for a living keeps to about 155. The longer a line's words, the faster he goes. So each recording was slowed by its own amount, once,
+// as it was recorded (voices.mjs) or as an answer's film made before was next asked for (service/spoken.mjs), and every time that is known of it goes with it:
 // when each word is said, and so when each picture moves. None is ever hurried, so a line he takes slowly keeps its rests.
 //
 // English only: what is a calm pace in another language nobody here has measured. A narrator with a speed of their own (Kokoro) keeps it.

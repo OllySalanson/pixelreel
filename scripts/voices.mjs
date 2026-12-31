@@ -42,19 +42,22 @@ export const POCKET_LANGUAGES = ['english', 'french', 'german', 'spanish', 'ital
 /** Kokoro's voices are named like bm_george or af_heart; Pocket TTS's like peter_yearsley. */
 const KOKORO_VOICE = /^[a-z][fm]_[a-z]+$/;
 
-/** Whether a recording by `settings` is brought to a calm pace (pace.mjs): English, by a narrator with no speed of their own to set. */
-export const calmed = ({ engine, lang }) => (engine === 'pocket' && !lang) || engine === 'speechify';
+/** Whether a recording by `settings` is one of those that were brought to a calm pace (pace.mjs) from 26 to 31 Dec 2026: English, by a narrator with no speed of their own to set. */
+const paced = ({ engine, lang }) => (engine === 'pocket' && !lang) || engine === 'speechify';
+/** Whether a recording by `settings` is brought to a calm pace still: a line of a reel that was, and of no other (paceFor). */
+export const calmed = (settings) => paced(settings) && settings.pace !== 'natural';
 
 /**
  * The file name a clip gets: the same words, the same narrator, the same loudness and the same pace always give the same name. `loud` null
  * names the one it had before every narrator was brought to one loudness (24 Dec 2026), `plain` false the one a line with a plain number
  * in it had before Pocket TTS was given those in words (25 Dec 2026) and 'numbers' the one a line with a website's address in it had before it was given that so (29 Dec 2026), and `calm` false the one it had before it was brought to a calm pace (26 Dec 2026).
+ * Where `pace` is 'natural' it is as whoever read it did, as every new reel is since 31 Dec 2026 (paceFor), and has a name that says so.
  */
-export function clipFile(text, { engine, voice, speed, lang, model }, loud = LOUD, plain = true, calm = loud !== null) {
+export function clipFile(text, { engine, voice, speed, lang, model, pace = 'calm' }, loud = LOUD, plain = true, calm = loud !== null) {
   // Kokoro and --command clips keep the names they had before there was a choice of engine
   // (and Pocket TTS's English clips the names they had before it spoke anything else)
   const narrator = engine === 'pocket' ? `pocket|${voice}${lang ? `|${lang}` : ''}` : engine === 'speechify' ? `speechify|${voice}|${model}` : `${voice}|${speed}|${lang}`;
-  return createHash('sha256').update(`${narrator}|${given(text, { engine, lang }, plain)}${loud === null ? '' : `|${loud} LUFS`}${calm && calmed({ engine, lang }) ? '|calm' : ''}`).digest('hex').slice(0, 16) + '.mp3';
+  return createHash('sha256').update(`${narrator}|${given(text, { engine, lang }, plain)}${loud === null ? '' : `|${loud} LUFS`}${calm && paced({ engine, lang }) ? `|${pace}` : ''}`).digest('hex').slice(0, 16) + '.mp3';
 }
 
 /** The names that a recording of `text` by `by` had before today's, the newest first, where it was given the same words to read (`plain`): as loud as the rest, and then as it was read. */
@@ -62,6 +65,23 @@ export const asItWas = (text, by, plain = true) => [clipFile(text, by, LOUD, pla
 
 /** Every name a recording of `text` by `by` may have had before today's (clipFile). */
 export const namesBefore = (text, by) => [...new Set([...asItWas(text, by), ...['numbers', false].flatMap((plain) => [clipFile(text, by, LOUD, plain), ...asItWas(text, by, plain)])])].filter((file) => file !== clipFile(text, by));
+
+/** Every name a recording of `text` by `by` may have or have had, at its natural pace and at the calm one: for whoever asks by one that is not today's. */
+export const everyName = (text, by) => [...new Set([{ ...by, pace: 'natural' }, { ...by, pace: 'calm' }].flatMap((one) => [clipFile(text, one), ...namesBefore(text, one)]))];
+
+/** Whether `clip` has the name a recording by `by` has at `pace`, whatever its numbers were given as (clipFile). */
+const isAt = (clip, by, pace) => Boolean(clip?.file) && [true, 'numbers', false].some((plain) => clip.file === clipFile(clip.text, { ...by, pace }, LOUD, plain));
+
+/** Whether what `manifest` lists was read at its narrator's own pace, as every new reel is since 31 Dec 2026. */
+export const ownPace = (manifest) => paced(manifest ?? {}) && (manifest.clips ?? []).some((clip) => isAt(clip, manifest, 'natural'));
+
+/**
+ * `settings` with the pace a reel that has `clips` is read at. A new one is read at its narrator's own (31 Dec 2026). One with a line that was brought to a calm pace has every line so,
+ * a changed one too: a line at 190 words a minute beside one at 150 makes anybody jump.
+ */
+export function paceFor(settings, clips = []) {
+  return paced(settings) ? { ...settings, pace: clips.some((clip) => isAt(clip, settings, 'calm')) ? 'calm' : 'natural' } : settings;
+}
 
 /** `text` as the voice of `settings` is given it. */
 const given = (text, { engine, lang }, plain = true) => (stumbles({ engine, lang }) ? asRead(text, { plain: Boolean(plain) && engine === 'pocket', sites: plain === true && engine === 'pocket' }) : text);
@@ -122,10 +142,11 @@ export function narrator(options, manifest = null) {
 export const isMadeClip = (file) => /^[0-9a-f]{16}\.mp3$/.test(file);
 
 /**
- * Works out what to record. Returns { clips, todo, evener, stale }:
+ * Works out what to record. Returns { by, clips, todo, evener, stale }:
+ *   by     `settings`, with the pace this reel is read at (paceFor): its narrator's own, or a calm one where it has a line at that already, and not `all` are read again
  *   clips  the manifest's new clip list, one per distinct line, in scene order
  *   todo   the clips that still need recording
- *   evener { clip, from, by, seconds } for each recorded before every narrator was as loud as the next, or as calm: only levelled, and slowed `by` so many times, from the file `from`, and not read again
+ *   evener { clip, from, by, seconds } for each recorded before every narrator was as loud as the next: only levelled, and, in a reel at a calm pace, slowed `by` so many times, from the file `from`, and not read again
  *   stale  MP3 files this tool made that nothing uses any more
  * A line with a recording someone added themselves (any other file name) keeps it, even
  * with `all`, and such files are never cleared away.
@@ -133,22 +154,22 @@ export const isMadeClip = (file) => /^[0-9a-f]{16}\.mp3$/.test(file);
 export function planClips(scenes, settings, { manifest = null, existing = [], all = false } = {}) {
   const known = new Map((manifest?.clips ?? []).map((c) => [c.file, c]));
   const ownVoice = new Map((manifest?.clips ?? []).filter((c) => c?.file && !isMadeClip(c.file) && existing.includes(c.file) && c.seconds > 0).map((c) => [c.text, c]));
-  const clips = [], todo = [], evener = [], seen = new Set();
+  const how = paceFor(settings, all ? [] : manifest?.clips), clips = [], todo = [], evener = [], seen = new Set();
   for (const scene of scenes) {
     if (seen.has(scene.say)) continue;
     seen.add(scene.say);
     const own = ownVoice.get(scene.say);
     if (own) { clips.push({ text: scene.say, file: own.file, seconds: own.seconds }); continue; }
-    const file = clipFile(scene.say, settings);
+    const file = clipFile(scene.say, how);
     const prev = known.get(file);
     if (!all && prev && existing.includes(file) && prev.seconds > 0) {
       clips.push({ text: scene.say, file, seconds: prev.seconds, ...(prev.said ? { said: prev.said } : {}) });
     } else {
-      const from = all ? undefined : asItWas(scene.say, settings).find((name) => existing.includes(name) && known.get(name)?.seconds > 0), was = known.get(from);
+      const from = all ? undefined : [...(calmed(how) ? [clipFile(scene.say, { ...how, pace: 'natural' })] : []), ...asItWas(scene.say, how)].find((name) => existing.includes(name) && known.get(name)?.seconds > 0), was = known.get(from);
       const clip = { text: scene.say, file, seconds: 0 };
       clips.push(clip);
       if (was) {
-        const by = calmed(settings) ? slowedBy(scene.say, was.seconds) : 1, { seconds, said } = slowed(was, by);
+        const by = calmed(how) ? slowedBy(scene.say, was.seconds) : 1, { seconds, said } = slowed(was, by);
         evener.push({ clip, from, by, seconds, ...(said ? { said } : {}) });
       }
       else todo.push(clip);
@@ -156,7 +177,7 @@ export function planClips(scenes, settings, { manifest = null, existing = [], al
   }
   const used = new Set(clips.map((c) => c.file));
   const stale = existing.filter((f) => isMadeClip(f) && !used.has(f));
-  return { clips, todo, evener, stale };
+  return { by: how, clips, todo, evener, stale };
 }
 
 /**
@@ -568,7 +589,7 @@ export async function main(args = process.argv.slice(2), { log = console.log, on
 
   const reel = await readReel(dir);
   mkdirSync(audioDir, { recursive: true });
-  const { clips, todo, evener, stale } = planClips(reel.scenes, settings, { manifest, existing: readdirSync(audioDir), all: values.all });
+  const { by: how, clips, todo, evener, stale } = planClips(reel.scenes, settings, { manifest, existing: readdirSync(audioDir), all: values.all });
   if (had) {
     const by = new Map((manifest?.clips ?? []).filter((c) => c?.text && c.seconds > 0 && stale.includes(c.file)).map((c) => [c.text, c])), again = todo.filter((c) => by.has(c.text));
     todo.splice(0, todo.length, ...todo.filter((c) => !by.has(c.text)), ...(had === 'last' ? again : []));
@@ -589,10 +610,10 @@ export async function main(args = process.argv.slice(2), { log = console.log, on
       billed += characters;
       const clip = byWav.get(wav);
       const level = levelled(await loudnessOf(ffmpeg, wav));   // no narrator is quieter than the next
-      const took = seconds ?? await audioSeconds(ffmpeg, wav), by = calmed(settings) ? slowedBy(clip.text, took) : 1, how = [stretch(by), level].filter(Boolean);   // nor any line a gabble
+      const took = seconds ?? await audioSeconds(ffmpeg, wav), by = calmed(how) ? slowedBy(clip.text, took) : 1, filters = [stretch(by), level].filter(Boolean);   // nor any line quicker than the rest of a calm reel
       // when each of its words is said: as whoever read it says, or as it is heard, while it is encoded
       const told = wordTimes(clip.text, marks), listened = told ? null : speechIn(ffmpeg, wav);
-      await runFfmpeg(ffmpeg, ['-y', '-i', wav, ...(how.length ? ['-af', how.join(',')] : []), '-ac', '1', '-b:a', values.bitrate, join(audioDir, clip.file)], `ffmpeg could not encode ${clip.file}`);
+      await runFfmpeg(ffmpeg, ['-y', '-i', wav, ...(filters.length ? ['-af', filters.join(',')] : []), '-ac', '1', '-b:a', values.bitrate, join(audioDir, clip.file)], `ffmpeg could not encode ${clip.file}`);
       const said = told ?? heardTimes(clip.text, await listened);
       Object.assign(clip, slowed({ seconds: took, ...(said ? { said } : {}) }, by));
       log(`  ${clip.file}  ${clip.seconds.toFixed(1)}s${words ? `  "${clip.text.slice(0, 60)}${clip.text.length > 60 ? '...' : ''}"` : ''}`);
@@ -630,7 +651,7 @@ export async function main(args = process.argv.slice(2), { log = console.log, on
     await evened(join(audioDir, from), join(audioDir, clip.file), by);
     Object.assign(clip, { seconds, ...(said ? { said } : {}) });
   }
-  if (evener.length) log(`Brought ${evener.length} ${evener.length === 1 ? 'recording' : 'recordings'} to the loudness and the pace of the rest.`);
+  if (evener.length) log(`Brought ${evener.length} ${evener.length === 1 ? 'recording' : 'recordings'} to the loudness of today${evener.some(({ by }) => by !== 1) ? ' and the pace of the rest' : ''}.`);
   for (const f of stale) rmSync(join(audioDir, f));
   save(clips);
   const total = clips.reduce((s, c) => s + c.seconds, 0);

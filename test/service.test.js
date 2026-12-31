@@ -2086,33 +2086,28 @@ describe('the service limits', () => {
       'scene 1: picture.items has 9; keep it to 8'
     ]);
     const long = { ...tea, scenes: Array.from({ length: 12 }, () => scene({ say: 'word '.repeat(70).trim() })) };
-    assert.deepEqual(problems(long), ['the reel would run about 5:05; keep it under 4:00, with fewer or shorter scenes']);
+    assert.deepEqual(problems(long), ['the reel would run about 4:07; keep it under 4:00, with fewer or shorter scenes']);
     assert.deepEqual(problems({ ...long, scenes: long.scenes.slice(0, 11) }), [], 'eleven such scenes fit');
     const wordy = { ...tea, scenes: Array.from({ length: 12 }, () => scene({ say: `${'words '.repeat(64)}`.trim().slice(0, 326) })) };
-    assert.deepEqual(problems(wordy), [], 'nor is one turned away that was let in before its lines were read calmly');
+    assert.deepEqual(problems(wordy), [], 'nor is one turned away that has always been let in');
   });
 
   it("guesses how long Peter takes over a line from how long he took over the site's own", () => {
-    let lines = 0, off = 0, over = 0;
-    for (const name of readdirSync(new URL('../reels', import.meta.url))) {
-      let manifest;
-      try { manifest = JSON.parse(readFileSync(new URL(`../reels/${name}/audio/manifest.json`, import.meta.url), 'utf8')); } catch { continue; }
-      if (manifest.engine !== 'pocket' || manifest.voice !== 'peter_yearsley') continue;
-      for (const clip of manifest.clips) {
-        const guess = peterMs(clip.text) / 1000;
-        off += Math.abs(guess - clip.seconds);
-        over += guess - clip.seconds;
-        lines++;
-      }
+    // [letters, seconds] of each as he read it, before those kept here were slowed (26 Dec 2026): what is made now is as quick (docs/voices.md, "How fast it is")
+    const read = JSON.parse(readFileSync(new URL('./fixtures/peters-own-pace.json', import.meta.url), 'utf8')), lines = read.length;
+    let off = 0, over = 0;
+    for (const [letters, seconds] of read) {
+      const guess = peterMs('a'.repeat(letters)) / 1000;
+      off += Math.abs(guess - seconds);
+      over += guess - seconds;
     }
-    // enough to go by: 80 since the home page's own reels went with its sections (11 December 2026), over 120 before
     assert.ok(lines >= 75, `${lines} lines of his to go by`);
     assert.ok(off / lines < 0.75, `on average ${(off / lines).toFixed(2)} seconds out a line`);
     assert.ok(Math.abs(over / lines) < 0.25, `and neither long nor short overall: ${(over / lines).toFixed(2)} seconds a line`);
-    assert.equal(peterMs('  Boil the kettle.  '), 850 + 67 * 16, 'spaces round a line are not said');
+    assert.equal(peterMs('  Boil the kettle.  '), 920 + 53 * 16, 'spaces round a line are not said');
     // a reel of six ordinary lines is told to Claude as about what it will really run
     const six = reelFromData({ ...tea, scenes: Array.from({ length: 6 }, () => scene({ say: 'First, find it. Gas meters often live in a box outside, in the hall, or under the stairs.' })) });
-    assert.equal(Math.round(reelMs(six) / 1000), 48);
+    assert.equal(Math.round(reelMs(six) / 1000), 41);
   });
 
   it('counts each caller by the hour, and everyone by the day', () => {
