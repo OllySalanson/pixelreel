@@ -21,7 +21,7 @@ import { wordTimes } from '../src/said.js';
 import { asRead } from './as-read.mjs';
 import { heardTimes, speechIn } from './heard.mjs';
 import { ending, FFMPEG_MS, LOUD, levelled, loudnessOf } from './loudness.mjs';
-import { slowed, slowedBy, stretch } from './pace.mjs';
+import { easedBy, slowed, slowedBy, stretch } from './pace.mjs';
 import { readReel, REEL_FILES, reelFile } from './reel-file.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -60,6 +60,9 @@ export function clipFile(text, { engine, voice, speed, lang, model, pace = 'calm
   return createHash('sha256').update(`${narrator}|${given(text, { engine, lang }, plain)}${loud === null ? '' : `|${loud} LUFS`}${calm && paced({ engine, lang }) ? `|${pace}` : ''}`).digest('hex').slice(0, 16) + '.mp3';
 }
 
+/** How many times as long the recording of `text` that lasts `seconds` is to last by `settings`: as the rest of a calm reel, else only where it races, and never where another speed was asked for (pace.mjs). */
+const longerBy = (settings, text, seconds) => (calmed(settings) ? slowedBy : paced(settings) ? easedBy : () => 1)(text, seconds);
+
 /** The names that a recording of `text` by `by` had before today's, the newest first, where it was given the same words to read (`plain`): as loud as the rest, and then as it was read. */
 export const asItWas = (text, by, plain = true) => [clipFile(text, by, LOUD, plain, false), clipFile(text, by, null, plain)].filter((file) => file !== clipFile(text, by, LOUD, plain));
 
@@ -76,7 +79,7 @@ const isAt = (clip, by, pace) => Boolean(clip?.file) && [true, 'numbers', false]
 export const ownPace = (manifest) => paced(manifest ?? {}) && (manifest.clips ?? []).some((clip) => isAt(clip, manifest, 'natural'));
 
 /**
- * `settings` with the pace a reel that has `clips` is read at. A new one is read at its narrator's own (31 Dec 2026). One with a line that was brought to a calm pace has every line so,
+ * `settings` with the pace a reel that has `clips` is read at. A new one is read at its narrator's own (31 Dec 2026), but for a line that races. One with a line that was brought to a calm pace has every line so,
  * a changed one too: a line at 190 words a minute beside one at 150 makes anybody jump.
  */
 export function paceFor(settings, clips = []) {
@@ -146,7 +149,7 @@ export const isMadeClip = (file) => /^[0-9a-f]{16}\.mp3$/.test(file);
  *   by     `settings`, with the pace this reel is read at (paceFor): its narrator's own, or a calm one where it has a line at that already, and not `all` are read again
  *   clips  the manifest's new clip list, one per distinct line, in scene order
  *   todo   the clips that still need recording
- *   evener { clip, from, by, seconds } for each recorded before every narrator was as loud as the next: only levelled, and, in a reel at a calm pace, slowed `by` so many times, from the file `from`, and not read again
+ *   evener { clip, from, by, seconds } for each recorded before every narrator was as loud as the next: only levelled, and made `by` times as long (longerBy), from the file `from`, and not read again
  *   stale  MP3 files this tool made that nothing uses any more
  * A line with a recording someone added themselves (any other file name) keeps it, even
  * with `all`, and such files are never cleared away.
@@ -169,7 +172,7 @@ export function planClips(scenes, settings, { manifest = null, existing = [], al
       const clip = { text: scene.say, file, seconds: 0 };
       clips.push(clip);
       if (was) {
-        const by = calmed(how) ? slowedBy(scene.say, was.seconds) : 1, { seconds, said } = slowed(was, by);
+        const by = longerBy(how, scene.say, was.seconds), { seconds, said } = slowed(was, by);
         evener.push({ clip, from, by, seconds, ...(said ? { said } : {}) });
       }
       else todo.push(clip);
@@ -610,7 +613,7 @@ export async function main(args = process.argv.slice(2), { log = console.log, on
       billed += characters;
       const clip = byWav.get(wav);
       const level = levelled(await loudnessOf(ffmpeg, wav));   // no narrator is quieter than the next
-      const took = seconds ?? await audioSeconds(ffmpeg, wav), by = calmed(how) ? slowedBy(clip.text, took) : 1, filters = [stretch(by), level].filter(Boolean);   // nor any line quicker than the rest of a calm reel
+      const took = seconds ?? await audioSeconds(ffmpeg, wav), by = longerBy(how, clip.text, took), filters = [stretch(by), level].filter(Boolean);   // and no line races
       // when each of its words is said: as whoever read it says, or as it is heard, while it is encoded
       const told = wordTimes(clip.text, marks), listened = told ? null : speechIn(ffmpeg, wav);
       await runFfmpeg(ffmpeg, ['-y', '-i', wav, ...(filters.length ? ['-af', filters.join(',')] : []), '-ac', '1', '-b:a', values.bitrate, join(audioDir, clip.file)], `ffmpeg could not encode ${clip.file}`);

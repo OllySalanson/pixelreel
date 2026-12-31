@@ -132,14 +132,16 @@ changes, so a phone that has kept the quiet one asks for the new one. Your own r
 ## How fast it is
 
 Every new recording is as fast as whoever read it (31 December 2026): about 190 words a minute for Peter and 185 for
-Speechify's narrators, in the middle. Whoever wants it slower or quicker has the speed key on the player.
+Speechify's narrators, in the middle. Only a line that races is eased, whoever reads it: one at over 211 is brought down to 205, and
+every other is exactly as it was read (`RACES` in `scripts/pace.mjs`). Of 406 lines that Peter had read, 84 would be, by a quarter
+at most, and none of the other narrators' 53. Whoever wants it slower or quicker has the speed key on the player.
 
 From 26 to 31 December 2026 each line was slowed to an even, calm pace instead, 140 to 168 words a minute, as one line at 150 came
 beside the next at 250 (`scripts/pace.mjs`). That was too slow to listen to. What was made then stays as it is, and a reel is at one pace:
 
 - **A reel with a slowed line has every line slowed**, one you change and record again too. `npm run voices <reel> -- --all`
   reads the whole of it again as fast as it is read. So `answers/voice` goes on being slowed, as the kept films its lines go in are.
-- **A reel with none is never slowed**, whenever it was recorded. A recording's name says which it is (`pace` in `clipFile`,
+- **A reel with none has only its racing lines eased**, whenever it was recorded. A recording's name says which it is (`pace` in `clipFile`,
   `paceFor` in `scripts/voices.mjs`), so nothing has to be kept beside it.
 - The rests between lines are the player's own (`GAP_MS` in `src/timing.js`) and are the same for both.
 

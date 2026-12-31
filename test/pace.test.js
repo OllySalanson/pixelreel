@@ -1,4 +1,4 @@
-// Every new line is as fast as whoever read it (31 Dec 2026), and one of a reel whose lines were brought to a calm pace (scripts/pace.mjs) is brought to that too, and as deep as it was.
+// Every new line is as fast as whoever read it, but for one that races, which is eased (31 Dec 2026), and one of a reel whose lines were brought to a calm pace (scripts/pace.mjs) is brought to that too, and as deep as it was.
 import { after, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSy
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CALMEST, paceOf, QUICKEST, slowed, slowedBy, wordsSaid } from '../scripts/pace.mjs';
+import { CALMEST, easedBy, paceOf, QUICKEST, RACES, slowed, slowedBy, wordsSaid } from '../scripts/pace.mjs';
 import { audioSeconds, calmed as paced, clipFile, everyName, main as record, namesBefore, ownPace, planClips } from '../scripts/voices.mjs';
 import { staticFile } from '../service/static.mjs';
 
@@ -39,6 +39,13 @@ describe('the pace of a line', () => {
   it('is slower in words for a line of long ones, which would be a gabble at the same count', () => {
     const [short, long] = ['The cat sat on the mat and had a nap in the sun all day.', 'Extraordinary mathematical investigations repeatedly demonstrate remarkable consistency.'].map((text) => paceOf(text, 2 * slowedBy(text, 2)));
     assert.ok(short > long + 10, `${short} and ${long}`);
+  });
+  it('is its reader\'s own in a new reel, slow or not, and only one that races is eased, and never below that', () => {
+    const line = 'one two three four five six seven eight nine ten', at = (pace) => (10 / pace) * 60;
+    assert.deepEqual([120, 150, 190, RACES, 210].map((pace) => easedBy(line, at(pace))), [1, 1, 1, 1, 1], 'a slow line, and a normal one, are exactly as they were read');
+    for (const pace of [215, 250, 300]) assert.ok(Math.abs(paceOf(line, at(pace) * easedBy(line, at(pace))) - RACES) < 0.01, `${pace} words a minute`);
+    assert.equal(easedBy(line, at(1000)), 2, 'nor further than ffmpeg can');
+    assert.deepEqual([easedBy('', 2), easedBy('Hello.', 0)], [1, 1]);
   });
   it('takes every time that is known of a recording with it', () => {
     assert.deepEqual(slowed({ text: 'a b', seconds: 2, said: [0.25, 1] }, 1.2), { text: 'a b', seconds: 2.4, said: [0.3, 1.2] });
@@ -100,26 +107,44 @@ describe('a line that is recorded', { skip: !ffmpeg && 'needs ffmpeg' }, () => {
     writeFileSync(join(reel, 'audio', 'manifest.json'), JSON.stringify({ ...PETER, clips }));
     return reel;
   };
+  /** How long GABBLED takes at 190 words a minute, and one that races as that did, once it is eased. */
+  const OWN = 8.53, EASED = Math.round(6.64 * easedBy(GABBLED, 6.64) * 100) / 100;
   const FIRST = 'A compass needle is a small magnet, and the Earth is a very big one.';
 
   it('is as long as it was read, and as deep', async () => {
     const reel = write('new');
-    await readBy(reel);
+    await readBy(reel, OWN);
     const [clip] = manifest(reel), file = join(reel, 'audio', clip.file);
-    assert.deepEqual([clip.file, clip.seconds, ownPace({ ...PETER, clips: [clip] })], [clipFile(GABBLED, NATURAL), 6.64, true]);
-    assert.ok(Math.abs((await audioSeconds(ffmpeg, file)) - 6.64) < 0.12);
+    assert.deepEqual([clip.file, clip.seconds, ownPace({ ...PETER, clips: [clip] })], [clipFile(GABBLED, NATURAL), OWN, true]);
+    assert.ok(Math.abs((await audioSeconds(ffmpeg, file)) - OWN) < 0.12);
     assert.ok(Math.abs(depth(file) - 110) < 3, `${depth(file)} a second, not 110`);
     assert.deepEqual(await readBy(reel), [], 'and is not read again');
+    const slow = write('slow');
+    await readBy(slow, 11);
+    assert.equal(manifest(slow)[0].seconds, 11, 'nor is a slow one hurried, or made slower');
   });
 
-  it('is not slowed where it was recorded before either: only as loud as the rest, and nobody reads it again', async () => {
+  it('is eased where it races, and as deep, whoever reads it', async () => {
+    for (const [name, ...args] of [['races'], ['races-too', '--voice', 'stuart_bell']]) {
+      const reel = write(name);
+      await readBy(reel, 6.64, args);
+      const [clip] = manifest(reel), file = join(reel, 'audio', clip.file);
+      assert.ok(Math.abs(paceOf(GABBLED, clip.seconds) - RACES) < 0.5, `${paceOf(GABBLED, clip.seconds)} words a minute`);
+      assert.ok(Math.abs((await audioSeconds(ffmpeg, file)) - clip.seconds) < 0.12);
+      assert.ok(Math.abs(depth(file) - 110) < 3, `${depth(file)} a second, not 110`);
+      assert.deepEqual(await readBy(reel), [], 'once');
+      assert.deepEqual(manifest(reel), [clip]);
+    }
+  });
+
+  it('is brought to no calm pace where it was recorded before either: only as loud as the rest, and eased where it races, and nobody reads it again', async () => {
     for (const before of namesBefore(GABBLED, PETER)) {
       const reel = write(`before-${before}`);
       hum(join(reel, 'audio', before), 6.64);
       writeFileSync(join(reel, 'audio', 'manifest.json'), JSON.stringify({ ...PETER, clips: [{ text: GABBLED, file: before, seconds: 6.64 }] }));
       assert.deepEqual(await readBy(reel), []);
       const [clip] = manifest(reel);
-      assert.deepEqual([clip, readdirSync(join(reel, 'audio')).sort()], [{ text: GABBLED, file: clipFile(GABBLED, NATURAL), seconds: 6.64 }, [clip.file, 'manifest.json'].sort()]);
+      assert.deepEqual([clip, readdirSync(join(reel, 'audio')).sort()], [{ text: GABBLED, file: clipFile(GABBLED, NATURAL), seconds: EASED }, [clip.file, 'manifest.json'].sort()]);
     }
   });
 
@@ -144,11 +169,11 @@ describe('a line that is recorded', { skip: !ffmpeg && 'needs ffmpeg' }, () => {
 
   it('is as it was read once all of a slowed reel is read again, or by somebody else', async () => {
     const all = slowReel('all', [FIRST, GABBLED], [FIRST, GABBLED]);
-    assert.deepEqual(await readBy(all, 6.64, ['--all']), [FIRST, GABBLED]);
-    assert.deepEqual(manifest(all).map(({ seconds }) => seconds), [6.64, 6.64]);
+    assert.deepEqual(await readBy(all, OWN, ['--all']), [FIRST, GABBLED]);
+    assert.deepEqual(manifest(all).map(({ seconds }) => seconds), [OWN, OWN]);
     const other = slowReel('other', [FIRST, GABBLED], [FIRST, GABBLED]);
-    assert.deepEqual(await readBy(other, 6.64, ['--voice', 'stuart_bell']), [FIRST, GABBLED]);
-    assert.deepEqual(manifest(other).map(({ seconds }) => seconds), [6.64, 6.64]);
+    assert.deepEqual(await readBy(other, OWN, ['--voice', 'stuart_bell']), [FIRST, GABBLED]);
+    assert.deepEqual(manifest(other).map(({ seconds }) => seconds), [OWN, OWN]);
   });
 
   it('goes by the recordings a list has, though their files are not there: a line changed on its page is read by itself', () => {
