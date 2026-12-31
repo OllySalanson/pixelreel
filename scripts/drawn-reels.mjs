@@ -7,6 +7,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { GAP_MS, MIN_SCENE_MS } from '../src/timing.js';
+import { moment, momentsOf } from '../answers/grid.mjs';
 import { pictureOf } from './answers.mjs';
 
 const REELS = join(fileURLToPath(new URL('.', import.meta.url)), '..', 'reels');
@@ -29,6 +30,9 @@ export function wordFor(was, now) {
   };
 }
 
+/** Every moment of a scene whose line lasts `seconds`, as momentsOf() has them, each as it was drawn for what is said then: `timed` is how long the reading it was timed to lasted, and wordFor() from this one to that. */
+const wordsOf = (draw, scene, seconds, pace, timed) => momentsOf(() => {}, scene, seconds, pace).map((_, i, all) => moment(draw, scene, timed.at((i / (all.length - 1)) * seconds) / timed.seconds, timed.seconds));
+
 /** The recordings of reel `name` that its drawing was timed to, where they are not those it has now (reels/<name>/timed.json, { text, seconds, said } each): a new reading of a line has a rhythm of its own, and its picture is to come on the same word. */
 const timedTo = (name) => { const file = join(REELS, name, 'timed.json'); return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : []; };
 
@@ -50,7 +54,7 @@ export async function drawnReel(name) {
   const timed = clips.map((clip) => { const was = before.find(({ text }) => text === clip.text); return was ? { seconds: seen(was.seconds), at: wordFor(was, clip) } : null; });
   seconds.forEach((said, i) => { seconds[i] = seen(said); });
   // and each told how long its line lasts: with nothing said the player goes through it in six seconds (src/drawn.js), and it stood still for the rest (26 Dec 2026)
-  return { ...reel, scenes: reel.scenes.map((scene, i) => ({ ...scene, picture: { ...pictureOf(draw, i, seconds[i], i === 0 ? title : null, pace, timed[i]), seconds: seconds[i] } })) };
+  return { ...reel, scenes: reel.scenes.map((scene, i) => ({ ...scene, picture: { ...pictureOf(draw, i, seconds[i], i === 0 ? title : null, pace, timed[i] ? wordsOf(draw, i, seconds[i], pace, timed[i]) : undefined), seconds: seconds[i] } })) };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
