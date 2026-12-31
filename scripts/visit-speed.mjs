@@ -129,14 +129,10 @@ async function visit(name, kind) {
     step(log, 'made', 150, async () => {   // a reel made here, played at 2x from the moment it can be
       const page = await open({ viewport: { width: 1000, height: 700 } }, site);
       await page.waitForTimeout(2000);
-      await page.click('#mynotes-box');
-      await page.keyboard.type('Why do volcanoes in Iceland rumble at night?');
-      await page.waitForTimeout(500);
-      await page.click('#mynotes-make');
+      await page.evaluate(() => { const box = document.getElementById('mynotes-box'); box.value = 'Why do volcanoes in Iceland rumble at night?'; box.dispatchEvent(new Event('input', { bubbles: true })); setTimeout(() => document.getElementById('mynotes-make').click(), 300); });
       await page.waitForURL(/\/r\//).catch(async (err) => { await page.screenshot({ path: `${out}/${name}-made.png` }); throw err; });
       await page.waitForFunction(() => { const reel = document.querySelector('.reel')?.pixelreel; return reel?.player && !reel.speedKey.disabled; }, null, { timeout: 80_000 });
-      if (!await page.evaluate(() => document.querySelector('.reel').pixelreel.player.playing)) await page.click('.reel-play');
-      for (let i = 0; i < 3; i++) await page.click('.reel-speed');
+      await page.evaluate(() => { if (!document.querySelector('.reel').pixelreel.player.playing) document.querySelector('.reel-play').click(); for (let i = 0; i < 3; i++) document.querySelector('.reel-speed').click(); });
       log('made', JSON.stringify(await page.evaluate(async () => {
         const reel = document.querySelector('.reel').pixelreel, seen = { stillMade: reel.coming, waits: 0, rates: [] }, lines = new Set(), t = performance.now();
         while (!reel.player.ended && performance.now() - t < 80_000) {
