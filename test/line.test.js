@@ -930,7 +930,7 @@ describe('the page a line is changed on, as somebody uses it', () => {
       Object.assign(document, { createElement: part, createElementNS: (_, tag) => part(tag) });
       const state = { index: 1, started, ended: false, playing: false };
       const player = {
-        root, words: document.querySelector('.reel-words'), intro, show: { plays: false }, player: { state, elapsedMs: 5000, goTo(at) { state.index = at; } },
+        root, words: document.querySelector('.reel-words'), intro, show: { plays: false }, clock: { rate: 1 }, player: { state, elapsedMs: 5000, goTo(at) { state.index = at; } },
         lock() {}, unlock() {}, pause() {}, fitScreen() {}, tryScene() {}, hearScene() {}, takeScenes() {}
       };
       root.dispatchEvent = () => true;
@@ -1018,6 +1018,14 @@ describe('the page a line is changed on, as somebody uses it', () => {
         state.index = 2; player.onLine();
         await into.press();
         assert.equal(box().value, TUESDAY);
+        // as long after by the hand's own clock, however quick the reel is read: 2.4 seconds of it are 1.2 at 2x
+        for (const [rate, meant] of [[1, CAFE.scenes[2].say], [2, TUESDAY]]) {
+          await document.querySelector('.line-leave').press();
+          Object.assign(state, { index: 2, playing: true }); player.player.elapsedMs = 2400; player.onLine();
+          player.clock.rate = rate;
+          await into.press();
+          assert.equal(box().value, meant, `at ${rate}x`);
+        }
       } finally { performance.now = real; }
     });
   });
