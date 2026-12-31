@@ -4,8 +4,9 @@
 // on one page. Only one talks at a time, and none makes a sound until it is pressed.
 import { screenKeeper } from './awake.js';
 import { calm, onComfortChange } from './calm.js';
+import { pick } from './choices.js';
 import { sentenceAt, sentencesOf } from './follow.js';
-import { pacedClock, rateOf } from './pace.js';
+import { keepsBehind, pacedClock, paceAfter, playsAt, rateOf } from './pace.js';
 import { beforeKeys, HUSHED, keepSound, keepStarts, lengthSaid, loadReel, readReel, ROOM, SOUND_KEPT, soundKeptOff, STILL, unreached, UNREACHED } from './reels.js';
 import { deviceStorage } from './stored.js';
 import { createKit, H, W } from '../../src/kit.js';
@@ -230,6 +231,8 @@ export function fitCanvas(canvas) {
 /** Whether a press is the second (or third) of a double-click, as the browser counts it; never a key's, which counts 0. */
 export const secondOfTwo = (e) => e.detail > 1;
 
+/** How long after its rate has changed the pictures are set to where the voice is, each time (matchVoice), in ms. */
+const MATCH_MS = 400;
 /** How long the pointer rests over a reel that plays before the button in its picture's corner goes (stir), in ms. */
 export const RESTS_MS = 2500;
 
@@ -292,11 +295,12 @@ export class ReelPlayer {
     this.live = find('reel-live');
     this.playKey = find('reel-play');
     this.soundKey = find('reel-sound');
+    this.speedKey = find('reel-speed');
     this.fullKey = find('reel-full');
     this.pressed = Boolean(root.pixelreelPressed);   // Play was pressed before this script had come: boot.js kept it, with the sound started in that press
     this.audio = root.pixelreelPressed ?? new Audio();
     this.audio.preload = 'auto';
-    this.clock = pacedClock();   // the reel's own clock, which Peter's pace (Easier reading) slows or quickens
+    this.clock = pacedClock();   // the reel's own clock, which the pace chosen slows or quickens
     this.show = null;          // what is loaded: see loadReel
     this.player = null;
     this.intro = true;         // nobody has pressed anything yet
@@ -353,16 +357,56 @@ export class ReelPlayer {
     this.setPace();
   }
 
-  /** Reads at the pace chosen in Easier reading, from this moment on, even in the middle of a line. */
+  /** Reads at the pace chosen (the key beside the sound's, or Easier reading), from this moment on, even in the middle of a line. */
   setPace() {
-    const rate = rateOf(document.documentElement.dataset.pace);
-    if (rate === this.clock.rate) return;
-    const playing = this.player?.playing;
-    if (playing) this.player.pause();   // its timers were set at the old pace: it sets them again when it plays
-    this.clock.setRate(rate);
-    this.audio.defaultPlaybackRate = rate;   // a new recording starts at the default rate
-    this.audio.playbackRate = rate;
-    if (playing) this.player.play();
+    const rate = this.rateNow();
+    if (rate === this.clock.rate) { this.takeRate(rate); return; }
+    // a recording that is playing goes on at the new rate without a break: only timers have to be set again, which it does as it plays
+    const timed = this.player?.playing && !(this.narrator.lastSource === 'clip' && !this.audio.ended);
+    const alone = this.player?._one;   // one line heard by itself still stops at its end
+    if (timed) this.player.pause();
+    this.takeRate(rate);
+    if (timed) { this.player.play(); this.player._one = alone; } else this.matchVoice();
+  }
+
+  /**
+   * Sets the pictures to where the voice is, looking `looks` times: a browser may hold the voice for a moment as its rate changes, for a
+   * third of a second in Chromium from 2x to 0.8x, while the reel's own clock goes on.
+   */
+  matchVoice(looks = 3) {
+    clearTimeout(this.matching);
+    if (!looks || !this.player?.playing) return;
+    this.matching = setTimeout(() => {
+      if (this.narrator.lastSource === 'clip' && !this.audio.paused && this.audio.readyState >= 3) this.player.resync(Math.round(this.audio.currentTime * 1000));
+      this.matchVoice(looks - 1);
+    }, MATCH_MS);
+  }
+
+  /** Has the reel's clock and its voice go at `rate`. The key's number is paler while that is not yet the pace chosen (site.css). */
+  takeRate(rate) {
+    if (rate !== this.clock.rate) this.clock.setRate(rate);
+    playsAt(this.audio, rate);
+    this.speedKey?.classList.toggle('is-held', rate !== rateOf(document.documentElement.dataset.pace));
+  }
+
+  /**
+   * The rate to read at: the pace chosen, but while the reel is still being recorded never one that comes to a line before it is
+   * there (keepsBehind, pace.js). The service lets a player start by reckoning that it plays at the usual rate.
+   */
+  rateNow() {
+    const chosen = rateOf(document.documentElement.dataset.pace);
+    if (!this.coming || !this.player) return chosen;
+    const { index, elapsedMs } = this.player, { reel, durations, clipFor } = this.show, told = (performance.now() - this.guessedAt) / 1000;
+    return keepsBehind(chosen, reel.scenes.slice(index).map((scene, i) => {
+      const clip = clipFor(scene), guess = this.guessed.get(scene.say), wait = guess?.readyIn - told;
+      return { seconds: (clip ?? guess)?.seconds || durations[index + i] / 1000, wait: clip ? 0 : wait > 0 ? wait : null };
+    }), elapsedMs / 1000);
+  }
+
+  /** The key beside the sound's: the next pace, for this reel and every other, kept as it is when it is chosen in Easier reading. */
+  nextPace(e) {
+    pick('pace', paceAfter(document.documentElement.dataset.pace));
+    this.keepsKeyboard(e);
   }
 
   /**
@@ -433,6 +477,7 @@ export class ReelPlayer {
     back.onclick = () => this.backward();
     next.onclick = onward;
     this.soundKey.onclick = () => this.toggleSound();
+    if (this.speedKey) this.speedKey.onclick = (e) => this.nextPace(e);
     if (this.fullKey) {
       this.fullKey.hidden = false;   // it needs this script, so it is not seen without it (site.css), nor on a page kept from before that said so itself
       this.fullKey.onclick = (e) => this.pressedFull(e);
@@ -522,8 +567,13 @@ export class ReelPlayer {
    * 2026, a teacher at a class's board). The reel has it. Pressed with a key it stays where it was, for that key to
    * press it again, and so it does under a finger, where a screen reader would lose its place.
    */
-  pressedFull({ detail = 0 } = {}) {
+  pressedFull(e) {
     this.toggleFull();
+    this.keepsKeyboard(e);
+  }
+
+  /** Gives the keyboard to the reel after a press with a mouse on a key that would keep it (pressedFull): Space, pressed next, is to stop the reel. */
+  keepsKeyboard({ detail = 0 } = {}) {
     if (!detail || !matchMedia('(pointer: fine)').matches) return;
     this.root.tabIndex = -1;   // it can be given the keyboard, and Tab never stops on it
     this.root.focus({ preventScroll: true });
@@ -704,7 +754,8 @@ export class ReelPlayer {
     this.late = late;
     this.coming = Boolean(show.coming);
     this.now = null;   // its scenes as they are by now, once they have changed since it was opened (takeReel)
-    this.guessed = new Map();   // how long the lines still to come are likely to last, by their words (takeClips)
+    this.guessed = new Map();   // how long the lines still to come are likely to last, and in how many seconds each will be here, by their words (takeClips),
+    this.guessedAt = 0;   // and when that was said
     this.unsaid = new Set();   // the scenes whose recording could not be had, by number: every word of theirs is shown
     this.show = { ...show, clipFor };
     const { reel, durations } = show;
@@ -919,18 +970,20 @@ export class ReelPlayer {
   /**
    * Takes the lines recorded so far, of a reel opened while Peter was still recording it
    * (`{ text, file, seconds }`, as play.json gives them), with `more` true while others are
-   * still to come, and `guesses` (`{ text, seconds }`) at how long those will be. Each scene
-   * then lasts as long as its line; what is playing carries on.
+   * still to come, and `guesses` (`{ text, seconds, readyIn }`) at how long those will be, and in how many
+   * seconds each will be here, where that can be said. Each scene then lasts as long as its line; what is playing carries on.
    */
   takeClips(clips, more, guesses = []) {
     if (!this.player) return;
     for (const clip of clips ?? []) {
       if (typeof clip?.text === 'string' && typeof clip.file === 'string') this.late.set(clip.text.trim(), { url: clip.file, seconds: Number(clip.seconds) || 0 });
     }
-    this.guessed = new Map((guesses ?? []).filter((guess) => typeof guess?.text === 'string' && guess.seconds > 0).map((guess) => [guess.text.trim(), { seconds: Number(guess.seconds) }]));
+    this.guessed = new Map((guesses ?? []).filter((guess) => typeof guess?.text === 'string' && guess.seconds > 0).map((guess) => [guess.text.trim(), { seconds: Number(guess.seconds), readyIn: Number(guess.readyIn) }]));
+    this.guessedAt = performance.now();
     const was = this.coming;
     this.coming = Boolean(more);
     this.retime();
+    if (!this.coming || this.rateNow() < this.clock.rate) this.setPace();   // at the pace chosen once every line is here; until then slower as soon as it must be, and quicker only as a scene begins (changed)
     if (was && !this.coming) this.root.dispatchEvent(new CustomEvent('reelready', { bubbles: true }));
   }
 
@@ -1065,6 +1118,7 @@ export class ReelPlayer {
     if (!this.player) { this.keepPress(); return; }
     this.dropPress();
     hush(this);
+    if (this.coming && !this.player.playing) this.setPace();   // it may be read quicker by now, or not
     const first = this.intro;
     this.intro = false;
     // paused in the middle of a line that has been put right since: it is said again from its top, never on from the middle of what was wrong (25 Dec 2026)
@@ -1177,6 +1231,7 @@ export class ReelPlayer {
       const kind = calm() || this.scrubbing || this.shown < 0 ? 'cut' : scenes[state.index].transition;
       this.fade = transitionMs(kind) ? { from: this.shown, kind, start: now, ms: transitionMs(kind), t: this.lastT, still: this.lastStill } : null;
       this.shown = state.index;
+      if (state.playing && this.coming) this.takeRate(this.rateNow());   // before a word of it is said, so nothing is timed yet
       if (state.playing) this.begins(state.index);
       if (!this.intro) this.tellScene(state);
     } else if (state.playing) this.begins(state.index);
@@ -1335,10 +1390,10 @@ export class ReelPlayer {
     for (const mark of ['keys-under', 'end-over', 'end-plain']) this.root.classList.toggle(mark, false);
     end.style.minHeight = '';   // as tall as it was made for more keys, its row would be measured lower than it is
     // buttons too tall for the room its picture has for them (show.after.room), as with the biggest letters on a phone, or
-    // reaching the full screen key, or what to watch next, where it is not held up in the picture (nextup.js) or has no room there: a plain card,
+    // reaching the keys over the picture's corner, or what to watch next, where it is not held up in the picture (nextup.js) or has no room there: a plain card,
     // as with no picture of its own
     if (this.show?.after) {
-      const picture = Math.min(screen.offsetHeight, screen.offsetWidth * 9 / 16), row = end.querySelector('.reel-end-do'), next = end.querySelector('.reel-end-next:not([hidden])'), { room, signs = 0 } = this.show.after, key = this.fullKey?.getBoundingClientRect();
+      const picture = Math.min(screen.offsetHeight, screen.offsetWidth * 9 / 16), row = end.querySelector('.reel-end-do'), next = end.querySelector('.reel-end-next:not([hidden])'), { room, signs = 0 } = this.show.after, key = this.fullKey?.parentElement.getBoundingClientRect();
       const touches = (box) => key?.width > 0 && box.left < key.right + 4 && box.right > key.left - 4 && box.top < key.bottom + 4 && box.bottom > key.top - 4;
       this.root.classList.toggle('end-plain', (next && !(next.offsetHeight <= picture * signs)) || row.offsetHeight > picture * room || [...row.children].some((button) => touches(button.getBoundingClientRect())));
     }

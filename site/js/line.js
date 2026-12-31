@@ -309,7 +309,7 @@ export function startLines({ player, id, key, raw, local, were = {}, onSay = () 
   into.addEventListener('click', () => {
     if (state().ended && list) { document.getElementById('sheet').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); return; }
     const at = shown();
-    start(at === null ? null : meantBy({ at, playing: state().playing, elapsed: player.player.elapsedMs, hand: at === went ? 0 : performance.now() - hand }));
+    start(at === null ? null : meantBy({ at, playing: state().playing, elapsed: player.player.elapsedMs / player.clock.rate, hand: at === went ? 0 : performance.now() - hand }));
   });
   player.words.addEventListener('click', (e) => { if (root.classList.contains('can-change') && !root.classList.contains('is-full')) start(shown(), { pick: pressedWord(e) }); });
   back.addEventListener('click', async () => {

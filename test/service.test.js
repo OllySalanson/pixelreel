@@ -517,13 +517,13 @@ describe('the reels service', () => {
     const early = await reels.early(id);
     assert.deepEqual(early.clips.map((c) => [c.text, c.seconds]), [['Boil the kettle.', 6]]);
     assert.equal(String(await store.get(`reels/${id}/audio/${early.clips[0].file}`)), 'said: Boil the kettle.', 'the recording is there to be played');
-    assert.deepEqual(early.guesses, [{ text: 'Pour it.', seconds: 1.39 }], 'with a guess at the line still to come');
+    assert.deepEqual(early.guesses, [{ text: 'Pour it.', seconds: 1.39, readyIn: 2.9 }], 'with a guess at the line still to come, and at when it will be there');
     assert.deepEqual(early.reel.scenes[1].picture, { type: 'icons', items: [{ icon: 'cup', label: 'Tea' }], start: 0.5, every: 1.4 }, 'and its pictures timed to that guess for now');
     assert.equal(early.playable, true, 'half a second a second of speech: the recorder will stay well ahead');
     assert.equal(early.readyIn, undefined, 'and needs no time to say when');
     clock += 2000;
     const overdue = await reels.early(id);
-    assert.deepEqual([overdue.playable, overdue.readyIn], [false, undefined], 'two seconds on, that short line is overdue: its pace cannot be trusted, nor any time');
+    assert.deepEqual([overdue.playable, overdue.readyIn, overdue.guesses], [false, undefined, [{ text: 'Pour it.', seconds: 1.39 }]], 'two seconds on, that short line is overdue: its pace cannot be trusted, nor any time');
     assert.deepEqual(await reels.reel(id), tea, 'the kept reel is not changed until the voice is done');
 
     await letGo();

@@ -31,23 +31,31 @@ export async function watching({ id, answer, seconds = () => 4, state = 'recordi
     const page = root.pixelreel, at = page.player.index;
     return { scene: at + 1, title: page.title.textContent, under: page.lines.find((line) => line.classList.contains('on')).textContent, draw: page.show.reel.scenes[at].draw };
   };
-  /** An <audio> that plays each file for as long as it lasts by the test's clock. */
+  /** An <audio> that plays each file for as long as it lasts by the test's clock, at the rate it is given, and each new file at its default one, as a browser's does. */
   class Sound {
-    constructor() { Object.assign(this, { src: '', paused: true, ended: false, at: 0, since: 0, timer: null, telling: null }); }
-    get currentTime() { return this.paused ? this.at : this.at + (Date.now() - this.since) / 1000; }
+    constructor() { Object.assign(this, { file: '', rate: 1, defaultPlaybackRate: 1, readyState: 4, paused: true, ended: false, at: 0, since: 0, timer: null, telling: null }); }
+    get src() { return this.file; }
+    set src(file) { this.file = file; this.rate = this.defaultPlaybackRate; }
+    get playbackRate() { return this.rate; }
+    set playbackRate(rate) { this.at = this.currentTime; this.since = Date.now(); this.rate = rate; if (!this.paused) this.endsIn(); }
+    get currentTime() { return this.paused ? this.at : this.at + (Date.now() - this.since) / 1000 * this.rate; }
     set currentTime(at) { this.at = at; this.since = Date.now(); }
     play() {
       const lasts = seconds(this.src);
       if (lasts === null) return Promise.reject(Object.assign(new Error('not there'), { name: 'NotSupportedError' }));
       Object.assign(this, { paused: false, ended: false, since: Date.now() });
-      clearTimeout(this.timer);
-      this.timer = setTimeout(() => { clearTimeout(this.telling); Object.assign(this, { at: lasts, paused: true, ended: true }); this.onended?.(); }, (lasts - this.at) * 1000);
+      this.endsIn();
       const tell = () => { this.ontimeupdate?.(); this.telling = setTimeout(tell, 250); };   // where it is, about four times a second, as a browser says
       clearTimeout(this.telling);
       this.telling = setTimeout(tell, 250);
       const top = this.at === 0;
       queueMicrotask(() => { this.onplaying?.(); if (top && root.pixelreel?.player) said.push({ by: this.src, ...up() }); });   // not the silence it asks with, before there is a reel, whether it may make a sound
       return Promise.resolve();
+    }
+    endsIn() {
+      const lasts = seconds(this.src);
+      clearTimeout(this.timer);
+      this.timer = setTimeout(() => { clearTimeout(this.telling); Object.assign(this, { at: lasts, paused: true, ended: true }); this.onended?.(); }, (lasts - this.at) * 1000 / this.rate);
     }
     pause() { this.at = this.currentTime; this.paused = true; clearTimeout(this.timer); clearTimeout(this.telling); }
   }
