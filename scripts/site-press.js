@@ -192,6 +192,21 @@
     }
   }
 
+  // the speed key goes round its five speeds, saying each, as wide at every one, and the reel is read at it
+  const speed = first?.querySelector('.reel-speed');
+  if (speed?.offsetWidth) {
+    did.push('the speed key');
+    const wide = speed.offsetWidth, says = () => [...speed.querySelectorAll('[data-pace]')].filter((one) => getComputedStyle(one).visibility === 'visible').map((one) => one.textContent).join(' '), began = says(), seen = new Set();
+    for (let i = 0; i < 5; i++) {
+      speed.click();
+      await wait(100);
+      seen.add(says());
+      check(`the speed key says ${says()} and the reel is read at ${first.pixelreel.clock.rate}`, says() === `${first.pixelreel.clock.rate}x`);
+      check(`the speed key is ${speed.offsetWidth}px wide at ${says()}, and was ${wide}`, speed.offsetWidth === wide);
+    }
+    check('five presses of the speed key did not go through five speeds and back', seen.size === 5 && says() === began);
+  }
+
   // a file the paperclip turns away (an iPhone's HEIC photo) is said where the visitor is looking: under the box, it was
   // under the foot of a small phone's screen, and the paperclip looked as if it did nothing (looks round of 18 Dec 2026)
   const files = document.getElementById('mynotes-files'), says = document.getElementById('mynotes-says');

@@ -2,7 +2,7 @@
 // that says whose voice it is. Pressed again, they stop. Then the key under them has that one read whatever is made next, where they can (voice.js).
 import { calm } from './calm.js';
 import { deviceStorage } from './stored.js';
-import { rateOf } from './pace.js';
+import { playsAt, rateOf } from './pace.js';
 import { loadReel } from './reels.js';
 import { keepNarrator } from './voice.js';
 
@@ -52,7 +52,7 @@ export function startCrowd() {
       const { reel, clipFor } = await loadReel(key.dataset.hello);
       if (talking !== key) return;   // somebody else was pressed while this one was fetched
       audio.src = clipFor(reel.scenes[0]).url;
-      audio.playbackRate = rateOf(document.documentElement.dataset.pace);
+      playsAt(audio, rateOf(document.documentElement.dataset.pace));
       await audio.play();
       if (talking === key && !calm()) key.classList.add('is-talking');
     } catch {

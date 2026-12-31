@@ -3,7 +3,7 @@
 // Also "Hear Peter say hello", which plays one line.
 import { count } from './count.js';
 import { wakes } from './onepress.js';
-import { rateOf } from './pace.js';
+import { playsAt, rateOf } from './pace.js';
 import { addTalker, hush, ReelPlayer, SILENCE } from './player.js';
 import { askToPlay, loadReel } from './reels.js';
 import { countSent, sendReel, sentWords } from './send.js';
@@ -148,7 +148,7 @@ export function startHearing() {
         const { reel, clipFor } = await loadReel(button.dataset.hear);
         if (mine !== pressed) return;
         audio.src = clipFor(reel.scenes[0]).url;
-        audio.playbackRate = rateOf(document.documentElement.dataset.pace);   // at the pace chosen in Easier reading
+        playsAt(audio, rateOf(document.documentElement.dataset.pace));
         await audio.play();
         if (mine !== pressed) return;
         rests();

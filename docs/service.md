@@ -574,7 +574,7 @@ A reel used to wait for its last line before anything played. Now:
 - **`play.json` hands out what there is** while the state is `recording`: `reel` (its
   pictures timed to each line's recording, or to a guess at it for a line still to come),
   `clips` (the lines so far), `guesses` (about how long each line still to come will
-  last) and `playable`. A reel that could be played but for pictures still being drawn for
+  last, and `readyIn`, in how many seconds it will be there, where that can be said) and `playable`. A reel that could be played but for pictures still being drawn for
   it (docs/bank.md) has `drawing`, how many, and its page says "Drawing 2 pictures for it.".
 - **`playable` is the service's word that a player starting now will not catch Peter up**
   (`service/ahead.mjs`). It walks the scenes: the player reaches each one after the scenes
@@ -584,6 +584,11 @@ A reel used to wait for its last line before anything played. Now:
 - **The player takes late lines** (`src/main.js`): whoever frames it leaves them in
   `window.pixelreelClips` (`{ clips, more, guesses, reel }`) and sends a `pixelreel:clips` event.
   The reel's clock and the marks on its progress bar are set again as each arrives.
+- **Read quicker than usual, it still waits for no line** (31 Dec 2026). `playable` reckons a player at the usual
+  speed. One set to 1.25x, 1.5x or 2x is read at the quickest of them that comes to no line before its `readyIn`
+  (`rateNow` in `site/js/player.js`, `keepsBehind` in `site/js/pace.js`), looked at again as each scene begins and as
+  each line arrives, and at the speed chosen once every line is there. Where nobody can say when a line will come, that is the
+  usual speed. The key shows the speed chosen, paler until the reel is read at it. The reel starts no later for it.
 - **If the player does get to a line that has not come** (someone presses Next, or Peter
   slows down), it waits for it, saying "This line is still being recorded", rather than
   read it in the browser's own voice; the scene then starts from the top with his. Its picture
