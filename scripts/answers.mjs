@@ -49,9 +49,9 @@ export function coloursOf(moments, most = DRAWN.colours - 1) {
   return { colours, place: new Map(all.map((c) => [c, colours.indexOf(kept.has(c) ? c : colours.reduce((best, one) => (apart(one, c) < apart(best, c) ? one : best)))])) };
 }
 
-/** One scene as a drawn picture (src/drawn.js), checked, drawn at `pace` moments a second. */
-export function pictureOf(draw, scene, seconds, title = null, pace = undefined) {
-  const moments = momentsOf(draw, scene, seconds, pace), { colours, place } = coloursOf(moments);
+/** One scene as a drawn picture (src/drawn.js), checked, drawn at `pace` moments a second, and `timed` as momentsOf has it. */
+export function pictureOf(draw, scene, seconds, title = null, pace = undefined, timed = null) {
+  const moments = momentsOf(draw, scene, seconds, pace, timed), { colours, place } = coloursOf(moments);
   const cells = moments.map((m) => Uint8Array.from(m.cells, (c) => place.get(c))), labels = labelsOf(moments);
   const picture = { type: 'drawn', colours, moments: cells.map((now, i) => written(now, cells[i - 1] ?? null)), ...(labels.length ? { labels } : {}), ...(title ? { title } : {}) };
   const problems = pictureProblems(picture);

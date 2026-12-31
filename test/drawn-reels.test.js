@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { drawnReel, drawnReels } from '../scripts/drawn-reels.mjs';
+import { drawnReel, drawnReels, wordFor } from '../scripts/drawn-reels.mjs';
 import { GAP_MS, MIN_SCENE_MS } from '../src/timing.js';
 
 describe('a drawn reel on the website', () => {
@@ -17,5 +17,14 @@ describe('a drawn reel on the website', () => {
       for (const { say, picture } of kept.scenes) assert.equal(picture.seconds, lasts(clips.find(({ text }) => text === say).seconds), `its picture moves for as long as "${say}" is read: with nothing said it was over in six seconds, and stood still`);
     });
   }
+  it('comes on the same word when its line is read again, faster or with a rest somewhere else', () => {
+    const was = { seconds: 10, said: [0, 2, 5, 8] }, now = { seconds: 7, said: [0, 1, 4.5, 6] }, at = wordFor(was, now);
+    assert.deepEqual([0, 1, 4.5, 6, 7].map(at), [0, 2, 5, 8, 10], 'each word, and the end');
+    assert.equal(at(5.25), 6.5, 'and evenly between two');
+    assert.equal(at(8), 11, 'and the pause after it is as long');
+    for (let t = 0, last = -1; t < 9; t += 0.1) { assert.ok(at(t) > last); last = at(t); }
+    assert.equal(wordFor({ seconds: 10 }, now)(3.5), 5, 'evenly over the line where nobody knows when its words were said');
+    assert.equal(wordFor(was, was)(6.2), 6.2);
+  });
   it('there are some', () => assert.ok(drawnReels().length > 0));
 });

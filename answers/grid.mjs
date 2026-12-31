@@ -86,8 +86,11 @@ export function moment(draw, scene, t, seconds) {
 /** How many moments a second of a line is drawn at. */
 export const PACE = 8;
 
-/** Every moment of a scene whose line lasts `seconds`, evenly over it, the first and the last among them. */
-export function momentsOf(draw, scene, seconds, pace = PACE) {
+/**
+ * Every moment of a scene whose line lasts `seconds`, evenly over it, the first and the last among them. Where its drawing was timed to another reading of the line, `timed` is
+ * { seconds, at }: how long that one lasted, and when in it what is said at a moment of this one was said (wordFor in scripts/drawn-reels.mjs).
+ */
+export function momentsOf(draw, scene, seconds, pace = PACE, timed = null) {
   const n = Math.min(DRAWN.moments, Math.max(2, Math.round(seconds * pace) + 1));
-  return Array.from({ length: n }, (_, i) => moment(draw, scene, i / (n - 1), seconds));
+  return Array.from({ length: n }, (_, i) => (timed ? moment(draw, scene, timed.at((i / (n - 1)) * seconds) / timed.seconds, timed.seconds) : moment(draw, scene, i / (n - 1), seconds)));
 }
