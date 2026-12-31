@@ -24,7 +24,7 @@ describe('what Peter has read of the answers, kept with their drawings', () => {
 
   it('is every line of a film on the wall that was put right since it was recorded, so no release goes out with one to wait for', async () => {
     const has = new Set(manifest.clips.map(({ text }) => text)), said = new Set(MENDS.map(({ say }) => say).filter(Boolean));
-    assert.deepEqual([...MENDS.map(({ say }) => say).filter(Boolean), ...spokenLines()].filter((line) => !has.has(line)), [], again);
+    assert.deepEqual(spokenLines().filter((line) => !has.has(line)), [], again);
     for (const name of LASTING) for (const { say } of lastingOf(name).scenes) assert.ok(has.has(say) || !(said.has(say) || WHOLE.includes(name)), `${name}: ${say}\n${again}`);
     for (const { text, file, seconds } of manifest.clips) {
       assert.ok(seconds / text.length > 0.035 && seconds / text.length < 0.12, `${text}: ${seconds} seconds is not how long that takes to say`);
@@ -34,14 +34,10 @@ describe('what Peter has read of the answers, kept with their drawings', () => {
 
   it('is Peter, as loud as every narrator is now, and nothing that is said no more', () => {
     assert.equal(readerOf(manifest), 'peter');
-    const mine = evenly(manifest), slow = manifest.clips.filter((clip) => !mine.includes(clip)), slowed = new URL('../slowed/', folder);
-    assert.deepEqual(mine.filter(({ text, file }) => file !== clipFile(text, { ...manifest, pace: 'natural' })), []);
-    assert.deepEqual([mine.length, readdirSync(folder).length], [spokenLines().length, spokenLines().length + 1], again);
-    assert.deepEqual(mine.filter(({ text, seconds }) => easedBy(text, seconds) > 1.01), [], 'and none of them races');
-    // those there is only a slowed recording of: ten, and never more, as whatever is read now is read at his own pace
-    assert.deepEqual([slow.filter(({ text, file }) => file !== clipFile(text, manifest)), readdirSync(slowed).length], [[], slow.length + 1]);
-    assert.ok(slow.length <= 10, `${slow.length} lines are only slowed`);
-    const bytes = [folder, slowed].flatMap((at) => readdirSync(at).map((file) => statSync(new URL(file, at)).size)).reduce((sum, size) => sum + size, 0);
+    assert.deepEqual(manifest.clips.filter(({ text, file }) => file !== clipFile(text, { ...manifest, pace: 'natural' })), [], 'at his own pace');
+    assert.deepEqual([manifest.clips.length, readdirSync(folder).length], [spokenLines().length, spokenLines().length + 1], again);
+    assert.deepEqual(manifest.clips.filter(({ text, seconds }) => easedBy(text, seconds) > 1.01), [], 'and none of them races');
+    const bytes = readdirSync(folder).reduce((sum, file) => sum + statSync(new URL(file, folder)).size, 0);
     assert.ok(bytes < 16_000_000, `${bytes} bytes go up with every release`);
   });
 

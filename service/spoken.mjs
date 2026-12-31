@@ -16,21 +16,17 @@ import { MENDS } from './mends.mjs';
 /** The answers whose film was first read by somebody else: Peter has nothing of those but what is here, so all of each is. */
 export const WHOLE = ['how-do-fireflies-glow', 'why-do-songs-get-stuck-in-your-head', 'why-do-traffic-jams-come-from-nowhere', 'why-does-popcorn-pop'];
 
-const HERE = new URL('../answers/voice/audio/', import.meta.url), SLOWED = new URL('../answers/voice/slowed/', import.meta.url);
-const listIn = (folder) => { try { return JSON.parse(readFileSync(new URL('manifest.json', folder), 'utf8')); } catch { return { clips: [] }; } };   // none kept: each is read as it is first asked for
+/** Every line to be kept here, once each. */
+export const spokenLines = () => [...new Set([...MENDS.map(({ say }) => say), ...WHOLE.flatMap((name) => lastingOf(name).scenes.map(({ say }) => say))])].filter(Boolean);
 
-/** Every line Peter is to have read for here, once each: but for those there is only a slowed recording of (answers/voice/slowed), whose films stay slow until one is taken out of there and read again. */
-export const spokenLines = () => {
-  const slowed = new Set(listIn(SLOWED).clips.map(({ text }) => text));
-  return [...new Set([...MENDS.map(({ say }) => say), ...WHOLE.flatMap((name) => lastingOf(name).scenes.map(({ say }) => say))])].filter((say) => say && !slowed.has(say));
-};
+const HERE = new URL('../answers/voice/audio/', import.meta.url);
 
-/**
- * The recordings kept in `folders`: { manifest, sound(file) }, whose voice they are and the `clips` of them all, as in the manifest.json of each, and the bytes of one of them, or null where there is none of that name.
- */
-export function spoken(...folders) {
-  const from = folders.length ? folders : [HERE, SLOWED], lists = from.map(listIn), at = new Map(lists.flatMap(({ clips }, i) => clips.map(({ file }) => [file, from[i]])));
-  return { manifest: { ...lists[0], clips: lists.flatMap(({ clips }) => clips) }, sound: async (file) => (at.has(file) ? readFile(new URL(file, at.get(file))).catch(() => null) : null) };
+/** The recordings kept in `folder`: { manifest, sound(file) }, its manifest.json (whose voice it is, and its `clips`), and the bytes of one of them, or null where there is none of that name. */
+export function spoken(folder = HERE) {
+  let manifest = { clips: [] };
+  try { manifest = JSON.parse(readFileSync(new URL('manifest.json', folder), 'utf8')); } catch { /* none kept: each is read as it is first asked for */ }
+  const files = new Set(manifest.clips.map(({ file }) => file));
+  return { manifest, sound: async (file) => (files.has(file) ? readFile(new URL(file, folder)).catch(() => null) : null) };
 }
 
 /** The paces a kept film may be at, the best first: its narrator's own (31 Dec 2026), and the calm one of 26 to 31 Dec 2026, for one with a line that there is no other recording of (scripts/pace.mjs). */

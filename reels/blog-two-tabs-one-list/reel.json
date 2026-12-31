@@ -37,7 +37,7 @@
       "from": "list",
       "to": "one",
       "cue": "Each tab",
-      "at": 4.7
+      "at": 3.89
      },
      {
       "do": "send",
@@ -45,7 +45,7 @@
       "from": "list",
       "to": "two",
       "cue": "a copy",
-      "at": 7.7
+      "at": 6.25
      }
     ]
    }
@@ -84,13 +84,13 @@
       "from": "one",
       "to": "list",
       "cue": "saves its whole",
-      "at": 3.1
+      "at": 2.61
      },
      {
       "do": "arrive",
       "who": "milk",
       "cue": "has milk",
-      "at": 5.5
+      "at": 4.57
      }
     ]
    }
@@ -129,14 +129,14 @@
       "from": "two",
       "to": "list",
       "cue": "saves its whole",
-      "at": 3.6
+      "at": 2.94
      },
      {
       "do": "mark",
       "on": "milk",
       "with": "question",
       "cue": "before the milk",
-      "at": 7.4
+      "at": 5.88
      }
     ]
    }
@@ -174,14 +174,14 @@
       "on": "list",
       "with": "cross",
       "cue": "no milk",
-      "at": 1.8
+      "at": 1.7
      },
      {
       "do": "say",
       "who": "you",
       "text": "I saved it!",
       "cue": "Both tabs saved",
-      "at": 4.4
+      "at": 3.96
      }
     ]
    }
@@ -220,7 +220,7 @@
       "from": "list",
       "to": "two",
       "cue": "read the list again",
-      "at": 1
+      "at": 0.84
      },
      {
       "do": "send",
@@ -228,14 +228,14 @@
       "from": "two",
       "to": "list",
       "cue": "add your one thing",
-      "at": 4.8
+      "at": 4.03
      },
      {
       "do": "mark",
       "on": "list",
       "with": "tick",
       "cue": "as it is",
-      "at": 7.4
+      "at": 6.05
      }
     ]
    }
@@ -279,13 +279,13 @@
       "on": "list",
       "with": "tick",
       "cue": "milk and eggs",
-      "at": 1.1
+      "at": 0.92
      },
      {
       "do": "cheer",
       "who": "you",
       "cue": "whichever tab",
-      "at": 2.2
+      "at": 1.83
      }
     ]
    }

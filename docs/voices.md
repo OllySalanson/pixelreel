@@ -138,10 +138,10 @@ at most, and none of the other narrators' 53. Whoever wants it slower or quicker
 
 From 26 to 31 December 2026 each line was slowed to an even, calm pace instead, 140 to 168 words a minute, as one line at 150 came
 beside the next at 250 (`scripts/pace.mjs`). That was too slow to listen to. The site's own films and the answers' were put back from the recordings of before (31 December 2026),
-with nothing read again; what else was made then stays as it is, and a reel is at one pace:
+and Peter read again the lines that had none; what else was made then stays as it is, and a reel is at one pace:
 
 - **A reel with a slowed line has every line slowed**, one you change and record again too. `npm run voices <reel> -- --all`
-  reads the whole of it again as fast as it is read. Sixteen of the reels here are so still, those with a line first read in those days.
+  reads the whole of it again as fast as it is read.
 - **A reel with none has only its racing lines eased**, whenever it was recorded. A recording's name says which it is (`pace` in `clipFile`,
   `paceFor` in `scripts/voices.mjs`), so nothing has to be kept beside it.
 - The rests between lines are the player's own (`GAP_MS` in `src/timing.js`) and are the same for both.
@@ -160,7 +160,8 @@ lasts, when each word is said (`said`), and when each picture comes. Nothing is 
 - `rubberband`, ffmpeg's other way, was marked 2.2 to 2.9 at 1.3 times as long, in each of three settings.
 - A narrator with a speed of their own to set (Kokoro), another language, and your own recordings are left as they are.
 
-The times in a reel's `reel.json` (`start`, `every`, `times`, and a move's `at`) are yours to move when you read it again at another pace.
+The times in a reel's `reel.json` (`start`, `every`, `times`, and a move's `at`) are yours to move when you read it again. A drawn reel's move by themselves:
+`timed.json` beside it holds when each word was said in the reading its program was timed to, and each picture comes on the same word of the one it has (`scripts/drawn-reels.mjs`).
 `test/pace.test.js` fails where a slowed reel kept here has a line that is quicker than the rest.
 
 ## The answers' own lines
@@ -174,10 +175,6 @@ npm run voices answers/voice
 ```
 
 It reads only the new lines and takes away those nobody says any more. Listen to what is new, and commit it.
-
-Ten of them were first read while lines were slowed, so there is only a slow recording of each: they are in `answers/voice/slowed`, and
-the seven films they are in stay slow (`PACES` in `service/spoken.mjs`). To put one right, take its line out of the `manifest.json` there with
-its recording, and run the same command.
 
 ## Pick a voice
 

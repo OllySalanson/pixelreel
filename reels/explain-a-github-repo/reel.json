@@ -31,20 +31,20 @@
             "who": "you",
             "to": "middle",
             "cue": "virtual whiteboard",
-            "at": 1
+            "at": 0.87
           },
           {
             "do": "glow",
             "on": "board",
             "cue": "sketched by hand",
-            "at": 4.3
+            "at": 3.85
           },
           {
             "do": "mark",
             "on": "board",
             "with": "heart",
             "cue": "free",
-            "at": 6.2
+            "at": 5.37
           }
         ]
       }
@@ -82,13 +82,13 @@
             "what": "pad",
             "on": "map",
             "cue": "boxes, arrows, text",
-            "at": 0.4
+            "at": 0.36
           },
           {
             "do": "glow",
             "on": "map",
             "cue": "never runs out",
-            "at": 4
+            "at": 3.68
           }
         ]
       }
@@ -127,7 +127,7 @@
             "from": "code",
             "to": "shapes",
             "cue": "paste it in",
-            "at": 3
+            "at": 2.47
           },
           {
             "do": "change",
@@ -135,7 +135,7 @@
             "what": "flow-chart",
             "label": "Shapes",
             "cue": "turns into shapes",
-            "at": 4.7
+            "at": 3.76
           }
         ]
       }
@@ -173,21 +173,21 @@
             "from": "a",
             "to": "b",
             "cue": "draw together",
-            "at": 2.5
+            "at": 1.98
           },
           {
             "do": "block",
             "from": "b",
             "to": "server",
             "cue": "can't read",
-            "at": 7
+            "at": 5.57
           },
           {
             "do": "mark",
             "on": "server",
             "with": "lock",
             "cue": "encrypted",
-            "at": 5.5
+            "at": 4.32
           }
         ]
       }
@@ -225,7 +225,7 @@
             "on": "pc",
             "with": "tick",
             "cue": "saves as you go",
-            "at": 0.3
+            "at": 0.37
           },
           {
             "do": "send",
@@ -233,7 +233,7 @@
             "from": "pc",
             "to": "pic",
             "cue": "export a picture",
-            "at": 5.4
+            "at": 5.07
           }
         ]
       }
@@ -272,13 +272,13 @@
             "what": "editor",
             "on": "app",
             "cue": "drop the editor",
-            "at": 0.8
+            "at": 0.69
           },
           {
             "do": "glow",
             "on": "app",
             "cue": "already do",
-            "at": 7
+            "at": 5.46
           }
         ]
       }
@@ -311,20 +311,20 @@
             "who": "you",
             "to": "middle",
             "cue": "Open excalidraw.com",
-            "at": 0.3
+            "at": 0.26
           },
           {
             "do": "pulse",
             "on": "lap",
             "cue": "draw a box",
-            "at": 1.9
+            "at": 1.66
           },
           {
             "do": "mark",
             "on": "lap",
             "with": "tick",
             "cue": "nothing to use",
-            "at": 5.5
+            "at": 4.47
           }
         ]
       }

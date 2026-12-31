@@ -62,10 +62,10 @@ describe('every recording that is kept here', () => {
     const quick = kept.filter(calmed).flatMap(({ name, clips }) => clips.filter(({ text, seconds }) => paceOf(text, seconds) > QUICKEST + 2).map(({ text, seconds }) => `${name}: ${Math.round(paceOf(text, seconds))} words a minute: ${text}`));
     assert.deepEqual(quick, [], 'npm run voices <reel> slows what was recorded before, and reads nothing again');
   });
-  it('is at its reader\'s own pace, and no line of it races, but for what was first read while lines were slowed (docs/voices.md)', () => {
+  it('is at its reader\'s own pace, and no line of it races', () => {
     const own = kept.filter(ownPace), races = own.flatMap(({ name, clips }) => clips.filter(({ text, seconds }) => easedBy(text, seconds) > 1.01).map(({ text }) => `${name}: ${text}`));
     assert.deepEqual(races, [], 'npm run voices <reel> eases it, and reads nothing again');
-    assert.ok(kept.filter((reel) => calmed(reel)).length <= 16, 'a new one is never slowed');
+    assert.deepEqual(kept.filter(calmed).map(({ name }) => name), [], 'and none is slowed: npm run voices <reel> -- --all');
   });
   it('jumps nowhere: no line of a film is a third as quick again as the one before it', () => {
     // a line somebody takes slowly for its rests is no jump, so only one that is quick itself is looked at
