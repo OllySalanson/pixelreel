@@ -32,7 +32,7 @@ for (const [name, kind, phone] of [['chromium', chromium, 'Pixel 7'], ['webkit',
     try {
       const { page, faults } = await open(look, WATCH), press = (what) => (size === 'phone' ? page.locator(what).first().tap() : page.locator(what).first().click());
       check(`${size}: the key says 1x`, await says(page) === '1x', await says(page));
-      await press('main .reel-play');
+      await press('main .reel :is(.reel-big, .reel-play):visible');   // the Play somebody sees
       await page.waitForTimeout(3000);
       const sizes = new Set();
       let line = 0;
@@ -49,7 +49,7 @@ for (const [name, kind, phone] of [['chromium', chromium, 'Pixel 7'], ['webkit',
       check(`${size}: the next line starts at the speed chosen`, next.rate === 1.25 && next.line > line, JSON.stringify(next));
       await page.screenshot({ path: `${out}/${name}-${size}.png` });
       await page.reload(); await page.waitForTimeout(1500);
-      check(`${size}: kept after a reload, and Easier reading has it ticked`, await says(page) === '1.25x' && await page.evaluate(() => document.querySelector('input[value="quick"]')?.checked === true), await says(page));
+      check(`${size}: kept after a reload, and Easier reading has it ticked`, await says(page) === '1.25x' && await page.evaluate(() => { document.querySelector('[data-open="comfort"]').click(); return document.querySelector('#comfort[open] input[value="quick"]')?.checked === true; }), await says(page));
       check(`${size}: no fault on the page`, !faults.length, faults.join(' | '));
       await page.goto(site, { waitUntil: 'load' }); await page.waitForTimeout(1500);
       check(`${size}: the front page opens with no fault`, !faults.length && await page.evaluate(() => Boolean(document.getElementById('mynotes-box')) && location.pathname === '/'), faults.join(' | '));
