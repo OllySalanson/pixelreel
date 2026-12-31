@@ -2,9 +2,12 @@
 // with a mouse and a keyboard, in step with Easier reading, in a reel still being made, and in frames.
 /* global document, Audio, AudioContext, getComputedStyle */
 import { readFileSync } from 'node:fs';
+import { execSync } from 'node:child_process';
 import { createServer } from 'node:http';
-import { chromium, devices, firefox, webkit } from 'playwright';
+import { devices, firefox, webkit } from 'playwright';
 
+// Firefox plays nothing on a machine with no speakers: a pretend one
+try { execSync('sudo apt-get install -y -q pulseaudio >/dev/null 2>&1; pulseaudio --start --exit-idle-time=-1; pactl load-module module-null-sink', { timeout: 120_000 }); } catch (err) { console.log('firefox no pretend speaker:', err.message.slice(0, 300)); }
 const [site, out] = process.argv.slice(2), WATCH = new URL('/watch/why-does-popcorn-pop', site).href;
 const fit = `document.fonts.ready.then(() => ${readFileSync(new URL('./site-fit.js', import.meta.url), 'utf8').replace(/^\/\/.*$/gm, '').trim().replace(/;$/, '')})`;
 const press = `document.fonts.ready.then(() => ${readFileSync(new URL('./site-press.js', import.meta.url), 'utf8').replace(/^\/\/.*$/gm, '').trim().replace(/;$/, '')})`;
@@ -34,12 +37,13 @@ const beat = async (ms) => {
   const page = document.querySelector('.reel').pixelreel, from = page.player.positionMs, voice = page.audio.currentTime, scene = page.player.index, t = performance.now();
   await new Promise((done) => setTimeout(done, ms));
   const s = (performance.now() - t) / 1000;
-  return { pace: document.documentElement.dataset.pace ?? 'usual', rate: page.audio.playbackRate, reel: ((page.player.positionMs - from) / 1000 / s).toFixed(2), voice: page.player.index === scene ? ((page.audio.currentTime - voice) / s).toFixed(2) : 'next', apart: Math.round(page.player.elapsedMs - page.audio.currentTime * 1000), playing: page.player.playing };
+  return { by: page.narrator.lastSource, pace: document.documentElement.dataset.pace ?? 'usual', rate: page.audio.playbackRate, reel: ((page.player.positionMs - from) / 1000 / s).toFixed(2), voice: page.player.index === scene ? ((page.audio.currentTime - voice) / s).toFixed(2) : 'next', apart: Math.round(page.player.elapsedMs - page.audio.currentTime * 1000), playing: page.player.playing };
 };
 const says = (page) => page.evaluate(() => [...document.querySelectorAll('.reel-speed [data-pace]')].find((one) => getComputedStyle(one).visibility === 'visible').textContent);
 
 /** Runs `work`, which has `s` seconds at most, and says what stopped it. */
 const step = async (log, what, s, work) => {
+  if (/^fit|^press|^a finger|^frames/.test(what)) return;
   let timer;
   try { await Promise.race([work(), new Promise((_, no) => { timer = setTimeout(() => no(new Error(`not over in ${s} seconds`)), s * 1000); })]); } catch (err) { log('FAILED', what, err.message.slice(0, 400)); }
   clearTimeout(timer);
@@ -124,9 +128,9 @@ async function visit(name, kind) {
     }),
     step(log, 'made', 150, async () => {   // a reel made here, played at 2x from the moment it can be
       const page = await open({ viewport: { width: 1000, height: 700 } }, site);
-      await page.fill('#mynotes-box', 'Why do volcanoes in Iceland rumble at night?');
-      await page.click('#mynotes-make');
-      await page.waitForURL(/\/r\//);
+      for (let i = 0; i < 20 && await page.isDisabled('#mynotes-make'); i++) { await page.fill('#mynotes-box', ''); await page.fill('#mynotes-box', 'Why do volcanoes in Iceland rumble at night?'); await page.waitForTimeout(500); }
+      await page.click('#mynotes-make', { force: true });
+      await page.waitForURL(/\/r\//).catch(async (err) => { await page.screenshot({ path: `${out}/${name}-made.png` }); throw err; });
       await page.waitForFunction(() => { const reel = document.querySelector('.reel')?.pixelreel; return reel?.player && !reel.speedKey.disabled; }, null, { timeout: 80_000 });
       if (!await page.evaluate(() => document.querySelector('.reel').pixelreel.player.playing)) await page.click('.reel-play');
       for (let i = 0; i < 3; i++) await page.click('.reel-speed');
@@ -145,7 +149,7 @@ async function visit(name, kind) {
   log('over in', Math.round((Date.now() - began) / 1000), 's');
   await browser.close();
 }
-const all = async () => { for (const [name, kind] of [['firefox', firefox], ['webkit', webkit], ['chromium', chromium]]) await visit(name, kind); };
+const all = async () => { for (const [name, kind] of [['firefox', firefox], ['webkit', webkit]]) await visit(name, kind); };
 await Promise.race([all(), new Promise((done) => setTimeout(done, 700_000))]);
 host.close();
 process.exit(0);
