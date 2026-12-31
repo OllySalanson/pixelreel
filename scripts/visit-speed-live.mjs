@@ -9,10 +9,10 @@ const wrong = [];
 
 /** How fast the pictures and the voice go, over `ms`, in the line being read. */
 const beat = async (ms) => {
-  const page = document.querySelector('.reel').pixelreel, from = page.player.positionMs, voice = page.audio.currentTime, line = page.player.index, t = performance.now();
+  const page = document.querySelector('.reel').pixelreel, from = page.player.elapsedMs, voice = page.audio.currentTime, line = page.player.index, t = performance.now();
   await new Promise((done) => setTimeout(done, ms));
   const s = (performance.now() - t) / 1000, key = document.querySelector('.reel-speed').getBoundingClientRect(), bar = document.querySelector('.reel-seek').getBoundingClientRect();
-  return { rate: page.audio.playbackRate, by: page.narrator.lastSource, pictures: +((page.player.positionMs - from) / 1000 / s).toFixed(2), voice: page.player.index === line && !page.audio.ended ? +((page.audio.currentTime - voice) / s).toFixed(2) : null, line, apart: Math.round(page.player.elapsedMs - page.audio.currentTime * 1000), deep: page.audio.preservesPitch, key: Math.round(key.width), bar: Math.round(bar.width) };
+  return { rate: page.audio.playbackRate, by: page.narrator.lastSource, pictures: page.player.index === line ? +((page.player.elapsedMs - from) / 1000 / s).toFixed(2) : null, voice: page.player.index === line && !page.audio.ended ? +((page.audio.currentTime - voice) / s).toFixed(2) : null, line, apart: Math.round(page.player.elapsedMs - page.audio.currentTime * 1000), deep: page.audio.preservesPitch, key: Math.round(key.width), bar: Math.round(bar.width) };
 };
 
 for (const [name, kind, phone] of [['chromium', chromium, 'Pixel 7'], ['webkit', webkit, 'iPhone 13']]) {
@@ -39,7 +39,7 @@ for (const [name, kind, phone] of [['chromium', chromium, 'Pixel 7'], ['webkit',
       for (const [label, rate] of [['1x', 1], ['1.25x', 1.25], ['1.5x', 1.5], ['2x', 2], ['0.8x', 0.8], ['1x', 1]]) {
         const said = await says(page), now = await page.evaluate(beat, 700);
         sizes.add(`${now.key}/${now.bar}`); line = Math.max(line, now.line);
-        check(`${size}: ${label}`, said === label && now.rate === rate && Math.abs(now.pictures - rate) < 0.2 && (now.voice === null || Math.abs(now.voice - rate) < 0.25) && now.deep !== false, `${said} ${JSON.stringify(now)}`);
+        check(`${size}: ${label}`, said === label && now.rate === rate && (now.pictures === null || Math.abs(now.pictures - rate) < 0.2) && (now.voice === null || Math.abs(now.voice - rate) < 0.25) && now.deep !== false, `${said} ${JSON.stringify(now)}`);
         await press('main .reel-speed');
         await page.waitForTimeout(1500);
       }
