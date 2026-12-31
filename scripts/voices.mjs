@@ -61,7 +61,7 @@ export function clipFile(text, { engine, voice, speed, lang, model, pace = 'calm
 }
 
 /** How many times as long the recording of `text` that lasts `seconds` is to last by `settings`: as the rest of a calm reel, else only where it races, and never where another speed was asked for (pace.mjs). */
-const longerBy = (settings, text, seconds) => (calmed(settings) ? slowedBy : paced(settings) ? easedBy : () => 1)(text, seconds);
+export const longerBy = (settings, text, seconds) => (calmed(settings) ? slowedBy : paced(settings) ? easedBy : () => 1)(text, seconds);
 
 /** The names that a recording of `text` by `by` had before today's, the newest first, where it was given the same words to read (`plain`): as loud as the rest, and then as it was read. */
 export const asItWas = (text, by, plain = true) => [clipFile(text, by, LOUD, plain, false), clipFile(text, by, null, plain)].filter((file) => file !== clipFile(text, by, LOUD, plain));
@@ -73,7 +73,7 @@ export const namesBefore = (text, by) => [...new Set([...asItWas(text, by), ...[
 export const everyName = (text, by) => [...new Set([{ ...by, pace: 'natural' }, { ...by, pace: 'calm' }].flatMap((one) => [clipFile(text, one), ...namesBefore(text, one)]))];
 
 /** Whether `clip` has the name a recording by `by` has at `pace`, whatever its numbers were given as (clipFile). */
-const isAt = (clip, by, pace) => Boolean(clip?.file) && [true, 'numbers', false].some((plain) => clip.file === clipFile(clip.text, { ...by, pace }, LOUD, plain));
+export const isAt = (clip, by, pace) => Boolean(clip?.file) && [true, 'numbers', false].some((plain) => clip.file === clipFile(clip.text, { ...by, pace }, LOUD, plain));
 
 /** Whether what `manifest` lists was read at its narrator's own pace, as every new reel is since 31 Dec 2026. */
 export const ownPace = (manifest) => paced(manifest ?? {}) && (manifest.clips ?? []).some((clip) => isAt(clip, manifest, 'natural'));
