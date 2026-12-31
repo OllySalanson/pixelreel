@@ -361,7 +361,7 @@ describe('a line of a reel changed by whoever made it', () => {
     const answer = await res.json(), now = await play(id);
     assert.deepEqual(answer.reel, now.reel, 'the page is given what everybody with the link is');
     assert.deepEqual(spoken, [{ say: TUESDAY, voice: 'peter_yearsley' }], 'one line read, in the same voice');
-    assert.deepEqual(beside.map(({ text, file }) => [text, file]), was.clips.map(({ text, file }) => [text, file]), 'and at the pace of the rest, whose names say it (paceFor in scripts/voices.mjs)');
+    assert.deepEqual(beside.map(({ text, file }) => [text, file]), was.clips.map(({ text, file }) => [text, file.split('/').pop()]), 'and at the pace of the rest, whose names say it (paceFor in scripts/voices.mjs)');
     assert.equal(now.state, 'ready');
     assert.equal(now.changed, 1);
     assert.equal(now.reel.scenes[1].say, TUESDAY);
