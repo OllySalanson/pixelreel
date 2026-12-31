@@ -38,14 +38,14 @@
       "do": "pulse",
       "on": "bot",
       "cue": "one pair of hands",
-      "at": 2.2
+      "at": 2.05
      },
      {
       "do": "mark",
       "on": "a",
       "with": "tick",
       "cue": "busy with one",
-      "at": 4.7
+      "at": 4.38
      }
     ]
    }
@@ -77,7 +77,7 @@
       "on": "watch",
       "with": "tick",
       "cue": "a thousandth",
-      "at": 1.9
+      "at": 1.63
      }
     ]
    }
@@ -116,13 +116,13 @@
       "from": "file",
       "to": "bot",
       "cue": "sends a small file",
-      "at": 0.9
+      "at": 0.73
      },
      {
       "do": "arrive",
       "who": "big",
       "cue": "Unpacked",
-      "at": 2.4
+      "at": 2.2
      }
     ]
    }
@@ -155,14 +155,14 @@
       "from": "bot",
       "to": "big",
       "cue": "looks for its end",
-      "at": 2.4
+      "at": 1.97
      },
      {
       "do": "mark",
       "on": "big",
       "with": "cross",
       "cue": "there is none",
-      "at": 6.8
+      "at": 5.55
      },
      {
       "do": "send",
@@ -170,7 +170,7 @@
       "from": "bot",
       "to": "big",
       "cue": "reads to the bottom again",
-      "at": 10.6
+      "at": 8.62
      }
     ]
    }
@@ -211,14 +211,14 @@
       "on": "watch",
       "to": 16,
       "cue": "sixteen seconds",
-      "at": 2.7
+      "at": 2.29
      },
      {
       "do": "say",
       "who": "b",
       "text": "Hello?",
       "cue": "nobody else",
-      "at": 5.3
+      "at": 4.5
      }
     ]
    }
@@ -259,13 +259,13 @@
       "on": "bot",
       "with": "tick",
       "cue": "mends it",
-      "at": 1.1
+      "at": 0.9
      },
      {
       "do": "cheer",
       "who": "b",
       "cue": "a thousandth",
-      "at": 10.2
+      "at": 8.3
      }
     ]
    }

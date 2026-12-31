@@ -137,10 +137,11 @@ every other is exactly as it was read (`RACES` in `scripts/pace.mjs`). Of 406 li
 at most, and none of the other narrators' 53. Whoever wants it slower or quicker has the speed key on the player.
 
 From 26 to 31 December 2026 each line was slowed to an even, calm pace instead, 140 to 168 words a minute, as one line at 150 came
-beside the next at 250 (`scripts/pace.mjs`). That was too slow to listen to. What was made then stays as it is, and a reel is at one pace:
+beside the next at 250 (`scripts/pace.mjs`). That was too slow to listen to. The site's own films and the answers' were put back from the recordings of before (31 December 2026),
+and Peter read again the lines that had none; what else was made then stays as it is, and a reel is at one pace:
 
 - **A reel with a slowed line has every line slowed**, one you change and record again too. `npm run voices <reel> -- --all`
-  reads the whole of it again as fast as it is read. So `answers/voice` goes on being slowed, as the kept films its lines go in are.
+  reads the whole of it again as fast as it is read.
 - **A reel with none has only its racing lines eased**, whenever it was recorded. A recording's name says which it is (`pace` in `clipFile`,
   `paceFor` in `scripts/voices.mjs`), so nothing has to be kept beside it.
 - The rests between lines are the player's own (`GAP_MS` in `src/timing.js`) and are the same for both.
@@ -159,7 +160,8 @@ lasts, when each word is said (`said`), and when each picture comes. Nothing is 
 - `rubberband`, ffmpeg's other way, was marked 2.2 to 2.9 at 1.3 times as long, in each of three settings.
 - A narrator with a speed of their own to set (Kokoro), another language, and your own recordings are left as they are.
 
-The times in a reel's `reel.json` (`start`, `every`, `times`, and a move's `at`) are yours to move when you read it again at another pace.
+The times in a reel's `reel.json` (`start`, `every`, `times`, and a move's `at`) are yours to move when you read it again. A drawn reel's move by themselves:
+`timed.json` beside it holds when each word was said in the reading its program was timed to, and each picture comes on the same word of the one it has (`scripts/drawn-reels.mjs`).
 `test/pace.test.js` fails where a slowed reel kept here has a line that is quicker than the rest.
 
 ## The answers' own lines

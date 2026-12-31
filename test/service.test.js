@@ -3079,10 +3079,11 @@ describe('the service over HTTP', async () => {
       await mine.idle();
       const sent = await client.callTool({ name: 'get_reel', arguments: { id: trip.id } });
       assert.deepEqual(Object.keys(sent.structuredContent).sort(), ['created', 'id', 'message', 'reel', 'scenes', 'seconds', 'state', 'title', 'topic', 'video', 'watch']);
-      assert.doesNotMatch(JSON.stringify(sent), new RegExp(`${bed.id}|Dry nights|Bea|logo`));
+      // an id is letters by chance, and can spell Bea
+      assert.doesNotMatch(JSON.stringify(sent).replaceAll(trip.id, 'its id'), new RegExp(`${bed.id}|Dry nights|Bea|logo`));
       await mine.fail(bed.id, 'Claude will not say why Bea wets the bed.', { plain: false });
       const failed = await client.callTool({ name: 'get_reel', arguments: { id: bed.id } });
-      assert.doesNotMatch(JSON.stringify(failed), /Bea|wets/);
+      assert.doesNotMatch(JSON.stringify(failed).replaceAll(bed.id, 'its id'), /Bea|wets/);
       assert.match(words(failed), /could not be made\. Claude could not make a reel about that\. Try something else\.$/m);
       await client.close();
     } finally {

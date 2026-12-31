@@ -8,19 +8,16 @@ import { readFileSync } from 'node:fs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { slowed, slowedBy } from '../scripts/pace.mjs';
-import { asItWas, calmed, clipFile, evened } from '../scripts/voices.mjs';
+import { slowed } from '../scripts/pace.mjs';
+import { asItWas, calmed, clipFile, evened, isAt, longerBy } from '../scripts/voices.mjs';
 import { lastingOf } from './lasting.mjs';
 import { MENDS } from './mends.mjs';
 
 /** The answers whose film was first read by somebody else: Peter has nothing of those but what is here, so all of each is. */
 export const WHOLE = ['how-do-fireflies-glow', 'why-do-songs-get-stuck-in-your-head', 'why-do-traffic-jams-come-from-nowhere', 'why-does-popcorn-pop'];
 
-/** Lines Peter had raced through, which had to be slowed so far that it could be heard, so he has read them again (docs/voices.md, "How fast it is"; 26 Dec 2026). */
-export const AGAIN = ['They lead you past treats on your way to the basics, so you grab more than you meant to buy.'];
-
 /** Every line to be kept here, once each. */
-export const spokenLines = () => [...new Set([...MENDS.map(({ say }) => say), ...WHOLE.flatMap((name) => lastingOf(name).scenes.map(({ say }) => say)), ...AGAIN])].filter(Boolean);
+export const spokenLines = () => [...new Set([...MENDS.map(({ say }) => say), ...WHOLE.flatMap((name) => lastingOf(name).scenes.map(({ say }) => say))])].filter(Boolean);
 
 const HERE = new URL('../answers/voice/audio/', import.meta.url);
 
@@ -32,17 +29,21 @@ export function spoken(folder = HERE) {
   return { manifest, sound: async (file) => (files.has(file) ? readFile(new URL(file, folder)).catch(() => null) : null) };
 }
 
+/** The paces a kept film may be at, the best first: its narrator's own (31 Dec 2026), and the calm one of 26 to 31 Dec 2026, for one with a line that there is no other recording of (scripts/pace.mjs). */
+export const PACES = ['natural', 'calm'];
+
 /**
- * The clips of `manifest` as they are at the loudness and the pace of today. One made before every narrator was as loud as the next (scripts/loudness.mjs), or as calm
- * (scripts/pace.mjs), has the name its recording is kept under as `was`, and how many times as long it is to last as `by`: Peter's of then are a third as loud (`quiet`), or a gabble,
- * so one of his lines beside one of today would make anybody jump. One read at its narrator's own pace, as every new reel is since 31 Dec 2026 (ownPace in scripts/voices.mjs), is given as it is. Not `calm`, they are as loud as those of today and as quick as they were read.
+ * The clips of `manifest` as they are at the loudness of today and at `pace`, no film being at two: 'natural', where a line that was kept only slowed is left out, or 'calm', where each of
+ * the others is slowed as those were. One that has to be made so has the name its recording is kept under as `was`, and how many times as long it is to last as `by`: Peter's from before every narrator was
+ * as loud as the next (scripts/loudness.mjs) are a third as loud (`quiet`), and one that races is eased. At 'read' they are as at 'natural', and each as fast as it was read, for whoever cannot wait for that.
  */
-export const evenly = (manifest, calm = true) => (manifest?.clips ?? []).map((clip) => {
+export const evenly = (manifest, pace = 'natural') => (manifest?.clips ?? []).flatMap((clip) => {
+  if (clip && calmed(manifest) && isAt(clip, manifest, 'calm')) return pace === 'calm' ? [clip] : [];
   // and named so whether or not its plain numbers were given in words, as one that was not is no recording of today's
-  const plain = clip?.file ? [true, 'numbers', false].find((how) => asItWas(clip.text, manifest, how).includes(clip.file)) : undefined;
-  if (plain === undefined) return clip;
-  const quiet = clip.file === clipFile(clip.text, manifest, null, plain), by = calm && calmed(manifest) ? slowedBy(clip.text, clip.seconds) : 1;
-  return !calm && !quiet ? clip : { ...slowed(clip, by), file: clipFile(clip.text, manifest, undefined, plain, calm), was: clip.file, by, quiet };
+  const plain = clip?.file ? [true, 'numbers', false].find((how) => asItWas(clip.text, manifest, how).includes(clip.file) || (pace === 'calm' && clip.file === clipFile(clip.text, { ...manifest, pace: 'natural' }, undefined, how))) : undefined;
+  if (plain === undefined) return [clip];
+  const quiet = clip.file === clipFile(clip.text, manifest, null, plain), at = { ...manifest, pace }, by = pace === 'read' ? 1 : longerBy(at, clip.text, clip.seconds);
+  return pace === 'read' && !quiet ? [clip] : [{ ...slowed(clip, by), file: clipFile(clip.text, at, undefined, plain, pace !== 'read'), was: clip.file, by, quiet }];
 });
 
 /** The recording `bytes`, as loud as the rest and `by` times as long. Throws where how loud it is cannot be told, as with too many at it at once: a quiet one kept for a loud one would be quiet for good. */
