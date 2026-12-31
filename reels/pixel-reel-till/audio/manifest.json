@@ -4,67 +4,47 @@
   "clips": [
     {
       "text": "Hello. This is a pixel reel. A short cartoon that explains one thing. I'm Peter, and I'll be reading it to you.",
-      "file": "7b631fbefd580030.mp3",
-      "seconds": 8.49
+      "file": "be619840d1622820.mp3",
+      "seconds": 7.68
     },
     {
       "text": "You know the feeling. A letter lands on the mat. It's three pages long. And your heart sinks a bit.",
-      "file": "a19feec9c7f3aa9a.mp3",
-      "seconds": 7.64
+      "file": "f82bf632f518a7c3.mp3",
+      "seconds": 6.32
     },
     {
       "text": "So don't read it. Put the letter in here, and out comes a little cartoon.",
-      "file": "0f3448324dc2af5c.mp3",
-      "seconds": 5.57
+      "file": "e7d68a60f002099f.mp3",
+      "seconds": 5.04
     },
     {
       "text": "Or ask anything, and watch the answer. Why do cats purr? What is inside a volcano? Who invented the sandwich?",
-      "file": "c07156acea8158bd.mp3",
-      "seconds": 8.42
+      "file": "84669119bbb250d4.mp3",
+      "seconds": 8.16
     },
     {
       "text": "An AI writes the scenes. A storyteller like me reads them out. And about half a minute later, you press play.",
-      "file": "3259ea54fd04bf23.mp3",
-      "seconds": 8.02
+      "file": "57c1b92de4530fa8.mp3",
+      "seconds": 6.48
     },
     {
       "text": "And you're in charge. Pause me whenever you like. Go back a bit. Watch it twice. I really don't mind.",
-      "file": "5806bace29576662.mp3",
-      "seconds": 8.14
+      "file": "80239e00d68a9b7a.mp3",
+      "seconds": 6.64
     },
     {
       "text": "Now for the small print. There isn't much. It's free to try. Only people with your link can watch. And your reel is kept until you delete it.",
-      "file": "a8a2eb3b87c0619e.mp3",
-      "seconds": 10.42
+      "file": "180c8e28c8a0637a.mp3",
+      "seconds": 8.16
     },
     {
       "text": "It can get things wrong, though. So for money, health or the law, check with a real person.",
-      "file": "9a21b081d694af0d.mp3",
-      "seconds": 6.92,
-      "said": [
-        0.35,
-        0.48,
-        0.67,
-        0.85,
-        1.18,
-        1.64,
-        2.65,
-        2.82,
-        3.07,
-        3.65,
-        4.07,
-        4.24,
-        4.47,
-        5.12,
-        5.49,
-        5.79,
-        5.91,
-        6.21
-      ]
+      "file": "66e11589c5c2c43b.mp3",
+      "seconds": 5.27
     },
     {
       "text": "So. Your turn. What would you like explained?",
-      "file": "d2f0bd4d4c1ad50f.mp3",
+      "file": "58389286aef6177c.mp3",
       "seconds": 4.24
     }
   ]

@@ -137,10 +137,11 @@ every other is exactly as it was read (`RACES` in `scripts/pace.mjs`). Of 406 li
 at most, and none of the other narrators' 53. Whoever wants it slower or quicker has the speed key on the player.
 
 From 26 to 31 December 2026 each line was slowed to an even, calm pace instead, 140 to 168 words a minute, as one line at 150 came
-beside the next at 250 (`scripts/pace.mjs`). That was too slow to listen to. What was made then stays as it is, and a reel is at one pace:
+beside the next at 250 (`scripts/pace.mjs`). That was too slow to listen to. The site's own films and the answers' were put back from the recordings of before (31 December 2026),
+with nothing read again; what else was made then stays as it is, and a reel is at one pace:
 
 - **A reel with a slowed line has every line slowed**, one you change and record again too. `npm run voices <reel> -- --all`
-  reads the whole of it again as fast as it is read. So `answers/voice` goes on being slowed, as the kept films its lines go in are.
+  reads the whole of it again as fast as it is read. Sixteen of the reels here are so still, those with a line first read in those days.
 - **A reel with none has only its racing lines eased**, whenever it was recorded. A recording's name says which it is (`pace` in `clipFile`,
   `paceFor` in `scripts/voices.mjs`), so nothing has to be kept beside it.
 - The rests between lines are the player's own (`GAP_MS` in `src/timing.js`) and are the same for both.
@@ -173,6 +174,10 @@ npm run voices answers/voice
 ```
 
 It reads only the new lines and takes away those nobody says any more. Listen to what is new, and commit it.
+
+Ten of them were first read while lines were slowed, so there is only a slow recording of each: they are in `answers/voice/slowed`, and
+the seven films they are in stay slow (`PACES` in `service/spoken.mjs`). To put one right, take its line out of the `manifest.json` there with
+its recording, and run the same command.
 
 ## Pick a voice
 

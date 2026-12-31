@@ -209,8 +209,8 @@
             "on": "twin-ship"
           }
         ],
-        "start": 2.3,
-        "every": 3
+        "start": 2,
+        "every": 2.6
       }
     },
     {
@@ -230,8 +230,8 @@
             "on": "glass-ship"
           }
         ],
-        "start": 2.6,
-        "every": 2.45
+        "start": 2.14,
+        "every": 2.01
       }
     },
     {
@@ -252,8 +252,8 @@
           }
         ],
         "count": true,
-        "start": 1.6,
-        "every": 1.43
+        "start": 1.5,
+        "every": 1.32
       }
     },
     {
@@ -283,14 +283,14 @@
             "who": "r",
             "text": "Feels normal!",
             "cue": "never notices",
-            "at": 8.3
+            "at": 7.8
           },
           {
             "do": "change",
             "who": "h",
             "what": "grey-twin",
             "cue": "goes grey",
-            "at": 14.5
+            "at": 13.7
           }
         ]
       }
@@ -322,14 +322,14 @@
             "to": 20,
             "after": " mph",
             "cue": "twenty miles",
-            "at": 5.2
+            "at": 4.26
           },
           {
             "do": "mark",
             "on": "k",
             "with": "tick",
             "cue": "caught time",
-            "at": 3.2
+            "at": 2.6
           }
         ]
       }
@@ -366,7 +366,7 @@
             "to": 50,
             "before": "Age ",
             "cue": "She comes home",
-            "at": 6.9
+            "at": 6.1
           },
           {
             "do": "count",
@@ -374,7 +374,7 @@
             "to": 60,
             "before": "Age ",
             "cue": "Her twin is",
-            "at": 8.7
+            "at": 7.6
           }
         ]
       }

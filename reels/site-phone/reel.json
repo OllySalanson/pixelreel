@@ -42,19 +42,19 @@
             "do": "leave",
             "who": "gym",
             "cue": "never open",
-            "at": 2.1
+            "at": 1.9
           },
           {
             "do": "arrive",
             "who": "reel",
             "cue": "Put Pixel Reel there",
-            "at": 3.2
+            "at": 3
           },
           {
             "do": "arrive",
             "who": "letter",
             "cue": "lands",
-            "at": 6.2
+            "at": 5.7
           },
           {
             "do": "change",
@@ -62,7 +62,7 @@
             "what": "cartoon",
             "label": "What it says",
             "cue": "a short cartoon",
-            "at": 8.9
+            "at": 8.2
           }
         ]
       }
@@ -79,9 +79,9 @@
           "This page shows each"
         ],
         "times": [
-          2.5,
-          6.6,
-          9.6
+          2,
+          5.3,
+          7.7
         ]
       }
     },
@@ -101,8 +101,8 @@
             "label": "Never pesters"
           }
         ],
-        "start": 1,
-        "every": 2.3
+        "start": 0.9,
+        "every": 2.1
       }
     },
     {
@@ -122,8 +122,8 @@
           }
         ],
         "times": [
-          0.9,
-          7.6
+          0.74,
+          6.27
         ]
       }
     },
@@ -139,8 +139,8 @@
             "label": "Gone in a press"
           }
         ],
-        "start": 0.9,
-        "every": 2
+        "start": 0.69,
+        "every": 1.62
       }
     }
   ],

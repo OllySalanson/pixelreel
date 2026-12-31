@@ -71,13 +71,13 @@
       "do": "walk",
       "who": "car",
       "to": "far-right",
-      "at": 2.5
+      "at": 1.9
      },
      {
       "do": "say",
       "who": "car",
       "text": "Oops",
-      "at": 6
+      "at": 4.6
      }
     ]
    }
@@ -111,18 +111,18 @@
       "do": "pile",
       "on": "count",
       "count": 2,
-      "at": 1.3
+      "at": 1
      },
      {
       "do": "mark",
       "on": "days",
       "with": "tick",
-      "at": 3.9
+      "at": 3
      },
      {
       "do": "cheer",
       "who": "count",
-      "at": 4.9
+      "at": 3.8
      }
     ]
    }
@@ -156,13 +156,13 @@
       "do": "pile",
       "on": "money",
       "count": 10,
-      "at": 1.2
+      "at": 1
      },
      {
       "do": "mark",
       "on": "money",
       "with": "warning",
-      "at": 5.5
+      "at": 4.5
      }
     ]
    }
