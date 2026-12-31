@@ -230,7 +230,7 @@ describe('npm run voices planning', () => {
   });
 
   it('only levels what was recorded before every narrator was as loud as the next, and gives it a new name', () => {
-    const before = clipFile('One.', settings, null), now = clipFile('One.', settings);
+    const before = clipFile('One.', settings, null), now = clipFile('One.', { ...settings, pace: 'natural' });
     assert.notEqual(before, now, 'a phone that has kept the quiet one asks for the new one');
     const manifest = { clips: [{ text: 'One.', file: before, seconds: 1.2 }] }, existing = [before, 'manifest.json'];
     const plan = planClips([{ say: 'One.' }, { say: 'Two.' }], settings, { manifest, existing });
@@ -266,7 +266,7 @@ describe('npm run voices planning', () => {
   });
 
   it('keeps recordings someone made themselves, even with --all, and never clears them away', () => {
-    const one = clipFile('One.', settings);
+    const one = clipFile('One.', { ...settings, pace: 'natural' });
     const manifest = { clips: [{ text: 'One.', file: one, seconds: 1.2 }, { text: 'Two.', file: 'my-take.mp3', seconds: 2.5 }] };
     const existing = [one, 'my-take.mp3', 'outtake.mp3', 'manifest.json'];
     const { clips, todo, stale } = planClips([{ say: 'One.' }, { say: 'Two.' }], settings, { manifest, existing, all: true });
@@ -632,10 +632,10 @@ describe('npm run voices with Speechify', { skip: !ffmpeg && 'needs ffmpeg' }, (
     }
     const m = manifest(reel);
     assert.deepEqual([m.engine, m.voice, m.model], ['speechify', 'imogen_32', 'simba-3.5']);
-    assert.deepEqual(m.clips.map((c) => [c.text, c.seconds]), [['Hello there.', 0.86], ['Twenty characters!!!', 1]]);
+    assert.deepEqual(m.clips.map((c) => [c.text, c.seconds]), [['Hello there.', 0.6], ['Twenty characters!!!', 1]]);
     assert.match(said.at(-1), /of speech\. Speechify billed 32 characters\.$/);
     // the service's log says which file and how long, never what somebody's reel says
-    assert.deepEqual(said.filter((line) => /\.mp3/.test(line)).map((line) => line.replace(/^ {2}[\da-f]{16}/, '')), ['.mp3  0.9s', '.mp3  1.0s']);
+    assert.deepEqual(said.filter((line) => /\.mp3/.test(line)).map((line) => line.replace(/^ {2}[\da-f]{16}/, '')), ['.mp3  0.6s', '.mp3  1.0s']);
     assert.doesNotMatch(said.join('\n'), /Hello|Twenty/);
   });
 
@@ -797,7 +797,7 @@ describe('npm run voices with Pocket TTS and Kokoro', { skip: (!ffmpeg && 'needs
     assert.equal(job.script, 'pocket_speak.py');
     assert.deepEqual({ voice: job.voice, threads: job.threads, text: job.lines[0].text }, { voice: 'peter_yearsley', threads: 3, text: 'Hello there.' });
     const m = manifest();
-    assert.deepEqual([m.engine, m.voice, m.clips[0].seconds], ['pocket', 'peter_yearsley', 0.86]);
+    assert.deepEqual([m.engine, m.voice, m.clips[0].seconds], ['pocket', 'peter_yearsley', 0.6]);
     await recordVoices([reel], quiet);
     assert.equal(jobs().length, 1, 'nothing to record again');
     assert.equal(job.language, undefined, 'English is not named to the voice');

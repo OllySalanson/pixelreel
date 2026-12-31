@@ -312,6 +312,7 @@ describe('the check of a changed line', () => {
 });
 
 describe('a line of a reel changed by whoever made it', () => {
+  let beside = null;   // the recordings a line read by itself is given the names of
   let store, reels, spoken, verdict, asked, dir, server, local, videos, unread;
   const seconds = (say) => 2 + say.length / 20, saidIn = (say) => spokenWords(say).map((_, i) => i * 0.4);   // a word every 0.4 seconds
 
@@ -321,7 +322,7 @@ describe('a line of a reel changed by whoever made it', () => {
     const raw = JSON.parse(readFileSync(join(at, 'reel.json'), 'utf8')), manifest = join(at, 'audio', 'manifest.json');
     reelFromData(raw);   // as the real one does first: a reel that would not play is not read
     mkdirSync(join(at, 'audio'), { recursive: true });
-    const had = existsSync(manifest) ? JSON.parse(readFileSync(manifest, 'utf8')).clips : [];
+    const had = beside = existsSync(manifest) ? JSON.parse(readFileSync(manifest, 'utf8')).clips : [];
     const clips = raw.scenes.map(({ say }, i) => {
       const old = had.find((one) => one.text === say);
       if (old) return old;
@@ -360,6 +361,7 @@ describe('a line of a reel changed by whoever made it', () => {
     const answer = await res.json(), now = await play(id);
     assert.deepEqual(answer.reel, now.reel, 'the page is given what everybody with the link is');
     assert.deepEqual(spoken, [{ say: TUESDAY, voice: 'peter_yearsley' }], 'one line read, in the same voice');
+    assert.deepEqual(beside.map(({ text, file }) => [text, file]), was.clips.map(({ text, file }) => [text, file.split('/').pop()]), 'and at the pace of the rest, whose names say it (paceFor in scripts/voices.mjs)');
     assert.equal(now.state, 'ready');
     assert.equal(now.changed, 1);
     assert.equal(now.reel.scenes[1].say, TUESDAY);
