@@ -578,7 +578,7 @@ export class Saved {
     let had = null, at = copied;
     for (const folder of before) if (!had && (had = await this.json(`${folder}/${READING}`))) at = folder;
     const own = readerOf(copy.manifest), asIs = async () => (had && await this.handOut(entry, at, had, options)) || this.handOut(entry, copied, entry, options);
-    const under = readAt(copied, mended.mark(copy.reel), narrator), of = anew ? { ...entry, taught: mended.taught(copy.reel, entry.taught) } : entry;
+    const of = anew ? { ...entry, taught: mended.taught(copy.reel, entry.taught) } : entry;
     for (const who of new Set(entry.example && !chosen ? [narrator, this.reels.usual, 'peter'] : [narrator])) {
       const lines = who === own && !anew ? evenly(copy.manifest) : [];
       if (who === own && !anew && !lines.some(({ was }) => was)) return asIs();   // it needs nothing, or is kept only slowed
@@ -596,6 +596,8 @@ export class Saved {
     }
     const name = new RegExp(`\\b${languageName(own)}\\b`);
     if (narrator !== own && copy.reel.scenes.some((scene) => name.test(`${scene.title ?? ''} ${scene.caption ?? ''} ${scene.say ?? ''}`))) return chosen ? null : asIs();
+    // at the pace that leaves them the least to read: one line put right in a film that is only kept slowed is one line to pay for, never all of them again
+    const best = await this.leastLeft(entry, words.scenes.map(({ say }) => say), [narrator]).catch(() => null), under = readAt(copied, mended.mark(copy.reel), narrator, best?.pace);
     // one that chose the voice does not join a reading for somebody who did not, which may give way to the voice it was kept in
     const reading = this.reading.get(under), how = { ...options, reader: narrator, ...(anew ? { words: anew } : {}) };
     if (reading && (reading.chosen || !chosen)) {
@@ -707,7 +709,7 @@ export class Saved {
     if (this.now() < this.away || (await this.reels.voiceRest(how.reader)) || (chosen ? this.reels.full(how.reader) : !this.reels.freeNow(how.reader))) return null;
     if (!(await (how.lasting ? this.allowed('pages', PAGES_PER_DAY) : this.allowed('read', chosen ? this.readPerDay : Math.floor(this.readPerDay * UNASKED))))) return null;
     // its reading is paid for, so what it costs is held against the day's safety stop where there is one (money.mjs)
-    const [had = null] = rested(await this.readings(entry), raw.scenes.map(({ say }) => say), [how.reader]);
+    const had = await this.leastLeft(entry, raw.scenes.map(({ say }) => say), [how.reader]);
     const held = this.money ? await this.money.hold(voiceHold(raw.scenes.filter((_, i) => !had?.clips[i])), { free }) : null;
     if (held?.refused) return null;
     let given;
@@ -1052,23 +1054,28 @@ export class Saved {
   }
 
   /**
-   * What there is of the voice of thing to try `question`, for its lasting page, where voiceOf() finds none: { who, at, clips, whole, id }.
+   * What there is of the voice of thing to try `question`, for its lasting page, where voiceOf() finds none: { who, at, pace, clips, whole, id }.
    * Of the usual narrator, whoever it was kept in and Peter, `who` has the least left to read; `clips` are the recordings there are of `lines`, and `whole` says
    * whether that is every one. A reading of the rest that is under way here (readRest()) is in it as it comes, `id` being its reel. Null where nothing is kept.
    * It only reads, as voiceOf() does, but looks at every reading kept, so it is asked only once voiceOf() has found nobody.
    */
   async voiceSoFar(question, lines) {
-    const entry = await this.offering(question, UK), each = entry ? await Promise.all(PACES.map((pace) => this.readings(entry, pace))) : [];
-    const kept = each[0]?.find(({ at }) => at === `${SAVED}/${entry.key}/${entry.at}`), left = ({ clips }) => clips.filter((clip) => !clip).length;
-    const [best] = kept ? each.flatMap((readings) => rested(readings, lines, [this.reels.usual, kept.who, 'peter']).slice(0, 1)).sort((a, b) => left(a) - left(b)) : [];
+    const entry = await this.offering(question, UK), at = entry && `${SAVED}/${entry.key}/${entry.at}`, manifest = at && await this.json(`${at}/audio/manifest.json`);
+    const best = manifest && await this.leastLeft(entry, lines, [this.reels.usual, readerOf(manifest), 'peter']);
     if (!best) return null;
     let { clips } = best, id = null;
     if (!clips.every(Boolean)) {
-      id = (await this.reading.get(readAt(kept.at, this.reels.mended.mark(await this.json(`${kept.at}/reel.json`)), best.who))?.id) ?? null;
+      id = (await this.reading.get(readAt(at, this.reels.mended.mark(await this.json(`${at}/reel.json`)), best.who, best.pace))?.id) ?? null;
       const coming = id ? (await this.reels.manifest(id))?.clips ?? [] : [];
       clips = lines.map((line, i) => clips[i] ?? coming.find(({ text }) => text === line));
     }
-    return { who: best.who, at: best.at, clips: clips.filter(Boolean), whole: clips.every(Boolean), id };
+    return { who: best.who, at: best.at, pace: best.pace, clips: clips.filter(Boolean), whole: clips.every(Boolean), id };
+  }
+
+  /** Of every reading kept of `entry` by `readers`, at each pace, the one with the least of `lines` left to be read (rested()), and `pace`, which it is at: his own where as much is left at either. Null where none has read any of it. */
+  async leastLeft(entry, lines, readers) {
+    const left = ({ clips }) => lines.reduce((sum, line, i) => sum + (clips[i] ? 0 : line.length), 0), each = await Promise.all(PACES.map(async (pace) => ({ pace, readings: await this.readings(entry, pace) })));
+    return each.flatMap(({ pace, readings }) => rested(readings, lines, readers).slice(0, 1).map((one) => ({ ...one, pace }))).sort((a, b) => left(a) - left(b))[0] ?? null;
   }
 
   /**
@@ -1124,7 +1131,7 @@ export class Saved {
     if (!voice || voice.whole || voice.id) return Boolean(voice);
     const entry = await this.offering(question, UK), copy = await this.sound(entry);
     if (!copy) return false;
-    const { mended } = this.reels, words = mended.respoken(copy.reel), at = `${SAVED}/${entry.key}/${entry.at}`, under = readAt(at, mended.mark(copy.reel), voice.who);
+    const { mended } = this.reels, words = mended.respoken(copy.reel), at = `${SAVED}/${entry.key}/${entry.at}`, under = readAt(at, mended.mark(copy.reel), voice.who, voice.pace);
     if (!lines.every((line) => words.scenes.some(({ say }) => say === line))) {   // made again since its page was written
       this.log(`saved: "${question}" is not read for its page, which has other words than the reel that is kept`);
       return false;

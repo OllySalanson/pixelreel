@@ -2539,7 +2539,7 @@ describe('a kept reel in another voice', () => {
     // the one being read goes while it is read, once its first line is: which of the two it is depends on which got there
     // first, so it is asked (hand()). Gone before its job began, it is never read at all (Reels.work)
     await reached;
-    const reading = await saved.reading.get(`${at}.hugh.calm`).id, second = both.find((one) => one.id !== reading);
+    const reading = await saved.reading.get(`${at}.hugh.natural`).id, second = both.find((one) => one.id !== reading);
     assert.ok(second && reading, 'one reads, and the other joins it');
     await reels.remove(reading);
     free();
@@ -2578,7 +2578,7 @@ describe('a kept reel in another voice', () => {
   it('goes when the reel is made again', async () => {
     const { store, reels, saved, entry, ask, at } = await keeping('voices-again');
     const hugh = await ask('hugh');
-    assert.ok(await store.get(`${at}.hugh.calm/reading.json`));
+    assert.ok(await store.get(`${at}.hugh.natural/reading.json`));
     const now = await saved.keep(question, hugh.id, { example: true });
     assert.notEqual(now.at, entry.at);
     assert.deepEqual(await store.list(`${at}.hugh`), []);

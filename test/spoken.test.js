@@ -195,6 +195,20 @@ describe('a film on the wall whose lines were put right', () => {
     }
   });
 
+  it('has only the line that is new read, and paid for, where the rest is kept only slowed (31 Dec 2026)', async () => {
+    const { saved, store, at, mark } = await onTheWall('hers-slowed', { here: [] }), hers = `${at}.imogen.calm`, asked = [];
+    await store.put(`${hers}/audio/manifest.json`, JSON.stringify({ ...IMOGEN, clips: clips(was, IMOGEN, 'slowed') }));
+    await store.put(`${hers}/reel.json`, JSON.stringify(film(was)));
+    await store.put(`${hers}/reading.json`, JSON.stringify({ title: 'Blue sky', scenes: 3, seconds: 9 }));
+    const adopt = saved.reels.adopt.bind(saved.reels);
+    saved.reels.adopt = async (from, of, how) => { asked.push([from, how.had]); return adopt(from, of, how); };
+    const best = await saved.leastLeft(JSON.parse(await store.get(`${at.slice(0, -2)}/entry.json`)), now, ['imogen']);
+    assert.deepEqual([best.pace, best.clips.map(Boolean)], ['calm', [true, false, true]]);
+    await saved.give(question, { narrator: 'imogen' });
+    assert.deepEqual(asked, [[hers, hers]], 'what she has read goes with it');
+    assert.deepEqual([...saved.reading.keys()].filter((key) => !key.startsWith(`${at}${mark}.imogen.calm`)), [], 'and it is kept as slow as they are');
+  });
+
   it('goes back to his own pace where it was slowed and every line has a recording from before, with nothing read, and what was slowed is still there', async () => {
     const { saved, store, at, mark, heard, recorded } = await onTheWall('back'), slow = `${at}${mark}.peter.calm`;
     for (const text of now) await store.put(`${slow}/audio/${clipFile(text, PETER)}`, `slowed: ${text}`);
