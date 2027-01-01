@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { MARGIN, secondsToStart, staysAhead, TOLD_S } from '../service/ahead.mjs';
+import { MARGIN, readyTimes, secondsToStart, staysAhead, TOLD_S } from '../service/ahead.mjs';
 import { askAgainIn } from '../site/js/reels.js';
 
 // six lines of five seconds: the player spends 6.2 seconds on each (the line, and the pause after)
@@ -64,5 +64,17 @@ describe('starting a reel before its last line is recorded', () => {
     assert.equal(secondsToStart([], 1), null);
     for (const pace of [NaN, 0, -1, Infinity, undefined]) assert.equal(secondsToStart(reel(2), pace), null, String(pace));
     assert.equal(secondsToStart(reel(1), 0.8, { spent: 5.1 }), null, 'the line should have been done');
+  });
+});
+
+describe('when each line will be there', () => {
+  it('is now for one recorded, and for the rest as long as those before it and itself take, a quarter slower, and the page is told', () => {
+    assert.deepEqual(readyTimes(reel(4), 0.8), [0, 0, 0, 0, 5 + TOLD_S, 10 + TOLD_S]);
+    assert.deepEqual(readyTimes(reel(4), 0.8, { spent: 3 }), [0, 0, 0, 0, 2 + TOLD_S, 7 + TOLD_S], 'less what the one in hand has had already');
+  });
+
+  it('is not said where the recorder is overdue, nor before there is a pace to go by', () => {
+    assert.deepEqual(readyTimes(reel(4), 0.8, { spent: 6 }), [0, 0, 0, 0, null, null]);
+    for (const pace of [0, NaN, undefined, Infinity]) assert.deepEqual(readyTimes(reel(5), pace), [0, 0, 0, 0, 0, null]);
   });
 });

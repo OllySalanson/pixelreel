@@ -35,7 +35,7 @@ export function spoken(folder = HERE) {
 /**
  * The clips of `manifest` as they are at the loudness and the pace of today. One made before every narrator was as loud as the next (scripts/loudness.mjs), or as calm
  * (scripts/pace.mjs), has the name its recording is kept under as `was`, and how many times as long it is to last as `by`: Peter's of then are a third as loud (`quiet`), or a gabble,
- * so one of his lines beside one of today would make anybody jump. Not `calm`, they are as loud as those of today and as quick as they were read.
+ * so one of his lines beside one of today would make anybody jump. One read at its narrator's own pace, as every new reel is since 31 Dec 2026 (ownPace in scripts/voices.mjs), is given as it is. Not `calm`, they are as loud as those of today and as quick as they were read.
  */
 export const evenly = (manifest, calm = true) => (manifest?.clips ?? []).map((clip) => {
   // and named so whether or not its plain numbers were given in words, as one that was not is no recording of today's

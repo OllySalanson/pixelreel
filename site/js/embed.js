@@ -5,6 +5,7 @@
 // Nothing else of the site's wakes here: no counting, no app, no box. Easier reading is as chosen on Pixel Reel's own pages,
 // where the browser lets a frame know (boot.js).
 import { allRead, readAsItPlays } from './answer.js';
+import { followElsewhere } from './choices.js';
 import { reelie } from './landscape.js';
 import { asker } from './older.js';
 import { addTalker, fitCanvas, ReelPlayer } from './player.js';
@@ -65,6 +66,7 @@ export function startEmbed() {
   const player = new ReelPlayer(root);
   if (!('ours' in holder.dataset)) player.hush();   // the phone's lock screen is told nothing of a reel somebody asked for
   takeTurns(player);
+  followElsewhere();   // the speed pressed in one frame of a page is every other's too
   player.takePageKeys();   // the frame is this reel's: Space plays it, once the frame has been pressed
   const canvas = root.querySelector('canvas'), g = canvas.getContext('2d'), px = createKit(g);
   const words = root.querySelector('.reel-words p'), keys = root.querySelectorAll('.reel-keys button, .reel-corner button');
