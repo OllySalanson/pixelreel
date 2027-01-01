@@ -2,12 +2,12 @@
 
 - **Where an answer on a letter's page sends somebody, the way there is under it: a link, or a number to ring with its hours.** The cold weather and tax code pages had 18 answers each that said "on GOV.UK", "tell the Pension Service" or
   "ring HMRC", and not one link or number: the one thing a worried person came for. Now each is a key to press there (`keys`, `service/letter-pages.mjs`). A number comes only from `service/official.mjs`, and beside one that is shut the page says when it
-  opens. The cold weather page has help for somebody very cold, or with an empty meter, over its film, where it was behind a press and under everything else. The NHS's signs on black and brown skin are said now, and where Scotland's payment is.
+  opens. The cold weather page says when to ring 999 over its answer, in the red frame the site has it in everywhere, and has help for an empty meter over its film: both were behind a press and under everything else. The NHS's signs on black and brown skin are said now, and where Scotland's payment is.
   The State Pension page has its ways too. The £100 energy page keeps its rule, to type the council's address in yourself, and has gained the number for Report Fraud and the day it all ends, 31 May 2027.
 
 | Cold weather, before twice, then now twice |
 | --- |
-| ![Four phone screens. Before: the answer and a film, and an answer that says to tell the Pension Service with no way to. Now: Ring 999, What to do today and Check your postcode over the film, and under that answer the numbers of Universal Credit and the Pension Service with their hours](../../log/2026-12-30-the-link-or-the-number-is-in-4c1c.jpg) |
+| ![Four phone screens. Before: the answer and a film, and an answer that says to tell the Pension Service with no way to. Now: Ring 999 in a red frame over the answer, What to do today and Check your postcode over the film, and under that answer the numbers of Universal Credit and the Pension Service with their hours](../../log/2026-12-30-the-link-or-the-number-is-in-4c1c.jpg) |
 
 ## Walked
 
