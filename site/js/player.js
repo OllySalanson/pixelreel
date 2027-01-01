@@ -7,7 +7,7 @@ import { calm, onComfortChange } from './calm.js';
 import { pick } from './choices.js';
 import { sentenceAt, sentencesOf } from './follow.js';
 import { keepsBehind, pacedClock, paceAfter, playsAt, rateOf } from './pace.js';
-import { beforeKeys, HUSHED, keepSound, keepStarts, lengthSaid, loadReel, readReel, ROOM, SOUND_KEPT, soundKeptOff, STILL, unreached, UNREACHED } from './reels.js';
+import { addressParts, beforeKeys, HUSHED, keepSound, keepStarts, lengthSaid, loadReel, readReel, ROOM, SOUND_KEPT, soundKeptOff, STILL, unreached, UNREACHED } from './reels.js';
 import { deviceStorage } from './stored.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { createNarrator } from '../../src/narrator.js';
@@ -1007,7 +1007,8 @@ export class ReelPlayer {
     this.words.replaceChildren(...list.map((text, i) => {
       const p = document.createElement('p');
       if (sentences && i) p.append(...sentencesOf(text).map((sentence) => Object.assign(document.createElement('span'), { textContent: sentence })));
-      else p.textContent = i ? text : keepStarts(text);
+      else if (i) p.append(...addressParts(text).map((part, n) => (n % 2 ? Object.assign(document.createElement('span'), { className: 'whole', textContent: part }) : part)));
+      else p.textContent = keepStarts(text);
       p.classList.toggle('on', i === on);
       if (i && i <= (this.show?.reel.scenes.length ?? 0) && this.show.lang) p.lang = this.show.lang;   // the reel's own lines, in its language; the player's own (the first, and STILL) are in English
       return p;

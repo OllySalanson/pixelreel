@@ -5,7 +5,7 @@ import { syncBuiltinESMExports } from 'node:module';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { textArt } from '../scripts/site-art.mjs';
-import { LETTERS } from '../service/letter-pages.mjs';
+import { letterOf, LETTERS } from '../service/letter-pages.mjs';
 import { inTwoLines, shapeOf, widest } from '../service/namewidth.mjs';
 import { SEARCHED } from '../service/found.mjs';
 import { FIRST_EXAMPLE, SPARE_EXAMPLE, addressMeant, addToClaudeLink, EXAMPLES, linkSaysOf, NARRATORS, narratorsHtml, notesHtml, pageFacts, postersHtml, VOICE_SOURCES, playerHtml, reelPictureAlt, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage, spriteSvg, stepsHtml, STOP_WORDS, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage, watchTitle } from '../service/site.mjs';
@@ -35,7 +35,7 @@ import { FIND_FROM, foundWords } from '../site/js/mine.js';
 import { MORE_SAYS } from '../site/js/given.js';
 import { INTRO } from '../src/reel.js';
 import { heldKeys } from '../src/touch.js';
-import { askAgainIn, beforeKeys, unreached, ASKED_MS, ASKED_TO_PLAY, askedToPlay, askToPlay, CANNOT_PLAY, endAtWord, endOf, HUSHED, keepSound, keepStarts, lengthSaid, lengthWords, LONG_NAME, posterName, readable, READY, READY_SENT, readyWords, ROOM, secondsWords, showOf, SOUND_KEPT, soundKeptOff, steadyReady, STEPS, stepOf, STILL, UNREACHED, waitingFor, waitingWords, wholeSentences } from '../site/js/reels.js';
+import { addressParts, askAgainIn, beforeKeys, unreached, ASKED_MS, ASKED_TO_PLAY, askedToPlay, askToPlay, CANNOT_PLAY, endAtWord, endOf, HUSHED, keepSound, keepStarts, lengthSaid, lengthWords, LONG_NAME, posterName, readable, READY, READY_SENT, readyWords, ROOM, secondsWords, showOf, SOUND_KEPT, soundKeptOff, steadyReady, STEPS, stepOf, STILL, UNREACHED, waitingFor, waitingWords, wholeSentences } from '../site/js/reels.js';
 import { edgeBetween, rulerBand, rulerTop } from '../site/js/ruler.js';
 import { sayInRow, sendReel, sendWords, sentWords } from '../site/js/send.js';
 import { plainWordsOf, sheetOf } from '../site/js/sheet.js';
@@ -1421,12 +1421,20 @@ describe('waiting for a reel that is being made', () => {
     assert.match(html, /<p class="watch-kept" id="watch-kept"\{\{keptshown\}\}>Only people with this link can watch\.<\/p>/);
   });
 
+  it('a web address under the picture breaks after its stroke, never at a hyphen, where it would read as two', () => {
+    assert.deepEqual(addressParts('Type this yourself: www.gov.uk/find-local-council'), ['Type this yourself: www.gov.uk/', 'find-local-council', '']);
+    assert.deepEqual(addressParts('Start at gov.uk/a-b, or www.nhs.uk/c-d.'), ['Start at gov.uk/', 'a-b,', ' or www.nhs.uk/', 'c-d.', '']);
+    for (const plain of ['', 'Half and/or whole, 5/6 of it.', 'Look on GOV.UK']) assert.deepEqual(addressParts(plain), [plain]);
+    for (const name of LETTERS) for (const { caption } of letterOf(name).scenes) assert.equal(addressParts(caption).join(''), caption, 'every word as it was');
+    assert.match(readFileSync(root('site/js/player.js'), 'utf8'), /addressParts\(text\)\.map\(\(part, n\) => \(n % 2 \? Object\.assign\(document\.createElement\('span'\), \{ className: 'whole', textContent: part \}\) : part\)\)/);
+  });
+
   it('never ends a line on the first word of a reel\'s next sentence, nor its name on a word left behind, on a phone', () => {
     // round P4 on a phone, at 412: "Sound will start. Use / Next and Back any time.", "Your pension letter, in / plain words" and "...like this one. It / is free."
     assert.equal(keepStarts('Sound will start. Use Next and Back any time.'), 'Sound will start. Use\u00a0Next and Back any time.');
     assert.equal(keepStarts('One. Two three. Four five six.'), 'One. Two\u00a0three. Four\u00a0five six.', 'a sentence of two words ends where the next starts');
     assert.equal(keepStarts('It costs 2.5 pounds. Then "Utilisez Suivant."'), 'It costs 2.5 pounds. Then "Utilisez Suivant."', 'a number goes on, and two words too long to share any line are left');
-    assert.match(readFileSync(root('site/js/player.js'), 'utf8'), /else p\.textContent = i \? text : keepStarts\(text\);/, 'the player writes it so');
+    assert.match(readFileSync(root('site/js/player.js'), 'utf8'), /else p\.textContent = keepStarts\(text\);/, 'the player writes it so');
     // in the biggest or the widest letters a phone's line does not hold thirteen: "When pressure" was one word too long for it, and "pressure" was cut in two (24 Dec 2026)
     const had = Object.getOwnPropertyDescriptor(globalThis, 'document'), line = 'Your foot goes numb. When pressure lifts, it wakes.';
     try {
@@ -6194,7 +6202,7 @@ describe("a reel's own QR code", () => {
     assert.match(watch, /if \(started\) \{\s+player\.takeReel\(play\.reel, local\(play\.clips\), false\)/, 'and the last');
     assert.match(player, /expecting: \(scene\) => this\.coming && !clipFor\(scene\)/, 'a line still to come is waited for, not read in the browser\'s voice');
     assert.equal(STILL, 'This line is still being recorded. It\u00a0plays in a moment.', 'and the wait is said');
-    assert.match(player, /import \{ beforeKeys, HUSHED, keepSound, keepStarts, lengthSaid, loadReel, readReel, ROOM, SOUND_KEPT, soundKeptOff, STILL, unreached, UNREACHED \} from '\.\/reels\.js';/);
+    assert.match(player, /import \{ addressParts, beforeKeys, HUSHED, keepSound, keepStarts, lengthSaid, loadReel, readReel, ROOM, SOUND_KEPT, soundKeptOff, STILL, unreached, UNREACHED \} from '\.\/reels\.js';/);
     assert.match(kept, /addEventListener\('reelready'/, 'a reel is kept on the device only once every line is in');
   });
 

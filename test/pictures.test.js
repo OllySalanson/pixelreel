@@ -116,6 +116,21 @@ describe('ready-made pictures', () => {
     assert.equal(pictureProblems({ type: 'sprite', rows: ['y'.repeat(65)] }).length, 1, 'rows of up to 64 letters');
   });
 
+  it('writes on a drawn picture in dark letters where they stand on something pale, and in white anywhere else, the same as long as they are there', () => {
+    const cells = DRAWN.cols * DRAWN.rows, at = { x: 50, y: 30 }, inkOf = (colours, moments, label, t = 0) => {
+      const g = fakeContext(); drawPicture({ type: 'drawn', colours, moments, labels: [{ text: 'postcode', ...at, ...label }], seconds: 1 }, t, createKit(g));
+      return g.texts.filter((x) => x.str === 'postcode').at(-1).c;
+    };
+    const night = '#13203a', cream = '#fffaf0', sky = '#7fa3c7', whole = [`A${cells}`];
+    const white = inkOf([night], whole), dark = inkOf([cream], whole);
+    assert.notEqual(dark, white);
+    assert.equal(inkOf([sky], whole), white, 'white reads on a sky');
+    // a card that slides in under a word: the word never turns from white to dark while it is read
+    const late = [`A${cells}`, '', '', `B${cells}`];
+    for (const t of [0, 1]) assert.equal(inkOf([night, cream], late, {}, t), white);
+    assert.equal(inkOf([night, cream], late, { from: 0.9 }, 1), dark, 'one that comes with the card is dark');
+  });
+
   it('draws each icon a picture names, and every label', () => {
     const g = fakeContext(), px = createKit(g, {});
     px.picture(examples.flow, 30);

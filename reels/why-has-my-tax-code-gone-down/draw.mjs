@@ -28,7 +28,7 @@ export function draw(scene, t, px) {
     px.outlined(() => px.rect(40, 8, 24, 46, GREEN[1]));
     for (let v = 8; v < 54; v += 5) { const k = v < line ? ORANGE : GREEN; for (let i = 0; i < 5 && v + i < 54; i++) { const c = v + i < line ? ORANGE : GREEN; px.rect(40, v + i, 24, 1, i === 0 ? c[2] : i === 4 ? c[0] : c[1]); } for (let u = 43; u < 60; u += 4) if (v + 2 < 54) px.rect(u, v + 2, 2, 1, k[0]); }
     px.rect(38, line - 1, 28, 2, K); px.rect(38, line - 1, 28, 1, WHITE);
-    px.label('no tax', 52, (line + 55) / 2); if (line > 24) px.label('taxed', 52, (line + 8) / 2);
+    px.label('no tax', 52, (line + 55) / 2); if (line > 24) px.label('taxed', 52, 8 + (line - 8) * 0.25);
     slip(push < 0.5 ? '1257L' : '1157L', 86, 2, push >= 0.5);
     if (t > 0.08 && t < 0.44) { const away = 46 * (1 - E(0.08, 0.16)) + 46 * E(0.36, 0.44); theirs('a', 59 + away, line - 6); }
     [['other money', other, 26, GOLD], ['tax owed', owed, 41, RED]].forEach(([words, k, y, c]) => {

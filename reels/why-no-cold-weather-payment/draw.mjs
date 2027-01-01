@@ -42,7 +42,7 @@ export function draw(scene, t, px) {
     const north = t > 0.81 && t < 0.97;   // its last moment is its still too, so it ends on the week
     // the seven days, one at a time
     if (!north) for (let i = 0; i < days; i++) { const x = 41 + i * 6; px.outlined(() => px.rect(x, 45, 5, 6, i % 3 === 1 ? ORANGE[2] : BLUE[2])); px.rect(x, 45, 5, 2, i % 3 === 1 ? ORANGE[1] : BLUE[1]); }
-    if (t > 0.45 && !north) px.label(t < 0.81 ? '7 days' : 'not cold enough', 62, 37);
+    if (t > 0.45 && !north) px.label(t < 0.81 ? '7 days' : 'not cold enough', 62, t < 0.81 ? 37 : 56.5);   // its last moment waits under the Play key, which covers its middle
     if (north) { px.outlined(() => px.rect(47, 32, 23, 13, BLUE[0])); px.line(47, 32, 69, 44, WHITE, 2); px.line(69, 32, 47, 44, WHITE, 2); px.label('a different one', 62, 50); }
     return;
   }
@@ -102,11 +102,11 @@ export function draw(scene, t, px) {
     // it was cold enough, and still nothing: before any of the four
     if (t < 0.39) { thermometer(52, 5, 32, 17, 25); kit.tick(66, 22, 5); px.label('cold enough', 80, 38); }
     if (t > 0.17 && t < 0.39) px.label('£0', 92, 20);
-    [['Pension Credit', 0.4, true], ['State Pension', 0.62, false], ['PIP', 0.71, false], ['Attendance', 0.76, false]].forEach(([words, from, yes], i) => {
+    [['Pension Credit', 0.4, true], ['State Pension', 0.62, false], ['PIP', 0.71, false], ['Attendance Allowance', 0.76, false]].forEach(([words, from, yes], i) => {
       const k = E(from, from + 0.06); if (k <= 0) return;
-      const x = R(42 + 66 * (1 - k)), y = 3 + i * 12.5;
-      px.outlined(() => px.rect(x, R(y), 62, 10, yes ? '#d3f2dc' : PAPER[2])); px.rect(x, R(y) + 9, 62, 1, yes ? GREEN[2] : PAPER[0]);
-      if (k >= 1) { px.label(words, x + 25, y + 5.2); if (yes) kit.tick(x + 55, R(y) + 4, 4); else kit.cross(x + 55, R(y) + 5, 2, 2); }
+      const x = R(39 + 68 * (1 - k)), y = 3 + i * 12.5;
+      px.outlined(() => px.rect(x, R(y), 65, 10, yes ? '#d3f2dc' : PAPER[2])); px.rect(x, R(y) + 9, 65, 1, yes ? GREEN[2] : PAPER[0]);
+      if (k >= 1) { px.label(words, x + 27, y + 5.2); if (yes) kit.tick(x + 58, R(y) + 4, 4); else kit.cross(x + 59, R(y) + 5, 2, 2); }
     });
     return;
   }
@@ -129,21 +129,35 @@ export function draw(scene, t, px) {
     return;
   }
 
-  // ================= 5: the money by itself; and where it has not come, a line in the journal =================
+  // ================= 5: the money by itself; and where it has not come, somebody on Universal Credit writes in the journal, and he, who has a pension and so no journal, rings =================
   kit.room(WALL, UNDER);
-  const baby = t > 0.11 && t < 0.235, come = E(0.24, 0.29), late = t > 0.58, wrote = E(0.68, 0.79);
-  him(20, 33, { lx: 1, ly: late ? 1 : 0, mood: late && wrote < 1 ? 'worry' : 'smile' }, false);
+  const baby = t > 0.11 && t < 0.235, come = E(0.24, 0.29), late = t > 0.58, journal = t > 0.67 && t < 0.838, wrote = E(0.7, 0.79);
+  if (journal) {
+    kit.torso(20, 32, ORANGE, SKIN.brown); kit.head(20, 32, SKIN.brown, { hair: HAIR.black, cut: 'bun', lx: 1, ly: 1, mood: wrote < 1 ? 'flat' : 'smile' });
+    kit.table();
+    kit.phone(58, 2, 38, 50, WHITE); px.rect(60, 6, 34, 7, GREEN[0]);
+    px.label('journal', 77, 9.5); px.label('Universal Credit', 77, 57);
+    kit.lines(63, 17, [26, 20, 0, 28].slice(0, Math.ceil(wrote * 4)), GREY[0]);
+    if (wrote >= 1) { px.outlined(() => kit.rr(66, 34, 22, 9, 2, GOLD[1])); px.label('send', 77, 38.5); }
+    return;
+  }
+  const rings = t >= 0.838;
+  him(20, 33, { lx: 1, ly: 0, mood: late ? 'worry' : 'smile' }, false);
+  if (rings) kit.calling(20, 33, TEAL, TAN);
   kit.table();
   if (baby) { cradle(px, kit, 72, 30, S); px.label('new baby? tell them', 70, 49); }
-  else if (!late) {
-    const days = Math.floor(E(0.44, 0.54) * 14.99);
-    if (come > 0) { kit.stack(50, R(51 - 44 * (1 - come)), 3, 19); if (come >= 1) px.label('£25', 50, 36); }
-    kit.calendar(72, 7, 31, 27, days); if (days > 13) px.label('14 working days', 85, 42);
+  else if (rings) {
+    const k = E(0.838, 0.87), or = E(0.925, 0.95);
+    [['Pension Service', k, 12], ['or Jobcentre', or, 30]].forEach(([words, at, y]) => {
+      if (at <= 0) return;
+      const x = R(50 + 60 * (1 - at)); px.outlined(() => px.rect(x, y, 50, 12, PAPER[2])); px.rect(x, y + 11, 50, 1, PAPER[0]); px.rect(x, y, 3, 12, TEAL[1]);
+      if (at >= 1) px.label(words, x + 26, y + 6);
+    });
   } else {
-    kit.phone(58, 2, 34, 50, WHITE); px.rect(60, 6, 30, 7, GREEN[0]);
-    kit.lines(63, 17, [22, 16, 0, 24].slice(0, Math.ceil(wrote * 4)), GREY[0]);
-    px.label('journal', 75, 9.5);
-    if (wrote >= 1) { px.outlined(() => kit.rr(64, 34, 22, 9, 2, GOLD[1])); px.label('send', 75, 38.5); }
+    const days = Math.floor(E(0.44, 0.54) * 14.99);
+    if (come > 0 && !late) { kit.stack(50, R(51 - 44 * (1 - come)), 3, 19); if (come >= 1) px.label('£25', 50, 36); }
+    if (late) px.label('not come?', 54, 20);
+    kit.calendar(72, 7, 31, 27, days); if (days > 13) px.label('14 working days', 85, 42);
   }
 }
 
