@@ -2575,6 +2575,10 @@ comic, what else the letter may say, and the box to put their own in. It is laid
   allowance), so it says "the government says" and "not law yet", in the cartoon too. **It goes stale**: the day the Finance Bill becomes an Act (https://bills.parliament.uk/bills/4316: take both away, and the answer "Is it the
   law yet?"), after 31 January 2027 (the day many tax bills are due), on 6 April 2027 (every "from April", and Scotland's 19%), and on 6 April 2028, when £250.70, £192.10, £13,037, £13,319 and every sum change. Its title names
   the year and its address does not, so it can be kept from year to year. From April 2027 rent and interest are taxed at 24% and not 20%, so its one sum is for pensions and pay alone.
+- **One tells people whether they have to start something, by a sum** ("Do I have to do Making Tax Digital?", 30 Dec 2026), so it is held to the law too (SI 2026/336, whose £50,000, £30,000 and £20,000 are in force), and says of
+  what the Budget of 2026 only announced that it is planned: foster carers let off from April 2027, and no points for late totals in a first year that starts then. **It goes stale**: on 1 February 2027 (that January's tax return, and
+  the paper one), by April 2027 (the law on foster carers: https://www.gov.uk/guidance/find-out-if-you-can-get-an-exemption-from-making-tax-digital-for-income-tax), on 6 April 2027 (its whole first scene: the year to look at becomes
+  the one that ended the day before, and the amount £20,000), and in August 2027 (points for whoever started in 2026).
 - **No number to ring stands on one**, and nobody is sent to the one on their letter, which may be a fake, but to GOV.UK's: those are only ever from `service/official.mjs` ("Who to ring").
 - **Few of them.** A page is for a letter many people ask about in the same words, and says what no list of links would. Google calls many thin pages made
   for a search spam, and so would whoever landed on one.
