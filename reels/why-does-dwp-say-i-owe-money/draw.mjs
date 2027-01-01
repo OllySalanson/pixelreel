@@ -20,8 +20,8 @@ export function draw(scene, t, px) {
     kit.stack(62, 53, 5, 19);
     kit.stack(88, 53, Math.min(5, n), 19);
     if (n > 5) kit.stack(88, 53 - 15, n - 5, 19, ORANGE);
-    px.label('should be', 62, 33);
-    if (n > 5) px.label('paid', 88, 24);
+    px.label('should be', 62, 56.5);   // on the table, as the Play key covers the middle
+    if (n > 5) px.label('paid', 88, 56.5);
     if (t > 0.72) for (const u of [82, 88, 94]) px.label('?', u, 33.5);
     const hands = kit.holding(21, 63, 51, 23, BLUE, SKA);
     kit.letter(10, 46, 23, 22, { head: TEAL, rows: [16, 12, 15, 9] });

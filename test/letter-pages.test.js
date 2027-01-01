@@ -21,7 +21,7 @@ describe('a letter people search for', () => {
       assert.ok(said.includes(`<h1 id="watch-title" data-quiet>${letter.question}</h1>`) && said.includes(`<p class="answer-says" data-quiet>${letter.scenes[0].say}</p>`));
       letter.scenes.forEach(({ say, caption }, i) => assert.ok(said.includes(`<p>${say}</p>`) && said.includes(`src="/watch/${name}/${i + 1}.png"`) && said.includes(`alt="${caption}"`), say));
       for (const [asks, words] of letter.more) assert.ok(said.includes(`<summary>${asks}</summary><p>${words}</p>`), asks);
-      for (const { url } of letter.from) assert.ok(said.includes(`href="${url}"`) && /^https:\/\/(?:www\.gov\.uk|data\.parliament\.uk|www\.nidirect\.gov\.uk|nationaldebtline\.org|www\.carersuk\.org|taxaid\.org\.uk|www\.turn2us\.org\.uk|www\.nhs\.uk|stopthinkfraud\.campaign\.gov\.uk|bills\.parliament\.uk)\//.test(url), url);
+      for (const { url } of letter.from) assert.ok(said.includes(`href="${url}"`) && /^https:\/\/(?:www\.gov\.uk|data\.parliament\.uk|www\.nidirect\.gov\.uk|nationaldebtline\.org|www\.carersuk\.org|taxaid\.org\.uk|www\.turn2us\.org\.uk|www\.nhs\.uk|stopthinkfraud\.campaign\.gov\.uk|bills\.parliament\.uk|www\.legislation\.gov\.uk)\//.test(url), url);
       const day = new Date(`${letter.on}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
       assert.ok(said.includes(letter.from.length > 6 ? `<details class="strip-from"><summary>As it was on ${day}. See all ${letter.from.length} pages it is from</summary>` : `<p class="strip-from">As it was on ${day}: `), day);
       assert.match(letter.on, /^20\d\d-\d\d-\d\d$/);
@@ -44,7 +44,7 @@ describe('a letter people search for', () => {
       const rings = new Set(Object.values(LINES).flatMap(({ says }) => [...says.matchAll(/\{([^}|]+)/g)].map(([, ring]) => ring))), asked = [...letter.more, ...(letter.first ?? []).map(([says, keys]) => [says, says, keys])];
       for (const [asks, , keys = []] of asked) for (const key of keys) {
         if (!Array.isArray(key)) { assert.ok(key === 'emergency' || LINES[key], `${asks}: ${key}`); continue; }
-        assert.match(key[1], /^(?:#also-\d+$|https:\/\/(?:www\.gov\.uk|(?:coldweatherpayments\.)dwp\.gov\.uk|www\.gov\.wales|www\.mygov\.scot|(?:www\.nidirect|www\.communities-ni)\.gov\.uk|bills\.parliament\.uk|www\.citizensadvice\.org\.uk|www\.trussell\.org\.uk)\/)/, asks);
+        assert.match(key[1], /^(?:#also-\d+$|https:\/\/(?:www\.gov\.uk|(?:coldweatherpayments|find-your-nearest-jobcentre)\.dwp\.gov\.uk|www\.gov\.wales|www\.mygov\.scot|(?:www\.nidirect|www\.communities-ni)\.gov\.uk|bills\.parliament\.uk|www\.citizensadvice\.org\.uk|www\.trussell\.org\.uk)\/)/, asks);
         assert.ok(key[0].length <= 45, key[0]);
         if (key[1].startsWith('#')) assert.ok(page.includes(`id="${key[1].slice(1)}"`), key[1]);
       }

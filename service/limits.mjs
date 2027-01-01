@@ -2,6 +2,7 @@
 // and quick to record, and rate limits so one caller (or a runaway agent) cannot use it all
 // up or run up a bill. Local tools have no such limits; these apply only to the service.
 import { isIP } from 'node:net';
+import { figuresSaid } from '../src/figures.js';
 import { sameTwice } from '../src/format.js';
 import { clockTime, countWords, GAP_MS, MIN_SCENE_MS } from '../src/timing.js';
 import { Rounds } from './db.mjs';
@@ -17,13 +18,16 @@ export const LIMITS = {
   minutes: 4           // the whole reel, pauses included
 };
 
+/** A line with its figures as they are said: "£30,000" is seven letters on the page and twenty-two in the voice. */
+const asSaid = (say) => say.replace(/£(\d(?:[\d,]*\d)?(?:\.\d+)?)/g, '$1 pounds').replace(/%/g, ' per cent').replace(/\d(?:[\d,]*\d)?(?:[.:]\d+)*/g, figuresSaid);
+
 /**
  * How long Peter takes to say a line, in ms: a little under a second to begin and end, and
- * about 53 ms a letter, at his own pace, which every new reel is read at. Measured from what he read of the site's own reels (test/service.test.js
+ * about 53 ms a letter, its figures in words (as they stood, a line with one was guessed two seconds short), at his own pace, which every new reel is read at. Measured from what he read of the site's own reels (test/service.test.js
  * holds it to them), so what the service says a reel will run is close to what it does. The
  * player's own guess (estimateSpeechMs) is for reading along with no recording, which is slower.
  */
-export const peterMs = (say) => Math.round(920 + 53 * String(say ?? '').trim().length);
+export const peterMs = (say) => Math.round(920 + 53 * asSaid(String(say ?? '')).trim().length);
 
 /** About how long a checked reel will run once Peter has recorded it, in ms: each scene at least as long as the player holds one, and the pause after it. */
 export const reelMs = (reel) => reel.scenes.reduce((ms, scene) => ms + Math.max(MIN_SCENE_MS, peterMs(scene.say)) + GAP_MS, 0);
