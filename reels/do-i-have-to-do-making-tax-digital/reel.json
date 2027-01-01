@@ -5,7 +5,7 @@
  "scenes": [
   {
    "title": "Who has to",
-   "caption": "More than £30,000 from your own work or rent, before costs? From 6 April.",
+   "caption": "More than £30,000 from your own work or rent, before costs? From 6 April 2027.",
    "say": "Only if you work for yourself, or rent out property. If you do, add up what came in from it in the year to 5 April 2026, before costs. More than £30,000? You start on 6 April 2027. £30,000 or less, for a whole year? You don't start then. But was it more than £50,000 the year before? Then you should have started already.",
    "picture": {
     "type": "drawn",
@@ -993,7 +993,6 @@
      "#2a3550",
      "#35a35c",
      "#d63a3a",
-     "#7ccdd0",
      "#fffaf0",
      "#ebe4d6",
      "#7a5cc0",
@@ -1112,7 +1111,7 @@
      "",
      "",
      "",
-     "~3034B19~87BJ17K2B~86BJ17K2B~86BJ17K2B~86BJ3L5JL5J3K2B~86BJ3L5J9K2B~86BJ3L5JM3J5K2B~86BJ17K2B~86BJ17K2B~86BJ17K2B~86BJ3M13JK2B~86BJ17K2B~86BJ17K2B~86BJ3M11J3K2B~86BJ17K2B~86BJ17K2B~86BJ3M13JK2B~86BJ17K2B~86BJ17K2B~86BJ17K2B~86BJ17K2B~86BJ17K2B~86BJ17K2B~86BJ17K2B~86BJ17K2B~86BN19B~87B19",
+     "~3034B19~87BI17J2B~86BI17J2B~86BI17J2B~86BI3K5IK5I3J2B~86BI3K5I9J2B~86BI3K5IL3I5J2B~86BI17J2B~86BI17J2B~86BI17J2B~86BI3L13IJ2B~86BI17J2B~86BI17J2B~86BI3L11I3J2B~86BI17J2B~86BI17J2B~86BI3L13IJ2B~86BI17J2B~86BI17J2B~86BI17J2B~86BI17J2B~86BI17J2B~86BI17J2B~86BI17J2B~86BI17J2B~86BM19B~87B19",
      "",
      "",
      "",

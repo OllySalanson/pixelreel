@@ -74,7 +74,7 @@ export function draw(scene, t, px) {
     kit.phone(6, 6, 27, 48); [GREEN, RED, GREEN, GREEN, RED, RED].forEach((c, i) => { if (t > 0.08 + i * 0.028) { px.rect(10, 13 + i * 6, 3, 3, c[1]); px.rect(15, 14 + i * 6, 9 + (i * 5) % 6, 1, K); } });
     if (!send) { px.label('what comes in', 73, 20); if (t > 0.19) px.label('and what goes out', 73, 32); return; }
     px.label('totals, 4 times', 70, 6);
-    ['Aug', 'Nov', 'Feb', 'May'].forEach((m, i) => { if (t > 0.35 + i * 0.047) card(m, 43 + i * 17.5, 17, 14, TEAL[2]); });
+    ['Aug', 'Nov', 'Feb', 'May'].forEach((m, i) => { if (t > 0.35 + i * 0.047) card(m, 43 + i * 17.5, 17, 14); });
     if (one) { kit.letter(38, 29, 19, 25, { head: PURPLE, rows: [13, 11, 13], from: 9, fold: false }); px.label('one tax return', 84, 34); if (t > 0.92) px.label('same days to pay', 84, 44); }
     return;
   }
