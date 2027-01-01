@@ -12,6 +12,12 @@ html:has(.besides) { scroll-behavior: auto; }   /* a jump and not a glide: in Sa
 .besides summary::after { content: '+'; content: '+' / ''; flex: none; width: 1.5rem; padding-bottom: 0.2em; font: 2.25rem/0.5 var(--pixel); text-align: center; }
 .besides details[open] > summary::after { content: '\2212'; content: '\2212' / ''; }
 .besides p { max-width: 38rem; margin: 0; padding-bottom: 1rem; font-size: 1.125rem; }
+/* where an answer sends somebody: a number, with what it is for and when it is open, on a row of its own, and the ways to go beside each other */
+.go-keys { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; padding-bottom: 1.25rem; }
+.go-keys .btn { flex: 0 1 auto; width: auto; min-height: 2.75rem; max-width: calc(100% - 2 * var(--u)); margin: var(--u); padding-block: 0.4rem; font-size: 1.0625rem; line-height: 1.25; white-space: normal; }
+.go-ring { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; font-size: 1.125rem; }
+.go-ring .btn { font-size: 1.25rem; white-space: nowrap; }
+.go-shut { font-weight: 700; }
 @media (min-width: 48rem) { .besides-all { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* the last line of a stack has a rule under it too, but where the other stack goes on straight after it */
 @media (max-width: 47.99rem) { .besides-all > div:last-child { border-bottom: var(--u) solid var(--line); } }
@@ -23,4 +29,9 @@ html:has(.besides) { scroll-behavior: auto; }   /* a jump and not a glide: in Sa
   .besides summary { min-height: 0; padding-block: 0.4rem 0.1rem; font-size: 1.0625rem; }
   .besides summary::after, .besides details[open] > summary::after { content: none; }
   .besides p { padding-bottom: 0.4rem; font-size: 1rem; }
+  /* a key pressed on paper goes nowhere: its address is written after it */
+  .go-shut { display: none; }
+  .go-keys { gap: 0.1rem 0.75rem; padding-bottom: 0.4rem; }
+  .go-keys .btn { min-height: 0; margin: 0; padding: 0; font-size: 1rem; box-shadow: none; background: none; color: #000; }
+  .go-keys .btn[href^="https:"]::after { content: ': ' attr(href); overflow-wrap: anywhere; }
 }

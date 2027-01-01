@@ -302,22 +302,20 @@ const REAL_FETCH = globalThis.fetch;
 /** The letters this run has asked Speechify for. */
 let usedHere = 0;
 
-/** The letters a month Speechify's account has, which the live site's own reels come out of. */
-export const SPEECHIFY_MONTH = 333_000;
-
 /**
- * STOP, if you are about to read a lot of lines with Speechify from your own computer: the live site shares the account. On 30 Dec 2026 a lot of 24,000 letters used up
- * the month's last, and every new reel on the site was read by Peter until it was renewed. The site's log says only what the site used, and no API call says what is left:
- * the account's own page does. So anywhere but in the service itself this refuses, unless PIXELREEL_SPEECHIFY_LEFT says what that page shows today, and unless half the month
- * would still be left for visitors after `letters` more. What this run has asked for
- * already is taken off it; what an earlier run used is not, so look at that page again before each. Never put a guess there: have Peter read it (--engine pocket), or wait for the renewal. Null where it may be read, else why not.
+ * STOP, if you are about to read a lot of lines with Speechify from your own computer: the live site shares the account. On 30 Dec 2026 such a lot used up the
+ * month's last letters, and every new reel on the site was read by Peter until it was renewed. The site's log says only what the site used, and no API call says what is
+ * left: the account's own page does. So anywhere but in the service itself this refuses, unless PIXELREEL_SPEECHIFY_LEFT says what that page shows today, as what is
+ * left of the month's ("900/1000"), and unless half the month would still be left for visitors after `letters` more. What this run has asked for already is taken off it;
+ * what an earlier run used is not, so look at that page again before each. Never put a guess there: have Peter read it (--engine pocket), or wait for the renewal.
+ * Null where it may be read, else why not.
  */
 export function keptForVisitors(letters, env = process.env, used = usedHere) {
   if (env.K_SERVICE) return null;   // the service on Cloud Run: a visitor's own reel
-  const said = String(env.PIXELREEL_SPEECHIFY_LEFT ?? '').replaceAll(',', '').trim(), half = SPEECHIFY_MONTH / 2;
-  if (!/^\d+$/.test(said)) return `the live site shares Speechify's letters, so none are used from here: PIXELREEL_SPEECHIFY_LEFT is to say how many its account page shows as left today, never a guess. Peter costs nothing (--engine pocket)`;
-  const left = Number(said) - used - letters;
-  return left >= half ? null : `${letters} letters would leave ${Math.max(0, left)} of the month's ${SPEECHIFY_MONTH}, and half are kept for the live site's visitors. Peter costs nothing (--engine pocket)`;
+  const [, had, month] = /^\s*([\d,]+)\s*\/\s*([\d,]+)\s*$/.exec(env.PIXELREEL_SPEECHIFY_LEFT ?? '') ?? [], [said, whole] = [had, month].map((n) => Number(String(n).replaceAll(',', '')));
+  if (!(whole > 0) || !(said <= whole)) return `the live site shares Speechify's letters, so none are used from here: PIXELREEL_SPEECHIFY_LEFT is to say how many its account page shows as left today, of how many a month ("900/1000"), never a guess. Peter costs nothing (--engine pocket)`;
+  const left = said - used - letters;
+  return left >= whole / 2 ? null : `${letters} letters would leave ${Math.max(0, left)} of the month's ${whole}, and half are kept for the live site's visitors. Peter costs nothing (--engine pocket)`;
 }
 
 /**

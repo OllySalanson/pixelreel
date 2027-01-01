@@ -19,6 +19,17 @@
 /* whole on a line where there is room, and on two in the biggest letters: "Put your letter in" ran off a phone's screen, its end at 448 of 360 (29 Dec 2026) */
 .answer-own > .btn { flex: 0 1 auto; width: auto; max-width: calc(100% - 2 * var(--u)); margin: var(--u); white-space: normal; }
 .answer-own > span { flex: 1 1 10rem; font-size: 1rem; line-height: 1.35; text-wrap: balance; }
+.answer-head > .answer-go { margin-top: 0.75rem; }
+/* what cannot wait on a letter's page, or the one page to go to (service/letter-pages.mjs) */
+.answer-go p { max-width: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; margin: 0; font-size: 1.125rem; line-height: 1.35; }
+.answer-go p + p { margin-top: 0.5rem; }
+/* on a wide screen side by side, or four rows of them pressed the film down to a stamp */
+@media screen and (min-width: 62rem) { .answer-go { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 2rem; } .answer-go p + p { margin-top: 0; } }
+/* and 999 over the answer, in the red frame the site has it in everywhere (.urgent, site.css): under the answer it was off the first screen on a small phone, on one held on its side and in the
+   biggest letters. Eight readers of eight put it here, as somebody asking about the money and as somebody whose mother had begun to slur her words (30 Dec 2026) */
+.answer-head > .answer-danger { max-width: 100%; margin-block: 0.6rem; padding: 0.6rem 0.8rem 0.7rem; background: #fffcf2; color: #141b2d; box-shadow: inset 0 0 0 var(--u) var(--red); }
+.answer-danger p { max-width: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; margin: 0; font-size: 1.125rem; font-weight: 700; line-height: 1.35; }
+:is(.answer-go, .answer-danger) .btn { flex: 0 1 auto; width: auto; min-height: 2.75rem; max-width: calc(100% - 2 * var(--u)); margin: var(--u); padding-block: 0.4rem; font-size: 1.0625rem; line-height: 1.25; white-space: normal; }
 .watch.answer { padding-top: 0.75rem; }
 /* and held on its side the words stand beside the picture: over it, in a column as narrow as it is, they pushed the whole cartoon off the screen on 79 of 80 (25 Dec 2026) */
 @media screen and (orientation: landscape) and (max-height: 500px) {

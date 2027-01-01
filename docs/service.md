@@ -480,11 +480,12 @@ Peter's.
   first line (`EMPTY_AWAY_MS`, `Reels.voiceRest`), a kept reel is handed out in the voice it has, and a made reel's line cannot be changed where its
   reader is one of Speechify's; a reel with every line read already keeps its voice. The next reel after that asks once: another 402 is another hour.
   The pages go by something longer, `Reels.voiceEmpty`, true until Speechify has read a line again: the home page and How it works say that only Peter
-  can read just now (`rests` in `service/site.mjs`), and whoever is chosen stays chosen. Both are in the store (`voice/rests.json`), as the service sleeps
+  can read new reels just now (`rests` in `service/site.mjs`), and whoever is chosen stays chosen. A day after the last no,
+  the service asks for itself as it wakes and each hour it is awake, with one short line nobody hears (`Reels.askAgain`), as the month may have begun again: told no, not for another day; with no answer, again within the hour. Both are in the store (`voice/rests.json`), as the service sleeps
   when nobody is on it and would forget. On live that day each reel had asked first, at half a second a time, and none was lost.
-- **Those letters are for visitors.** Speechify's account is shared, and 24,000 letters read from a computer used up December's. So `scripts/voices.mjs`
-  reads nothing with Speechify outside the service unless `PIXELREEL_SPEECHIFY_LEFT` says how many the account's own page shows as left, and half a
-  month would still be there afterwards (`keptForVisitors`): each run counts what it uses itself, so look at that page again before the next. The logs cannot say what is left: they know only what the service used.
+- **Those letters are for visitors.** Speechify's account is shared, and a lot read from a computer used up December's. So `scripts/voices.mjs`
+  reads nothing with Speechify outside the service unless `PIXELREEL_SPEECHIFY_LEFT` says how many the account's own page shows as left, of how many a
+  month (`"900/1000"`), and half a month would still be there afterwards (`keptForVisitors`): each run counts what it uses itself, so look at that page again before the next. The logs cannot say what is left: they know only what the service used.
 - **Lines take turns.** Speechify's limits are for the whole account: on its plan (measured 18
   Dec 2026) it takes ten lines at once and then one a second, and each answer says how many more
   it will take now (`ratelimit-remaining`). So every reel the service reads asks for its lines in
@@ -2537,6 +2538,9 @@ comic, what else the letter may say, and the box to put their own in. It is laid
 
 - **All of one is here.** Its words are `reels/<name>/reel.json`, its pictures `reels/<name>/draw.mjs` (which draws with `answers/letter-kit.mjs`:
   people, hands, paper, coins; `npm run drawn-reels`), and its voice is recorded and kept with them (`npm run voices`), so nobody waits for a line.
+- **Where an answer sends somebody is a key under it**, to press there and then (`keys`): `[words, address]`, or the name of a line in `LINES` (`service/official.mjs`), so that a number has one home, is
+  opened again by `npm run official`, and has its hours. The browser says beside it when it is shut (`sayWhenShut`), as one page is kept for everybody. No number goes in the words. `first` is what cannot wait, over the film, and
+  `go` the one page to go to. The £100 energy letter's page has no link to a council on purpose: somebody holding a fake letter is told to type the address in.
 - **Every line is held to the pages it names**, by somebody who did not write it, on the day it says (`on`), which the page says too. Money, dates and time
   limits change, each April above all: open every page in `from` again, mend the words, and only then move the day. A letter whose rules nobody
   official explains has no page: a TV licence letter is the most asked about of all, and has none, as nothing official was found on "do I have to reply?", and

@@ -1662,6 +1662,10 @@ html:not([data-made]) .watch-foot > .row > button[data-website] { display: none 
 /* nor does whoever made one of their own letter want it there: of 161 readers' judgements, 22 marked it down under a school's or a
    council's letter. It is in Send it's panel too, for a shop's own words (24 Dec 2026) */
 .watch-in[data-own-paper] > .watch-foot > .row > button[data-website] { display: none !important; }
+/* nor under any reel about somebody's health, money or rights, typed or from a letter: those have an official page (30 Dec 2026) */
+.watch-foot:has(> .watch-official:not([hidden])) > .row > button[data-website] { display: none !important; }
+/* and that page is named once: under the reel only where the line over it does not name it already. That line stays for as long as the page is open, so nothing moves (30 Dec 2026) */
+.watch-in:has(> .watch-help:not([hidden]) > .watch-ring > span:not(.ring-key) > a) > .watch-foot > .watch-official { display: none; }
 .watch-sent { font-weight: 700; color: var(--sky-mark); }
 .watch-sent:empty { display: none; }
 /* what Copy link did keeps its room (send.js): said, it moved Too much to take in? and the small print 35 pixels down
@@ -2175,6 +2179,7 @@ html[data-paper="night"] .mynotes-make.is-empty:not(:disabled) { --bg: var(--car
     0 calc(var(--u) * -3) 0 0 var(--gold), 0 calc(var(--u) * 3) 0 0 var(--gold), calc(var(--u) * -3) 0 0 0 var(--gold), calc(var(--u) * 3) 0 0 0 var(--gold),
     calc(var(--u) * -2) calc(var(--u) * -2) 0 0 var(--gold), calc(var(--u) * 2) calc(var(--u) * -2) 0 0 var(--gold), calc(var(--u) * -2) calc(var(--u) * 2) 0 0 var(--gold), calc(var(--u) * 2) calc(var(--u) * 2) 0 0 var(--gold); }
 .mynotes-says { max-width: none; font-weight: 700; color: var(--box-mark); scroll-margin-bottom: 1rem; }   /* brought into sight with room under it (a file turned away, notes.js) */
+.mynotes-away { flex: 1 0 100%; max-width: none; margin: 0; padding-inline: 0.5rem; font-weight: 700; line-height: 1.4; color: var(--box-ink); }   /* a row of its own among the keys, over the one that makes it */
 .mynotes-says:empty, .mynotes-says:not(:empty) + #mynotes-due { display: none; }   /* of a reel being made (startMineHere): while the box itself says nothing */
 .mynotes-aside { display: block; }   /* that what was in the box is kept, on a line of its own, and its key under it: in the same line the key, as tall as a finger needs, pushed that line away from the one over it */
 .mynotes-aside > .plain-btn { display: block; margin-block: -0.4rem; }
@@ -2765,8 +2770,8 @@ html:has(> .page-embed) { scroll-behavior: auto; }
    words and keys under the reel took what they need first: at 640 x 360 the picture was 115 pixels tall, and at 480 x 270 it was 90 and the
    keys were cut off at the frame's foot (24 Dec 2026). There it is laid out as on a full screen: the picture has all that a line of words
    and one row of keys leave, and the line that leads to Pixel Reel is Reelie at the end of that row. The lines Put it on my website copies
-   never make a frame this shape */
-@media (min-aspect-ratio: 6/5) {
+   never make a frame this shape, nor one under 460 pixels tall: in a square box Pause was cut in half, and Next with it (30 Dec 2026) */
+@media (min-aspect-ratio: 6/5), (max-height: 460px) {
   .embed-in { position: relative; display: block; }
   .embed-in > .reel:not(.is-full) { display: grid; grid-template: minmax(min(5rem, 22svh), 1fr) auto auto auto / minmax(0, 1fr); min-height: 100svh; }
   .embed-in > .reel:not(.is-full) > .reel-screen { display: grid; place-items: center; min-height: 0; container-type: size; }
@@ -2786,6 +2791,8 @@ html:has(> .page-embed) { scroll-behavior: auto; }
   .embed-from a > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .embed-from svg { width: 1.75rem; }
 }
+/* there is no room beside Play, or beside Play again, for the sound's key and a full screen's: they lay over it, and a press on its end was theirs. They come as it plays */
+@media (max-width: 26rem) and (min-aspect-ratio: 6/5), (max-width: 26rem) and (max-height: 460px) { .embed-in > .reel.big-shown:not(.is-full) > .reel-screen > .reel-corner { visibility: hidden; } }
 @media (min-aspect-ratio: 6/5) and (min-width: 35rem) {
   .embed-in > .reel:not(.is-full) { grid-template: minmax(min(5rem, 22svh), 1fr) auto auto / minmax(30%, 1fr) auto; }
   .embed-in > .reel:not(.is-full) > :is(.reel-screen, .reel-seek) { grid-column: 1 / -1; }

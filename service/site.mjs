@@ -9,7 +9,8 @@ import { letterOf, LETTERS } from './letter-pages.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { checkedOf, checkedParts } from '../site/js/checked.js';
-import { helpLines, OFFICIAL_SAYS, officialName, ringHref } from '../site/js/official.js';
+import { EMERGENCY, LINES } from './official.mjs';
+import { helpLines, OFFICIAL_SAYS, officialName, ringHref, ringParts } from '../site/js/official.js';
 import { COMPANIES, offerSays, PANEL_SAYS } from '../site/js/door.js';
 import { BOX_ASKS, DOCX_TYPE, MORE_SAYS, NOTE_MAX, TEXT_MAX } from '../site/js/given.js';
 import { leadsHere } from '../site/js/menu.js';
@@ -1039,7 +1040,7 @@ const BOX_HINT = 'Type it, paste a link, or attach a photo or file.';
  * was sent it sees them (`mynotes-own`, as boot.js says). To whoever has reels here, that no sign-up is wanted to start is no news: the way to the day's
  * question (today.mjs) stands there for them, as seven of eight readers said they would never have scrolled as far as it (25 Dec 2026).
  */
-export function notesHtml(first = false, { shown = false, again = ' hidden', voice = '', door = false, signUp = false, free = 'Free', cost = '', waiting = false, ask = '', asks = null, hint = null, guess = '', idea = '' } = {}) {
+export function notesHtml(first = false, { shown = false, again = ' hidden', voice = '', door = false, signUp = false, free = 'Free', cost = '', waiting = false, ask = '', asks = null, hint = null, guess = '', idea = '', rests = false } = {}) {
   // named by its title alone, which a mouse held over it shows too: with an aria-label of the same words as well, Chrome
   // gave the title as its description, and a screen reader could say it twice, "Speak, button, Speak" (round 139, Lee)
   const key = (name, id, label, more = '') => `<button class="mynotes-key mynotes-${name}" id="mynotes-${id}" title="${label}"${more}>${name === 'file' ? `${keyIcon(NOTE_KEYS.clip, 'by-mouse')}${keyIcon(NOTE_KEYS.camera, 'by-finger')}` : keyIcon(NOTE_KEYS[name])}</button>`;
@@ -1051,14 +1052,15 @@ export function notesHtml(first = false, { shown = false, again = ' hidden', voi
   ${title}
   <form class="mynotes-add" id="mynotes-add" autocomplete="off">
     <ul class="mynotes-list" id="mynotes-list" aria-label="With it"></ul>
-    <textarea class="mynotes-box" id="mynotes-box" rows="1" autocomplete="off" maxlength="${first || asks ? TEXT_MAX : NOTE_MAX}" enterkeyhint="send" aria-labelledby="${first ? 'mynotes-say' : 'mynotes-title'}" placeholder="${hint ?? (first || asks ? BOX_ASKS.first : BOX_ASKS.next)}"${first ? ' aria-describedby="mynotes-hint"' : ''}></textarea>${first ? `
+    <textarea class="mynotes-box" id="mynotes-box" rows="1" autocomplete="off" maxlength="${first || asks ? TEXT_MAX : NOTE_MAX}" enterkeyhint="send" aria-labelledby="${first ? 'mynotes-say' : 'mynotes-title'}" placeholder="${hint ?? (first || asks ? BOX_ASKS.first : BOX_ASKS.next)}"${first ? ` aria-describedby="mynotes-hint${voice && rests ? ' mynotes-away' : ''}"` : ''}></textarea>${first ? `
     <p class="mynotes-hint${idea ? ' has-idea' : ''}" id="mynotes-big"><span class="mynotes-big" id="mynotes-say" aria-hidden="true">${BIG_WORDS.ask}</span><span id="mynotes-hint">${BOX_HINT}</span>${idea}</p>` : ''}
     <div class="mynotes-keys">
       ${key('file', 'file', 'Add a photo or a document', ' type="button"')}
       ${key('mic', 'mic', 'Speak', ' type="button" aria-pressed="false"')}${inRow ? `
       ${inRow}` : ''}${first && signUp ? `
       <span class="mynotes-start promise-start">${signUpWhole(cost ? NO_CARD_YET : NO_SIGN_UP_YET)}</span>` : ''}${door ? `
-      <a class="left-tag for-in" data-reels-left></a>` : ''}
+      <a class="left-tag for-in" data-reels-left></a>` : ''}${first && voice && rests ? `
+      <p class="mynotes-away" id="mynotes-away" hidden></p>` : ''}
       <button class="btn btn-gold mynotes-make" id="mynotes-make" type="submit" disabled>${!first ? 'Make it' : door ? `<span class="for-out">${BIG_WORDS.watch}</span><span class="for-in" hidden data-styled>Make it</span>` : BIG_WORDS.watch}</button>
     </div>
     <input id="mynotes-files" type="file" accept="application/pdf,image/*,${DOCX_TYPE},.docx" multiple hidden>
@@ -1129,7 +1131,7 @@ function art(kind, name, scale, values = {}, named = '') {
   // in the last square of a comic: under one of the site's reels the whole square, and on an answer's page what stands in it, which its paper shares. With no scripts the box cannot ask, so what this is stands there instead (answer.css)
   if (kind === 'mynotes' && name === 'yours') return values.here === 'on' ? `<li class="strip-yours strip-box" lang="en">${art(kind, 'square', scale, values)}</li>` : '';
   if (kind === 'mynotes' && name === 'square') return values.here === 'on' ? `${art(kind, 'next', scale, { ...values, asks: values.yoursasks ?? YOURS_ASKS })}<a class="strip-still" href="/how"><span>${values.yoursasks ?? YOURS_ASKS}</span><strong class="btn btn-gold">See what it is</strong></a>` : yoursLink('/#make', values.yoursasks);
-  if (kind === 'mynotes') return notesHtml(name === 'first', { guess: values.guess, idea: values.idea, asks: values.asks, hint: values.boxhint, shown: values.here === 'on', again: values.againshown, voice: values.voicekey, door: Boolean(values.door), signUp: values.doorsignup === 'on', free: values.freepromise, cost: name === 'first' ? values.doorcost : '', ask: values.doorask, waiting: ['queued', 'writing', 'recording'].includes(values.reelstate) });
+  if (kind === 'mynotes') return notesHtml(name === 'first', { guess: values.guess, idea: values.idea, asks: values.asks, hint: values.boxhint, shown: values.here === 'on', again: values.againshown, voice: values.voicekey, rests: values.voicerests === true, door: Boolean(values.door), signUp: values.doorsignup === 'on', free: values.freepromise, cost: name === 'first' ? values.doorcost : '', ask: values.doorask, waiting: ['queued', 'writing', 'recording'].includes(values.reelstate) });
   if (kind === 'banked') return spriteSvg(banked(name).rows, { colours: banked(name).colours, scale: Number(scale) || 4 });
   const sprite = kind === 'icon' ? ICONS[name] && { rows: ICONS[name] } : SPRITES[name];
   if (!sprite) throw new Error(`the site has no ${kind} called "${name}"`);
@@ -1447,7 +1449,7 @@ export function houseSays({ here = false, door = null, narrators = [], usual = '
     readers: voices ? `\n    <details class="floor-voices">\n      <summary>Choose who reads yours</summary>\n${voices}\n    </details>` : '',
     sees: here ? 'The AI that reads it.' : 'Claude does.',
     // a letter's pasted words are kept beside its reel (cutNote, reels.mjs), so "never" is a photo's and a file's alone
-    nophotos: here ? 'We never keep a photo or a PDF of it. If you paste the words, the start of them is kept until you delete the cartoon. ' : '',
+    nophotos: here ? ' We never keep a photo or a PDF. If you paste the words, we keep the start of them until you delete the cartoon.' : '',
     pen: here ? ' On a photo, a black pen helps you.' : '',
     sharing: here ? ' Ask "Why is the sky blue?", and others may get the same cartoon. Never one made from your letter.' : '',
     deletereel: here ? 'Delete it any time, on the device you made it on.' : 'Ask Claude to delete it any time, in the chat where it was made.'
@@ -1484,7 +1486,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   const doorValues = doorOn
     ? { door: ` data-door="${escapeHtml(door.sitekey)}"`, doorsignup: door.signUp ? 'on' : 'off', doorpanel: `${accountPanelHtml(door)}\n`, doorbar: personHtml(path), herotitle: frontTitleHtml(HERO_TITLE, { till: Boolean(door.till) }), heropaid: door.till ? `\n    ${justPaidHtml()}` : '', herosignedin: `\n    ${frontSideHtml(WATCH_WHILE.map((name) => ({ ...EXAMPLES.find((reel) => reel.name === name), title: escapeHtml(reelTitle(name)) })), { till: Boolean(door.till), picture })}`, justjoined: `\n    ${justJoinedHtml({ picture })}`, doorask: door.signUp ? askHtml(door) : '', doorcost: costSays(door), doorreels: REELS_WITH_ACCOUNT, doorstayed: REELS_STAYED, ...(name === 'you' ? { youcards: youHtml(door, { reelie: spriteSvg(SPRITES.reelie.rows, { colours: SPRITES.reelie.colours, scale: 1 }) }) } : {}), ...(name === 'plans' ? { plans: plansHtml(door, { escape: escapeHtml }) } : {}) }
     : { door: '', doorsignup: 'off', doorpanel: '', doorbar: '', herotitle: HERO_TITLE, heropaid: '', herosignedin: '', justjoined: '', doorask: '', doorcost: '', doorreels: '', doorstayed: '' };
-  const links = { ...doorValues, ...(name === 'app' ? { homescreen: homeScreen(spriteSvg, banked), homefirst: APPS[FIRST][1], homesends: APPS[FIRST][2] } : {}), more: name === 'home' ? moreHtml(values) : '', onwall: onWall(), today: '', letters: name === 'examples' ? lettersHtml() : '', wall: name === 'examples' ? wallHtml({ lasts: values.lasts, besides: values.besides, free: doorOn?.signUp ? `<span class="asked-free promise-start">${NO_SIGN_UP_YET}</span>` : '<span class="asked-free">No sign-up</span>' }) : '', examples: '/#examples', url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelplayful: '', reelchecked: '', reelhelp: '', reelofficial: '', reelby: reelBy(end, values.reelid), posters: postersHtml(), firstfilm: name === 'home' ? firstFilmHtml() : '', ownletter: ownLetterHtml, voicekey: voiceKeyHtml(narrators, usual, rests), voicepanel: values.here === 'on' ? voicePanelHtml(narrators, usual, rests) : '', who: whoChoices(narrators), pressframe: escapeHtml(embedCode(baseUrl, 'pixel-reel', 'What is Pixel Reel?', '/watch/pixel-reel')), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), daft: body.includes('{{daft}}') ? daftHtml(values.cartoon ?? undefined) : '', ...lostValues(body), ...quiet, ...values };
+  const links = { ...doorValues, ...(name === 'app' ? { homescreen: homeScreen(spriteSvg, banked), homefirst: APPS[FIRST][1], homesends: APPS[FIRST][2] } : {}), more: name === 'home' ? moreHtml(values) : '', onwall: onWall(), today: '', letters: name === 'examples' ? lettersHtml() : '', wall: name === 'examples' ? wallHtml({ lasts: values.lasts, besides: values.besides, free: doorOn?.signUp ? `<span class="asked-free promise-start">${NO_SIGN_UP_YET}</span>` : '<span class="asked-free">No sign-up</span>' }) : '', examples: '/#examples', url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelplayful: '', reelchecked: '', reelhelp: '', reelofficial: '', reelby: reelBy(end, values.reelid), posters: postersHtml(), firstfilm: name === 'home' ? firstFilmHtml() : '', ownletter: ownLetterHtml, voicekey: voiceKeyHtml(narrators, usual, rests), voicerests: rests, voicepanel: values.here === 'on' ? voicePanelHtml(narrators, usual, rests) : '', who: whoChoices(narrators), pressframe: escapeHtml(embedCode(baseUrl, 'pixel-reel', 'What is Pixel Reel?', '/watch/pixel-reel')), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), daft: body.includes('{{daft}}') ? daftHtml(values.cartoon ?? undefined) : '', ...lostValues(body), ...quiet, ...values };
   // "Want one of your own?" (under a reel, and in the theatre) leads to the form where the service makes reels itself,
   // which needs no Claude and no account. Where it does not, it leads to adding Pixel Reel to Claude, the only way to make one.
   // (ownnow is its words under Play again as the theatre's reel ends: 11 Dec 2026)
@@ -1745,6 +1747,27 @@ const saysOnly = (says) => says.replace(/ A short cartoon, read aloud(?:\.|, for
 /** The way to a question of somebody's own, on the first screen of a page they came to for another: where the box is (`here`), its words, and what they get there. A page about something else than a question says its own in `words` (turn, ownsays). */
 const ownWay = (here, door, words = {}) => ({ askhref: here ? '#mynotes-box' : '/#make', turn: 'Ask your own', ownsays: 'Any question, in a cartoon like this.', ownstart: signUpWhole(doorWords(door).nosignup), ...words });
 
+/**
+ * One key of an answer's (letter-pages.mjs): a line of official.mjs's by its name, whose number is a key with what it is for before it and its hours after, which the page itself puts "Shut now" in the
+ * place of (sayWhenShut, answer.js), as one page is kept for everybody; or [words, address], a way to go. 'emergency' is 999.
+ */
+function goKey(key) {
+  if (Array.isArray(key)) return `<a class="btn btn-paper" href="${escapeHtml(key[1])}">${escapeHtml(key[0])}</a>`;
+  if (key === 'emergency') return `<a class="btn btn-paper" href="${ringHref(EMERGENCY.GB)}">Ring ${EMERGENCY.GB}</a>`;
+  const { says, open, off, days, shut, hours } = LINES[key], { first, rings: [{ ring }], then } = ringParts(says);
+  return `<span class="go-ring">${escapeHtml(first)} <a class="btn btn-paper" href="${ringHref(ring)}">${ring}</a> <span${open ? ` data-hours="${escapeHtml(JSON.stringify({ open, off, days, shut }))}"` : ''}>${escapeHtml(hours ? `${hours}${off ? ', but not on bank holidays' : ''}.` : then)}</span></span>`;
+}
+/** Where an answer sends somebody, to press there and then, under its words: without it 18 answers of 18 said "on GOV.UK" and "tell them", and had no way to either (30 Dec 2026). */
+const keysHtml = (keys) => (keys?.length ? `<div class="go-keys">${keys.map(goKey).join(' ')}</div>` : '');
+const keyRow = ([says, keys]) => `<p><span>${escapeHtml(says)}</span> ${keys.map(goKey).join(' ')}</p>`;
+/** Of a letter's page, what is said over its answer: who must ring 999 (`first`, with that key). */
+const dangerHtml = ({ first = [] }) => first.filter(([, keys]) => keys.includes('emergency')).map((row) => `<div class="answer-danger" data-quiet>${keyRow(row)}</div>`).join('');
+/** And under its answer, over its film: what else cannot wait (the rest of `first`), and the one page to go to (`go`). */
+function firstKeysHtml({ first = [], go = null }) {
+  const rows = first.filter(([, keys]) => !keys.includes('emergency'));
+  return rows.length || go ? `<div class="answer-go" data-quiet>${rows.map(keyRow).join('')}${go ? `<p>${goKey(go)}</p>` : ''}</div>` : '';
+}
+
 /** What somebody in danger, or just robbed, must read without looking for it. */
 const AT_ONCE = /\b999\b|\bring your bank now\b/i;
 /**
@@ -1752,7 +1775,7 @@ const AT_ONCE = /\b999\b|\bring your bank now\b/i;
  * or your bank now, is open already (AT_ONCE). Two stacks side by side where there is room, so that one opened moves only what is under it. All of it is in the page, for a search, for paper (main.js) and for a link to one (answer.js).
  */
 function besidesHtml({ over, more }) {
-  const all = more.map(([asks, words], i) => `<details id="also-${i + 1}"${AT_ONCE.test(words) ? ' open' : ''}><summary>${escapeHtml(asks)}</summary><p>${escapeHtml(words)}</p></details>`), half = Math.ceil(all.length / 2);
+  const all = more.map(([asks, words, keys], i) => `<details id="also-${i + 1}"${AT_ONCE.test(words) ? ' open' : ''}><summary>${escapeHtml(asks)}</summary><p>${escapeHtml(words)}</p>${keysHtml(keys)}</details>`), half = Math.ceil(all.length / 2);
   return `<section class="section besides" aria-labelledby="besides-title">
   <link rel="stylesheet" href="/site/css/besides.css">
   <div class="wrap">
@@ -1806,6 +1829,7 @@ export function lastingPage(name, baseUrl, { listed = false, here = false, mic =
       ...ownWay(here, door, letter && !letter.own ? { turn: 'Put your letter in', ownsays: 'What yours says, in a cartoon like this.' } : {}), boxed: here ? ' strip-box' : '',
       reeltitle: escapeHtml(question), theplayer: player, answersays: escapeHtml(says),
       answerfrom: saysSo ? `<p class="answer-from" data-quiet>From <a href="${escapeHtml(saysSo.url)}">${escapeHtml(saysSo.name)}</a>${endsItself(saysSo.name) ? '' : '.'}</p>` : '',
+      answerdanger: letter ? dangerHtml(letter) : '', answergo: letter ? firstKeysHtml(letter) : '',
       strip: scenes.map(({ caption, say }, i) => `<li${i ? '' : ' class="on-paper"'}><div class="strip-shows"><img src="/watch/${name}/${i + 1}.png" width="856" height="488"${i ? ' loading="lazy"' : ''} decoding="async" alt="${escapeHtml(caption)}">${overStill(pictures[i])}</div><p>${escapeHtml(say)}</p></li>`).join('\n      '),
       yoursasks: letter ? letter.own?.asks ?? YOUR_LETTER : YOURS_ASKS,
       onpaper: letter ? ['What I need to do:', 'By when:'].map((words, i) => `<p>${words}</p><p class="strip-line"></p>${i ? '' : '<p class="strip-line"></p>'}`).join('') : `<p>In your own words: ${escapeHtml(question[0].toLowerCase() + question.slice(1))}</p><p class="strip-line"></p><p class="strip-line"></p><p>What would you ask next?</p><p class="strip-line"></p>`,

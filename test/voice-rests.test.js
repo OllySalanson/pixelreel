@@ -3,10 +3,11 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
-import { clipFile, keptForVisitors, narrator, SPEECHIFY_MONTH } from '../scripts/voices.mjs';
-import { EMPTY_AWAY_MS, Reels } from '../service/reels.mjs';
+import { clipFile, keptForVisitors, narrator } from '../scripts/voices.mjs';
+import { ASKS_AGAIN_MS, EMPTY_AWAY_MS, Reels } from '../service/reels.mjs';
 import { houseSays, sitePage } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
+import { awaySaid } from '../site/js/voice.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-voice-rests-'));
 after(() => rmSync(tmp, { recursive: true, force: true }));
@@ -66,6 +67,32 @@ describe('once Speechify says the month\'s letters are used up', () => {
     const last = service(store, clock);
     await last.reels.voiceRest();
     assert.equal(last.reels.voiceEmpty, false, 'and the next start knows that too');
+  });
+
+  it('is asked of once a day by the service itself, as it wakes, with one line nobody hears', async () => {
+    const clock = { at: Date.UTC(2026, 11, 30, 19, 30) }, store = new DiskStore(join(tmp, 'daily')), said = [];
+    const wakes = async (answer) => {
+      const { reels } = service(store, clock);
+      reels.oneLine = async (text, { voice }) => { said.push([text, voice]); return answer(); };
+      await reels.askAgain();
+      await reels.stop();
+      return reels.voiceEmpty;
+    };
+    const no = () => { throw Object.assign(new Error('Speechify said 402'), { status: 402 }); }, down = () => { throw new Error('no answer'); };
+    assert.equal(await wakes(no), false, 'never where nothing was ever wrong');
+    service(store, clock).reels.cannotAway({ account: true, empty: true });
+    await new Promise((ok) => { setTimeout(ok, 50); });
+    clock.at += ASKS_AGAIN_MS - 1;
+    assert.equal(await wakes(() => 6), true, 'nor before a day is over');
+    assert.deepEqual(said, []);
+    clock.at += 1;
+    assert.equal(await wakes(down), true, 'no answer says nothing');
+    assert.equal(await wakes(no), true);
+    assert.equal(await wakes(() => 6), true, 'told no, it is another day');
+    assert.deepEqual(said, [['Hello.', 'imogen_32'], ['Hello.', 'imogen_32']]);
+    clock.at += ASKS_AGAIN_MS;
+    assert.equal(await wakes(() => 6), false);
+    assert.equal(await wakes(no), false, 'and it is known from then on');
   });
 
   it('is not undone by a line asked for before the account said no', async () => {
@@ -147,21 +174,28 @@ describe('the pages, while only Peter can read', () => {
     assert.match(how(true), /Hear <span data-reader>Peter</);
   });
 
+  it('tell whoever chose a voice that cannot be had so in the box, before they press', () => {
+    assert.match(home(true), /<p class="mynotes-away" id="mynotes-away" hidden><\/p>\s*<button class="btn btn-gold mynotes-make"/);
+    assert.match(home(true), /aria-describedby="mynotes-hint mynotes-away"/, 'and a screen reader says it as the box is reached');
+    assert.equal(awaySaid('benjamin'), "Benjamin is away, so Peter reads new reels.");
+    for (const nobody of [null, 'peter']) assert.equal(awaySaid(nobody), '');
+  });
+
   it('are as they were, once the others can', () => {
     assert.match(home(false), /Read by <\/span><span data-reader>Imogen</);
-    for (const page of [home(false), how(false)]) assert.doesNotMatch(page, /Only Peter|data-rests/);
+    for (const page of [home(false), how(false)]) assert.doesNotMatch(page, /Only Peter|data-rests|mynotes-away/);
   });
 });
 
 describe('the live site\'s letters', () => {
   it('are spent by the service alone, or where the account\'s page was looked at and half a month is left after', () => {
-    const half = SPEECHIFY_MONTH / 2;
+    const left = (said) => ({ PIXELREEL_SPEECHIFY_LEFT: said });
     assert.equal(keptForVisitors(500, { K_SERVICE: 'pixelreel' }), null);
-    for (const env of [{}, { PIXELREEL_SPEECHIFY_LEFT: 'plenty' }, { PIXELREEL_SPEECHIFY_LEFT: '' }]) assert.match(keptForVisitors(1, env), /shares Speechify's letters/);
-    assert.equal(keptForVisitors(1000, { PIXELREEL_SPEECHIFY_LEFT: '300,000' }), null);
-    assert.equal(keptForVisitors(1000, { PIXELREEL_SPEECHIFY_LEFT: String(half + 1000) }), null);
-    assert.match(keptForVisitors(1001, { PIXELREEL_SPEECHIFY_LEFT: String(half + 1000) }), /half are kept/);
-    assert.match(keptForVisitors(1, { PIXELREEL_SPEECHIFY_LEFT: '0' }), /leave 0 of/);
-    assert.match(keptForVisitors(800, { PIXELREEL_SPEECHIFY_LEFT: '170,000' }, 3000), /half are kept/, 'what this run has used already counts too');
+    for (const env of [{}, left('plenty'), left(''), left('90,000'), left('/'), left('5/0'), left('2000/1000')]) assert.match(keptForVisitors(1, env), /shares Speechify's letters/);
+    assert.equal(keptForVisitors(1000, left('90,000 / 100,000')), null);
+    assert.equal(keptForVisitors(1000, left('51000/100000')), null);
+    assert.match(keptForVisitors(1001, left('51000/100000')), /half are kept/);
+    assert.match(keptForVisitors(1, left('0/100000')), /leave 0 of/);
+    assert.match(keptForVisitors(800, left('53000/100000'), 3000), /half are kept/, 'what this run has used already counts too');
   });
 });
