@@ -312,6 +312,7 @@ describe('the check of a changed line', () => {
 });
 
 describe('a line of a reel changed by whoever made it', () => {
+  let beside = null;   // the recordings a line read by itself is given the names of
   let store, reels, spoken, verdict, asked, dir, server, local, videos, unread;
   const seconds = (say) => 2 + say.length / 20, saidIn = (say) => spokenWords(say).map((_, i) => i * 0.4);   // a word every 0.4 seconds
 
@@ -321,7 +322,7 @@ describe('a line of a reel changed by whoever made it', () => {
     const raw = JSON.parse(readFileSync(join(at, 'reel.json'), 'utf8')), manifest = join(at, 'audio', 'manifest.json');
     reelFromData(raw);   // as the real one does first: a reel that would not play is not read
     mkdirSync(join(at, 'audio'), { recursive: true });
-    const had = existsSync(manifest) ? JSON.parse(readFileSync(manifest, 'utf8')).clips : [];
+    const had = beside = existsSync(manifest) ? JSON.parse(readFileSync(manifest, 'utf8')).clips : [];
     const clips = raw.scenes.map(({ say }, i) => {
       const old = had.find((one) => one.text === say);
       if (old) return old;
@@ -360,6 +361,7 @@ describe('a line of a reel changed by whoever made it', () => {
     const answer = await res.json(), now = await play(id);
     assert.deepEqual(answer.reel, now.reel, 'the page is given what everybody with the link is');
     assert.deepEqual(spoken, [{ say: TUESDAY, voice: 'peter_yearsley' }], 'one line read, in the same voice');
+    assert.deepEqual(beside.map(({ text, file }) => [text, file]), was.clips.map(({ text, file }) => [text, file.split('/').pop()]), 'and at the pace of the rest, whose names say it (paceFor in scripts/voices.mjs)');
     assert.equal(now.state, 'ready');
     assert.equal(now.changed, 1);
     assert.equal(now.reel.scenes[1].say, TUESDAY);
@@ -930,7 +932,7 @@ describe('the page a line is changed on, as somebody uses it', () => {
       Object.assign(document, { createElement: part, createElementNS: (_, tag) => part(tag) });
       const state = { index: 1, started, ended: false, playing: false };
       const player = {
-        root, words: document.querySelector('.reel-words'), intro, show: { plays: false }, player: { state, elapsedMs: 5000, goTo(at) { state.index = at; } },
+        root, words: document.querySelector('.reel-words'), intro, show: { plays: false }, clock: { rate: 1 }, player: { state, elapsedMs: 5000, goTo(at) { state.index = at; } },
         lock() {}, unlock() {}, pause() {}, fitScreen() {}, tryScene() {}, hearScene() {}, takeScenes() {}
       };
       root.dispatchEvent = () => true;
@@ -1018,6 +1020,14 @@ describe('the page a line is changed on, as somebody uses it', () => {
         state.index = 2; player.onLine();
         await into.press();
         assert.equal(box().value, TUESDAY);
+        // as long after by the hand's own clock, however quick the reel is read: 2.4 seconds of it are 1.2 at 2x
+        for (const [rate, meant] of [[1, CAFE.scenes[2].say], [2, TUESDAY]]) {
+          await document.querySelector('.line-leave').press();
+          Object.assign(state, { index: 2, playing: true }); player.player.elapsedMs = 2400; player.onLine();
+          player.clock.rate = rate;
+          await into.press();
+          assert.equal(box().value, meant, `at ${rate}x`);
+        }
       } finally { performance.now = real; }
     });
   });

@@ -14,7 +14,7 @@ import { PICTURES } from '../src/pictures.js';
 import { clipLookup, ReelError } from '../src/reel.js';
 import { drawsNobody, moods, nobodyIn, realIn, stillKept, tidySaid } from '../src/grave.js';
 import { drawingOf, STAGE_MAX } from '../src/stage.js';
-import { secondsToStart, staysAhead } from './ahead.mjs';
+import { readyTimes, secondsToStart, staysAhead } from './ahead.mjs';
 import { flagsNow, plainCards, weathered, wishedFor, withPicturesThatFit } from './bank.mjs';
 import { leftBehind, reworded, swapped, swapsIn, tidyLine, withLine } from '../src/line.js';
 import { asItIs } from './keep-awake.mjs';
@@ -2196,7 +2196,7 @@ export class Reels {
    * What a player can have of a reel whose voice is still being recorded, so it need not wait
    * for the last line: the reel with its pictures timed (to each line's recording, or to a
    * guess at it), the recordings so far, a guess at how long each line still to come will
-   * last (`guesses`), and `playable`: whether a player that starts now would stay behind
+   * last and in how many seconds it will be there (`guesses`), and `playable`: whether a player that starts now would stay behind
    * the recorder (ahead.mjs), with every picture it is waiting for drawn (drawMissing). A
    * reel that could be played but for its pictures has `drawing`: how many it is waiting
    * for; one that could not be played yet for its voice has `readyIn`, in how many seconds it
@@ -2215,7 +2215,8 @@ export class Reels {
     const pace = status.spoken > 0 ? (status.spokenAt - status.since) / 1000 / status.spoken : NaN;
     const spent = (this.now() - (status.spokenAt ?? status.since ?? this.now())) / 1000;
     const timed = paceReel(raw, { clips: lines.map((line) => ({ text: line.text, file: 'guess', seconds: line.seconds, said: line.said })) });
-    const guesses = lines.filter((line) => !line.ready).map(({ text, seconds }) => ({ text, seconds: Math.round(seconds * 100) / 100 }));
+    const times = readyTimes(lines, pace, { spent });   // and in how many seconds each will be there, for a player that reads quicker than usual
+    const guesses = lines.flatMap(({ text, seconds, ready }, i) => (ready ? [] : [{ text, seconds: Math.round(seconds * 100) / 100, ...(times[i] === null ? {} : { readyIn: Math.ceil(times[i] * 10) / 10 }) }]));
     // a reel whose pictures are still being drawn is not played yet: it would open on the cards that stand for them
     const ahead = staysAhead(lines, pace, { spent }), waits = ahead ? status.drawing?.names?.length ?? 0 : 0;
     const soon = ahead ? null : secondsToStart(lines, pace, { spent });
@@ -2272,7 +2273,7 @@ export class Reels {
     if (again) ({ was: after, clip } = back);
     else {
       after = await this.#checkedLine(id, raw, at, { said, say });
-      clip = await this.#readLine(id, status, raw, after);
+      clip = await this.#readLine(id, status, raw, after, manifest.clips);
       after = after.picture ? { ...after, picture: pacePicture(unpacedPicture(after.picture), say, clip.seconds, clip.said) } : after;
     }
     let next = { ...raw, scenes: raw.scenes.map((scene, i) => (i === at ? after : scene)) };
@@ -2374,13 +2375,15 @@ export class Reels {
     return [{ ...own, ...mend, ...picture }, { ...own, ...mend }, own, start].find(fits);
   }
 
-  /** The recording of the one line `scene` says ({ text, file, seconds }), by whoever reads reel `id`, put with the reel's others: or a LineError where they cannot read it now. */
-  async #readLine(id, status, raw, scene) {
+  /** The recording of the one line `scene` says ({ text, file, seconds }), by whoever reads reel `id` and at the pace of its other recordings (`clips`), put with those: or a LineError where they cannot read it now. */
+  async #readLine(id, status, raw, scene, clips) {
     const dir = await mkdtemp(join(tmpdir(), 'pixelreel-line-')), voice = NARRATORS[status.narrator ?? null] ?? null;
     let letters = 0;
     try {
       // with the reel's own drawings (the bank's pictures): a scene that shows one is no reel without it, and no line in it could be changed
       await writeFile(join(dir, 'reel.json'), JSON.stringify({ format: raw.format, title: raw.title, ...(raw.drawings ? { drawings: raw.drawings } : {}), scenes: [scene] }));
+      await mkdir(join(dir, 'audio'));
+      await writeFile(join(dir, 'audio', 'manifest.json'), JSON.stringify({ clips: clips.filter(({ text }) => text !== scene.say) }));   // which says how fast they are read (paceFor in scripts/voices.mjs)
       const got = await this.record(dir, (line) => this.log(`${id}: ${line}`), (_done, _of, _clip, billed = 0) => { letters += billed; if (billed > 0) this.readAway(); }, {
         language: status.language ?? null, voice, spare: true,   // no other reads it for them: one line in another voice would stand out
         onAway: (why) => { letters += why?.characters ?? 0; if (why?.empty) this.cannotAway(why); }   // billed for it with no voice in it

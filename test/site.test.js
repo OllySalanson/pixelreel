@@ -24,6 +24,7 @@ import { leadsHere, lineUnderHead, lineUpRows } from '../site/js/menu.js';
 import { RESTS_MS as KEY_RESTS_MS, sameAgain, startOnePress } from '../site/js/onepress.js';
 import { markNear, addTalker, fitEnd, hushUnseen, isQuiet, keyAsks, nowPlaying, onItsSide, PRESSED, PULSE_MS, pulseFor, ReelPlayer, RESTS_MS, secondOfTwo, SWIPE_MS, SWIPE_PX, swipeAsks, widestTime } from '../site/js/player.js';
 import { Player } from '../src/player.js';
+import { DEFAULTS } from '../site/js/choices.js';
 import { PACES, pacedClock, rateOf } from '../site/js/pace.js';
 import { canRecord } from '../site/js/hearing.js';
 import { ACCOUNT_SEEN, JOINED, LAST, REELS_LEFT } from '../site/js/door.js';
@@ -1479,7 +1480,7 @@ describe('waiting for a reel that is being made', () => {
     }
     // and Stop under what the wait says, out of sight, for watch.js to show whoever asked for it while it is written (usability
     // test N1), saying what it stops: "Stop" over the picture read as losing the reel, and covered Reelie (16 Dec 2026)
-    assert.match(player(page('writing')), /<\/canvas>[^<]*(?:<button class="reel-big"[^\n]*\n\s*)?<div class="reel-corner">\s*<button class="reel-sound"[^\n]*\n\s*<button class="reel-full"[^\n]*\n\s*<\/div>\n {2}<\/div>/, 'nothing over the picture but the two keys at the end of its bar');
+    assert.match(player(page('writing')), /<\/canvas>[^<]*(?:<button class="reel-big"[^\n]*\n\s*)?<div class="reel-corner">\s*<button class="reel-speed"[^\n]*\n\s*<button class="reel-sound"[^\n]*\n\s*<button class="reel-full"[^\n]*\n\s*<\/div>\n {2}<\/div>/, 'nothing over the picture but the keys at the end of its bar');
     assert.match(player(page('writing')), /<div class="reel-words" aria-hidden="true">[^\n]*<\/div>\n {4}<button class="reel-stop" type="button" hidden>Stop and change my question<\/button>\n {2}<\/div>/);
     assert.equal(STOP_WORDS, 'Stop and change my question', 'what it does, so that whoever pressed Enter too soon knows their words are not lost');
     // what it says if it did not work goes where the wait's words go, and is no longer than they are while it writes, so the
@@ -1787,7 +1788,7 @@ describe('waiting for a reel that is being made', () => {
     assert.match(readFileSync(root('site/js/making.js'), 'utf8'), /\nexport function paintMaking\(px, \{ t = 0, step = 0, words = '', things = \[\], draws = \[\], written = 0, recorded = 0, easel = new Easel\(\), still = false, me = null, alone = false \}\) \{/, 'no bar in the picture: it is not told how far it has got, and its strip is the pictures');
     // on a phone's player the strip is as tall and as long while waiting as once it plays, with the button to fill the
     // screen at its end from the start, off as the keys are (round 50: it joined the strip once ready, and the strip shrank)
-    assert.match(css, /\nhtml\[data-scripts\] \.reel:not\(\.is-full\) \.reel-seek \{ height: calc\(var\(--key\) - 2 \* var\(--u\)\); margin-right: calc\(var\(--keys, 2\) \* 2\.75rem\); \}/, 'and as long, at every size: the two keys at its end are there from the first');
+    assert.match(css, /\nhtml\[data-scripts\] \.reel:not\(\.is-full\) \.reel-seek \{ height: calc\(var\(--key\) - 2 \* var\(--u\)\); margin-right: calc\(\(var\(--keys, 2\) \+ var\(--speed, 1\.2\)\) \* var\(--end\)\); \}/, 'and as long, at every size: the keys at its end are there from the first');
     assert.match(css, /\n\.reel\.is-sorry \.reel-corner \{ display: none; \}/, 'but where it cannot be played');
     assert.match(watch, /const keys = root\.querySelectorAll\('\.reel-keys button, \.reel-corner button'\);/, 'and they are off with the rest');
   });
@@ -2126,8 +2127,8 @@ describe("Peter's pace", () => {
   it('is chosen in Easier reading, on every page, and starts as usual', () => {
     for (const name of pages) {
       const picks = [...html[name].matchAll(/<input type="radio" name="pace" value="([a-z]+)"( checked)?>/g)].map((found) => [found[1], Boolean(found[2])]);
-      assert.deepEqual(picks, [['slow', false], ['usual', true], ['quick', false]], name);
-      for (const [value] of picks) assert.ok(value in PACES, `${value} is a pace the players know`);
+      assert.deepEqual(picks, Object.keys(PACES).map((pace) => [pace, pace === 'usual']), `${name}: every one the player's key goes through`);
+      assert.deepEqual([...html[name].matchAll(/name="pace"[^>]*><span>([^<]+)<\/span>/g)].map(([, says]) => says), Object.values(PACES).map((rate) => `${rate}x`), 'called what the key calls it');
     }
   });
 });
@@ -2214,12 +2215,12 @@ describe('what a reel offers at its end, taller than its picture', () => {
       const r = reel(high - 40);
       Object.assign(r.end.parentElement, { offsetHeight: high, offsetWidth: wide });
       r.end.querySelector = (part) => (part === '.reel-end-do' ? { offsetHeight: tall, children: [button] } : next);
-      return mark(Object.assign(r, { fullKey: box(268, 228, 44, 44), show: { after: { room: 0.28, signs } } })).root.classes.has('end-plain');
+      return mark(Object.assign(r, { fullKey: { parentElement: box(268, 228, 44, 44) }, show: { after: { room: 0.28, signs } } })).root.classes.has('end-plain');
     };
     assert.ok(!taking(44));
     assert.ok(taking(57), 'as with the biggest letters on a phone');
     assert.ok(taking(57, 320, 400), 'a screen taller than its picture has no more room under their feet');
-    assert.ok(taking(44, 320, 180, box(150, 232, 116, 44)), 'nor may a button reach the full screen key');
+    assert.ok(taking(44, 320, 180, box(150, 232, 116, 44)), 'nor may a button reach the keys at the picture\'s corner');
     assert.ok(taking(44, 320, 180, undefined, {}), 'and where it asks what to watch next, over the picture, as a friend\'s end does on a laptop, or what the reel taught was under that');
     assert.ok(!taking(0, 320, 180, box(0, 0, 0, 0), { offsetHeight: 50 }, 0.285), 'but not where that is one key with room for it on the stage');
     assert.ok(taking(0, 320, 180, box(0, 0, 0, 0), { offsetHeight: 52 }, 0.285), 'nor on a narrower phone, where its question takes more lines than that');
@@ -2820,10 +2821,10 @@ describe('the player\'s keys', () => {
     assert.doesNotMatch(css + code, /pairKeys|\.paired|\.wordy|as-four|at-first/);
   });
 
-  it('have the sound and the full screen at the end of the bar, not among those that play it', () => {
-    assert.deepEqual([...corner.matchAll(/<button class="([a-z-]+)"/g)].map(([, which]) => which), ['reel-sound', 'reel-full']);
+  it('have the speed, the sound and the full screen at the end of the bar, not among those that play it', () => {
+    assert.deepEqual([...corner.matchAll(/<button class="([a-z-]+)"/g)].map(([, which]) => which), ['reel-speed', 'reel-sound', 'reel-full']);
     assert.match(css, /\n\.reel-corner \{ position: absolute; top: 100%; right: 0;/, 'under the picture, over nothing in it');
-    assert.match(css, /\n\.reel-corner > button \{[^}]*width: 2\.75rem; height: var\(--key\);[^}]*font-size: 0;/, 'pictures, whose words a screen reader says');
+    assert.match(css, /\n\.reel-corner > button \{[^}]*width: var\(--end\); height: var\(--key\);[^}]*font-size: 0;/, 'pictures, whose words a screen reader says');
     assert.match(css, /\n@container reel \(max-width: 31rem\) \{ :is\(\.reel-seek, \.reel-corner\) \{ --key: 2\.75rem; \} \}\n@media \(pointer: coarse\) \{ :is\(\.reel-seek, \.reel-corner\) \{ --key: 2\.75rem; \} \}/, '44 pixels for a finger, on a small player and wherever one is what points');
     assert.match(css, /\n\.reel:not\(:has\(\.reel-full\)\) \{ --keys: 1; \}/, 'the bar as long as it can be where a browser fills no screen');
   });
@@ -3764,6 +3765,20 @@ describe('before the page is drawn', () => {
       Object.assign(key, { disabled: false }); reel.pixelreel = {};
       assert.deepEqual(press(), [undefined, undefined], 'and left to a player that is awake');
     }
+  });
+
+  it('takes a press of the speed key before the player has come, to the next speed, beside what else is kept', () => {
+    const { page } = boot(), kept = {}, reel = {}, spans = Object.keys(PACES).map((pace) => ({ dataset: { pace } }));
+    const key = { disabled: false, closest: (what) => ({ '.reel-speed': key, '.reel': reel })[what] ?? null, querySelectorAll: () => spans };
+    Object.assign(page.localStorage, { getItem: (name) => kept[name] ?? null, setItem: (name, value) => { kept[name] = value; }, removeItem: (name) => { delete kept[name]; } });
+    const press = () => { for (const run of page.clicks) run({ target: key, preventDefault() {} }); return [page.html.dataset.pace, kept['pixelreel-comfort']]; };
+    assert.deepEqual([press(), press(), press(), press(), press()], [...['quick', 'fast', 'double', 'slow'].map((pace) => [pace, JSON.stringify({ pace })]), [undefined, undefined]], 'as paceAfter has it');
+    kept['pixelreel-comfort'] = '{"size":"2"}';
+    assert.equal(press()[1], '{"size":"2","pace":"quick"}');
+    key.disabled = true;
+    assert.equal(press()[0], 'quick', 'not under a reel still being made');
+    Object.assign(key, { disabled: false }); reel.pixelreel = {};
+    assert.equal(press()[0], 'quick', 'and left to a player that is awake');
   });
 
   it('has the front page of somebody signed in from the first moment: that they have reels, and how many new ones are left', () => {
@@ -6056,7 +6071,7 @@ describe('press words to hear them', () => {
       assert.match(choice, /In your device's own voice, not our storyteller's\./, `${name}: and it says whose voice it is`);
     }
     assert.match(readFileSync(root('site/js/boot.js'), 'utf8'), /'ruler', 'aloud'\]/, 'it is put back before the page is drawn');
-    assert.match(readFileSync(root('site/js/comfort.js'), 'utf8'), /aloud: 'off'/);
+    assert.equal(DEFAULTS.aloud, 'off');
   });
 
   it('shows a hand over words that a press reads, and marks what is being read', () => {

@@ -10,7 +10,7 @@ import { dayEnds } from '../site/js/given.js';
 
 export const LIMITS = {
   scenes: 12,          // a reel explains one thing; more scenes means two reels
-  sayWords: 70,        // per scene: about 25 seconds of speech
+  sayWords: 70,        // per scene: about 20 seconds of speech
   captionChars: 160,   // per scene: two lines on a phone
   titleChars: 80,
   listItems: 8,        // list, terminal, code and chat pictures
@@ -19,20 +19,17 @@ export const LIMITS = {
 
 /**
  * How long Peter takes to say a line, in ms: a little under a second to begin and end, and
- * about 67 ms a letter, at the calm pace he is brought to (scripts/pace.mjs). Measured from the site's own recorded reels (test/service.test.js
+ * about 53 ms a letter, at his own pace, which every new reel is read at. Measured from what he read of the site's own reels (test/service.test.js
  * holds it to them), so what the service says a reel will run is close to what it does. The
  * player's own guess (estimateSpeechMs) is for reading along with no recording, which is slower.
  */
-export const peterMs = (say) => Math.round(850 + 67 * String(say ?? '').trim().length);
+export const peterMs = (say) => Math.round(920 + 53 * String(say ?? '').trim().length);
 
 /** About how long a checked reel will run once Peter has recorded it, in ms: each scene at least as long as the player holds one, and the pause after it. */
 export const reelMs = (reel) => reel.scenes.reduce((ms, scene) => ms + Math.max(MIN_SCENE_MS, peterMs(scene.say)) + GAP_MS, 0);
 
-/** How far past LIMITS.minutes a reel is turned away: as many words as before each line was read at a calm pace (26 Dec 2026), so that none is turned away for being read slowly. */
-const ROOM = 1.25;
-
 /** Whether `scenes` would run past what a reel may, pauses included. */
-export const runsTooLong = (scenes) => reelMs({ scenes }) > LIMITS.minutes * 60000 * ROOM;
+export const runsTooLong = (scenes) => reelMs({ scenes }) > LIMITS.minutes * 60000;
 
 /** Everything about a checked reel (from reelFromData) and its raw JSON that is past the service's limits. */
 export function limitProblems(reel, raw) {

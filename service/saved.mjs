@@ -64,7 +64,7 @@ import { paceReel } from './pacing.mjs';
 import { BusyError, factsStand, FILM_KINDS, FILMS, HANDED, languageName, lengthOf, READING, readerOf } from './reels.mjs';
 import { evener, evenly, spoken } from './spoken.mjs';
 import { oneQuestion } from './try.mjs';
-import { namesBefore } from '../scripts/voices.mjs';
+import { everyName, ownPace } from '../scripts/voices.mjs';
 
 const hex = (text) => createHash('sha256').update(text).digest('hex');
 
@@ -588,7 +588,8 @@ export class Saved {
       // until it is calm it is given as it was read, and is calm for whoever presses it next: nobody waits as its lines are slowed, and one that cannot be is never read aloud afresh, which is paid for (29 Dec 2026)
       const [from, quick] = lines.length && !lines.some(({ quiet }) => quiet) ? [copied, entry] : await this.asRead(entry, of, words, who, whole, `${copied}${mended.mark(copy.reel)}.${who}`);
       const now = quick ? await this.handOut(entry, from, quick, options) : null;
-      if (now && from !== whole) this.afterwards(() => this.pieced(entry, of, words, who, whole), 'a kept reel could not be brought to a calm pace');
+      // an answer's film, and one with a line put right that is kept at that pace; a question somebody typed stays as it was read (31 Dec 2026)
+      if (now && from !== whole && (entry.example || anew)) this.afterwards(() => this.pieced(entry, of, words, who, whole), 'a kept reel could not be brought to a calm pace');
       if (now) return now;
       if (who === own && !anew) return asIs();   // as quiet or as quick as it was read, as it cannot be put right just now, but nobody waits for it, and nothing is paid
     }
@@ -1039,7 +1040,7 @@ export class Saved {
     const all = read.filter(Boolean), { manifest } = this.ours, who = readerOf(manifest);
     if (!manifest.clips.length) return all;
     if (!all.some((one) => one.who === who)) all.push({ who, manifest, at: null, clips: [] });
-    return all.map((one) => (one.who === who ? { ...one, clips: [...one.clips, ...manifest.clips] } : one));
+    return all.map((one) => (one.who === who && !(one.at && ownPace(one.manifest)) ? { ...one, clips: [...one.clips, ...manifest.clips] } : one));
   }
 
   /**
@@ -1063,10 +1064,10 @@ export class Saved {
 
   /**
    * The clips of `manifest` as soundOf() plays them: by their names of today (evenly()), and one that is kept with the answers' drawings is that recording, and lasts as
-   * long as it. Peter reads a line a little differently each time: a line listed as 9.0 seconds lasted 8.1, and its pictures were timed to the other (25 Dec 2026).
+   * long as it, unless the rest are at his own pace (ownPace): those are slower (scripts/pace.mjs), and no film is at two paces. Peter reads a line a little differently each time: a line listed as 9.0 seconds lasted 8.1, and its pictures were timed to the other (25 Dec 2026).
    */
   played(manifest, calm = true) {
-    const same = readerOf(manifest) === readerOf(this.ours.manifest);
+    const same = readerOf(manifest) === readerOf(this.ours.manifest) && !ownPace(manifest);
     return evenly(manifest, calm).map((clip) => (same && this.ours.manifest.clips.find(({ text }) => text === clip?.text)) || clip);
   }
 
@@ -1077,7 +1078,7 @@ export class Saved {
   async soundBefore(question, file) {
     const entry = await this.offering(question, UK);
     for (const one of entry ? await this.readings(entry) : []) {
-      const clip = one.clips.find((clip) => clip && [clip.file, ...namesBefore(clip.text, one.manifest)].includes(file)), sound = clip && await this.soundOf(one, clip.file);
+      const clip = one.clips.find((clip) => clip && [clip.file, ...everyName(clip.text, one.manifest)].includes(file)), sound = clip && await this.soundOf(one, clip.file);
       if (sound) return sound;
     }
     return null;

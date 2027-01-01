@@ -15,6 +15,7 @@ import { COMPANIES, offerSays, PANEL_SAYS } from '../site/js/door.js';
 import { BOX_ASKS, DOCX_TYPE, MORE_SAYS, NOTE_MAX, TEXT_MAX } from '../site/js/given.js';
 import { leadsHere } from '../site/js/menu.js';
 import { WRITING_TITLE } from '../site/js/mine.js';
+import { PACES } from '../site/js/pace.js';
 import { qrSvg } from '../site/js/qr.js';
 import { onlyShown } from '../site/js/sheet.js';
 import { embedCode } from '../site/js/website.js';
@@ -503,6 +504,9 @@ const FULL_ICONS = '<svg class="ico on" viewBox="0 0 9 9" shape-rendering="crisp
  * and as a button by others (flow round, 16 Dec 2026). The first while the sound is on, the second while it is off, each
  * with a picture of the sound as it is (SOUND_ICONS); player.js shows the one that fits, and boot.js before it wakes.
  */
+/** What the speed key says, every speed in one place: site.css shows the one that <html data-pace> names, so it is right from the first moment and the key is always as wide. */
+const SPEEDS = Object.entries(PACES).map(([pace, rate]) => `<span data-pace="${pace}"${pace === 'usual' ? ' class="on"' : ''}>${rate}x</span>`).join('');
+
 export const SOUND_WORDS = { on: 'Turn sound off', off: 'Turn sound on' };
 
 /** A speaker with its sound coming out, while the sound is on; with a cross where the sound was, while it is off. */
@@ -570,6 +574,7 @@ export function playerHtml(name = null, { titleHtml = null, waiting = null, held
     <canvas width="960" height="540" role="img" aria-label="Pictures for: ${title}"></canvas>
     <button class="reel-big" type="button"${off ? ' hidden' : ''}>${PLAY_ICON}<span>Play</span></button>
     <div class="reel-corner">
+      <button class="reel-speed" type="button"${keyOff}><span class="sr-only">Speed: </span>${SPEEDS}</button>
       <button class="reel-sound" type="button"${keyOff}><span class="on">${keyIcon(SOUND_ICONS.on)}${SOUND_WORDS.on}</span><span>${keyIcon(SOUND_ICONS.off)}${SOUND_WORDS.off}</span></button>
       <button class="reel-full" type="button" aria-label="Fill the screen"${keyOff}>${FULL_ICONS}</button>
     </div>

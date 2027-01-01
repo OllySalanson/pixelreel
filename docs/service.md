@@ -575,7 +575,7 @@ A reel used to wait for its last line before anything played. Now:
 - **`play.json` hands out what there is** while the state is `recording`: `reel` (its
   pictures timed to each line's recording, or to a guess at it for a line still to come),
   `clips` (the lines so far), `guesses` (about how long each line still to come will
-  last) and `playable`. A reel that could be played but for pictures still being drawn for
+  last, and `readyIn`, in how many seconds it will be there, where that can be said) and `playable`. A reel that could be played but for pictures still being drawn for
   it (docs/bank.md) has `drawing`, how many, and its page says "Drawing 2 pictures for it.".
 - **`playable` is the service's word that a player starting now will not catch Peter up**
   (`service/ahead.mjs`). It walks the scenes: the player reaches each one after the scenes
@@ -585,6 +585,11 @@ A reel used to wait for its last line before anything played. Now:
 - **The player takes late lines** (`src/main.js`): whoever frames it leaves them in
   `window.pixelreelClips` (`{ clips, more, guesses, reel }`) and sends a `pixelreel:clips` event.
   The reel's clock and the marks on its progress bar are set again as each arrives.
+- **Read quicker than usual, it still waits for no line** (31 Dec 2026). `playable` reckons a player at the usual
+  speed. One set to 1.25x, 1.5x or 2x is read at the quickest of them that comes to no line before its `readyIn`
+  (`rateNow` in `site/js/player.js`, `keepsBehind` in `site/js/pace.js`), looked at again as each scene begins and as
+  each line arrives, and at the speed chosen once every line is there. Where nobody can say when a line will come, that is the
+  usual speed. The key shows the speed chosen, paler until the reel is read at it. The reel starts no later for it.
 - **If the player does get to a line that has not come** (someone presses Next, or Peter
   slows down), it waits for it, saying "This line is still being recorded", rather than
   read it in the browser's own voice; the scene then starts from the top with his. Its picture
@@ -2596,8 +2601,9 @@ A line of a reel kept ready that is wrong is put right in `service/mends.mjs`, b
   that still has a line nobody has read. His recordings from before every narrator was [as loud as the next](voices.md#how-loud-it-is) are
   brought to the same loudness as they are first asked for, and kept beside themselves so (`Saved.soundOf`), and to the same
   [calm pace](voices.md#how-fast-it-is), with nothing read again: each kept film is put together at it once, in a quiet moment after
-  the service starts (`Saved.calmed`), so that no press waits for it, under a name that ends in `.calm`. A reel somebody made before
-  keeps the voice it had.
+  the service starts (`Saved.calmed`), so that no press waits for it, under a name that ends in `.calm`. One read at its narrator's own pace, as
+  every new reel is since 31 December 2026, is given as it was read, and takes no slower line of his from here (`ownPace`). So is a question somebody
+  typed. A reel somebody made before keeps the voice it had, and a line they change in it is read at the pace of its others.
   How long such a film is as it is given today is noted with it at each start (`Saved.measure`), for its picture on the wall.
 - **Look the fact up first**, and hear the line before and the line after it. A line put right again is read again by itself. Once a reel is made again,
   its entries do nothing, and may go.

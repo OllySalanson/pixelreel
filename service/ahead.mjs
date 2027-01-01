@@ -13,6 +13,21 @@ export const TOLD_S = 2;
 const played = ({ seconds }) => seconds + GAP_MS / 1000;
 
 /**
+ * In how many seconds whoever plays a reel will have each of its `lines`, in order: 0 for one that is recorded, and null where nothing
+ * can be promised, as the recorder is overdue with the line in hand or there is no pace to go by. A player that reads quicker than
+ * usual goes by these (keepsBehind, site/js/pace.js); the rest is as in staysAhead.
+ */
+export function readyTimes(lines, pace, { spent = 0, margin = MARGIN } = {}) {
+  let readyAt = -Math.max(0, spent), known = pace > 0 && Number.isFinite(pace);
+  return lines.map((line) => {
+    if (line.ready) return 0;
+    readyAt += line.seconds * pace * margin;
+    known &&= readyAt >= 0;   // it should have been done by now
+    return known ? readyAt + TOLD_S : null;
+  });
+}
+
+/**
  * True if a player that starts now will not catch the recorder up. `lines` are the scenes'
  * lines in order: { seconds, ready }, the length real for a line that is recorded and a guess
  * for one that is not. `pace` is how long the recorder has been taking over a second of
@@ -24,17 +39,7 @@ const played = ({ seconds }) => seconds + GAP_MS / 1000;
 export function staysAhead(lines, pace, { spent = 0, margin = MARGIN } = {}) {
   if (!lines.length || !lines[0].ready) return false;
   if (lines.every((line) => line.ready)) return true;
-  if (!(pace > 0) || !Number.isFinite(pace)) return false;   // nothing to go by yet
-  let playAt = 0, readyAt = -Math.max(0, spent);
-  for (const line of lines) {
-    if (!line.ready) {
-      readyAt += line.seconds * pace * margin;
-      if (readyAt < 0) return false;   // it should have been done by now
-      if (readyAt + TOLD_S > playAt) return false;
-    }
-    playAt += played(line);
-  }
-  return true;
+  return secondsToStart(lines, pace, { spent, margin }) === 0;
 }
 
 /**
@@ -47,15 +52,12 @@ export function staysAhead(lines, pace, { spent = 0, margin = MARGIN } = {}) {
 export function secondsToStart(lines, pace, { spent = 0, margin = MARGIN } = {}) {
   if (!lines.length || !lines[0].ready) return null;
   if (lines.every((line) => line.ready)) return 0;
-  if (!(pace > 0) || !Number.isFinite(pace)) return null;
-  let playAt = 0, readyAt = -Math.max(0, spent), most = 0;
-  for (const line of lines) {
-    if (!line.ready) {
-      readyAt += line.seconds * pace * margin;
-      if (readyAt < 0) return null;   // it should have been done by now
-      most = Math.max(most, readyAt + TOLD_S - playAt);
-    }
+  const ready = readyTimes(lines, pace, { spent, margin });
+  if (ready.includes(null)) return null;
+  let playAt = 0, most = 0;
+  lines.forEach((line, i) => {
+    if (!line.ready) most = Math.max(most, ready[i] - playAt);
     playAt += played(line);
-  }
+  });
   return most;
 }

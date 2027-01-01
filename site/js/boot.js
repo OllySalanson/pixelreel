@@ -144,6 +144,21 @@
       // it lasts as long as the page
     }
   });
+  // And so is the speed key's (nextPace, player.js): the next of the speeds it holds, in its order, kept with what Easier reading keeps
+  addEventListener('click', (e) => {
+    const key = e.target?.closest?.('.reel-speed');
+    if (!key || key.disabled || key.closest('.reel').pixelreel) return;
+    const paces = [...key.querySelectorAll('[data-pace]')].map((one) => one.dataset.pace), at = paces.indexOf(root.dataset.pace);
+    const pace = paces[((at < 0 ? paces.indexOf('usual') : at) + 1) % paces.length];
+    if (pace === 'usual') delete root.dataset.pace; else root.dataset.pace = pace;
+    try {
+      const kept = { ...JSON.parse(localStorage.getItem('pixelreel-comfort') || '{}'), pace };
+      if (pace === 'usual') delete kept.pace;
+      if (Object.keys(kept).length) localStorage.setItem('pixelreel-comfort', JSON.stringify(kept)); else localStorage.removeItem('pixelreel-comfort');
+    } catch {
+      // as above
+    }
+  });
   // Whether this device has reels of its own (Your reels, mine.js), so the
   // home page greets someone coming back with the way to them from the first moment, rather
   // than changing its words once the scripts have run.

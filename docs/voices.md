@@ -131,27 +131,36 @@ changes, so a phone that has kept the quiet one asks for the new one. Your own r
 
 ## How fast it is
 
-Every line that Peter or one of Speechify's narrators reads is brought to an even, calm pace, 140 to 168 words a minute, and
-is never made quicker (`scripts/pace.mjs`). Left alone Peter reads at 190 on the whole, and one line at 150 beside the next
-at 250 (26 December 2026). Words are counted as they are said, so "999" is three, and a line of long words is given longer.
+Every new recording is as fast as whoever read it (31 December 2026): about 190 words a minute for Peter and 185 for
+Speechify's narrators, in the middle. Only a line that races is eased, whoever reads it: one at over 211 is brought down to 205, and
+every other is exactly as it was read (`RACES` in `scripts/pace.mjs`). Of 406 lines that Peter had read, 84 would be, by a quarter
+at most, and none of the other narrators' 53. Whoever wants it slower or quicker has the speed key on the player.
 
-It is done to the finished recording, by one steady amount for the whole line, with ffmpeg's `atempo`, which keeps his voice
+From 26 to 31 December 2026 each line was slowed to an even, calm pace instead, 140 to 168 words a minute, as one line at 150 came
+beside the next at 250 (`scripts/pace.mjs`). That was too slow to listen to. What was made then stays as it is, and a reel is at one pace:
+
+- **A reel with a slowed line has every line slowed**, one you change and record again too. `npm run voices <reel> -- --all`
+  reads the whole of it again as fast as it is read. So `answers/voice` goes on being slowed, as the kept films its lines go in are.
+- **A reel with none has only its racing lines eased**, whenever it was recorded. A recording's name says which it is (`pace` in `clipFile`,
+  `paceFor` in `scripts/voices.mjs`), so nothing has to be kept beside it.
+- The rests between lines are the player's own (`GAP_MS` in `src/timing.js`) and are the same for both.
+
+Slowing a line is done to the finished recording, by one steady amount for the whole line, with ffmpeg's `atempo`, which keeps his voice
 as deep as it was. His rests between sentences grow with it, and so does every time that is known of the line: how long it
 lasts, when each word is said (`said`), and when each picture comes. Nothing is read again for it.
 
 - **Up to about one and a half times as long, it cannot be told from a line he read slowly.** A model trained on people's
   marks for recorded voices gave a quick reading slowed to a slow one's length 4.24 of 5, and his own slow readings 4.20. At
   1.45 times as long it gave 4.08, and at 1.6, 3.96. A line that needs more than 1.45 is better read again, a few times, and
-  the calmest kept, as nine were. 
+  the calmest kept, as nine were.
   On the recordings kept here, before and after (26 December 2026), Peter's 90 went from 4.25 to 4.16 and the other narrators' 53
   from 4.06 to 3.99, and a speech recogniser misheard 1.8 words in 100 of his where it had misheard 1.4, and 2.4 of theirs where it
   had 1.6: a small loss, some of it from being squeezed a second time. No person has compared them yet.
 - `rubberband`, ffmpeg's other way, was marked 2.2 to 2.9 at 1.3 times as long, in each of three settings.
 - A narrator with a speed of their own to set (Kokoro), another language, and your own recordings are left as they are.
 
-A recording made before that is slowed the next time you run `npm run voices` on its reel, under a new name, as with how loud
-it is. The times in its `reel.json` (`start`, `every`, `times`, and a move's `at`) are yours to move with it.
-`test/pace.test.js` fails where any line kept here is a gabble.
+The times in a reel's `reel.json` (`start`, `every`, `times`, and a move's `at`) are yours to move when you read it again at another pace.
+`test/pace.test.js` fails where a slowed reel kept here has a line that is quicker than the rest.
 
 ## The answers' own lines
 
